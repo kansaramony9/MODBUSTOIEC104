@@ -46,18 +46,20 @@ b. It is used for exporting iec104 settings which contains (i) db (database dire
 c. A compressed zip file named "export_settings.tar.gz" will be created at "/www/pages/iec104/export_settings"
 
 =>Import Settings:-
-*Fixed path :- /www/pages/iec104/import_settings
+Fixed path :- /www/pages/iec104/import_settings
 a. It is used for importing settings from external device and expects archive file with extension "tar.gz".The imported archive file will be found at above path.
 b. It will overwrite existing db and devicesummary.xml with new imported settings.
 c. After importing, check user permissions for "db","db/iec104" set to be "0777".
+
 =>Load Factory Settings:-
-*Fixed path :- /www/pages/back_up/iec104_backup.tar.gz
+Fixed path :- /www/pages/back_up/iec104_backup.tar.gz
 a. It will reset entire software with default settings including pages,database,directory. Make sure you had backup before loading factory settings.
 b. The path and file name must be exact as stated above otherwise setting won't reset.
+
 =>Update Firmware :-
 Fixed path :- /www/pages/iec104/my_upload/
 a. Here, existing software will be overwritten with new one.  
- b. Folling types of files can be used to update firmware
+b. Folling types of files can be used to update firmware
 (i) Archive file(.tar.gz) :- It is used incase of updating entire device.The archive file of new firmware version will be uploaded at above given path and archive file must have two folder "pages" and "root".
 (ii)PHP file (.php) :- The software itself searches for uploaded (.php) file inside "/www/pages/iec104" , replaces if found else will be created at "/www/pages/iec104"
 (iii)text file (.txt) :- This file contains data that is read by device and will be uploaded inside "/home/root/data_text"
