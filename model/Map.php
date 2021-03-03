@@ -1,0 +1,116 @@
+<?php
+require_once 'controller/db_connection.php';
+
+class Map
+{
+    public $db;
+    public function __construct()
+    {
+        $this->db = new MyDB_IEC104();
+    }
+    public function getAllASDUTypes()
+    {
+        $slavetype = array();
+        $slaveid = array();
+        $q5 = "select * from asdu ";
+        $re7 = $this->db->query($q5);
+        while ($r5 = $re7->fetchArray(SQLITE3_ASSOC)) {
+            array_push($slavetype, $r5['asdu_type']);
+            array_push($slaveid, $r5['asduid']);
+        }
+        return array($slaveid, $slavetype);
+    }
+
+    public function getAllMappedList()
+    {
+        $mappingList = array();
+        $q7 = "select * from map";
+        $re8 = $this->db->query($q7);
+        while ($r5 = $re8->fetchArray(SQLITE3_ASSOC)) {
+            $mappingList[$r5['mapid']] = $r5;
+        }
+        return $mappingList;
+    }
+
+    public function deleteMappingByRowId($rowid)
+    {
+        $del = "delete from map where rowid='" . $rowid . "' ";
+        $red = $this->db->exec($del);
+        if (!$red) {
+            // // echo $this->db->lastErrorMsg();
+
+            return "fail";
+        } else {
+
+            return "success";
+
+        }
+    }
+
+    public function deleteMappingByDevice($device)
+    {
+        $dee111 = "delete from map where device='" . $device . "' ";
+        $red222 = $this->db->exec($dee111);
+        if (!$red222) {
+            // echo $this->db->lastErrorMsg();
+            return "fail";
+
+        } else {
+
+            return "success";
+
+        }
+    }
+
+    public function deleteMappingByMapId($mapid)
+    {
+        $dee111 = "delete from map where mapid='" . $mapid . "' ";
+
+        $red222 = $this->db->exec($dee111);
+        if (!$red222) {
+            // echo $this->db->lastErrorMsg();
+            return "fail";
+
+        } else {
+            //echo $db->changes(), "updated successfully\n";
+            return "success";
+
+        }
+    }
+
+    public function updateMappingDetails($details)
+    {
+        $q1 = "Update map set `device`='" . $details['device'] . "',`description`='" . $details['description'] . "',`slave_type`='" . $details['slave_type'] . "',
+        `address_type`='" . $details['address_type'] . "',`object_address`='" . $details['object_address'] . "',`points`='" . $details['points'] . "',`lower_limit`='" . $details['lower_limit'] . "',`upper_limit`='" . $details['upper_limit'] . "',`group_id`='" . $details['group_id'] . "',`periodic_level`='" . $details['periodic_level'] . "',`percentage`='" . $details['percentage'] . "',`short_time`='" . $details['short_time'] . "',`long_time`='" . $details['long_time'] . "',`updateon`='" . $details['updateon'] . "' where mapid='" . $details['mapid'] . "' ";
+
+        $re1 = $this->db->exec($q1);
+        if (!$re1) {
+            // echo $this->db->lastErrorMsg();
+            return "fail";
+
+        } else {
+            //echo $db->changes(), "updated successfully\n";
+            return "success";
+
+        }
+    }
+
+    public function addMappingDetails($details)
+    {
+        $q1 = "Insert into map (`mapid`,`device`,`description`,`slave_type`,`address_type`,`object_address`,`points`,`lower_limit`,`upper_limit`,
+        `group_id`,`periodic_level`,`percentage`,`short_time`,`long_time`,`updateon`) values ('" . $details['mapid'] . "','" . $details['device'] . "','" . $details['description'] . "','" . $details['slave_type'] . "','" . $details['address_type'] . "','" . $details['object_address'] . "','" . $details['points'] . "','" . $details['lower_limit'] . "','" . $details['upper_limit'] . "',
+            '" . $details['group_id'] . "','" . $details['periodic_level'] . "','" . $details['percentage'] . "','" . $details['short_time'] . "','" . $details['long_time'] . "','" . $details['updateon'] . "')";
+
+        $re1 = $this->db->exec($q1);
+        if (!$re1) {
+            // echo $this->db->lastErrorMsg();
+            return "fail";
+
+        } else {
+            //echo $db->changes(), "updated successfully\n";
+            return "success";
+
+        }
+    }
+
+}
