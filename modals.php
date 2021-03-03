@@ -390,7 +390,7 @@ foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
 							<!--<td>1.</td>-->
 							<td>Address Type</td>
 							<td>
-								<select class="form-control select2" name="objslaveaddtype" nameidobjslaveaddtype">
+								<select class="form-control select2" name="objslaveaddtype" id="objslaveaddtype">
 									<option value="0">Structured</option>
 									<option value="1">Unstructured</option>
 								</select>
@@ -426,7 +426,7 @@ foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
 							<!--<td>1.</td>-->
 							<td>Group</td>
 							<td>
-								<select class="form-control select2" name="objgroup" nameidobjgroup">
+								<select class="form-control select2" name="objgroup" id="objgroup">
 									<option value="0">0</option>
 									<?php
 for ($n2 = 1; $n2 < 17; $n2++) {
@@ -440,11 +440,9 @@ for ($n2 = 1; $n2 < 17; $n2++) {
 							<!--<td>1.</td>-->
 							<td>Periodic Intervel</td>
 							<td>
-								<select class="form-control select2" name="objperiodic" nameidobjperiodic">
-									<option value="periodic 1">periodic 1</option>
-
-									<option value="No periodic">No periodic</option>
-
+								<select class="form-control select2" name="objperiodic" id="objperiodic">
+									<option value="0">No periodic</option>
+									<option value="1">Periodic 1</option>
 								</select>
 							</td>
 						</tr>
@@ -647,9 +645,9 @@ for ($n21 = 1; $n21 < 17; $n21++) {
 							<td>Periodic Intervel</td>
 							<td>
 								<select class="form-control select2" name="eperiodic" id="eperiodic">
-									<option value="periodic 1">periodic 1</option>
+									<option value="0">No periodic</option>
+									<option value="1">Periodic 1</option>
 
-									<option value="No periodic">No periodic</option>
 
 								</select>
 							</td>

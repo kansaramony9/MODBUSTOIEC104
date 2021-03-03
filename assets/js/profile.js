@@ -497,7 +497,7 @@ function changeMapModalInputProperties(
 function getMapDetails(mapid) {
     $('#mapid').val(mapid)
     $('#edoubleTypeRow').hide()
-
+    periodicIntervalList = ['No Periodic', 'Periodic 1']
     $.ajax({
         // url: 'editmap.php?mapid=' + mapid,
         type: 'post',
@@ -506,7 +506,7 @@ function getMapDetails(mapid) {
         success: function (result) {
             // ip1 = JSON.parse(result)
             ip1 = result
-
+            console.log(ip1['periodic_level'])
             stypee = ip1['slave_type']
 
             devicee = ip1['device']

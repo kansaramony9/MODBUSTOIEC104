@@ -1,12 +1,13 @@
 <?php
 $th2 = "<tr><th>srno</th><th>Device</th><th>Description</th><th>ASDU Type</th><th>Object Address</th><th>No of Point</th><th>Value Lower Limit</th><th>Value Upper Limit</th>
- <th>Group</th><th>Percentage of Change</th><th>Periodic Intervel</th><th>Short Pulse Time(ms)</th><th>Long Pulse Time(ms)</th><th>Action</th></tr>";
+ <th>Group</th><th>Percentage of Change</th><th>Periodic Interval</th><th>Short Pulse Time(ms)</th><th>Long Pulse Time(ms)</th><th>Action</th></tr>";
 
 $tr2 = "<tr>";
 $r = 1;
 if (empty($deviceList)) {
     $tr2 = '';
 }
+$periodicListArray = ["No Periodic", "Periodic 1"];
 // while ($r7 = $iec104MappedDeviceList->fetchArray(SQLITE3_ASSOC)) {
 foreach ($iec104MappedDeviceList as $mapid => $r7) {
 
@@ -22,7 +23,7 @@ foreach ($iec104MappedDeviceList as $mapid => $r7) {
 			<td>" . $r7['group_id'] . "</td>
 
 			<td>" . $r7['percentage'] . "</td>
-			<td>" . $r7['periodic_level'] . "</td>
+			<td>" . $periodicListArray[(int) $r7['periodic_level']] . "</td>
 			<td>" . $r7['short_time'] . "</td>
 			<td>" . $r7['long_time'] . "</td>
 			<td>
