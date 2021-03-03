@@ -108,7 +108,7 @@ function updateTable(tableID, colID) {
                                 .data(
                                     resultArray === ''
                                         ? 'null'
-                                        : resultArray[resultArrayIndex]
+                                        : resultArray[resultArrayIndex++]
                                 ).draw
                         }
                     }).draw
