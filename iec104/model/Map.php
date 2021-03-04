@@ -67,6 +67,9 @@ class Map
         $dee111 = "delete from map where mapid='" . $mapid . "' ";
 
         $red222 = $this->db->exec($dee111);
+        if (empty($this->getAllMappedList())) {
+            $this->resetAutoIncrement();
+        }
         if (!$red222) {
             // echo $this->db->lastErrorMsg();
             return "fail";
@@ -76,6 +79,7 @@ class Map
             return "success";
 
         }
+
     }
 
     public function updateMappingDetails($details)
@@ -112,5 +116,10 @@ class Map
 
         }
     }
+    public function resetAutoIncrement()
+    {
+        $q1 = "UPDATE `sqlite_sequence` SET `seq` = 0 WHERE `name` = 'map'";
+        $re1 = $this->db->exec($q1);
 
+    }
 }

@@ -41,6 +41,9 @@ class modbus_str
     {
         $del = "delete from modbus_str where rowid='" . $rowId . "' ";
         $red = $this->db->exec($del);
+        if (empty($this->getAllModbusDevice())) {
+            $this->resetAutoIncrement();
+        }
         if (!$red) {
             echo $this->db->lastErrorMsg();
             return "fail";
@@ -48,6 +51,7 @@ class modbus_str
             //echo $this->db->changes(), "updated successfully\n";
             return "success";
         }
+
     }
     public function updateMap($mapVal, $rowid)
     {
@@ -92,6 +96,12 @@ class modbus_str
             return "success";
 
         }
+    }
+    public function resetAutoIncrement()
+    {
+        $q1 = "UPDATE `sqlite_sequence` SET `seq` = 0 WHERE `name` = 'modbus_str'";
+        $re1 = $this->db->exec($q1);
+
     }
 
 }

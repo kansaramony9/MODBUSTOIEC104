@@ -629,7 +629,7 @@ function runProg()
 {
 
     $pathForRSA = '/home/hp_digi_server/.ssh/id_rsa';
-    $cdir = dirname(constant("currentDirectory")) . "/";
+    $cdir = dirname(dirname(constant("currentDirectory"))) . "/";
     $backupPath = $cdir . "back_up/";
     $uploaddirPath = $backupPath . "upload/";
 
@@ -646,12 +646,12 @@ function runProg()
 
     //return remove after removes all files corectly
 
-    printMessage("rsync -a --exclude={.vscode,.eslintrc,.prettierrc,*.tar.gz,phpCommandtry.php} " . $cdir . "iec104_v2/* " . $backupPath . "iec104/");
-    $out = shell_exec("rsync -a --exclude={.vscode,.eslintrc,.prettierrc,*.tar.gz,phpCommandtry.php} " . $cdir . "iec104_v2/* " . $backupPath . "iec104/");
+    printMessage("rsync -a --exclude={.vscode,.eslintrc,.prettierrc,*.tar.gz,phpCommandtry.php} " . $cdir . "iec104_v2/iec104/* " . $backupPath . "iec104/");
+    $out = shell_exec("rsync -a --exclude={.vscode,.eslintrc,.prettierrc,*.tar.gz,phpCommandtry.php} " . $cdir . "iec104_v2/iec104/* " . $backupPath . "iec104/");
     printMessage($out);
 
-    printMessage("rsync -a --exclude={.vscode,.eslintrc,.prettierrc,phpCommandtry.php} " . $cdir . "iec104_v2/* " . $uploaddirPath . "pages/iec104/");
-    $out = shell_exec("rsync -a --exclude={.vscode,.eslintrc,.prettierrc,phpCommandtry.php} " . $cdir . "iec104_v2/* " . $uploaddirPath . "pages/iec104/");
+    printMessage("rsync -a --exclude={.vscode,.eslintrc,.prettierrc,phpCommandtry.php} " . $cdir . "iec104_v2/iec104/* " . $uploaddirPath . "pages/iec104/");
+    $out = shell_exec("rsync -a --exclude={.vscode,.eslintrc,.prettierrc,phpCommandtry.php} " . $cdir . "iec104_v2/iec104/* " . $uploaddirPath . "pages/iec104/");
     printMessage($out);
 
     // printMessage("tar -czf " . $backupPath . "iec104_backup.tar.gz " . $backupPath . "iec104");
@@ -659,16 +659,16 @@ function runProg()
     // printMessage($out);
 
     //iec104 backup
-    printMessage("cd ../back_up/  && tar -czvf iec104_backup.tar.gz iec104");
-    $out = shell_exec("cd ../back_up/  && tar -czvf iec104_backup.tar.gz iec104");
+    printMessage("cd ../../back_up/  && tar -czvf iec104_backup.tar.gz iec104");
+    $out = shell_exec("cd ../../back_up/  && tar -czvf iec104_backup.tar.gz iec104");
     printMessage($out);
 
     printMessage("rsync -a " . $backupPath . "iec104_backup.tar.gz " . $uploaddirPath . "pages/back_up/");
     $out = shell_exec("rsync -a " . $backupPath . "iec104_backup.tar.gz " . $uploaddirPath . "pages/back_up/");
 
     //updatefirmware tar creation
-    printMessage("cd ../back_up/  && tar -czvf update_firmware.tar.gz upload");
-    $out = shell_exec("cd ../back_up/  && tar -czvf update_firmware.tar.gz upload");
+    printMessage("cd ../../back_up/  && tar -czvf update_firmware.tar.gz upload");
+    $out = shell_exec("cd ../../back_up/  && tar -czvf update_firmware.tar.gz upload");
     printMessage($out);
 
     printMessage("tar -czvf " . $backupPath . "export_settings.tar.gz db devicesummary.xml");
@@ -710,8 +710,8 @@ function copyToDevices($ip)
     // $out = shell_exec("scp -c aes256-ctr -r ../back_up/iec104_backup.tar.gz root@" . $ip . ":/www/pages/back_up/ ");
     // printMessage($out);
 }
-//runProg();
-copyToDevices("172.16.16.201");
+runProg();
+//copyToDevices("172.16.16.201");
 
 // copyToDevices("192.168.101.10");
 // copyToDevices("192.168.102.10");
