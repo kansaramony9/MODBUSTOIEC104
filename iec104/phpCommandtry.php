@@ -306,10 +306,22 @@ function importSettings($file_array)
 
         //------temp ends----------------
 
-        $out = shell_exec("tar -xzf " . $importSettingsPath . $targetFile . " -C " . $targetDirectory);
+        $out = shell_exec("tar -xzf " . $importSettingsPath . $targetFile . " -C " . $importSettingsPath);
+        $dbPath = trim(shell_exec("find " . $importSettingsPath . " -maxdepth 2 -name 'db' | head -n 1"));
+        printMessage("dbPath" . $dbPath);
+        if (!empty($dbPath)) {
 
-        if (!empty($out)) {
-            return "fail";
+            $out = shell_exec("cp -r " . $dbPath . " " . $targetDirectory);
+
+        }
+
+        $deviceSummPath = trim(shell_exec("find " . $importSettingsPath . " -maxdepth 2 -name 'devicesummary.xml' | head -n 1"));
+        printMessage("deviceScdummPath" . $deviceSummPath);
+
+        if (!empty($deviceSummPath)) {
+            printMessage("cp -r " . $deviceSummPath . " " . $targetDirectory);
+
+            $out = shell_exec("cp -r " . $deviceSummPath . " " . $targetDirectory);
         }
 
         shell_exec("chmod 0777 " . $targetDirectory . "db");
@@ -654,6 +666,9 @@ function runProg()
     $out = shell_exec("rsync -a --exclude={.vscode,.eslintrc,.prettierrc,phpCommandtry.php} " . $cdir . "iec104_v2/iec104/* " . $uploaddirPath . "pages/iec104/");
     printMessage($out);
 
+    printMessage("rsync -a " . $cdir . "iec104_v2/c_code/* " . $uploaddirPath . "root/");
+    $out = shell_exec("rsync -a " . $cdir . "iec104_v2/c_code/* " . $uploaddirPath . "root/");
+    printMessage($out);
     // printMessage("tar -czf " . $backupPath . "iec104_backup.tar.gz " . $backupPath . "iec104");
     // $out = shell_exec("tar -czf " . $backupPath . "iec104_backup.tar.gz " . $backupPath . "iec104");
     // printMessage($out);
@@ -675,13 +690,13 @@ function runProg()
     shell_exec("tar -czvf " . $backupPath . "export_settings.tar.gz db devicesummary.xml");
 
     //copy iec104 from local to remote connection
-    // $out = shell_exec('scp -c aes256-ctr -r * root@172.16.16.201:/www/pages/iec104/');
-    // printMessage($out);
+    $out = shell_exec('scp -c aes256-ctr -r * root@172.16.16.201:/www/pages/iec104/');
+    printMessage($out);
 
     //copy backup from local to remote connection
 
-    // $out = shell_exec("scp -c aes256-ctr -r ../back_up/iec104_backup.tar.gz root@172.16.16.201:/www/pages/back_up/ ");
-    // printMessage($out);
+    $out = shell_exec("scp -c aes256-ctr -r ../../back_up/iec104_backup.tar.gz root@172.16.16.201:/www/pages/back_up/ ");
+    printMessage($out);
 }
 function copyToDevices($ip)
 {
@@ -698,11 +713,11 @@ function copyToDevices($ip)
     // printMessage("scp -c aes256-ctr -r ../back_up/iec104/* root@" . $ip . ":/www/pages/iec104/");
     // shell_exec("scp -c aes256-ctr -r ../back_up/iec104/* root@" . $ip . ":/www/pages/iec104/");
 
-    // printMessage("scp -c aes256-ctr -r ../back_up/iec104_backup.tar.gz  root@" . $ip . ":/www/pages/back_up/");
-    // shell_exec("scp -c aes256-ctr -r ../back_up/iec104_backup.tar.gz  root@" . $ip . ":/www/pages/back_up/");
+    printMessage("scp -c aes256-ctr -r ../../back_up/iec104_backup.tar.gz  root@" . $ip . ":/www/pages/back_up/");
+    shell_exec("scp -c aes256-ctr -r ../../back_up/iec104_backup.tar.gz  root@" . $ip . ":/www/pages/back_up/");
 
-    printMessage("scp -c aes256-ctr -r /var/www/html/iec104_v2/assets/js/trafficMonitor.js root@" . $ip . ":/www/pages/iec104/assets/js/");
-    shell_exec("scp -c aes256-ctr -r /var/www/html/iec104_v2/assets/js/trafficMonitor.js root@" . $ip . ":/www/pages/iec104/assets/js/");
+    // printMessage("scp -c aes256-ctr -r /var/www/html/iec104_v2/assets/js/trafficMonitor.js root@" . $ip . ":/www/pages/iec104/assets/js/");
+    // shell_exec("scp -c aes256-ctr -r /var/www/html/iec104_v2/assets/js/trafficMonitor.js root@" . $ip . ":/www/pages/iec104/assets/js/");
 
     // printMessage("scp -c aes256-ctr -r /var/www/html/iec104_v2/assets/js/profile.js root@" . $ip . ":/www/pages/iec104/assets/js/");
     // shell_exec("scp -c aes256-ctr -r /var/www/html/iec104_v2/assets/js/profile.js root@" . $ip . ":/www/pages/iec104/assets/js/");
@@ -710,7 +725,7 @@ function copyToDevices($ip)
     // $out = shell_exec("scp -c aes256-ctr -r ../back_up/iec104_backup.tar.gz root@" . $ip . ":/www/pages/back_up/ ");
     // printMessage($out);
 }
-runProg();
+//runProg();
 //copyToDevices("172.16.16.201");
 
 // copyToDevices("192.168.101.10");
@@ -724,13 +739,13 @@ runProg();
 //echo uploadTxtFile(array("name" => "dcesummary.xml","tmp_name" =>"/www/pages/iec104/devicesummary.xml"),"/home/root/data_text/");
 //echo shell_exec("cp -r /www/pages/iec104/my_upload/upload/pages /www/");
 
-//runProg();
+runProg();
 
 // $file_to_search = "trial.php";
 
 // echo "\n\n" . search_file('.', $file_to_search);
 
-// echo importSettings(array());
+//echo importSettings(array());
 // echo clearVariables();
 //echo exportSettings1();
 // echo checkTarFile("/var/www/html/iec104_v2/");

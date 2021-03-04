@@ -1,0 +1,281 @@
+#include<stdio.h>
+#include<string.h>
+#include<stdlib.h>
+int i,j,k;
+int lenght,dvalue,p1,p2,tvalue;
+short signed int scaledValue,scaledValue1;
+int main(int argc,char*argv[])
+{
+	FILE *fp,*fp1;
+	int asdu=0,point=0;
+	float ymin,ymax,xmin,xmax;
+	float y,x;
+	float slope,b_yintercept,value,fvalue;
+	char buf[200],command[300];
+	char convdata[250]={0};
+	unsigned char temp[80],data[500],temp1[50];
+	sprintf(command,"sqlite3 /www/pages/iec104/db/iec104 \'select lower_limit,upper_limit,slave_type,points from map where mapid=%s\'",argv[2]);
+	printf("%s\n",command);
+	fp=popen(command,"r");
+	fscanf(fp,"%f|%f|%d|%d",&ymin,&ymax,&asdu,&point);
+	printf(" ymin=%f ymax=%f asdu=%d point=%d\n",ymin,ymax,asdu,point);
+	pclose(fp);
+	sscanf(argv[3],"%f",&xmin);
+	sscanf(argv[4],"%f",&xmax);	
+	if(asdu >= 13 && asdu <=15)//MEASURED NORMALIZED
+	{
+		slope = (ymax-ymin)/(xmax-xmin);
+
+		printf("slope=%f\n",slope);
+		b_yintercept = ymin-(slope * xmin);
+		//printf("b_yintercept=%f\n",b_yintercept);
+		sprintf(command,"/www/pages/iec104/data_text/id%s.txt",argv[1]);
+		fp1 = fopen(command,"r");
+		while(fgets(data,sizeof(data),fp1)!=0)
+		{}
+		fclose(fp1);
+		lenght=strlen(data);
+		data[strlen(data)] = ',';
+		//printf("data=%s\n",data);
+		//printf(" data[%d]=%c\n",lenght,data[lenght-1]);
+		k=0;
+		for(i=0,j=0;data[i]!='\0';i++,j++)
+		{
+			temp[j]=data[i];
+			//printf("temp[]=%c\n",temp[j]);
+			if(temp[j]==',')
+			{
+				temp[j]='\0';
+				//printf("temp=%s\n",temp);
+				sscanf(temp,"%hd",&scaledValue1);
+				//printf("oldvalue=%f\n",value);
+				scaledValue = (slope * value) + b_yintercept;
+				printf("oldvalue = %hd  finalvalue = %hd \n",scaledValue1,scaledValue);
+				if(k<point)
+				{
+					if(k==0)
+					{
+						
+					sprintf(command,"echo -n \"%hd\" > /www/pages/iec104/data_text/%s.txt",scaledValue,argv[2]);
+						system(command);
+					}
+					else
+					{
+						sprintf(command,"echo -n \",%hd\" >> /www/pages/iec104/data_text/%s.txt",scaledValue,argv[2]);
+						system(command);
+					}
+					
+				}
+				j=-1;
+				k++;
+			}
+		}
+	}
+	else if(asdu >= 7 && asdu <=9)//MEASURED SCALED
+	{
+		slope = (ymax-ymin)/(xmax-xmin);
+		printf("slope=%f\n",slope);
+		b_yintercept = ymin-(slope * xmin);
+		//printf("b_yintercept=%f\n",b_yintercept);
+		sprintf(command,"/www/pages/iec104/data_text/id%s.txt",argv[1]);
+		fp1 = fopen(command,"r");
+		while(fgets(data,sizeof(data),fp1)!=0)
+		{}
+		fclose(fp1);
+		lenght=strlen(data);
+		data[strlen(data)] = ',';
+		//printf("data=%s\n",data);
+		//printf(" data[%d]=%c\n",lenght,data[lenght-1]);
+		k=0;
+		for(i=0,j=0;data[i]!='\0';i++,j++)
+		{
+			temp[j]=data[i];
+			//printf("temp[]=%c\n",temp[j]);
+			if(temp[j]==',')
+			{
+				temp[j]='\0';
+				//printf("temp=%s\n",temp);
+				sscanf(temp,"%hd",&scaledValue1);
+				//printf("oldvalue=%f\n",value);
+				scaledValue = (slope * value) + b_yintercept;
+				printf("oldvalue = %hd  finalvalue = %hd \n",scaledValue1,scaledValue);
+				if(k<point)
+				{
+					if(k==0)
+					{
+						sprintf(command,"echo -n \"%hd\" > /www/pages/iec104/data_text/%s.txt",scaledValue,argv[2]);
+						system(command);
+					}
+					else
+					{
+						sprintf(command,"echo -n \",%hd\" >> /www/pages/iec104/data_text/%s.txt",scaledValue,argv[2]);
+						system(command);
+					}
+				}
+				j=-1;
+				k++;
+			}
+		}
+	}
+	else if(asdu >= 10 && asdu <=12)///FLOAT
+	{
+		slope = (ymax-ymin)/(xmax-xmin);
+		printf("slope=%f\n",slope);
+		b_yintercept = ymin-(slope * xmin);
+		//printf("b_yintercept=%f\n",b_yintercept);
+		sprintf(command,"/www/pages/iec104/data_text/id%s.txt",argv[1]);
+		fp1 = fopen(command,"r");
+		while(fgets(data,sizeof(data),fp1)!=0)
+		{}
+		fclose(fp1);
+		lenght=strlen(data);
+		data[strlen(data)] = ',';
+		//	printf("data=%s\n",data);
+		//printf(" data[%d]=%c\n",lenght,data[lenght-1]);
+		k=0;
+		for(i=0,j=0;data[i]!='\0';i++,j++)
+		{
+			temp[j]=data[i];
+			//printf("temp[]=%c\n",temp[j]);
+			if(temp[j]==',')
+			{
+				temp[j]='\0';
+				//printf("temp=%s\n",temp);
+				sscanf(temp,"%f",&value);
+				//printf("oldvalue=%f\n",value);
+				fvalue = (slope * value) + b_yintercept;
+				printf("oldvalue = %f  finalvalue = %f \n",value,fvalue);
+				if(k<point)
+				{
+					if(k==0)
+					{	
+						sprintf(temp1,"%f",fvalue);
+						//sprintf(command,"echo -n \"%f\" > /www/pages/iec104/data_text/%s.txt",fvalue,argv[2]);
+						//system(command);
+					}
+					else
+					{	
+						sprintf(temp1,",%f",fvalue);	
+						//sprintf(command,"echo -n \",%f\" >> /www/pages/iec104/data_text/%s.txt",fvalue,argv[2]);
+						//system(command);
+					}
+					strcat(convdata,temp1);
+				}
+				j=-1;
+				k++;
+			}
+		}
+		
+		sprintf(command,"echo -n \"%s\" > /www/pages/iec104/data_text/%s.txt",convdata,argv[2]);
+		printf("command=%s\n",command);
+		system(command);
+	}
+	else if(asdu >=1 && asdu<=3)//SINGLE POINT
+	{
+		sprintf(command,"/www/pages/iec104/data_text/id%s.txt",argv[1]);
+		fp1 = fopen(command,"r");
+		while(fgets(data,sizeof(data),fp1)!=0)
+		{}
+		fclose(fp1);
+		lenght=strlen(data);
+		data[strlen(data)] = ',';
+		printf("data=%s\n",data);
+		printf(" data[%d]=%c\n",lenght,data[lenght-1]);
+		k=0;
+		for(i=0,j=0;data[i]!='\0';i++,j++)
+		{
+			temp[j]=data[i];
+			//printf("temp[]=%c\n",temp[j]);
+			if(temp[j]==',')
+			{
+				temp[j]='\0';
+				if(k<point)
+				{
+					if(k==0)
+					{
+						sprintf(command,"echo -n \"%c\" > /www/pages/iec104/data_text/%s.txt",temp[0],argv[2]);
+						system(command);
+					}
+					else
+					{
+						sprintf(command,"echo -n \",%c\" >> /www/pages/iec104/data_text/%s.txt",temp[0],argv[2]);
+						system(command);
+					}
+				}
+				j=-1;
+				k++;
+			}
+		}
+	}
+	else if(asdu >=4 && asdu<=6)//DOUBLE POINT
+	{
+		sprintf(command,"/www/pages/iec104/data_text/id%s.txt",argv[1]);
+		fp1 = fopen(command,"r");
+		while(fgets(data,sizeof(data),fp1)!=0)
+		{}
+		fclose(fp1);
+		lenght=strlen(data);
+		data[strlen(data)] = ',';
+		printf("data=%s\n",data);
+		printf(" data[%d]=%c\n",lenght,data[lenght-1]);
+		k=0,tvalue=0;
+		for(i=0,j=0;data[i]!='\0';i++,j++)
+		{
+			temp[j]=data[i];
+			// printf("temp[]=%c\n",temp[j]);
+			if(temp[j]==',')
+			{
+				//printf("temp[]=%c\n",temp[j]);
+				temp[j]='\0';
+				// printf("temp[]=%c\n",temp[0]);
+				if(tvalue == 0)
+				{
+					p1 = atoi(temp);
+					// printf("p1= %d tvalue =%d \n",p1,tvalue);
+				}
+				if(tvalue == 1)
+				{
+					p2=atoi(temp);
+					//printf("p2= %d tvalue =%d \n",p2,tvalue);
+					if(p1==0 && p2==0)
+					{
+						dvalue = 0;
+					}
+					else if(p1==0 && p2==1)
+					{
+						dvalue = 1;
+					}
+					else if(p1==1 && p2==0)
+					{
+						dvalue = 2;
+					}
+					else if(p1==1 && p2==1)
+					{
+						dvalue = 3;
+					}
+					tvalue = -1;
+					//printf("temp=%s\n",temp);
+					if(k<point)
+					{
+						if(k==0)
+						{
+							sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/%s.txt",dvalue,argv[2]);
+							//printf("command=%s\n",command);
+							system(command);
+						}
+						else
+						{
+							sprintf(command,"echo -n \",%d\" >> /www/pages/iec104/data_text/%s.txt",dvalue,argv[2]);
+							//printf("command=%s\n",command);
+							system(command);
+						}
+					}
+					k++;
+				}
+				j=-1;
+				tvalue++;
+			}
+		}
+	}
+	memset(data,0,sizeof(data));
+}

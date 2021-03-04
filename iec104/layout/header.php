@@ -1,3 +1,11 @@
+<?php
+require_once 'controller/deviceSummaryController.php';
+
+$deviceName = getDeviceDetails()->devicename;
+// $pageName = explode(".php", basename($_SERVER['PHP_SELF'])[0]);
+
+?>
+
 <!DOCTYPE html>
 
 <head>
@@ -5,7 +13,7 @@
 
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=8">
-	<title>DR | Dashboard</title>
+	<title><?php echo $page_title; ?></title>
 	<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
 	<link rel="stylesheet" href="bower_components/bootstrap/dist/css/bootstrap.min.css">
 	<link rel="stylesheet" href="bower_components/font-awesome/css/font-awesome.min.css">
@@ -16,7 +24,7 @@
 	<link rel="stylesheet" href="dist/css/skins/_all-skins.min.css">
 	<link rel="stylesheet" href="dist/css/googlefont.css">
 
-
+	<link rel="icon" type="image/png" href="dist/img/DR_PNG.png" />
 	<script src="dist/js/jquery.min.js"></script>
 
 
@@ -48,6 +56,12 @@
 				$(this).on('wheel.disableScroll', function (e) {
 					e.preventDefault()
 				})
+			})
+			$(function () {
+				pageName = $("li.active > a > span")[0].innerHTML
+				pageTitle = "<?php echo $deviceName; ?> "+ " | "+ pageName
+				console.log(pageTitle)
+				$(document).prop('title', pageTitle);
 			})
 		})
 	</script>

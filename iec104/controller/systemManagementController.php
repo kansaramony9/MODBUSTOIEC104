@@ -70,7 +70,7 @@ function uploadFirmware($file_array)
             $result = uploadPHPFile($tmpUploadedFileName, $targetFile, $targetDirectory); //move_uploaded_file($file_array["tmp_name"], $targetDirectory);
             break;
         case "txt":
-            $result = uploadTxtFile($file_array, $homePath . "data_text/");
+            $result = uploadTxtFile($file_array, $targetDirectory . "data_text/");
             break;
         default:
             if ($fileType === "application/octet-stream") {
@@ -89,6 +89,9 @@ function uploadTarFile($tmpUploadedFileName, $filename, $targetDirectory)
     $uploadPath = $targetDirectory . "my_upload/";
     $homePath = constant("HOME_USER_PATH");
     $uploadedTarFilePath = $uploadPath . $filename;
+
+    shell_exec("rm -rf " . $uploadPath . "*");
+
     try {
         $out = shell_exec("tar -czf " . $uploadedTarFilePath . " /dev/null");
         if (!move_uploaded_file($tmpUploadedFileName, $uploadedTarFilePath)) {
@@ -136,6 +139,7 @@ function uploadTarFile($tmpUploadedFileName, $filename, $targetDirectory)
 
 function uploadPHPFile($sourceFileName, $destinationFileName, $targetDirectory)
 {
+
     $targetPath = trim(shell_exec("find " . $targetDirectory . " -maxdepth 2 -name '" . $destinationFileName . "'  | head -n 1"));
     $result = "success";
     if (empty($targetPath)) {
@@ -217,6 +221,7 @@ function exportSettings()
 {
     try
     {
+
         $targetDirectory = constant("CURRENT_DIRECTORY");
 
         checkTarFile($targetDirectory . "export_settings/", "export.tar");
@@ -237,18 +242,32 @@ function importSettings($file_array)
 {
     try
     {
-
         $targetFile = basename($file_array["name"]);
         $targetDirectory = constant("CURRENT_DIRECTORY");
         $tmpUploadedFileName = $file_array["tmp_name"];
         $importSettingsPath = $targetDirectory . "import_settings/";
+
+        shell_exec("rm -rf " . $importSettingsPath . "*");
 
         shell_exec("tar -czf " . $importSettingsPath . $targetFile . " /dev/null");
         if (!move_uploaded_file($tmpUploadedFileName, $importSettingsPath . $targetFile)) {
             return "Uploaded file can't be found";
         }
 
-        $out = shell_exec("tar -xzf " . $importSettingsPath . $targetFile . " -C " . $targetDirectory);
+        $out = shell_exec("tar -xzf " . $importSettingsPath . $targetFile . " -C " . $importSettingsPath);
+        $dbPath = trim(shell_exec("find " . $importSettingsPath . " -maxdepth 2 -name 'db' | head -n 1"));
+        if (!empty($dbPath)) {
+
+            $out = shell_exec("cp -r " . $dbPath . " " . $targetDirectory);
+
+        }
+
+        $deviceSummPath = trim(shell_exec("find " . $importSettingsPath . " -maxdepth 2 -name 'devicesummary.xml' | head -n 1"));
+        if (!empty($deviceSummPath)) {
+
+            $out = shell_exec("cp -r " . $deviceSummPath . " " . $targetDirectory);
+
+        }
 
         shell_exec("chmod 0777 " . $targetDirectory . "db");
         shell_exec("chmod 0777 " . $targetDirectory . "db/*");

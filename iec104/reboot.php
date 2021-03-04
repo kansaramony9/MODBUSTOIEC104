@@ -72,7 +72,6 @@ include 'scrollupp.php';
 		}
 	});
 </script>
-<script src="assets/js/network.js"></script>
 
 
 

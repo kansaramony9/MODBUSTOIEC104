@@ -80,10 +80,15 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 							<div class="box-body with-border">
 								<table class="table table-bordered">
 									<tr>
-										<td>Server IP Address 1 :</td>
+										<td>Server IP Address 1 :<p class="text-red">
+												(Primary)
+											</p>
+										</td>
 										<td><input type="text" name="ip1" id="ip1"
 												pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4"
-												value="<?php echo $configDetails['ip1']; ?>" required></td>
+												value="<?php echo $configDetails['ip1']; ?>" required>
+
+										</td>
 									</tr>
 
 									<tr>
@@ -117,8 +122,18 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 							</div>
 						</div>
 					</div>
+					<div class="col-md-10" id="reloadPageRow">
+								<p class="text-red pull-right">
+
+								</p>
+							</div>
+							<div class="col-md-2" id="reloadPageRow">
+
+								<p class="text-red">
+									*Maimum 4 clients are allowed.
+							</div>
 				</div>
-				<div class="row">
+				<div class="row" >
 					<div class="col-md-12">
 						<div class="box">
 							<div class="box-body with-border">
@@ -129,17 +144,17 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 											<td>Intermediate State Suppression Time (ms):</td>
 											<td><input type="text" name="stime" id="stime"
 													value="<?php echo $configDetails['stime']; ?>"
-													class="slider form-control" required></td>
+													class="slider form-control" readonly></td>
 										</tr>
 										<tr>
 											<td>Select /Execute Time Out(sec):</td>
 											<td><input type="text" name="outtime" id="outtime"
 													value="<?php echo $configDetails['outtime']; ?>"
-													class="slider form-control" required></td>
+													class="slider form-control" readonly></td>
 										</tr>
 										<tr>
 											<td>Default Command Type:</td>
-											<td><select class="form-control select2" name="ctype" id="ctype">
+											<td><select class="form-control select2" name="ctype" id="ctype" readonly >
 													<option value="0">Persisted</option>
 													<option value="1">Short Duration Pulse</option>
 													<option value="2">Long Duration Pulse</option>
@@ -240,7 +255,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 											<td>Connection Timeout(ms):</td>
 											<td><input type="text" name="ctime" id="ctime"
 													value="<?php echo $configDetails['ctime']; ?>"
-													class="slider form-control" required></td>
+													class="slider form-control" readonly></td>
 										</tr>
 									</table>
 								</div>
