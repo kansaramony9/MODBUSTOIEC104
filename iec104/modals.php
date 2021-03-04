@@ -450,7 +450,7 @@ for ($n2 = 1; $n2 < 17; $n2++) {
 							<!--<td>1.</td>-->
 							<td>Percentage of Change(%)</td>
 							<td>
-								<input type="number" name="objpercentage" id="objpercentage" class="slider form-control" min="1" max="100"
+								<input type="number" name="objpercentage" id="objpercentage" class="slider form-control" min="0" max="100" step="any"
 									required>
 
 							</td>
@@ -658,7 +658,7 @@ for ($n21 = 1; $n21 < 17; $n21++) {
 							<td>
 								<!-- <div id="epercentage"></div> -->
 								<input type="number" name="epercentage" id="epercentage" class="slider form-control"
-									min="1" max="100" required>
+								min="0" max="100" step="any" required>
 
 							</td>
 						</tr>
