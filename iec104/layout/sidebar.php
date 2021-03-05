@@ -39,19 +39,19 @@
         class='<?php if (basename($_SERVER['PHP_SELF']) === "modbusmasterconfiguration.php") {echo "active";} else {echo "";}?>'>
         <a href="modbusmasterconfiguration.php">
           <i class="fa fa-cog"></i>
-          <span>Modbus Master Configration</span>
+          <span>Modbus Master Configuration</span>
         </a>
       </li>
       <li class='<?php if (basename($_SERVER['PHP_SELF']) === "channel2.php") {echo "active";} else {echo "";}?>'>
         <a href="channel2.php">
           <i class="fa fa-cog"></i>
-          <span>IEC 104 Configration</span>
+          <span>IEC 104 Configuration</span>
         </a>
       </li>
       <li class='<?php if (basename($_SERVER['PHP_SELF']) === "profile.php") {echo "active";} else {echo "";}?>'>
         <a href="profile.php">
           <i class="fa fa-server"></i>
-          <span>Protocoll Configration</span>
+          <span>Protocol Configuration</span>
         </a>
       </li>
 

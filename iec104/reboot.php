@@ -30,19 +30,29 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 	<!-- Main content -->
 	<section class="content">
 		<div class="row">
+			<div class="col-md-4">
+			</div>
 			<div class="col-md-3">
-				<div class="box">
-					<div class="box-body table-responsive">
-						<h3 class="box-title text-danger">Do you want to reboot device?</h3>
+				<div class="box box-info">
 
-							<div class="col-md-5">
-								<a class="btn btn-block btn-success btn-lg" id="rebootbtn">Reboot</a>&nbsp;
-							</div>
+					<div class="box-body table-responsive">
+
+
+						<h4 class="alert alert-info alert-dismissible"><i class=" icon fa fa-info"></i>Do you want to
+							reboot device?</h4>
+
+
+						<center>
+							<a class="btn btn-block btn-success btn-lg" style="width: 50%;" id="rebootbtn"><i
+									class="icon fa fa-refresh"></i> Reboot</a>&nbsp;
+						</center>
+						<!--
+					</div>
+				</div> -->
 					</div>
 				</div>
 			</div>
 		</div>
-
 	</section>
 	<!-- /.content -->
 </div>

@@ -47,6 +47,7 @@ $deviceName = getDeviceDetails()->devicename;
 	<!--waiting dialog-->
 	<script type="text/javascript" src="dist/js/progbar.js"></script>
 
+
 	<!-- Bootstrap Switch -->
 	<link href="plugins/bootstrap-switch/css/bootstrap-toggle.min.css" rel="stylesheet">
 	<script src="plugins/bootstrap-switch/js/bootstrap-toggle.min.js"></script>

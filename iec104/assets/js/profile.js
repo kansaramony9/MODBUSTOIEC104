@@ -355,71 +355,84 @@ function update104SlaveTypesList(
     doubleTypeRowID,
     doubleTypeInputID
 ) {
-    getUnmappedDeviceList(result => {
-        updateSecondDIDropdown(doubleTypeInputID, result, deviceName)
-        if (!deviceName.includes('DI')) {
-            //If Modbus or AI
-            $('#' + pointID).val('1')
-
-            d = !deviceName.includes('AI')
-                ? $('#' + pointID).prop('readonly', false)
-                : $('#' + pointID).prop('readonly', true)
-
-            $('#' + doubleTypeRowID).hide()
+    if (!deviceName.includes('DI')) {
+        //If Modbus or AI
+        console.log(`deviceName :: ${deviceName}`)
+        if (!deviceName.includes('AI')) {
+            $('#' + pointID).prop('readonly', false)
+            $.ajax({
+                //dataType: "json", /* enable this to get json */
+                type: 'post',
+                data: { getFunctionType: deviceName },
+                success: function (data) {
+                    //if Read Holding / Input Register
+                    if (data == 3 || data == 4) {
+                        deviceName = 'AI'
+                    } //if Read Coil / Discrete Input
+                    else if (data == 1 || data == 2) {
+                        deviceName = 'DI'
+                    }
+                    changeMapModalInputProperties(
+                        slaveType,
+                        deviceName,
+                        slaveTypeSelectId,
+                        doubleTypeInputID,
+                        lowerID,
+                        upperID,
+                        percID,
+                        shortPulseID,
+                        longPulseID
+                    )
+                },
+            })
         } else {
-            // if DI
-
-            // $('#' + doubleTypeInputID + ' option').each(function () {
-            //     if ($(this).val() === deviceName) {
-            //         $(this).hide()
-            //     } else {
-            //         $(this).show()
-            //     }
-            // })
-
             $('#' + pointID).prop('readonly', true)
             $('#' + pointID).val('1')
+
+            changeMapModalInputProperties(
+                slaveType,
+                deviceName,
+                slaveTypeSelectId,
+                doubleTypeInputID,
+                lowerID,
+                upperID,
+                percID,
+                shortPulseID,
+                longPulseID
+            )
         }
-        changeMapModalInputProperties(
-            slaveType,
-            deviceName,
-            slaveTypeSelectId,
-            doubleTypeInputID,
-            lowerID,
-            upperID,
-            percID,
-            shortPulseID,
-            longPulseID
-        )
-    })
+    } else {
+        // if DI
+
+        // $('#' + doubleTypeInputID + ' option').each(function () {
+        //     if ($(this).val() === deviceName) {
+        //         $(this).hide()
+        //     } else {
+        //         $(this).show()
+        //     }
+        // })
+        $('#' + pointID).prop('readonly', true)
+        $('#' + pointID).val('1')
+
+        getUnmappedDeviceList(result => {
+            updateSecondDIDropdown(doubleTypeInputID, result, deviceName)
+
+            changeMapModalInputProperties(
+                slaveType,
+                deviceName,
+                slaveTypeSelectId,
+                doubleTypeInputID,
+                lowerID,
+                upperID,
+                percID,
+                shortPulseID,
+                longPulseID
+            )
+        })
+    }
+
     //if device selected for mapping is modbus then get function type for changing asdu types
     if (!deviceName.includes('AI') && !deviceName.includes('DI')) {
-        $.ajax({
-            //dataType: "json", /* enable this to get json */
-            type: 'post',
-            data: { getFunctionType: deviceName },
-            success: function (data) {
-                //if Read Holding / Input Register
-                if (data == 3 || data == 4) {
-                    deviceName = 'AI'
-                } //if Read Coil / Discrete Input
-                else if (data == 1 || data == 2) {
-                    deviceName = 'DI'
-                }
-
-                changeMapModalInputProperties(
-                    slaveType,
-                    deviceName,
-                    slaveTypeSelectId,
-                    doubleTypeInputID,
-                    lowerID,
-                    upperID,
-                    percID,
-                    shortPulseID,
-                    longPulseID
-                )
-            },
-        })
     }
     //passing callback function to be executed after unmapped list is received
 }
@@ -475,17 +488,23 @@ function changeMapModalInputProperties(
         $('#' + shortPulseID).prop('readonly', true)
         $('#' + longPulseID).prop('readonly', true)
 
-        $('#' + lowerID).val('0')
-        $('#' + upperID).val('0')
-        $('#' + percID).val('0')
-        $('#' + shortPulseID).val('3000')
-        $('#' + longPulseID).val('5000')
+        //update value only while adding map
+        if (!lowerID.includes('elower')) {
+            $('#' + lowerID).val('0')
+            $('#' + upperID).val('0')
+            $('#' + percID).val('0')
+            $('#' + shortPulseID).val('3000')
+            $('#' + longPulseID).val('5000')
+        }
     } else {
         console.log(deviceName)
 
-        $('#' + lowerID).val(-100000)
-        $('#' + upperID).val(100000)
-        $('#' + percID).val(10)
+        //update value only while adding map
+        if (!lowerID.includes('elower')) {
+            $('#' + lowerID).val(-100000)
+            $('#' + upperID).val(100000)
+            $('#' + percID).val(10)
+        }
         $('#' + lowerID).prop('readonly', false)
         $('#' + upperID).prop('readonly', false)
         $('#' + percID).prop('readonly', false)
@@ -703,6 +722,21 @@ $(function () {
         $('#objslavetype').val('')
         var add_deviceName = this.value
         var stype = ''
+
+        // if (add_deviceName.includes('DI') || (stype > 0 && stype < 7)) {
+        //     $('#objlower').val('0')
+        //     $('#objupper').val('0')
+        //     $('#objpercentage').val('0')
+        //     $('#objshort').val('3000')
+        //     $('#objlong').val('5000')
+        // } else {
+        //     console.log(deviceName)
+
+        //     $('#objlower').val(-100000)
+        //     $('#objupper').val(100000)
+        //     $('#objpercentage').val(10)
+        // }
+
         update104SlaveTypesList(
             '',
             add_deviceName,

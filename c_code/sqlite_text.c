@@ -6,7 +6,7 @@ int main()
 char buffer[200],command[500];
 FILE *fp;
 int i=0,add,point;
-fp=popen("sqlite3 /www/pages/iec104/db/iec104 'select mapid,slave_type,object_address,points,group_id,device,periodic_level from map'","r");
+fp=popen("sqlite3 /www/pages/iec104/db/iec104 'select mapid,slave_type,object_address,points,group_id,periodic_level from map'","r");
 while(fgets(buffer,sizeof(buffer),fp)!= 0)
 {	
 	buffer[strlen(buffer)-1]='\0';

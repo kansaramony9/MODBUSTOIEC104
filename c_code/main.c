@@ -62,12 +62,13 @@ struct sCP24Time2a  newTime1;
 		{
 		io=0;
 		printf("data=%s\n",data);
-		sscanf(data,"%d|%d|%d|%d|%d|%d|%d",&mapid,&masdu,&objadd,&points,&grp,&device,&period);
-		printf("%d|%d|%d|%d|%d|%d|%d\n",mapid,masdu,objadd,points,grp,device,period);
-    	sprintf(command2,"/home/root/nt%d.txt",device);
+		sscanf(data,"%d|%d|%d|%d|%d|%d",&mapid,&masdu,&objadd,&points,&grp,&period);
+		printf("%d|%d|%d|%d|%d|%d\n",mapid,masdu,objadd,points,grp,period);
+    	sprintf(command2,"/home/root/nt%d.txt",mapid);
     	fperiodic = fopen(command2,"r");
     	fscanf(fperiodic,"%d",&dvalue);
     	fclose(fperiodic);
+    	printf("period=%d \n",period);
 		switch(masdu)
 			{
 			case 1://single point with out time tag
@@ -85,7 +86,6 @@ struct sCP24Time2a  newTime1;
                     	pclose(fperiodic);
                     	printf("single =%s\n",buf);
                     	k=0;
-
                     	if(strlen(buf) >= 1 && period==1)
                     	{
                     		newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_PERIODIC, 0, 1, false, false);
@@ -182,6 +182,7 @@ struct sCP24Time2a  newTime1;
                     	printf("single =%s\n",buf);
                     	k=0;
                     	if(strlen(buf) >= 1 && period==1)
+
                     	{
                     		newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_PERIODIC, 0, 1, false, false);
                     		buf[strlen(buf)]=',';
@@ -374,7 +375,7 @@ struct sCP24Time2a  newTime1;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
                 		newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_PERIODIC, 0, 1, false, false);
-                		buf[strlen(buf)]=',';
+                		buf[strlen(buf)-1]=',';
                 		for(i=0,j=0;buf[i]!='\0';i++,j++)
                 		{
                 			temp[j]=buf[i];
@@ -428,7 +429,7 @@ struct sCP24Time2a  newTime1;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
                 		newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_PERIODIC, 0, 1, false, false);
-                		buf[strlen(buf)]=',';
+                		buf[strlen(buf)-1]=',';
                 		for(i=0,j=0;buf[i]!='\0';i++,j++)
                 		{
                 			temp[j]=buf[i];
@@ -481,7 +482,7 @@ struct sCP24Time2a  newTime1;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
                 		newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_PERIODIC, 0, 1, false, false);
-                		buf[strlen(buf)]=',';
+                		buf[strlen(buf)-1]=',';
                 		for(i=0,j=0;buf[i]!='\0';i++,j++)
                 		{
                 			temp[j]=buf[i];
@@ -532,10 +533,10 @@ struct sCP24Time2a  newTime1;
                 	pclose(fperiodic);
                 	printf("single =%s\n",buf);
                 	k=0;
-                	if(strlen(buf) >= 1&& period==1)
+                	if(strlen(buf) >= 1 && period==1)
                 	{
                 		newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_PERIODIC, 0, 1, false, false);
-                		buf[strlen(buf)]=',';
+                		buf[strlen(buf)-1]=',';
                 		for(i=0,j=0;buf[i]!='\0';i++,j++)
                 		{
                 			temp[j]=buf[i];
@@ -590,7 +591,7 @@ struct sCP24Time2a  newTime1;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
                 		newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_PERIODIC, 0, 1, false, false);
-                		buf[strlen(buf)]='\0';
+                		buf[strlen(buf)-1]='\0';
                 		for(i=0,j=0;buf[i]!='\0';i++,j++)
                 		{
                 			temp[j]=buf[i];
@@ -644,7 +645,7 @@ struct sCP24Time2a  newTime1;
                 	{
                 		newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_PERIODIC, 0, 1, false, false);
                 		k=0;
-                		buf[strlen(buf)]=',';
+                		buf[strlen(buf)-1]=',';
                 		for(i=0,j=0;buf[i]!='\0';i++,j++)
                 		{
                 			temp[j]=buf[i];
@@ -696,7 +697,7 @@ struct sCP24Time2a  newTime1;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
                 		newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_PERIODIC, 0, 1, false, false);
-                		buf[strlen(buf)]='\0';
+                		buf[strlen(buf)-1]='\0';
                 		for(i=0,j=0;buf[i]!='\0';i++,j++)
                 		{
                 			temp[j]=buf[i];
@@ -1060,11 +1061,11 @@ struct sCP24Time2a  newTime1;
 			while(fgets(data,sizeof(data),fintero1)!=0)
 			{	io=0;
 				printf("data=%s\n",data);
-				sscanf(data,"%d|%d|%d|%d|%d|%d|%d",&mapid,&masdu,&objadd,&points,&grp,&device,&period);
-				printf("%d|%d|%d|%d|%d|%d|%d\n",mapid,masdu,objadd,points,grp,device,period);
+				sscanf(data,"%d|%d|%d|%d|%d|%d",&mapid,&masdu,&objadd,&points,&grp,&period);
+				printf("%d|%d|%d|%d|%d|%d\n",mapid,masdu,objadd,points,grp,period);
 				grp=grp+20;
 				k=0;
-				sprintf(command1,"/home/root/nt%d.txt",device);
+				sprintf(command1,"/home/root/nt%d.txt",mapid);
 				fintero = fopen(command1,"r");
 				fscanf(fintero,"%d",&dvalue);
 				fclose(fintero);
@@ -1591,10 +1592,6 @@ struct sCP24Time2a  newTime1;
 							fclose(fintero);
 							k=0;
 							printf("buf=%s\n",buf);
-							sprintf(command1,"/home/root/nt%d.txt",device);
-							fintero = fopen(command1,"r");
-							fscanf(fintero,"%d",&dvalue);
-							fclose(fintero);
 							if(strlen(buf) >= 1)
 							{
 								if(qoi==20)

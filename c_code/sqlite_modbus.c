@@ -30,7 +30,7 @@ int PARITYON, PARITY, Parity;
 int fd;
 int mread(int, int, int, int, int, int, int, int, int, int, int, int, int);
 int open_port(void) {
-	fd = open("/dev/ttymxc1", O_RDWR | O_NOCTTY | O_EXCL);
+	fd = open("/dev/ttymxc2", O_RDWR | O_NOCTTY | O_EXCL);
 	//fd = open("/dev/ttyLP3", O_RDWR | O_NOCTTY | O_EXCL);
 	printf("port opened\n\n");
 	if (fd == -1) {
@@ -437,13 +437,13 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			printf("dont know what to do\n");
 			break;
 		}
-		sprintf(command,"echo -n \"0\" > /home/root/nt%d.txt",rowidd);
+		sprintf(command,"echo -n \"0\" > /home/root/nt%d.txt",map);
 		system(command);
 
 	}
 	else
 	{
-		sprintf(command,"echo -n \"1\" > /home/root/nt%d.txt",rowidd);
+		sprintf(command,"echo -n \"1\" > /home/root/nt%d.txt",map);
 		system(command);
 	}
 	tcflush(fd, TCIOFLUSH);

@@ -69,176 +69,186 @@ $oldPort = getCurrentPort();
 
 	<!-- Main content -->
 	<section class="content">
+
 		<!-----------------Change Password---------------------->
-		<div class="box">
-			<div class="box-header with-border">
-				<h3 class="box-title">Change Password</h3>
-			</div>
-			<div class="box-body">
-				<div class="row">
-					<div class="col-md-12">
-						<div class="box-body table-responsive">
-							<div class="col-md-3">
-
-							</div>
-							<div class="col-md-6">
-
-								<form id="changePasswordForm" method="post">
-
-									<table class="table table-bordered table-striped" id="example4">
-										<tr>
-											<th>Username</th>
-											<td class="setu">admin</td>
-										</tr>
-
-										<tr>
-											<th>Type Old Password:</th>
-											<td>
-												<div class="form-group">
-													<div class="input-group" id="show_hide_password">
-														<input class="form-control" type="password" value=""
-															name="oldpass" id="oldpass" maxlength="8" required>
-
-														<div class="input-group-addon s">
-															<i class="fa fa-eye-slash" id="togglePassword1"></i>
-														</div>
-
-													</div>
-													<p class="text-red" id="oldPassErr"></p>
-
-												</div>
+		<div class="row">
+			<!-- left column -->
+			<div class="col-md-6">
+				<div class="box box box-info">
+					<div class="box-header with-border">
+						<h3 class="box-title">Change Password</h3>
+					</div>
+					<form role="form" class="form-horizontal" id="changePasswordForm" method="post">
+						<div class="box-body">
+							<div class="row">
+								<div class="col-md-12">
+									<div class="box-body table-responsive">
+										<div class="col-md-2"></div>
+										<div class="col-md-8">
 
 
-											</td>
-										</tr>
-										<tr>
-											<th>Type New Password:</th>
-											<td>
-												<div class="form-group">
-													<div class="input-group" id="show_hide_password">
-														<input type="password" class="form-control" value=""
-															name="newpass" id="newpass" maxlength="8" required>
-														<div class="input-group-addon">
-															<i class="fa fa-eye-slash" id="togglePassword2"></i>
-														</div>
-													</div>
-													<p class="text-red" id="newPassErr"></p>
+											<table class="table table-bordered table-striped" id="example4">
+												<tr>
+													<th><i class="fa fa-user-circle-o fontawesome-size"></i></th>
+													<td>admin</td>
+												</tr>
+												<tr>
+													<th><i class="fa fa-lock fontawesome-size"></i> </th>
+													<td>
+														<div class="form-group input-sm">
+															<div class="input-group" id="show_hide_password">
+																<input class="form-control" type="password"
+																	placeholder="Old Password" value="" name="oldpass"
+																	id="oldpass" maxlength="8" required>
+																<span class="input-group-addon">
+																	<i class="fa fa-eye-slash" id="togglePassword1"></i>
+																	<span>
 
-												</div>
-
-											</td>
-										</tr>
-										<tr>
-											<th>Retype New Password:</th>
-											<td>
-												<div class="form-group">
-													<div class="input-group" id="show_hide_password">
-														<input type="password" class="form-control" type="password"
-															value="" name="retypepass" id="retypepass" maxlength="8"
-															required>
-														<div class="input-group-addon">
-															<i class="fa fa-eye-slash" id="togglePassword3"></i>
+															</div>
+															<p class="text-red" id="oldPassErr"></p>
 
 														</div>
-													</div>
-													<p class="text-red" id="retypeNewPassErr"></p>
-												</div>
-											</td>
-										</tr>
-									</table>
-									<div class="col-md-3">
-										<center><button class="btn btn-block btn-success btn-md"
-												type="submit">Apply</button></center>
+
+
+													</td>
+												</tr>
+												<tr>
+													<th><i class="fa fa-lock fontawesome-size"></i> </th>
+													<td>
+														<div class="form-group input-sm">
+															<div class="input-group" id="show_hide_password">
+																<input type="password" class="form-control"
+																	placeholder="New Password" value="" name="newpass"
+																	id="newpass" maxlength="8" required>
+																<div class="input-group-addon">
+																	<i class="fa fa-eye-slash" id="togglePassword2"></i>
+																</div>
+															</div>
+															<p class="text-red" id="newPassErr"></p>
+
+														</div>
+
+													</td>
+												</tr>
+												<tr>
+													<th><i class="fa fa-lock fontawesome-size"></i></th>
+													<td>
+														<div class="form-group input-sm">
+															<div class="input-group" id="show_hide_password">
+																<input type="password" class="form-control"
+																	type="password" placeholder="OldPassword" value=""
+																	name="retypepass" id="retypepass" maxlength="8"
+																	required>
+																<div class="input-group-addon">
+																	<i class="fa fa-eye-slash" id="togglePassword3"></i>
+
+																</div>
+															</div>
+															<p class="text-red" id="retypeNewPassErr"></p>
+														</div>
+													</td>
+												</tr>
+											</table>
+
+
+										</div>
 									</div>
-									<div class="col-md-3">
-										<center><input class="btn btn-block btn-success btn-md" type="reset"
-												value="Cancel"></center>
-
-									</div>
-								</form>
+								</div>
 							</div>
 						</div>
+						<div class="box-footer">
+							<input class="btn btn-default btn-md" type="reset" value="Cancel">
+							<button class="btn btn-success pull-right" type="submit">Change</button>
+						</div>
+					</form>
+				</div>
+			</div>
+			<!-------------Web Management Port Settings---------------->
+
+			<div class="col-md-5">
+				<div class="box box-primary">
+					<div class="box-header with-border">
+						<h3 class="box-title">Web Management Port Settings</h3>
 					</div>
+					<form id="setPortForm" method="post">
+
+						<div class="box-body">
+							<div class="row">
+								<div class="col-md-12">
+									<div class="box-body table-responsive">
+										<div class="col-md-2"></div>
+										<div class="col-md-7">
+
+											<table class="table table-bordered table-striped" id="example5">
+												<tr>
+													<th>Current HTTP Port:</th>
+													<td id="oldport"><?php echo $oldPort; ?></td>
+												</tr>
+												<tr>
+													<th>Default HTTP Port (80) :</th>
+													<td id="defaultport"><button class="btn btn-success"
+															id="setDefaultPortButton">Set Default Port</button></td>
+												</tr>
+												<tr>
+													<th>New HTTP Port:</th>
+													<td><input type="number" name="http" value="" min="3000" max="65535"
+															id="newHTTPPort" placeholder="Range: 3000 - 65535" required>
+													</td>
+												</tr>
+												<input type="hidden" id="reloadPageLink" name="reloadPageLink"
+													value="<?php echo "http://" . $_SERVER["SERVER_ADDR"] . ":" . $_SERVER["SERVER_PORT"] . "/iec104/home.php"; ?>">
+
+											</table>
+
+
+
+										</div>
+
+										<!-- <div class="col-md-4" id="reloadPageRow">
+											<p class="text-red pull-right">
+
+											</p>
+										</div> -->
+										<div class="col-md-7  pull-right" id="reloadPageRow">
+
+											<p class="text-red ">
+												*After few seconds page will be redirected to new port.
+										</div>
+									</div>
+
+								</div>
+							</div>
+						</div>
+						<div class="box-footer">
+							<input class="btn btn-default btn-md" type="reset" value="Cancel">
+							<button class="btn btn-success pull-right" type="submit">Apply</button>
+						</div>
+					</form>
+
 				</div>
 			</div>
 		</div>
-		<!-------------Web Management Port Settings---------------->
-		<div class="box">
-			<div class="box-header with-border">
-				<h3 class="box-title">Web Management Port Settings</h3>
-			</div>
-			<div class="box-body">
-				<div class="row">
-					<div class="col-md-12">
-						<div class="box-body table-responsive">
-							<div class="col-md-3"></div>
-							<div class="col-md-6">
 
-								<table class="table table-bordered table-striped" id="example5">
-									<tr>
-										<th>Current HTTP Port:</th>
-										<td id="oldport"><?php echo $oldPort; ?></td>
-									</tr>
-									<tr>
-										<th>Default HTTP Port (80) :</th>
-										<td id="defaultport"><button class="btn btn-success"
-												id="setDefaultPortButton">Set Default Port</button></td>
-									</tr>
-									<form id="setPortForm" method="post">
-										<tr>
-											<th>New HTTP Port:</th>
-											<td><input type="number" name="http" value="" min="3000" max="65535"
-													id="newHTTPPort" placeholder="Range: 3000 - 65535" required></td>
-										</tr>
-										<input type="hidden" id="reloadPageLink" name="reloadPageLink"
-											value="<?php echo "http://" . $_SERVER["SERVER_ADDR"] . ":" . $_SERVER["SERVER_PORT"] . "/iec104/home.php"; ?>">
 
-								</table>
-								<div class="col-md-3">
-									<center><button class="btn btn-block btn-success btn-md"
-											type="submit">Apply</button></center>
-								</div>
-								<div class="col-md-3">
-									<center><input class="btn btn-block btn-success btn-md" type="reset" value="Cancel">
-									</center>
+		<div class="row">
+			<!-------------Update Firmware---------------->
 
-								</div>
+			<div class="col-md-3">
 
-								</form>
 
-							</div>
+				<div class="box box-primary">
 
-							<div class="col-md-7" id="reloadPageRow">
-								<p class="text-red pull-right">
-
-								</p>
-							</div>
-							<div class="col-md-4" id="reloadPageRow">
-
-								<p class="text-red">
-									*After few seconds page will be redirected to new port.
-							</div>
-						</div>
-
+					<div class="box-header with-border">
+						<h3 class="box-title">Update Firmware</h3>
 					</div>
-				</div>
-			</div>
-		</div>
+					<form enctype="multipart/form-data" id="uploadFirmwareForm" method="post">
 
-		<!-------------Update Firmware---------------->
-		<div class="box">
-			<div class="box-header with-border">
-				<h3 class="box-title">Update Firmware</h3>
-			</div>
-			<div class="box-body">
-				<div class="row">
-					<div class="col-md-12">
-						<div class="box-body table-responsive">
-							<div class="col-md-3"></div>
-							<!--<form enctype = "multipart/form-data"  action = "controller/update_firmware.py" method = "post"> -->
-							<form enctype="multipart/form-data" id="uploadFirmwareForm" method="post">
-
-								<div class="col-md-6">
+						<div class="box-body">
+							<div class="row">
+								<!-- <div class="col-md-11">
+									<div class="box-body table-responsive"> -->
+								<div class="col-md-12">
+									<!--<form enctype = "multipart/form-data"  action = "controller/update_firmware.py" method = "post"> -->
 									<table class="table table-bordered table-striped" id="example6">
 										<tr>
 											<th>Select firmware to upload:</th>
@@ -246,89 +256,72 @@ $oldPort = getCurrentPort();
 													style="cursor:pointer" required>
 											</td>
 										</tr>
+
 									</table>
-									<div class="col-md-3">
-										<center><button class="btn btn-block btn-success btn-md"
-												type="submit">Apply</button>
-										</center>
-									</div>
-									<div class="col-md-3">
-										<center><input class="btn btn-block btn-success btn-md" type="reset"
-												value="Cancel"></center>
-
-									</div>
-
 								</div>
 
-							<div class="col-md-7" id="reloadPageRow">
-								<p class="text-red pull-right">
 
-								</p>
-							</div>
-								<div class="col-md-4" id="reloadPageRow">
+								<div class="col-md-10 pull-right" id="reloadPageRow">
 
-								<p class="text-red">
-									*After firmware update system will be logged out.
+									<p class="text-red">
+										*After firmware update system will be logged out.
+								</div>
 							</div>
-							</form>
+							<!-- </div>
+							</div> -->
 						</div>
-					</div>
+						<div class="box-footer">
+							<input class="btn btn-default btn-md" type="reset" value="Cancel">
+							<button class="btn btn-success pull-right" type="submit">Update</button>
+						</div>
+					</form>
+
 				</div>
 			</div>
-		</div>
-		<!-------------Export Settings---------------->
-		<div class="box">
-			<div class="box-header with-border">
-				<h3 class="box-title">Export Settings</h3>
-			</div>
-			<div class="box-body">
-				<div class="row">
-					<div class="col-md-12">
-						<div class="box-body table-responsive">
-							<div class="col-md-3"></div>
-							<div class="col-md-6">
-								<table class="table table-bordered table-striped" id="example7">
-									<tr>
-										<th>Export Button:</th>
-										<td class="hover01" align="center">
-											<!--<center class="red"><i class="fa fa-file-export" style='font-size:32px;color:#00a65a;cursor:pointer;' id="exporticon" onclick="exportt()"></i></center>-->
-											<!--<button onclick="exportt()"><a href="dmesg.txt" download ></button>-->
-											<!-- <img src="dist/img/export.png" alt="export" width="61" height="30" alt="Export Setting" onclick="exportt()" class="image"> -->
-											<figure><a id="exportSettingsButton"><img src="dist/img/exportgreen.png"
-														alt="export" style="cursor:pointer" width="65" height="35"
-														alt="Export Setting" class="image"></a></figure>
-										</td>
-									</tr>
-								</table>
-							</div>
-							<div class="col-md-7" id="reloadPageRow">
-								<p class="text-red pull-right">
+			<!-------------Export Settings---------------->
 
-								</p>
+			<div class="col-md-3">
+				<div class="box box-success">
+					<div class="box-header with-border">
+						<h3 class="box-title">Export Settings</h3>
+					</div>
+					<div class="box-body">
+						<div class="row">
+							<div class="col-md-12">
+								<center>
+									<button id="exportSettingsButton" type="button" class="btn btn-primary btn-lg"
+										style="width: 70%;">
+										<i class="fa fa-file-archive-o"></i> Export Settings
+									</button></center>
 							</div>
-								<div class="col-md-4" id="reloadPageRow">
+
+							<div class="col-md-12" id="reloadPageRow">
 
 								<p class="text-red">
 									*Exporting settings might take 1 or 2 minutes. Please don't reload.
+								</p>
+
 							</div>
+
+
 						</div>
 					</div>
 				</div>
 			</div>
-		</div>
-		<!-------------Import Settings---------------->
-		<div class="box">
+			<!-------------Import Settings---------------->
 
-			<div class="box-header with-border">
-				<h3 class="box-title">Import Settings</h3>
-			</div>
-			<div class="box-body">
-				<div class="row">
-					<div class="col-md-12">
-						<div class="box-body table-responsive">
-							<div class="col-md-3"></div>
-							<form enctype="multipart/form-data" id="importSettingsForm" method="post">
-								<div class="col-md-6">
+			<div class="col-md-3">
+				<div class="box box-success">
+
+					<div class="box-header with-border">
+						<h3 class="box-title">Import Settings</h3>
+					</div>
+					<form enctype="multipart/form-data" id="importSettingsForm" method="post">
+
+						<div class="box-body">
+							<div class="row">
+
+								<div class="col-md-12">
 									<table class="table table-bordered table-striped" id="example8">
 										<tr>
 											<th>Settings file location:</th>
@@ -337,73 +330,63 @@ $oldPort = getCurrentPort();
 											</td>
 										</tr>
 									</table>
-									<div class="col-md-3">
-										<center><button class="btn btn-block btn-success btn-md"
-												type="submit">Apply</button>
-										</center>
-									</div>
-									<div class="col-md-3">
-										<center><input class="btn btn-block btn-success btn-md" type="reset"
-												value="Cancel"></center>
 
-									</div>
+
 								</div>
-								<div class="col-md-7" id="reloadPageRow">
-								<p class="text-red pull-right">
+								<div class="col-md-12" id="reloadPageRow">
 
-								</p>
-							</div>
-								<div class="col-md-4" id="reloadPageRow">
+									<p class="text-red">
 
-								<p class="text-red">
-									*Importing settings might take few seconds.Please don't reload.
+										*Importing settings might take few seconds.Please don't reload.
+								</div>
 							</div>
-							</form>
 						</div>
-					</div>
+						<div class="box-footer">
+							<input class="btn btn-default btn-md" type="reset" value="Cancel">
+							<button class="btn btn-success pull-right" type="submit">Import</button>
+						</div>
+					</form>
+
 				</div>
 			</div>
+			<!-------------Load Factory Defaults---------------->
 
-		</div>
-		<!-------------Load Factory Defaults---------------->
-		<div class="box">
-			<div class="box-header with-border">
-				<h3 class="box-title">Load Factory Defaults</h3>
-			</div>
-			<div class="box-body">
-				<div class="row">
-					<div class="col-md-12">
-						<div class="box-body table-responsive">
-							<div class="col-md-3"></div>
-							<div class="col-md-6">
-								<table class="table table-bordered table-striped" id="example9">
-									<tr>
-										<th>Load Defaults Button:</th>
-										<td><button class="btn btn-block btn-success btn-md" type="submit"
-												id="loadFactorySettingsButton">Load
-												Default</button>
-										</td>
-									</tr>
-								</table>
-								<center></center>
-							</div>
-						</div>
-						<div class="col-md-7" id="reloadPageRow">
-								<p class="text-red pull-right">
+			<div class="col-md-3">
+				<div class="box box-warning">
+					<div class="box-header with-border">
+						<h3 class="box-title">Load Factory Defaults</h3>
+					</div>
+					<div class="box-body">
+						<div class="row">
+							<div class="col-md-12">
+								<center>
 
-								</p>
+
+									<button class="btn btn-block btn-success btn-lg" type="submit"
+										id="loadFactorySettingsButton" style="width: 70%;">
+										<i class="fa fa-spin fa-refresh"></i> Load
+										Default
+									</button></center>
 							</div>
-								<div class="col-md-4" id="reloadPageRow">
+
+
+							<div class="col-md-12" id="reloadPageRow">
 
 								<p class="text-red">
 									*Loading default settings might take while. Please don't reload.
+								</p>
 							</div>
+						</div>
 					</div>
 				</div>
 			</div>
-		</div>
 
-		<!-- <div class="row">
+
+
+
+
+
+			<!-- <div class="row">
 			<form id="networkForm" method="post">
 
 			</form>

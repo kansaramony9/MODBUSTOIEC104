@@ -18,6 +18,7 @@ input[type='number'] {
 }
 
 /* Remove Arrows/Spinners ends */
+
 /* input:-webkit-autofill {
     -webkit-box-shadow: 0 0 0px 1000px white inset;
     background-color: transparent;
@@ -176,4 +177,11 @@ table th {
 
 .table-hover {
     background-color: yellow;
+}
+
+/* font awesome size for change password section*/
+.fontawesome-size {
+    font-size: 20px;
+    padding-top: 20%;
+    padding-left: 25%;
 }
