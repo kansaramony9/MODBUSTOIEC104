@@ -267,7 +267,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 						</div>
 					</div>
 				</div>
-				<center><button class="btn  btn-success btn-lg"type='Submit' name='save' value='save' style="width: 7%;"><i class="fa fa-save"></i>&nbsp;&nbsp; Save</button></center>
+				<center><button class="btn  btn-success btn-lg" style="width: 7%;" type='Submit' name='save' value='save' ><i class="fa fa-save"></i>&nbsp;&nbsp; Save</button></center>
 			</form>
 		</section>
 		<!-- /.content -->
