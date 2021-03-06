@@ -76,7 +76,7 @@ $oldPort = getCurrentPort();
 			<div class="col-md-6">
 				<div class="box box box-info">
 					<div class="box-header with-border">
-						<h3 class="box-title">Change Password</h3>
+						<h3 class="box-title"><i class="fa fa-key" aria-hidden="true"></i> Change Password</h3>
 					</div>
 					<form role="form" class="form-horizontal" id="changePasswordForm" method="post">
 						<div class="box-body">
@@ -136,7 +136,7 @@ $oldPort = getCurrentPort();
 														<div class="form-group input-sm">
 															<div class="input-group" id="show_hide_password">
 																<input type="password" class="form-control"
-																	type="password" placeholder="OldPassword" value=""
+																	type="password" placeholder="Retype New Password" value=""
 																	name="retypepass" id="retypepass" maxlength="8"
 																	required>
 																<div class="input-group-addon">
@@ -168,7 +168,8 @@ $oldPort = getCurrentPort();
 			<div class="col-md-5">
 				<div class="box box-primary">
 					<div class="box-header with-border">
-						<h3 class="box-title">Web Management Port Settings</h3>
+						<h3 class="box-title"><i class="fa fa-plug" aria-hidden="true"></i> Web Management Port Settings
+						</h3>
 					</div>
 					<form id="setPortForm" method="post">
 
@@ -176,6 +177,16 @@ $oldPort = getCurrentPort();
 							<div class="row">
 								<div class="col-md-12">
 									<div class="box-body table-responsive">
+									<div class="col-md-12" id="reloadPageRow">
+									<div class="alert alert-info">
+										<i class="icon fa fa-info"></i>
+										After few seconds page will be redirected to new port.
+									</div>
+								</div>
+
+								<br />
+								<br />
+								<br />
 										<div class="col-md-2"></div>
 										<div class="col-md-7">
 
@@ -209,11 +220,7 @@ $oldPort = getCurrentPort();
 
 											</p>
 										</div> -->
-										<div class="col-md-7  pull-right" id="reloadPageRow">
 
-											<p class="text-red ">
-												*After few seconds page will be redirected to new port.
-										</div>
 									</div>
 
 								</div>
@@ -239,7 +246,7 @@ $oldPort = getCurrentPort();
 				<div class="box box-primary">
 
 					<div class="box-header with-border">
-						<h3 class="box-title">Update Firmware</h3>
+						<h3 class="box-title"><i class="fa fa-upload" aria-hidden="true"></i> Update Firmware</h3>
 					</div>
 					<form enctype="multipart/form-data" id="uploadFirmwareForm" method="post">
 
@@ -247,12 +254,20 @@ $oldPort = getCurrentPort();
 							<div class="row">
 								<!-- <div class="col-md-11">
 									<div class="box-body table-responsive"> -->
+								<div class="col-md-12" id="reloadPageRow">
+									<div class="alert alert-info">
+										<i class="icon fa fa-info"></i>
+										After firmware update system will be logged out.
+									</div>
+								</div>
+
+
 								<div class="col-md-12">
 									<!--<form enctype = "multipart/form-data"  action = "controller/update_firmware.py" method = "post"> -->
 									<table class="table table-bordered table-striped" id="example6">
 										<tr>
 											<th>Select firmware to upload:</th>
-											<td><input type="file" name="firmwareFile" id="uploadFirmwareFile"
+											<td><input class="input-file" type="file" name="firmwareFile" id="uploadFirmwareFile"
 													style="cursor:pointer" required>
 											</td>
 										</tr>
@@ -261,11 +276,7 @@ $oldPort = getCurrentPort();
 								</div>
 
 
-								<div class="col-md-10 pull-right" id="reloadPageRow">
 
-									<p class="text-red">
-										*After firmware update system will be logged out.
-								</div>
 							</div>
 							<!-- </div>
 							</div> -->
@@ -283,25 +294,24 @@ $oldPort = getCurrentPort();
 			<div class="col-md-3">
 				<div class="box box-success">
 					<div class="box-header with-border">
-						<h3 class="box-title">Export Settings</h3>
+						<h3 class="box-title"><i class="fa fa-spin fa-cog" aria-hidden="true"></i> Export Settings</h3>
 					</div>
 					<div class="box-body">
 						<div class="row">
+						<div class="col-md-12" id="reloadPageRow">
+								<div class="alert alert-warning">
+									<h4><i class="icon fa fa-warning"></i> Warning </h4>
+									Exporting settings might take 1 or 2 minutes. Please don't reload.
+								</div>
+							</div>
 							<div class="col-md-12">
 								<center>
-									<button id="exportSettingsButton" type="button" class="btn btn-primary btn-lg"
-										style="width: 70%;">
+									<button id="exportSettingsButton" type="button" class="btn btn-success btn-lg"
+										style="width: 60%;">
 										<i class="fa fa-file-archive-o"></i> Export Settings
 									</button></center>
 							</div>
-
-							<div class="col-md-12" id="reloadPageRow">
-
-								<p class="text-red">
-									*Exporting settings might take 1 or 2 minutes. Please don't reload.
-								</p>
-
-							</div>
+							</br></br></br>
 
 
 						</div>
@@ -314,13 +324,18 @@ $oldPort = getCurrentPort();
 				<div class="box box-success">
 
 					<div class="box-header with-border">
-						<h3 class="box-title">Import Settings</h3>
+						<h3 class="box-title"><i class="fa fa-spin fa-cog" aria-hidden="true"></i> Import Settings</h3>
 					</div>
 					<form enctype="multipart/form-data" id="importSettingsForm" method="post">
 
 						<div class="box-body">
 							<div class="row">
-
+							<div class="col-md-12" id="reloadPageRow">
+									<div class="alert alert-warning">
+										<h4><i class="icon fa fa-warning"></i> Warning </h4>
+										Importing settings might take few seconds.Please don't reload.
+									</div>
+								</div>
 								<div class="col-md-12">
 									<table class="table table-bordered table-striped" id="example8">
 										<tr>
@@ -333,12 +348,7 @@ $oldPort = getCurrentPort();
 
 
 								</div>
-								<div class="col-md-12" id="reloadPageRow">
 
-									<p class="text-red">
-
-										*Importing settings might take few seconds.Please don't reload.
-								</div>
 							</div>
 						</div>
 						<div class="box-footer">
@@ -352,31 +362,38 @@ $oldPort = getCurrentPort();
 			<!-------------Load Factory Defaults---------------->
 
 			<div class="col-md-3">
-				<div class="box box-warning">
+				<div class="box box-primary">
 					<div class="box-header with-border">
-						<h3 class="box-title">Load Factory Defaults</h3>
+						<h3 class="box-title"><i class="fa fa-repeat" aria-hidden="true"></i> Load Factory Defaults</h3>
 					</div>
 					<div class="box-body">
 						<div class="row">
+						<div class="col-md-12" id="reloadPageRow">
+							<div class="alert alert-warning">
+
+								<h4><i class="icon fa fa-warning"></i> Warning </h4>
+								Loading default settings might take while. Please don't reload.
+							</div>
+						</div>
+						<br /><br /><br />
 							<div class="col-md-12">
 								<center>
 
 
 									<button class="btn btn-block btn-success btn-lg" type="submit"
-										id="loadFactorySettingsButton" style="width: 70%;">
+										id="loadFactorySettingsButton" style="width: 60%;">
 										<i class="fa fa-spin fa-refresh"></i> Load
 										Default
 									</button></center>
 							</div>
 
 
-							<div class="col-md-12" id="reloadPageRow">
 
-								<p class="text-red">
-									*Loading default settings might take while. Please don't reload.
-								</p>
-							</div>
+
 						</div>
+
+
+
 					</div>
 				</div>
 			</div>

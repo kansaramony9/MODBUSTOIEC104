@@ -42,8 +42,8 @@
           <span>Modbus Master Configuration</span>
         </a>
       </li>
-      <li class='<?php if (basename($_SERVER['PHP_SELF']) === "channel2.php") {echo "active";} else {echo "";}?>'>
-        <a href="channel2.php">
+      <li class='<?php if (basename($_SERVER['PHP_SELF']) === "iecConfig.php") {echo "active";} else {echo "";}?>'>
+        <a href="iecConfig.php">
           <i class="fa fa-cog"></i>
           <span>IEC 104 Configuration</span>
         </a>
@@ -57,7 +57,7 @@
 
       <li class='<?php if (basename($_SERVER['PHP_SELF']) === "trafficMonitor.php") {echo "active";} else {echo "";}?>'>
         <a href="trafficMonitor.php">
-          <i class="fa fa-desktop"></i>
+          <i class="fa fa-tachometer"></i>
           <span>Traffic Monitor</span>
         </a>
       </li>

@@ -64,7 +64,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 				<div class="box">
 					<form id="modbusMasterConfigForm" method="get">
 						<div class="box-body with-border">
-							<table class="table table-bordered">
+							<table class="table table-bordered table-striped">
 								<!-- <tr>
 									<td>1.</td>
 									<td>Device ID :</td>
@@ -73,8 +73,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 								</tr> -->
 
 								<tr>
-									<td>1.</td>
-									<td>Baud Rate :</td>
+									<th>Baud Rate :</th>
 									<td>
 										<select class="slider form-control" style="cursor: pointer;" name="baudrate"
 											id="baudrate" required>
@@ -87,8 +86,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 									</td>
 								</tr>
 								<tr>
-									<td>2.</td>
-									<td>Data Bits :</td>
+									<th>Data Bits :</th>
 									<td>
 										<input type="text" class="slider form-control" name="databits" id="databits"
 											value="8" readonly />
@@ -100,8 +98,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 									</td>
 								</tr>
 								<tr>
-									<td>3.</td>
-									<td>Stop Bits :</td>
+									<th>Stop Bits :</th>
 									<td>
 										<input type="text" class="slider form-control" name="stopbits" id="stopbits"
 											value="1" readonly />
@@ -112,8 +109,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 									</td>
 								</tr>
 								<tr>
-									<td>4.</td>
-									<td>Parity :</td>
+									<th>Parity :</th>
 									<td>
 										<input type="text" class="slider form-control" name="parity" id="parity"
 											value="none" readonly />

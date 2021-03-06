@@ -185,3 +185,9 @@ table th {
     padding-top: 20%;
     padding-left: 25%;
 }
+
+/*aligning table header in center */
+th {
+    text-align: center;
+    width: auto;
+}

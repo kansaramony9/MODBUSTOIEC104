@@ -52,7 +52,7 @@ if (isset($_POST) && !empty($_POST['ajaxTrafficMonitor'])) {
             <div class="col-md-12">
                 <div class="box">
                     <div class="box-header with-border">
-                        <h3 class="box-title">Traffic Monitor</h3>
+                        <h3 class="box-title">  Traffic Monitor</h3>
                     </div>
                 </div>
             </div>

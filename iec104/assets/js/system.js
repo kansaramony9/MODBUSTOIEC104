@@ -327,7 +327,8 @@ function showHidePassword(e) {
 }
 
 $(window).on('load', function () {
-    $('#changePasswordForm')[0].reset()
+    // $('#changePasswordForm')[0].reset()
+    setTimeout(() => $('#changePasswordForm')[0].reset(), 200)
 })
 $(function () {
     $.ajax({

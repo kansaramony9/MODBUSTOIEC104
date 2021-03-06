@@ -56,105 +56,109 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 								<h3 class="box-title">IEC 104 Configration </h3>
 
 								<div class="box-tools pull-right">
-									<!--<button style="padding:3px 12px;"; type="button" title="Add Slave Address" class="btn btn-success pull-right" data-toggle="modal" data-target="#modal-default-11"  >
-					<i class="fa fa-plus">Add Channel</i>
-				</button>-->
+
 								</div>
 							</div>
 						</div>
 					</div>
-
+				</div>
+				<div class="row">
 					<div class="col-md-12">
 						<div class="box">
 							<div class="box-header with-border">
-								<table class="table table-bordered">
-									<td>Port No.</td>
-									<td><input type="text" name="port" id="port"
-											value="<?php echo $configDetails['port']; ?>" required></td>
-								</table>
+								<div class="col-md-5">
+									<table class="table table-bordered table-striped table-striped">
+										<th>Port No.</th>
+										<td><input type="text" name="port" id="port"
+												value="<?php echo $configDetails['port']; ?>" required></td>
+									</table>
+								</div>
 							</div>
 						</div>
 					</div>
-					<div class="col-md-6">
-						<div class="box">
-							<div class="box-body with-border">
-								<table class="table table-bordered">
-									<tr>
-										<td>Server IP Address 1 :<p class="text-red">
-												(Primary)
-											</p>
-										</td>
-										<td><input type="text" name="ip1" id="ip1"
-												pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4"
-												value="<?php echo $configDetails['ip1']; ?>" required>
-
-										</td>
-									</tr>
-
-									<tr>
-										<td>Server IP Address 2 :</td>
-										<td><input type="text" name="ip2" id="ip2"
-												pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4"
-												value="<?php echo $configDetails['ip2']; ?>" required></td>
-									</tr>
-								</table>
-							</div>
-						</div>
-					</div>
-					<div class="col-md-6">
-						<div class="box">
-							<div class="box-body with-border">
-								<table class="table table-bordered">
-									<tr>
-										<td>Server IP Address 3 :</td>
-										<td><input type="text" name="ip3" id="ip3"
-												pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4"
-												value="<?php echo $configDetails['ip3']; ?>" required></td>
-									</tr>
-
-									<tr>
-										<td>Server IP Address 4 :</td>
-										<td><input type="text" name="ip4" id="ip4"
-												pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4"
-												value="<?php echo $configDetails['ip4']; ?>" required></td>
-									</tr>
-								</table>
-							</div>
-						</div>
-					</div>
-					<div class="col-md-10" id="reloadPageRow">
-								<p class="text-red pull-right">
-
-								</p>
-							</div>
-							<div class="col-md-2" id="reloadPageRow">
-
-								<p class="text-red">
-									*Maimum 4 clients are allowed.
-							</div>
 				</div>
-				<div class="row" >
+				<div class="row">
+					<div class="col-md-3">
+						<div class="alert alert-info alert-dismissible">
+
+							<h4><i class="icon fa fa-info"></i> Maximum 4 clients are allowed !</h4>
+
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-md-12">
+						<div class="box">
+							<div class="box-body with-border">
+								<div class="col-md-6">
+
+									<table class="table table-bordered table-striped">
+										<tr>
+											<th>Server IP Address 1 (Primary)
+												:
+												</td>
+											<td><input type="text" name="ip1" id="ip1"
+													pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4"
+													value="<?php echo $configDetails['ip1']; ?>" required>
+
+											</td>
+										</tr>
+
+										<tr>
+											<th>Server IP Address 2 :</td>
+											<td><input type="text" name="ip2" id="ip2"
+													pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4"
+													value="<?php echo $configDetails['ip2']; ?>" required></td>
+										</tr>
+									</table>
+								</div>
+								<div class="col-md-6">
+
+									<table class="table table-bordered table-striped">
+										<tr>
+											<th>Server IP Address 3 :</td>
+											<td><input type="text" name="ip3" id="ip3"
+													pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4"
+													value="<?php echo $configDetails['ip3']; ?>" required></td>
+										</tr>
+
+										<tr>
+											<th>Server IP Address 4 :</th>
+											<td><input type="text" name="ip4" id="ip4"
+													pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4"
+													value="<?php echo $configDetails['ip4']; ?>" required></td>
+										</tr>
+									</table>
+								</div>
+
+							</div>
+						</div>
+					</div>
+
+				</div>
+
+				<div class="row">
 					<div class="col-md-12">
 						<div class="box">
 							<div class="box-body with-border">
 
 								<div class="col-md-6">
-									<table class="table table-bordered">
+									<table class="table table-bordered table-striped">
 										<tr>
-											<td>Intermediate State Suppression Time (ms):</td>
+											<th>Intermediate State Suppression Time (ms):</th>
 											<td><input type="text" name="stime" id="stime"
 													value="<?php echo $configDetails['stime']; ?>"
 													class="slider form-control" readonly></td>
 										</tr>
 										<tr>
-											<td>Select /Execute Time Out(sec):</td>
+											<th>Select /Execute Time Out(sec):</th>
 											<td><input type="text" name="outtime" id="outtime"
 													value="<?php echo $configDetails['outtime']; ?>"
 													class="slider form-control" readonly></td>
 										</tr>
 										<tr>
-											<td>Default Command Type:</td>
-											<td><select class="form-control select2" name="ctype" id="ctype" readonly >
+											<th>Default Command Type:</th>
+											<td><select class="form-control select2" name="ctype" id="ctype" readonly>
 													<option value="0">Persisted</option>
 													<option value="1">Short Duration Pulse</option>
 													<option value="2">Long Duration Pulse</option>
@@ -171,21 +175,21 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 						<div class="box">
 							<div class="box-body with-border">
 								<div class="col-md-6">
-									<table class="table table-bordered">
+									<table class="table table-bordered table-striped">
 										<tr>
-											<td>T0:</td>
+											<th>T0:</th>
 											<td><input type="text" name="t0" id="t0"
 													value="<?php echo $configDetails['t0']; ?>"
 													class="slider form-control" required></td>
 										</tr>
 										<tr>
-											<td>T2:</td>
+											<th>T2:</th>
 											<td><input type="text" name="t2" id="t2"
 													value="<?php echo $configDetails['t2']; ?>"
 													class="slider form-control" required></td>
 										</tr>
 										<tr>
-											<td>K:</td>
+											<th>K:</th>
 											<td><input type="text" name="k" id="k"
 													value="<?php echo $configDetails['k']; ?>"
 													class="slider form-control" required>
@@ -194,21 +198,21 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 									</table>
 								</div>
 								<div class="col-md-6">
-									<table class="table table-bordered">
+									<table class="table table-bordered table-striped">
 										<tr>
-											<td>T1:</td>
+											<th>T1:</th>
 											<td><input type="text" name="t1" id="t1"
 													value="<?php echo $configDetails['t1']; ?>"
 													class="slider form-control" required></td>
 										</tr>
 										<tr>
-											<td>T3:</td>
+											<th>T3:</th>
 											<td><input type="text" name="t3" id="t3"
 													value="<?php echo $configDetails['t3']; ?>"
 													class="slider form-control" required></td>
 										</tr>
 										<tr>
-											<td>W:</td>
+											<th>W:</th>
 											<td><input type="text" name="w" id="w"
 													value="<?php echo $configDetails['w']; ?>"
 													class="slider form-control" required>
@@ -225,15 +229,15 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 						<div class="box">
 							<div class="box-body with-border">
 								<div class="col-md-6">
-									<table class="table table-bordered">
+									<table class="table table-bordered table-striped">
 										<tr>
-											<td>ASDU Address:</td>
+											<th>ASDU Address:</th>
 											<td><input type="text" name="asdu" id="asdu"
 													value="<?php echo $configDetails['asdu']; ?>"
 													class="slider form-control" required></td>
 										</tr>
 										<tr>
-											<td>Periodic 1(sec.):</td>
+											<th>Periodic 1(sec.):</th>
 											<td><input type="text" name="p1" id="p1"
 													value="<?php echo $configDetails['p1']; ?>"
 													class="slider form-control" required></td>
@@ -242,17 +246,17 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 									</table>
 								</div>
 								<div class="col-md-6">
-									<table class="table table-bordered">
+									<table class="table table-bordered table-striped">
 
 										<tr>
-											<td>Periodic Enable:</td>
+											<th>Periodic Enable:</th>
 											<td><select class="form-control select2" id="penable" name="penable">
 													<option value="0">True</option>
 													<option value="1">False</option>
 												</select> </td>
 										</tr>
 										<tr>
-											<td>Connection Timeout(ms):</td>
+											<th>Connection Timeout(ms):</th>
 											<td><input type="text" name="ctime" id="ctime"
 													value="<?php echo $configDetails['ctime']; ?>"
 													class="slider form-control" readonly></td>
@@ -263,7 +267,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 						</div>
 					</div>
 				</div>
-				<center><button class="btn btn-success " type='Submit' name='save' value='save'>Save</button> </center>
+				<center><button class="btn  btn-success btn-lg"type='Submit' name='save' value='save' style="width: 7%;"><i class="fa fa-save"></i>&nbsp;&nbsp; Save</button></center>
 			</form>
 		</section>
 		<!-- /.content -->
