@@ -70,52 +70,48 @@ function updateTable(tableID, colID) {
         .unique()
         .map(nodeAddress => {
             //fire ajax call for particular node address to get data from .txt file
-            ;(fileName = tableID.includes('modbus')
+            fileName = tableID.includes('modbus')
                 ? 'id' + nodeAddress
-                : nodeAddress),
-                $.ajax({
-                    url: 'data_text/' + fileName + '.txt',
-                    success: function (result) {
-                        // alert(result)
-                        if (result === 'fail') {
-                            return
+                : nodeAddress
+            $.ajax({
+                url: 'data_text/' + fileName + '.txt',
+                success: function (result) {
+                    // alert(result)
+                    if (result === 'fail') {
+                        return
+                    }
+
+                    var resultArrayIndex = 0
+                    console.log(`node address:: ${nodeAddress}`)
+                    console.log(result)
+
+                    resultArray = result.toLowerCase().includes('error')
+                        ? ''
+                        : result.split(',')
+
+                    table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                        var data = this.data()
+                        // console.log(data[colID])
+                        var value = data[colID]
+                        if (data[colID] === nodeAddress) {
+                            //console.log(rowIdx + "," + value + "," + nodeAddress)
+
+                            table
+                                .cell({
+                                    row: rowIdx,
+                                    column: 2,
+                                })
+                                .data(
+                                    resultArray === ''
+                                        ? 'null'
+                                        : parseFloat(
+                                              resultArray[resultArrayIndex++]
+                                          ).toFixed(2)
+                                ).draw
                         }
-
-                        var resultArrayIndex = 0
-                        console.log(`node address:: ${nodeAddress}`)
-                        console.log(result)
-
-                        resultArray = result.toLowerCase().includes('error')
-                            ? ''
-                            : result.split(',')
-
-                        table
-                            .rows()
-                            .every(function (rowIdx, tableLoop, rowLoop) {
-                                var data = this.data()
-                                // console.log(data[colID])
-                                var value = data[colID]
-                                if (data[colID] === nodeAddress) {
-                                    //console.log(rowIdx + "," + value + "," + nodeAddress)
-
-                                    table
-                                        .cell({
-                                            row: rowIdx,
-                                            column: 2,
-                                        })
-                                        .data(
-                                            resultArray === ''
-                                                ? 'null'
-                                                : parseFloat(
-                                                      resultArray[
-                                                          resultArrayIndex++
-                                                      ]
-                                                  ).toFixed(2)
-                                        ).draw
-                                }
-                            }).draw
-                    },
-                })
+                    }).draw
+                },
+            })
         })
     /* 
    *Old code getting data from text file using php by ajax calling 
