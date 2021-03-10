@@ -1,31 +1,31 @@
 $(function () {
     //get modbus master configuration details
-    $.ajax({
-        dataType: 'json',
-        type: 'post',
-        data: { ajaxCall: 'getModbusMasterConfiguration' },
-        success: function (result) {
-            if (result !== 'fail') {
-                $('#baudrate').val(result['baudrate'])
-                $('#databits').val(result['databits'])
-                $('#stopbits').val(result['stopbits'])
-                result['parity'] === '0' ? $('#parity').val('none') : null
-            } else {
-                alert('Could not get configuration details')
-            }
-        },
-    })
-    // disabling page reload onform submit and updates modbus master configuration
-    $('#modbusMasterConfigForm').on('submit', function (event) {
-        event.preventDefault()
-        var formValues = $('#modbusMasterConfigForm').serializeArray()
-        //to differentiate ajax call for php
-        formValues.push({
-            name: 'ajaxCall',
-            value: 'edit',
-        })
+    // $.ajax({
+    //     dataType: 'json',
+    //     type: 'post',
+    //     data: { ajaxCall: 'getModbusMasterConfiguration' },
+    //     success: function (result) {
+    //         if (result !== 'fail') {
+    //             $('#baudrate').val(result['baudrate'])
+    //             $('#databits').val(result['databits'])
+    //             $('#stopbits').val(result['stopbits'])
+    //             result['parity'] === '0' ? $('#parity').val('none') : null
+    //         } else {
+    //             alert('Could not get configuration details')
+    //         }
+    //     },
+    // })
 
-        console.log(formValues)
+    // disabling page reload onform submit and updates modbus master configuration
+    // $(
+    //     '#modbusMasterConfigForm1, #modbusMasterConfigForm2, #modbusMasterConfigForm3, #modbusMasterConfigForm4'
+    // )
+    $('form').on('submit', function (event) {
+        event.preventDefault()
+
+        var formValues = formSerialize(event.target.elements)
+        //to differentiate ajax call for php
+        formValues['ajaxCall'] = 'edit'
 
         //ajax call to update configuration and  get uddated configuration in json (since url is not defined it is handled on the same php)
         $.ajax({
@@ -34,7 +34,6 @@ $(function () {
             data: formValues,
             success: function (result) {
                 if (result !== 'fail') {
-                    $('#baudrate').val(result['baudrate'])
                     // $('#databits').val(result['databit'])
                     // $('#stopbit').val(result['stopbit'])
                     // $('#parity').val(result['ip4'])
@@ -46,11 +45,43 @@ $(function () {
                     // parity = $('#parity').val()
                     // aldc = $('#aldc').val()
 
-                    alert('updated')
+                    alert('Port ' + formValues['port'] + ' Updated ')
                 } else {
-                    alert('Could not update configuration')
+                    alert('Could not update Port ' + formValues['port'])
+                }
+            },
+        })
+    })
+
+    //enabling specific port
+    $('form #enableSwitch').on('change', function (event) {
+        var elems = event.target.form.elements //since form is parent element of selected switch
+        var formValues = formSerialize(elems)
+        formValues['ajaxCall'] = 'enable'
+
+        console.log(formValues)
+        $.ajax({
+            type: 'post',
+            data: formValues,
+            success: function (result) {
+                if (result !== 'fail') {
+                    str = formValues['enableSwitch'] ? ' Enabled' : ' Disabled'
+                    alert('Port ' + formValues['port'] + ' ' + str)
+                } else {
+                    alert('Could not enable Port ' + formValues['port'])
                 }
             },
         })
     })
 })
+function formSerialize(formElements) {
+    formVal = {}
+    Object.keys(formElements).map(id => {
+        console.log(formElements[id].type)
+        formVal[formElements[id].name] =
+            formElements[id].type === 'checkbox'
+                ? formElements[id].checked
+                : formElements[id].value
+    })
+    return formVal
+}

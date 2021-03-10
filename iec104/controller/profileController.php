@@ -1,6 +1,7 @@
 <?php
 include_once "model/profileModel.php";
 include_once "functions.php";
+include_once "model/modbusMasterConfigModel.php";
 
 class profileController
 {
@@ -9,9 +10,6 @@ class profileController
     public $mdbus_functionTypeList;
     public $mdbus_dataFormatList;
     public $mdbus_unmappedDeviceList;
-
-    public $aidi_unmappedList;
-    public $aidi_List;
 
     public $asdu_typeList;
     public $iec104_mappedList;
@@ -25,18 +23,14 @@ class profileController
         $this->mdbus_dataFormatList = $this->pModel->getAllModbusDataFormat();
         $this->mdbus_unmappedDeviceList = $this->pModel->modbus_str->getModbusUnmappedDeviceList();
 
-        $this->aidi_unmappedList = $this->pModel->card->getAIDIUnmappedList();
-        $this->aidi_List = $this->pModel->card->getAllAIDIList();
-
         $this->asdu_typeList = $this->pModel->getAllASDUTypes();
         $this->iec104_mappedList = $this->pModel->map->getAllMappedList();
     }
 
     public function getAllUnmappedDeviceList()
     {
-        $this->aidi_unmappedList = $this->pModel->card->getAIDIUnmappedList();
         $this->mdbus_unmappedDeviceList = $this->pModel->modbus_str->getModbusUnmappedDeviceList();
-        return array_merge($this->aidi_unmappedList, $this->mdbus_unmappedDeviceList);
+        return $this->mdbus_unmappedDeviceList;
 
     }
     public function render()
@@ -73,16 +67,6 @@ class profileController
         return $tblView;
     }
 
-    public function renderAIDIList()
-    {
-        // $this->aidi_unmappedList = $this->pModel->card->getAIDIUnmappedList();
-        // $this->aidi_List = $this->pModel->card->getAllAIDIList();
-        // $tblView = "";
-        $aidi_List = $this->aidi_List;
-        include 'view/aidiListView.php';
-        return $tblView;
-    }
-
     public function renderiec104SlaveMappingList()
     {
         // $this->asdu_typeList = $this->pModel->getAllASDUTypes();
@@ -102,6 +86,7 @@ class profileController
     {
 
         $rowid = $_POST['rowid'];
+        $port = $_POST['eport'];
         $sadd = $_POST['esadd'];
         $point = $_POST['epoint'];
         $ftype = $_POST['eftype'];
@@ -149,12 +134,12 @@ class profileController
         $x4 = $x21;
         $x5 = $x55;
         $rawquery = "$x$x1$x2$x3$x4$x5";
-        $crcHexArr = decToHex(CRC16Normal(hex2bin($rawquery)));
+        $crcHexArr = decToHex(CRC16Normal(hextobin($rawquery)));
         // $crcHexArr = str_split($crc, 2);
         $switch = $crcHexArr[1] . $crcHexArr[0];
         $crcDec = hexdec($switch);
         $hexArray = decToHex($startadd);
-        $deviceDetails = array("rowid" => $rowid, "sid" => $sadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
+        $deviceDetails = array("rowid" => $rowid, "port" => $port, "sid" => $sadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
             "points" => $point, "len" => $totalReg, "description" => $desc, "lower_limit" => $llimit, "upper_limit" => $ulimit, "crc" => $crcDec, "crc_H" => $crcHexArr[1], "crc_L" => $crcHexArr[0]);
 
         $status = $this->pModel->modbus_str->updateDevice($deviceDetails);
@@ -168,6 +153,7 @@ class profileController
     {
 
         $sadd = $_POST['sadd'];
+        $port = $_POST['port'];
         $desc = $_POST['desc'];
         $ftype = $_POST['ftype'];
         $dtype = $_POST['dtype'];
@@ -213,13 +199,13 @@ class profileController
         $x4 = $x21;
         $x5 = $x55;
         $rawquery = "$x$x1$x2$x3$x4$x5";
-        $crcHex = decToHex(CRC16Normal(hex2bin($rawquery)));
+        $crcHex = decToHex(CRC16Normal(hextobin($rawquery)));
         // $crcHex = str_split($crc, 2);
         $switch = $crcHex[1] . $crcHex[0];
         $crcDec = hexdec($switch);
         $hexArray = decToHex($startadd);
 
-        $deviceDetails = array("sid" => $sadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
+        $deviceDetails = array("sid" => $sadd, "port" => $port, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
             "points" => $point, "len" => $totalReg, "description" => $desc, "lower_limit" => $llimit, "upper_limit" => $ulimit, "crc" => $crcDec, "crc_H" => $crcHex[1], "crc_L" => $crcHex[0]);
 
         $status = $this->pModel->modbus_str->insertDevice($deviceDetails);
@@ -243,23 +229,11 @@ class profileController
 
     }
 
-    public function updateAIDI()
+    public function getAvailablePort()
     {
-
-        $rowid = $_POST['erowid'];
-        $channel = $_POST['echannel'];
-        $type = $_POST['etype'];
-        $description = $_POST['edescription'];
-
-        $aidiDetails = array("rowid" => $rowid, "type" => $type, "description" => $description, "channel" => $channel);
-
-        $status = $this->pModel->card->updateAIDIDetails($aidiDetails);
-        if ($status === "success") {
-            $this->aidi_List = $this->pModel->card->getAllAIDIList();
-        }
-        return $status;
+        $portModel = new ModbusMasterConfigModel();
+        return $portModel->getEnabledPorts();
     }
-
     public function addMappingDetails()
     {
 
@@ -268,7 +242,6 @@ class profileController
         $type = $_POST['objslavetype'];
         $secondDIInput = $_POST['objdoubleType'];
         $add = $_POST['objslaveaddtype'];
-
         $obj = $_POST['objadd'];
         $point = $_POST['objpoint'];
         $lower = $_POST['objlower'];
@@ -279,7 +252,13 @@ class profileController
         $short = $_POST['objshort'];
         $long = $_POST['objlong'];
         $currentTime = date("Y-m-d H:i:s");
-        $mapid = end($this->iec104_mappedList) ? end($this->iec104_mappedList)["mapid"] : 0;
+
+        if (count($this->iec104_mappedList) != 0) {
+            $lastArr = array_values(array_slice($this->iec104_mappedList, -1));
+            $mapid = $lastArr[0]["mapid"];
+        } else {
+            $mapid = 0;
+        }
         $mapid = $mapid + 1;
 
         $deviceSplit = explode("-", $device);
@@ -358,7 +337,6 @@ class profileController
             $this->mdbus_DeviceList = $this->pModel->modbus_str->getAllModbusDevice();
             $this->iec104_mappedList = $this->pModel->map->getAllMappedList();
             $this->mdbus_unmappedDeviceList = $this->pModel->modbus_str->getModbusUnmappedDeviceList();
-            $this->aidi_unmappedList = $this->pModel->card->getAIDIUnmappedList();
         }
         return $status;
 

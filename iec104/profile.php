@@ -7,7 +7,6 @@ $profileController->render();
 
 $mdbusView = $profileController->renderModbusDeviceList();
 
-$aidiListVIew = $profileController->renderAIDIList();
 $iec104SlaveMappingListView = $profileController->renderiec104SlaveMappingList();
 
 /*  Modbus Ajax Calls */
@@ -45,6 +44,15 @@ if (isset($_POST) && !empty($_POST['ajaxModbusCall'])) {
         // echo "gg";
 
         // exit(); //returns the response to the ajax
+    } else if (strtolower($_POST['ajaxModbusCall']) === "getavailableport") {
+        //get available ports
+        $result = $profileController->getAvailablePort();
+        if ($result !== "fail") {
+
+            echo json_encode($result);
+            exit;
+        }
+
     } else if (strtolower($_POST['ajaxModbusCall']) === "add") // you can write the variable name same as input in form element.
     {
         $status = $profileController->addModbusDevice();
@@ -97,40 +105,6 @@ if (isset($_POST) && !empty($_POST['ajaxModbusCall'])) {
 
 }
 /* Modbus Ajax Call ends */
-
-/* AIDI  Ajax Calls */
-/* Get AIDI Details */
-if (isset($_POST) && !empty($_POST['getaidiDetails'])) {
-
-    $aidiID = $_POST['getaidiDetails'];
-
-    // echo json_encode( $cars[$days);
-    $jsonData = json_encode($profileController->aidi_List[(int) $aidiID]);
-    $_POST = array();
-
-    echo $jsonData;
-    exit(); //to avoid sending garbage
-}
-if (isset($_POST) && !empty($_POST['ajaxAIDICall'])) {
-
-    if (strtolower($_POST['ajaxAIDICall']) === "edit") // you can write the variable name same as input in form element.
-    {
-        $status = $profileController->updateAIDI();
-
-    }
-
-    if ($status === "success") {
-        $aidiListVIew = $profileController->renderAIDIList();
-        echo $aidiListVIew;
-    } else {
-        echo $status;
-    }
-    $_POST = array();
-
-    exit(); //to avoid sending garbage
-
-}
-/* AIDI  Ajax ends here */
 
 /* Map Ajax Calls */
 
@@ -223,7 +197,7 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
                     <div class="box-header with-border">
                         <h3 class="box-title">Modbus Device</h3>
                         <div class="box-tools pull-right">
-                            <button style="padding:3px 12px;" ; type="button" title="Add"
+                            <button style="padding:3px 12px;" id="addModbusButton" type="button" title="Add"
                                 class="btn btn-success pull-right" data-toggle="modal"
                                 data-target="#modbusDeviceAddModal">
                                 <i class="fa fa-plus">Add Device</i>
@@ -236,30 +210,6 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
                                 <div class="box-body table-responsive">
 
                                     <div id="modbusDeviceTable"><?php echo $mdbusView; ?></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!--------------------AI/DI-------------------------->
-        <div class="row">
-            <div class="col-md-12">
-                <div class="box">
-                    <div class="box-header with-border">
-                        <h3 class="box-title">Analog/Digital Inputs </h3>
-                        <div class="box-tools pull-right">
-
-                        </div>
-                    </div>
-                    <div class=" box-body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="box-body ">
-
-                                    <div id="aidiTable"><?php echo $aidiListVIew; ?></div>
                                 </div>
                             </div>
                         </div>

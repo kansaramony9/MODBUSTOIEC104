@@ -13,22 +13,59 @@ class ModbusMasterConfigModel
 
     public function getConfigurations()
     {
-
-        $q1 = "Select * from modbusconfig order by srno desc limit 1";
+        $configList = array();
+        $q1 = "Select * from modbusconfig ";
         $re1 = $this->db->query($q1);
-        $details = $re1->fetchArray(SQLITE3_ASSOC);
-        if (!$details) {
+
+        while ($r4 = $re1->fetchArray(SQLITE3_ASSOC)) {
+            $configList[$r4['port']] = $r4;
+        }
+
+        if (count($configList) == 0) {
             // echo $this->db->lastErrorMsg();
             return "fail";
         } else {
             //echo $this->db->changes(), "updated successfully\n";
-            return $details;
+            return $configList;
         }
     }
 
-    public function updateConfig($updatedConfigDetails)
+    public function getEnabledPorts()
     {
-        $q1 = "Update modbusconfig set `baudrate` = '" . $updatedConfigDetails['baudrate'] . "'";
+        $enabledPorts = array();
+        $q1 = "Select port from modbusconfig where enable = '1'";
+        $re1 = $this->db->query($q1);
+
+        while ($r4 = $re1->fetchArray(SQLITE3_ASSOC)) {
+            array_push($enabledPorts, $r4["port"]);
+        }
+
+        if (count($enabledPorts) == 0) {
+            // echo $this->db->lastErrorMsg();
+            return "fail";
+        } else {
+            //echo $this->db->changes(), "updated successfully\n";
+            return $enabledPorts;
+        }
+    }
+
+    public function updateConfig($updateConfigDetails)
+    {
+        $q1 = "Update modbusconfig set `baudrate` = '" . $updateConfigDetails['baudrate'] . "',`enable` = '" . $updateConfigDetails['enable'] . "' where `port` =  '" . $updateConfigDetails['port'] . "'";
+
+        $details = $this->db->query($q1);
+        if (!$details) {
+            echo $this->db->lastErrorMsg();
+            return "fail";
+        } else {
+            //echo $this->db->changes(), "updated successfully\n";
+            return "success";
+        }
+    }
+
+    public function setPortEnableProp($updateConfigDetails)
+    {
+        $q1 = "Update modbusconfig set `enable` = '" . $updateConfigDetails['enable'] . "' where `port` =  '" . $updateConfigDetails['port'] . "'";
 
         $details = $this->db->query($q1);
         if (!$details) {

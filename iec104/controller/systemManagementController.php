@@ -19,7 +19,8 @@ function getCurrentPort()
 
     $currentSystemPort = "80";
     if ($isServerPortLineCommented === false) {
-        $currentSystemPort = trim(explode('=', $out)[1]);
+        $arr1 = explode('=', $out);
+        $currentSystemPort = trim($arr1[1]);
     }
 
     if ($currentSystemPort !== $deviceDetails->port) {
@@ -300,8 +301,9 @@ function loadFactorySettings()
         }
 
         //deleting .tar uncompressed file from .tar.gz to avoid overwriting error
-        if (file_exists($backupDirectoryPath . explode(".gz", $targetFile)[0])) {
-            unlink($backupDirectoryPath . explode(".gz", $targetFile)[0]);
+        $tarFilename = explode(".gz", $targetFile);
+        if (file_exists($backupDirectoryPath . $tarFilename[0])) {
+            unlink($backupDirectoryPath . $tarFilename[0]);
         }
 
         $out = shell_exec("tar -xzf " . $backupDirectoryPath . $targetFile . " -C " . dirname($targetDirectory));

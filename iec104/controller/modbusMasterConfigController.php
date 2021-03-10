@@ -26,10 +26,36 @@ class ModbusMasterConfigController
         $databits = $_POST['databits'];
         $stopbits = $_POST['stopbits'];
         $parity = $_POST['parity'];
+        $port = $_POST['port'];
+        $enable = $_POST['enableSwitch'];
 
-        $deviceDetails = array('baudrate' => $baudrate, 'databits' => $databits, 'stopbits' => $stopbits, 'parity' => $parity);
+        if ($enable == "true") {
+            $enable = 1;
+        } else {
+            $enable = 0;
+        }
+
+        $deviceDetails = array('port' => $port, "enable" => $enable, 'baudrate' => $baudrate, 'databits' => $databits, 'stopbits' => $stopbits, 'parity' => $parity);
 
         $status = $this->modbusMasterConfigModel->updateConfig($deviceDetails);
+
+        return $status;
+    }
+
+    public function enablePort()
+    {
+
+        $port = $_POST['port'];
+        $enable = $_POST['enableSwitch'];
+
+        if ($enable == "true") {
+            $enable = 1;
+        } else {
+            $enable = 0;
+        }
+        $deviceDetails = array('port' => $port, "enable" => $enable);
+
+        $status = $this->modbusMasterConfigModel->setPortEnableProp($deviceDetails);
 
         return $status;
     }

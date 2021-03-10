@@ -5,8 +5,9 @@ $str2 = "  Nameservers = [ 8.8.8.8, 8.8.4.4, 4.2.2.2 ]";
 function getIPv4Details($str)
 {
     $keyValPair = array();
-
-    $temp = explode(", ", preg_replace('/\]/i', "", explode('[', $str)[1]));
+    $t1 = explode('[', $str);
+    $str = preg_replace('/\]/i', "", $t1[1]);
+    $temp = explode(", ", $str);
     foreach ($temp as $val) {
         $keyValueArr = explode("=", $val);
         $keyValPair[trim($keyValueArr[0])] = $keyValueArr[1];
@@ -16,7 +17,9 @@ function getIPv4Details($str)
 }
 function getDNSDetails($str)
 {
-    $temp = explode(", ", preg_replace('/\]/i', "", explode('[', $str)[1]));
+    $t1 = explode('[', $str);
+    $str = preg_replace('/\]/i', "", $t1[1]);
+    $temp = explode(", ", $str);
     return $temp;
 
 }

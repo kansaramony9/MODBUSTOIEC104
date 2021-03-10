@@ -21,12 +21,22 @@
 						</tr>
 						<tr>
 							<td>2.</td>
+							<td>Port <span class="required">*</span></td>
+							<td>
+							<select class="form-control select2" id="port" name="port" required>
+									<option value="">Select</option>
+
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<td>3.</td>
 							<td>Description<span class="required">*</span></td>
 							<td><input type="text" name="desc" maxlength="20" class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
-							<td>3.</td>
+							<td>4.</td>
 							<td>Function Type<span class="required">*</span></td>
 							<td>
 								<select class="form-control select2" id="ftype" name="ftype"
@@ -46,7 +56,7 @@ foreach ($profileController->mdbus_functionTypeList as $id => $type) {
 							</td>
 						</tr>
 						<tr>
-							<td>4.</td>
+							<td>5.</td>
 							<td>Data Format<span class="required">*</span></td>
 							<td>
 								<select class="form-control select2" id="dtype" name="dtype" required>
@@ -68,26 +78,26 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 						</tr>
 
 						<tr>
-							<td>5.</td>
+							<td>6.</td>
 							<td>Start Address<span class="required">*</span></td>
 							<td><input type="number" name="startadd" min="1" max="65535" class="slider form-control"
 									required>
 							</td>
 						</tr>
 						<tr>
-							<td>6.</td>
+							<td>7.</td>
 							<td>No. of Points<span class="required">*</span></td>
 							<td><input type="number" name="point" min="0" max="50" class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
-							<td>7.</td>
+							<td>8.</td>
 							<td>value lower limit<span class="required">*</span></td>
 							<td><input type="number" id="llimit" name="llimit" class="slider form-control" value="-100000" required>
 							</td>
 						</tr>
 						<tr>
-							<td>8.</td>
+							<td>9.</td>
 							<td>value upper limit<span class="required">*</span></td>
 							<td><input type="number" id="ulimit" name="ulimit" class="slider form-control" value="100000" required>
 							</td>
@@ -130,12 +140,22 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 						</tr>
 						<tr>
 							<td>2.</td>
+							<td>Port <span class="required">*</span></td>
+							<td>
+							<select class="form-control select2" id="eport" name="eport" required>
+									<option value="">Select</option>
+
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<td>3.</td>
 							<td>Description<span class="required">*</span></td>
 							<td><input type="text" name="edesc" maxlength="20" class="slider form-control" id="edesc"
 									required></td>
 						</tr>
 						<tr>
-							<td>3.</td>
+							<td>4.</td>
 							<td>Function Type<span class="required">*</span></td>
 							<td>
 								<select class="form-control select2" name="eftype" id="eftype"
@@ -155,7 +175,7 @@ foreach ($profileController->mdbus_functionTypeList as $id => $type) {
 							</td>
 						</tr>
 						<tr>
-							<td>4.</td>
+							<td>5.</td>
 							<td>Data Format<span class="required">*</span></td>
 							<td>
 								<select class="form-control select2" name="edtype" id="edtype" required>
@@ -175,26 +195,26 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 						</tr>
 
 						<tr>
-							<td>5.</td>
+							<td>6.</td>
 							<td>Start Address<span class="required">*</span></td>
 							<td><input type="number" name="estartadd" min="1" max="65535" id="estartadd"
 									class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
-							<td>6.</td>
+							<td>7.</td>
 							<td>No. of Points<span class="required">*</span></td>
 							<td><input type="number" name="epoint" min="0" max="50" id="epoint"
 									class="slider form-control" required></td>
 						</tr>
 						<tr>
-							<td>7.</td>
+							<td>8.</td>
 							<td>value lower limit<span class="required">*</span></td>
 							<td><input type="number" name="ellimit" id="ellimit" class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
-							<td>8.</td>
+							<td>9.</td>
 							<td>value upper limit<span class="required">*</span></td>
 							<td><input type="number" name="eulimit" id="eulimit" class="slider form-control" required>
 							</td>
@@ -211,58 +231,7 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 		</div>
 	</div>
 </div>
-<!---------------------Edit AI/DI----------------------------->
 
-<div class="modal fade" id="editaidiModal">
-	<div class="modal-dialog">
-		<div class="modal-content" style="width:150%;">
-			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-					<span aria-hidden="true">&times;</span>
-				</button>
-				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;Edit
-						Analog/Digital Input&nbsp;&nbsp;</span></h4>
-			</div>
-			<div class="modal-body">
-				<form id="editaidiModalForm" method="post">
-					<table class="table table-bordered">
-						<tr>
-							<td>Channel<span class="required">*</span></td>
-							<td>
-								<input type="text" name="echannel" id="echannel" class="slider form-control" value=""
-									readonly>
-							</td>
-						</tr>
-						<tr>
-							<td>Type<span class="required">*</span></td>
-							<td>
-								<select class="form-control select2" name="etype" id="etype"
-									onchange="onChangeAIDIType('etype')">
-									<option value="1">1</option>
-									<option value="2">2</option>
-								</select>
-							</td>
-						</tr>
-						<tr>
-							<td>Description</td>
-							<td>
-								<input type="text" name="edescription" id="edescription" maxlength="20"
-									class="slider form-control" value="Analog Input Module" readonly>
-							</td>
-						</tr>
-					</table>
-					<input type='hidden' class='form-control' name='erowid' id="erowid">
-			</div>
-			<div class="modal-footer">
-				<button class="btn btn-success pull-right" type='Submit' name='save3' value='save'>Save</button>
-				</form>
-				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal"
-					aria-label="Close">Cancel</button>
-			</div>
-
-		</div>
-	</div>
-</div>
 <!--------------------------Add map-------------------------------------->
 <div class="modal fade" id="addMapModal">
 	<div class="modal-dialog">
@@ -306,11 +275,11 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 //     echo "<option value='$slave_add[$n]' > $slave_add[$n] </option>";
 // }
 
-foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
+// foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
 
-    echo "<option value='$aidiName' > $aidiName </option>";
+//     echo "<option value='$aidiName' > $aidiName </option>";
 
-}
+// }
 foreach ($profileController->mdbus_unmappedDeviceList as $id => $mdbusDeviceName) {
 
     echo "<option value='$mdbusDeviceName' > $mdbusDeviceName </option>";
@@ -374,13 +343,14 @@ for ($l = 0; $l < 4; $l++) {
 
 //     echo "<option value='$di_add[$n]' > $di_add[$n] </option>";
 // }
-foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
-    if (explode("-", $aidiName)[0] === "DI") {
-        echo "<option value='$aidiName' > $aidiName </option>";
+// foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
+//     $strsplit = explode("-", $aidiName);
+//     if ($strsplit[0] === "DI") {
+//         echo "<option value='$aidiName' > $aidiName </option>";
 
-    }
+//     }
 
-}
+// }
 
 ?>
 								</select>
@@ -578,11 +548,12 @@ for ($l1 = 0; $l1 < 4; $l1++) {
 //     echo "<option value='$di_add[$n]' > $di_add[$n] </option>";
 // }
 
-foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
-    if (explode("-", $aidiName)[0] === "DI") {
-        echo "<option value='$id' > $aidiName </option>";
-    }
-}
+// foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
+//     $strsplit = explode("-", $aidiName);
+//     if ($strsplit[0] === "DI") {
+//         echo "<option value='$id' > $aidiName </option>";
+//     }
+// }
 ?>
 								</select>
 							</td>

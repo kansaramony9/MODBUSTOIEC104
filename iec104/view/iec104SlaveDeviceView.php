@@ -7,7 +7,7 @@ $r = 1;
 if (empty($deviceList)) {
     $tr2 = '';
 }
-$periodicListArray = ["No Periodic", "Periodic 1"];
+$periodicListArray = array("No Periodic", "Periodic 1");
 // while ($r7 = $iec104MappedDeviceList->fetchArray(SQLITE3_ASSOC)) {
 foreach ($iec104MappedDeviceList as $mapid => $r7) {
 

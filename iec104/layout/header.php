@@ -2,7 +2,6 @@
 require_once 'controller/deviceSummaryController.php';
 
 $deviceName = getDeviceDetails()->devicename;
-// $pageName = explode(".php", basename($_SERVER['PHP_SELF'])[0]);
 
 ?>
 
@@ -15,6 +14,7 @@ $deviceName = getDeviceDetails()->devicename;
 	<meta http-equiv="X-UA-Compatible" content="IE=8">
 	<title><?php echo $page_title; ?></title>
 	<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
 	<link rel="stylesheet" href="bower_components/bootstrap/dist/css/bootstrap.min.css">
 	<link rel="stylesheet" href="bower_components/font-awesome/css/font-awesome.min.css">
 	<link rel="stylesheet" href="bower_components/Ionicons/css/ionicons.min.css">

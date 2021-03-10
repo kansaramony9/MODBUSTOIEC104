@@ -7,7 +7,9 @@ function getNTPStatus()
         $out = shell_exec('timedatectl | grep "NTP enabled"');
 
     }
-    $ntpStatus = trim(explode(":", trim($out))[1]);
+    $
+    $arr1 = explode(":", trim($out));
+    $ntpStatus = trim($arr1[1]);
     if ($ntpStatus === "yes") {
         return "true";
     }
@@ -30,9 +32,9 @@ function updateNTPStatus($ntpStatus)
 function getTimeZone()
 {
     $out = shell_exec('timedatectl | grep "Time zone"');
-    $temp = explode(":", trim($out))[1];
-    $timezone = explode(" ", $temp)[1];
-    return $timezone;
+    $temp = explode(":", trim($out));
+    $timezone = explode(" ", $temp[1]);
+    return $timezone[1];
 }
 
 function updateTimeZone($out_zone)

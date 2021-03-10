@@ -60,6 +60,50 @@ $(function () {
 
 /* Modbus Device Section starts */
 
+function getAvailablePorts(portSelectInputId) {
+    //return new Promise(() =>
+    $.ajax({
+        dataType: 'json',
+        type: 'post',
+        data: {
+            ajaxModbusCall: 'getAvailablePort',
+        },
+        success: function (result) {
+            console.log(result)
+            $('#' + portSelectInputId).empty() //clearing previous device list
+
+            if (result !== '' || result !== 'fail') {
+                selectOption = new Option('Select', '', true, false)
+
+                $('#' + portSelectInputId)
+                    .append(selectOption)
+                    .trigger('change')
+
+                result.forEach(function (value, index, array) {
+                    selectOption = new Option('Select', '', true, false)
+                    newOption = new Option(value, value, false, false) //creates new option 1st arg= value for option, 2nd arg v= value to show on dropdown to user
+
+                    $('#' + portSelectInputId)
+                        .append(newOption)
+                        .trigger('change')
+                }) //end of forEach
+            } else {
+                noPortOption = new Option(
+                    'No Port Available',
+                    '-1',
+                    true,
+                    false
+                )
+
+                $('#' + portSelectInputId)
+                    .append(noPortOption)
+                    .trigger('change')
+            }
+        },
+    })
+    // )
+}
+
 function onFunctionTypeChange(ftypeID, dtypeID, llimitID, hlimitID) {
     // const ftype_name = $("#ftype").val();
     // const dtype_name = $("#dtype").val();
@@ -100,8 +144,11 @@ function onFunctionTypeChange(ftypeID, dtypeID, llimitID, hlimitID) {
 //retrieves modbus device info
 function getModbusDeviceInfo(rwid) {
     $('#rowid').val(rwid)
+    getAvailablePorts('eport')
 
     //ajax call to get modbus device info for particular id
+    console.log('2nd promise')
+    // setTimeout(() => {
     $.ajax({
         dataType: 'json',
         type: 'post',
@@ -110,10 +157,12 @@ function getModbusDeviceInfo(rwid) {
             getDeviceDetails: rwid,
         }, //
         success: function (result) {
-            // console.log(result)
+            console.log(result)
 
             //assigning values to input elements for modbus edit modal for rwid
             $('#esadd').val(result['sid'])
+            $('#edesc').val(result['description'])
+            $('#eport').val(result['port'])
             $('#edesc').val(result['description'])
             $('#eftype').val(result['fun'])
             $('#edtype').val(result['data_format'])
@@ -121,13 +170,17 @@ function getModbusDeviceInfo(rwid) {
             $('#epoint').val(result['points'])
             $('#ellimit').val(result['lower_limit'])
             $('#eulimit').val(result['upper_limit'])
-
-            //onFunctionTypeChange('eftype', 'edtype', 'ellimit', 'eulimit')
+            onFunctionTypeChange('eftype', 'edtype', 'ellimit', 'eulimit')
         },
     })
+    // }, )
 }
 
 $(function () {
+    //get available ports on add map click
+    $('#addModbusButton').on('click', function () {
+        getAvailablePorts('port')
+    })
     // disabling page reload onform submit and updates modbus device
     $('#editModbusModalForm').on('submit', function (event) {
         event.preventDefault()
@@ -239,75 +292,6 @@ function deleteModbusDevice(rowid) {
     })
 }
 /* Modbus Device Section ends */
-
-/* AIDI Section starts */
-
-function onChangeAIDIType(eTypeID) {
-    if ($('#' + eTypeID).val() === '1') {
-        $('#edescription').val('4-20 mA')
-    } else {
-        $('#edescription').val('0-10 V')
-    }
-}
-
-//checks for editaidimodal when clicked outside of modal area and hides it
-$(window).on('click', function (event) {
-    let modal = $('#editaidiModal')[0] //returns the first occurence of DOM element
-
-    if (event.target === modal) {
-        $('#' + event.target.id).modal('hide') //$('#editaidiModal').hide() freezes the screen so using "modal('hide')"
-    }
-})
-
-//retrieves aidi device info
-function getaidiDetails(ai) {
-    //ajax call to get modbus device info for particular id
-    $.ajax({
-        dataType: 'json',
-        type: 'post',
-        data: {
-            getaidiDetails: ai,
-        }, //
-        success: function (jsonData) {
-            //assigning values to input elements for modbus edit modal for rwid
-
-            $('#echannel').val(jsonData['channel'])
-            $('#etype').val(jsonData['type'])
-            $('#edescription').val(jsonData['description'])
-            $('#erowid').val(jsonData['rowid'])
-        },
-    })
-}
-
-$(function () {
-    // disabling page reload onform submit and updates aidi
-    $('#editaidiModalForm').on('submit', function (event) {
-        event.preventDefault()
-
-        var formValues = $('#editaidiModalForm').serializeArray()
-
-        //to differentiate ajax call for php
-        formValues.push({
-            name: 'ajaxAIDICall',
-            value: 'edit',
-        })
-
-        $.ajax({
-            //dataType: "json", /* enable this to get json */
-            type: 'post',
-            data: formValues, //$("#editModbusModalForm").serialize(), //form serialize will send all the data to the server side in json formate, so there is no need to send data seperately.
-            success: function (data) {
-                if (data === 'fail') {
-                    alert('Could not update modbus device.')
-                } else {
-                    refreshTable('editaidiModal', 'aidiTable', 'example2', data)
-                }
-            },
-        })
-    })
-})
-
-/* AIDI Device Section ends */
 
 /* Map Section starts */
 
@@ -449,7 +433,7 @@ function changeMapModalInputProperties(
     longPulseID
 ) {
     console.log(
-        `lowerID ${lowerID}\n upperID ${upperID}\npercID ${percID}\nshortPulseID ${shortPulseID}\nlongPulseID ${longPulseID}\n`
+        `lowerID ${lowerID}\n upperID ${upperID}\npercID ${percID}\nshortPulseID ${shortPulseID}\nlongPulseID ${longPulseID}\n deviceName ${deviceName}`
     )
     let stype = +slaveType
     doubleTypeOptionLength = $('#' + doubleTypeInputID + ' > option').length
@@ -459,8 +443,11 @@ function changeMapModalInputProperties(
         id = +$(this).val() //converting eg ('5') string  to number (5).
 
         if (
-            deviceSplit[0] === 'DI' &&
-            ((doubleTypeOptionLength == 1 && id > 3) || id > 6) //if there ane no di left then hide double point datatype also
+            deviceName.includes('DI') &&
+            ((deviceName.includes('-') &&
+                doubleTypeOptionLength == 1 &&
+                id > 3) ||
+                id > 6) //if there ane no di left then hide double point datatype also
         ) {
             $(this).hide()
         } else if (deviceSplit[0] === 'AI' && id < 7) {
@@ -642,9 +629,9 @@ function deleteMapping(mapid, device) {
 
 function getSlaveType(typee, slaveDeviceID, slaveTypeInputID, slaveTypeRowID) {
     selectedDevice = $(slaveDeviceID).val()
-
+    console.log()
     if (
-        selectedDevice.includes('DI') &&
+        selectedDevice.includes('DI-') &&
         (typee === '4' || typee === '5' || typee === '6')
     ) {
         $(slaveTypeInputID).prop('required', true)

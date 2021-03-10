@@ -1,8 +1,3 @@
-<?php
-// $urlName = basename($_SERVER['REQUEST_URI']);
-// $val = explode("/", $urlName);
-
-?>
 
 <aside class="main-sidebar">
 

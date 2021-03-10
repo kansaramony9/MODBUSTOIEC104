@@ -1,6 +1,5 @@
 <?php
 include_once "model/Modbus_str.php";
-include_once "model/Card.php";
 include_once "model/Map.php";
 
 require_once 'controller/db_connection.php';
@@ -10,13 +9,11 @@ class profileModel
     public $db;
 
     public $modbus_str;
-    public $card;
     public $map;
 
     public function __construct()
     {
         $this->modbus_str = new Modbus_str();
-        $this->card = new Card();
         $this->map = new Map();
         $this->db = new MyDB_IEC104();
 
@@ -83,19 +80,12 @@ class profileModel
     public function deleteIEC104SlaveDevice($rowid, $mapid)
     {
 
-        $deviceSplit = explode("-", $rowid);
-        if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
-            $this->modbus_str->updateMap('0', $rowid);
-        } else {
-            $di_list = explode("|", $rowid);
-            $this->card->updateMap('0', trim($di_list[0]));
-
-            if (count($di_list) === 2) {
-                $this->card->updateMap('0', trim($di_list[1]));
-            }
-        }
         $status = $this->map->deleteMappingByMapId($mapid);
         return $status;
+
+    }
+    public function getAvailablePort()
+    {
 
     }
 

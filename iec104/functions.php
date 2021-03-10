@@ -27,7 +27,7 @@ function decToHex($dec)
         $l = '0' . substr($hex, 0, 2);
     }
 
-    return [$h, $l];
+    return array($h, $l);
 }
 function crc16($data)
 {
@@ -70,6 +70,10 @@ function CRC16Normal($buffer)
 /* Network */
 function getIPv4Details()
 {
+    //1. cat /etc/network/interfaces | grep "iface eth" //returns all eth0 and eth1 alongwith static/dhcp status
+
+    //2. ip addr | grep "scope global eth0" //returns detail about ip for eth0
+
     $ip = shell_exec("connmanctl services  |  cut -d '_' -f2 | tr -d '\n'");
 
     $a = "connmanctl services ethernet_";
@@ -81,13 +85,23 @@ function getIPv4Details()
     $ipall = shell_exec($ipv4Command);
     $keyValPair = array();
 
-    $temp = explode(", ", preg_replace('/\]/i', "", explode('[', $ipall)[1]));
+    $t1 = explode('[', $ipall);
+    $temp = explode(", ", preg_replace('/\]/i', "", $t1[1]));
     foreach ($temp as $val) {
         $keyValueArr = explode("=", $val);
         $keyValPair[trim($keyValueArr[0])] = $keyValueArr[1];
 
     }
     return $keyValPair;
+}
+
+// Converts hex to binary. Only one hex number at a time. Input format can be either X or XX. Returns in format: 00000000
+function hextobin($hex)
+{
+    $hex = substr("00", 0, 2 - strlen($hex)) . $hex;
+    $mybyte = decbin(hexdec($hex));
+    $MyBitSec = substr("00000000", 0, 8 - strlen($mybyte)) . $mybyte;
+    return $MyBitSec;
 }
 
 function getDNSDetails()
@@ -99,7 +113,8 @@ function getDNSDetails()
     $dnsConfigCommand = $a1 . $b1 . $c1;
     $ipnameserver = shell_exec($dnsConfigCommand);
     // print_r(preg_replace('\/= [/i', " ", explode('IPv4', $ipnameserver)[1]));
-    $temp = explode(", ", preg_replace('/\]/i', "", explode('[', $ipnameserver)[1]));
+    $t1 = explode('[', $ipnameserver);
+    $temp = explode(", ", preg_replace('/\]/i', "", $t1[1]));
     return $temp;
 }
 //*Note:- Uncomment all shell_exec when testing on actual device

@@ -67,7 +67,7 @@ class Map
         $dee111 = "delete from map where mapid='" . $mapid . "' ";
 
         $red222 = $this->db->exec($dee111);
-        if (empty($this->getAllMappedList())) {
+        if (count($this->getAllMappedList()) == 0) {
             $this->resetAutoIncrement();
         }
         if (!$red222) {
