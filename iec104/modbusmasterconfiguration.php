@@ -72,7 +72,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 
 					<div class="box">
 						<div class="box-header with-border">
-							<h3 class="box-title">Port <?php echo $details["port"]; ?></h3>
+							<h3 class="box-title">Serial Port <?php echo $details["port"]; ?></h3>
 							<span class="pull-right"><input type="checkbox" name="enableSwitch" id="enableSwitch"  data-toggle="toggle"
 									data-onstyle="success" data-offstyle="danger"
 									 <?php if ($details["enable"]) {echo "checked";}?>

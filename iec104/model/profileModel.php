@@ -51,15 +51,15 @@ class profileModel
         return $dtype;
     }
 
-    public function deleteModbusDevice($srno)
+    public function deleteModbusDevice($rowid)
     {
 
-        $r3 = $this->modbus_str->getDeviceInfo($srno);
+        $r3 = $this->modbus_str->getDeviceInfo($rowid);
         if ($r3['map'] != '0') {
             $status = $this->map->deleteMappingByMapId($r3['map']);
         }
 
-        $status = $this->modbus_str->delete($srno);
+        $status = $this->modbus_str->delete($rowid);
         return $status;
     }
 
@@ -80,6 +80,7 @@ class profileModel
     public function deleteIEC104SlaveDevice($rowid, $mapid)
     {
 
+        $this->modbus_str->updateMap('0', $rowid);
         $status = $this->map->deleteMappingByMapId($mapid);
         return $status;
 

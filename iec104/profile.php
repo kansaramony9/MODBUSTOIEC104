@@ -46,10 +46,10 @@ if (isset($_POST) && !empty($_POST['ajaxModbusCall'])) {
         // exit(); //returns the response to the ajax
     } else if (strtolower($_POST['ajaxModbusCall']) === "getavailableport") {
         //get available ports
-        $result = $profileController->getAvailablePort();
-        if ($result !== "fail") {
+        $status = $profileController->getAvailablePort();
+        if ($status !== "fail") {
 
-            echo json_encode($result);
+            echo json_encode($status);
             exit;
         }
 
@@ -138,7 +138,7 @@ if (isset($_POST) && !empty($_POST['getFunctionType'])) {
 
     $rowid = $_POST['getFunctionType'];
 
-    $ftype = $profileController->mdbus_DeviceList[(int) $rowid]["fun"];
+    $ftype = json_encode($profileController->mdbus_DeviceList[(int) $rowid]);
     echo $ftype;
     $_POST = array();
 

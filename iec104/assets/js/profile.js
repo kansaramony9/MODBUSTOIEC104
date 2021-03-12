@@ -63,17 +63,28 @@ $(function () {
 function getAvailablePorts(portSelectInputId) {
     //return new Promise(() =>
     $.ajax({
-        dataType: 'json',
+        //dataType: 'json',
         type: 'post',
         data: {
             ajaxModbusCall: 'getAvailablePort',
         },
         success: function (result) {
-            console.log(result)
             $('#' + portSelectInputId).empty() //clearing previous device list
 
-            if (result !== '' || result !== 'fail') {
+            if (result.trim() === 'fail') {
+                noPortOption = new Option(
+                    'No Port Available',
+                    '-1',
+                    true,
+                    false
+                )
+
+                $('#' + portSelectInputId)
+                    .append(noPortOption)
+                    .trigger('change')
+            } else {
                 selectOption = new Option('Select', '', true, false)
+                result = JSON.parse(result)
 
                 $('#' + portSelectInputId)
                     .append(selectOption)
@@ -87,17 +98,6 @@ function getAvailablePorts(portSelectInputId) {
                         .append(newOption)
                         .trigger('change')
                 }) //end of forEach
-            } else {
-                noPortOption = new Option(
-                    'No Port Available',
-                    '-1',
-                    true,
-                    false
-                )
-
-                $('#' + portSelectInputId)
-                    .append(noPortOption)
-                    .trigger('change')
             }
         },
     })
@@ -147,7 +147,6 @@ function getModbusDeviceInfo(rwid) {
     getAvailablePorts('eport')
 
     //ajax call to get modbus device info for particular id
-    console.log('2nd promise')
     // setTimeout(() => {
     $.ajax({
         dataType: 'json',
@@ -157,7 +156,7 @@ function getModbusDeviceInfo(rwid) {
             getDeviceDetails: rwid,
         }, //
         success: function (result) {
-            console.log(result)
+            //console.log(result)
 
             //assigning values to input elements for modbus edit modal for rwid
             $('#esadd').val(result['sid'])
@@ -320,6 +319,7 @@ function getUnmappedDeviceList(updateListFunction) {
             getUnmappedList: '1',
         },
         success: function (result) {
+            // console.log(result)
             result = JSON.parse(result) //converting to array
             updateListFunction(result)
         },
@@ -341,19 +341,31 @@ function update104SlaveTypesList(
 ) {
     if (!deviceName.includes('DI')) {
         //If Modbus or AI
-        console.log(`deviceName :: ${deviceName}`)
+        // console.log(`deviceName :: ${deviceName}`)
         if (!deviceName.includes('AI')) {
             $('#' + pointID).prop('readonly', false)
             $.ajax({
-                //dataType: "json", /* enable this to get json */
+                dataType: 'json' /* enable this to get json */,
                 type: 'post',
                 data: { getFunctionType: deviceName },
                 success: function (data) {
+                    let funcType = data['fun']
+                    let points = data['points']
+
+                    //setting max points to be mapped
+                    $('#' + pointID).prop('max', points)
+
+                    // console.log(
+                    //     `max of input after set ::${$('#' + pointID).prop(
+                    //         'max'
+                    //     )}`
+                    // )
+
                     //if Read Holding / Input Register
-                    if (data == 3 || data == 4) {
+                    if (funcType == 3 || funcType == 4) {
                         deviceName = 'AI'
                     } //if Read Coil / Discrete Input
-                    else if (data == 1 || data == 2) {
+                    else if (funcType == 1 || funcType == 2) {
                         deviceName = 'DI'
                     }
                     changeMapModalInputProperties(
@@ -432,9 +444,9 @@ function changeMapModalInputProperties(
     shortPulseID,
     longPulseID
 ) {
-    console.log(
-        `lowerID ${lowerID}\n upperID ${upperID}\npercID ${percID}\nshortPulseID ${shortPulseID}\nlongPulseID ${longPulseID}\n deviceName ${deviceName}`
-    )
+    // console.log(
+    //     `lowerID ${lowerID}\n upperID ${upperID}\npercID ${percID}\nshortPulseID ${shortPulseID}\nlongPulseID ${longPulseID}\n deviceName ${deviceName}`
+    // )
     let stype = +slaveType
     doubleTypeOptionLength = $('#' + doubleTypeInputID + ' > option').length
     deviceSplit = deviceName.split('-')
@@ -484,8 +496,6 @@ function changeMapModalInputProperties(
             $('#' + longPulseID).val('5000')
         }
     } else {
-        console.log(deviceName)
-
         //update value only while adding map
         if (!lowerID.includes('elower')) {
             $('#' + lowerID).val(-100000)
@@ -512,7 +522,6 @@ function getMapDetails(mapid) {
         success: function (result) {
             // ip1 = JSON.parse(result)
             ip1 = result
-            console.log(ip1['periodic_level'])
             stypee = ip1['slave_type']
 
             devicee = ip1['device']
@@ -629,7 +638,6 @@ function deleteMapping(mapid, device) {
 
 function getSlaveType(typee, slaveDeviceID, slaveTypeInputID, slaveTypeRowID) {
     selectedDevice = $(slaveDeviceID).val()
-    console.log()
     if (
         selectedDevice.includes('DI-') &&
         (typee === '4' || typee === '5' || typee === '6')

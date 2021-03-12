@@ -710,8 +710,8 @@ function copyToDevices($ip)
     // $out = shell_exec("cd ../back_up_ps100/  && tar -czvf iec104_backup.tar.gz iec104");
     // printMessage($out);
 
-    printMessage("scp -c aes256-ctr -r ./* root@" . $ip . ":/www/pages/iec104/");
-    shell_exec("scp -c aes256-ctr -r ./* root@" . $ip . ":/www/pages/iec104/");
+    // printMessage("scp -c aes256-ctr -r ./* root@" . $ip . ":/www/pages/iec104/");
+    // shell_exec("scp -c aes256-ctr -r ./* root@" . $ip . ":/www/pages/iec104/");
 
     // printMessage("scp -c aes256-ctr -r ../../back_up/iec104_backup.tar.gz  root@" . $ip . ":/www/pages/back_up/");
     // shell_exec("scp -c aes256-ctr -r ../../back_up/iec104_backup.tar.gz  root@" . $ip . ":/www/pages/back_up/");
@@ -719,9 +719,11 @@ function copyToDevices($ip)
     // printMessage("scp -c aes256-ctr -r /var/www/html/iec104_v2/assets/js/trafficMonitor.js root@" . $ip . ":/www/pages/iec104/assets/js/");
     // shell_exec("scp -c aes256-ctr -r /var/www/html/iec104_v2/assets/js/trafficMonitor.js root@" . $ip . ":/www/pages/iec104/assets/js/");
 
-    // printMessage("scp -c aes256-ctr -r /var/www/html/iec104_v2/iec104/assets/js/profile.js root@" . $ip . ":/www/pages/iec104/assets/js/");
-    // shell_exec("scp -c aes256-ctr -r /var/www/html/iec104_v2/iec104/assets/js/profile.js root@" . $ip . ":/www/pages/iec104/assets/js/");
+    printMessage("scp -c aes256-ctr -r /var/www/html/iec104_v2/iec104/assets/js/profile.js root@" . $ip . ":/www/pages/iec104/assets/js/");
+    shell_exec("scp -c aes256-ctr -r /var/www/html/iec104_v2/iec104/assets/js/profile.js root@" . $ip . ":/www/pages/iec104/assets/js/");
 
+    // printMessage("scp -c aes256-ctr -r /var/www/html/iec104_v2/iec104/profile.php root@" . $ip . ":/www/pages/iec104/");
+    // shell_exec("scp -c aes256-ctr -r /var/www/html/iec104_v2/iec104/profile.php root@" . $ip . ":/www/pages/iec104/");
     // $out = shell_exec("scp -c aes256-ctr -r ../back_up/iec104_backup.tar.gz root@" . $ip . ":/www/pages/back_up/ ");
     // printMessage($out);
 }

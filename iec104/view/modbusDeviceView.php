@@ -19,7 +19,10 @@ if (empty($deviceList)) {
     $tr1 = '';
 }
 foreach ($deviceList as $rowid => $r4) {
-
+    $port = $r4["port"];
+    if ($port == -1) {
+        $port = "No Port Assigned";
+    }
 // $q6 = "select dtype from function_type where srno='" . $r4['fun'] . "'";
     // $re5 = $db->query($q6);
     // $r6 = $re5->fetchArray(SQLITE3_ASSOC);
@@ -27,7 +30,7 @@ foreach ($deviceList as $rowid => $r4) {
     // $re6 = $db->query($q9);
     // $r9 = $re6->fetchArray(SQLITE3_ASSOC);
     $tr1 .= '<td>' . $r4['rowid'] . '</td>
-<td>' . $r4['port'] . '</td>
+<td>' . $port . '</td>
 <td>' . $r4['sid'] . '</td>
 <td>' . $functionTypeList[$r4['fun']] . '</td>
 <td>' . $r4['description'] . '</td>

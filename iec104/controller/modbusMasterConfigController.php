@@ -1,5 +1,7 @@
 <?php
 include_once "model/modbusMasterConfigModel.php";
+include_once "model/Modbus_str.php";
+include_once "model/profileModel.php";
 
 class ModbusMasterConfigController
 {
@@ -44,7 +46,7 @@ class ModbusMasterConfigController
 
     public function enablePort()
     {
-
+        $profileModel = new profileModel();
         $port = $_POST['port'];
         $enable = $_POST['enableSwitch'];
 
@@ -53,10 +55,20 @@ class ModbusMasterConfigController
         } else {
             $enable = 0;
         }
+
         $deviceDetails = array('port' => $port, "enable" => $enable);
 
         $status = $this->modbusMasterConfigModel->setPortEnableProp($deviceDetails);
 
+        $modbusDeviceList = $profileModel->modbus_str->getAllModbusDevice();
+
+        if (count($modbusDeviceList) != 0) {
+            foreach ($modbusDeviceList as $rowid => $value) {
+                if ($value["port"] == $port) {
+                    $profileModel->deleteModbusDevice($rowid);
+                }
+            }
+        }
         return $status;
     }
 }

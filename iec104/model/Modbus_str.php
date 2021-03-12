@@ -101,7 +101,6 @@ class modbus_str
     {
         $q1 = "UPDATE `sqlite_sequence` SET `seq` = 0 WHERE `name` = 'modbus_str'";
         $re1 = $this->db->exec($q1);
-
     }
 
 }

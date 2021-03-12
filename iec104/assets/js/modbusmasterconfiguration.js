@@ -53,13 +53,30 @@ $(function () {
         })
     })
 
+    var isPortSwitchToggled = false
+
     //enabling specific port
     $('form #enableSwitch').on('change', function (event) {
+        //avoiding 2nd time change if user does not want to disable
+        if (isPortSwitchToggled) {
+            isPortSwitchToggled = false
+            return
+        }
         var elems = event.target.form.elements //since form is parent element of selected switch
+
         var formValues = formSerialize(elems)
+
         formValues['ajaxCall'] = 'enable'
 
-        console.log(formValues)
+        if (!formValues['enableSwitch']) {
+            if (!confirm('Do you want to disable port ?')) {
+                // User does not want to disable
+                isPortSwitchToggled = true
+                $(this).bootstrapToggle('on')
+                return
+            }
+        }
+
         $.ajax({
             type: 'post',
             data: formValues,
@@ -77,7 +94,6 @@ $(function () {
 function formSerialize(formElements) {
     formVal = {}
     Object.keys(formElements).map(id => {
-        console.log(formElements[id].type)
         formVal[formElements[id].name] =
             formElements[id].type === 'checkbox'
                 ? formElements[id].checked

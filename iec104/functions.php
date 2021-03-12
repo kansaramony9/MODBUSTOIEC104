@@ -98,12 +98,13 @@ function getIPv4Details()
 // Converts hex to binary. Only one hex number at a time. Input format can be either X or XX. Returns in format: 00000000
 function hextobin($hex)
 {
-    $hex = substr("00", 0, 2 - strlen($hex)) . $hex;
-    $mybyte = decbin(hexdec($hex));
-    $MyBitSec = substr("00000000", 0, 8 - strlen($mybyte)) . $mybyte;
-    return $MyBitSec;
+    $data = "";
+    $len = strlen($hex);
+    for ($i = 0; $i < $len; $i += 2) {
+        $data .= chr(hexdec(substr($hex, $i, 2)));
+    }
+    return $data;
 }
-
 function getDNSDetails()
 {
     $ip = shell_exec("connmanctl services  |  cut -d '_' -f2 | tr -d '\n'");

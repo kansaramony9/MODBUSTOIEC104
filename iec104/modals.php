@@ -123,7 +123,7 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 					<span aria-hidden="true">&times;</span>
 				</button>
 				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;Edit Modbus
-						Master Settings
+					Device
 						&nbsp;&nbsp;</span></h4>
 			</div>
 			<div class="modal-body">
@@ -240,7 +240,7 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
-				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;IEC104
+				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;Add IEC104
 						Slave&nbsp;&nbsp;</span></h4>
 			</div>
 			<div class="modal-body">
@@ -369,7 +369,7 @@ for ($l = 0; $l < 4; $l++) {
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Object Address</td>
-							<td><input type="number" name="objadd" id="objadd" min="0" class="slider form-control" required></td>
+							<td><input type="number" name="objadd" id="objadd" min="0" max="65535" class="slider form-control" required></td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
@@ -462,7 +462,7 @@ for ($n2 = 1; $n2 < 17; $n2++) {
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
-				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;IEC104
+				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;Edit IEC104
 						Slave&nbsp;&nbsp;</span></h4>
 			</div>
 			<div class="modal-body">
@@ -571,7 +571,7 @@ for ($l1 = 0; $l1 < 4; $l1++) {
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Object Address</td>
-							<td><input type="number" name="eobjectadd" min="0" id="eobjectadd"
+							<td><input type="number" name="eobjectadd" min="0" max="65535" id="eobjectadd"
 									class="slider form-control" required></td>
 						</tr>
 						<tr>

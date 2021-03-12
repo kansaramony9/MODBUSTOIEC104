@@ -1,5 +1,15 @@
 //$("input[name='sex']:checked").val()
 //$("input[name=sex][value=f]").prop('checked', true);
+function formSerialize(formElements) {
+    formVal = {}
+    Object.keys(formElements).map(id => {
+        formVal[formElements[id].name] =
+            formElements[id].type === 'radio    '
+                ? formElements[id].checked
+                : formElements[id].value
+    })
+    return formVal
+}
 
 function stateAttribute() {
     if (state == 'dhcp') {
@@ -27,21 +37,62 @@ function stateAttribute() {
     }
 }
 
+function changeInputProps(formElements) {
+    console.log('inside changeinputprops state ::' + state)
+    if (state == 'dhcp') {
+        Object.keys(formElements).map(id => {
+            console.log('disabling ' + formElements[id].name)
+            formElements[id].disabled =
+                formElements[id].type === 'radio' ? false : true
+        })
+        // $('#ipaddress').attr({ disabled: true })
+        // $('#ipsubnetmask').attr('disabled', true)
+        // $('#defaultgateway').attr('disabled', true)
+        // $('#prednsaddress').attr('disabled', true)
+        // $('#altdnsaddress').attr('disabled', true)
+        // document.getElementById('ipaddress').style.cursor = 'not-allowed'
+        // document.getElementById('ipsubnetmask').style.cursor = 'not-allowed'
+        // document.getElementById('defaultgateway').style.cursor = 'not-allowed'
+        // document.getElementById('prednsaddress').style.cursor = 'not-allowed'
+        // document.getElementById('altdnsaddress').style.cursor = 'not-allowed'
+    } else {
+        Object.keys(formElements).map(id => {
+            console.log('disabling ' + formElements[id].name)
+            formElements[id].disabled = false
+        })
+        // $('#ipaddress').removeAttr('disabled', false)
+        // $('#ipsubnetmask').removeAttr('disabled', false)
+        // $('#defaultgateway').removeAttr('disabled', false)
+        // $('#prednsaddress').removeAttr('disabled', false)
+        // $('#altdnsaddress').removeAttr('disabled', false)
+        // document.getElementById('ipaddress').style.cursor = 'auto'
+        // document.getElementById('ipsubnetmask').style.cursor = 'pointer'
+        // document.getElementById('defaultgateway').style.cursor = 'auto'
+        // document.getElementById('prednsaddress').style.cursor = 'auto'
+        // document.getElementById('altdnsaddress').style.cursor = 'auto'
+    }
+}
+
 /*------Change state--------*/
-$('input[type=radio][name=ip]').change(function () {
+$('form input[type=radio][name=ip]').change(function (event) {
+    var elems = event.target.form.elements
+
+    console.log(formSerialize(elems))
     if (this.value == 'dhcp') {
-        state = this.value
-        stateAttribute()
+        state = elems.namedItem('ip').value
+        // stateAttribute()
+        changeInputProps(elems)
     }
     if (this.value == 'manual') {
-        state = this.value
-        stateAttribute()
+        state = elems.namedItem('ip').value
+        // stateAttribute()
+        changeInputProps(elems)
     }
 })
 /*------!.Change state--------*/
 
 $(function () {
-    state = $("input[name='ip']:checked").val()
+    state = $("form input[name='ip']:checked").val()
     stateAttribute()
 
     // $('#destination')
@@ -76,12 +127,16 @@ $(function () {
     // disabling page reload onform submit and updates network configuration
 
     $('#networkForm').on('submit', function (event) {
-        alert('Form submitter')
+        alert('Form submitted')
         event.preventDefault()
 
-        formValues =
-            $("input[name='ip']:checked").val() !== 'dhcp'
-                ? $('#networkForm').serializeArray()
+        formValues = formSerialize(event.target.elements) //returns key(input name) value (input value) pair
+
+        console.log(formValues)
+        //if dhcp then take all form values else return only config
+        dataToSend =
+            formValues['dhcp'] !== 'dhcp'
+                ? formValues
                 : [
                       {
                           name: 'ip',
@@ -89,18 +144,18 @@ $(function () {
                       },
                   ]
 
-        formValues.push({
+        dataToSend.push({
             name: 'ajaxCall',
             value: 'edit',
         })
 
-        // console.log(formValues)
-
+        console.log(dataToSend)
+        return
         //ajax call to update configuration and  get uddated configuration in json (since url is not defined it is handled on the same php)
         $.ajax({
             dataType: 'json',
             type: 'post',
-            data: formValues,
+            data: dataToSend,
             success: function (result) {
                 // console.log(result)
                 if (result === 'success') {
