@@ -307,7 +307,7 @@ $oldPort = getCurrentPort();
 							<div class="col-md-12">
 								<center>
 									<button id="exportSettingsButton" type="button" class="btn btn-success"
-										style="width: 50%;">
+										>
 										<i class="fa fa-file-archive-o"></i> Export Settings
 									</button></center>
 							</div>
@@ -376,12 +376,14 @@ $oldPort = getCurrentPort();
 							</div>
 						</div>
 						<br /><br /><br />
-							<div class="col-md-12">
+						<div class="col-md-4">
+						</div>
+							<div class="col-md-5">
 								<center>
 
 
 									<button class="btn btn-block btn-success" type="submit"
-										id="loadFactorySettingsButton" style="width: 30%;">
+										id="loadFactorySettingsButton" >
 										<i class="fa fa-spin fa-refresh"></i> Load
 										Default
 									</button></center>

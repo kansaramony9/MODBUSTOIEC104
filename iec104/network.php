@@ -7,9 +7,6 @@ $str2 = "  Nameservers = [ 8.8.8.8, 8.8.4.4, 4.2.2.2 ]";
 
 $ipv4Details = getIPv4Details($str1);
 $dnsDetails = getDNSDetails($str2);
-// $modbusMasterConfigController = new ModbusMasterConfigController();
-
-// // $configDetails = $modbusMasterConfigController->getConfigurationDetails();
 
 /* Network Summary Ajax calls */
 if (isset($_POST) && !empty($_POST['ajaxCall'])) {
@@ -69,6 +66,14 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 		</div>
 		<div class="row">
 			<div class="col-md-6">
+			<div class="alert alert-warning alert-dismissible">
+                <h4><i class="icon fa fa-warning"></i> Warning!</h4>
+				Changes to these settings may result in loss of connectivity with the device.
+              </div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-md-6">
 
 				<form id="ethernet0Form" method="post">
 					<!-------IP Configuration------->
@@ -79,8 +84,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 							</div>
 							<div class="box-body table-responsive">
 								<div class="col-md-12">
-									<p><b>Warning: Changes to these settings may result in loss of connectivity with the
-											device.</b></p>
+
 									<input type="radio" name="ip" id="ip1" value="dhcp" style="cursor:pointer" />
 									<b>Automatic IP (DHCP)</b>&nbsp;&nbsp;
 									<input type="radio" name="ip" id="ip2" value="manual" style="cursor:pointer" />
@@ -178,6 +182,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 				</form>
 
 			</div>
+
 			<div class="col-md-6">
 
 				<form id="ethernet1Form" method="post">
@@ -189,8 +194,8 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 							</div>
 							<div class="box-body table-responsive">
 								<div class="col-md-12">
-									<p><b>Warning: Changes to these settings may result in loss of connectivity with the
-											device.</b></p>
+
+
 									<input type="radio" name="ip" id="ip1" value="dhcp" style="cursor:pointer" />
 									<b>Automatic IP (DHCP)</b>&nbsp;&nbsp;
 									<input type="radio" name="ip" id="ip2" value="manual" style="cursor:pointer" />

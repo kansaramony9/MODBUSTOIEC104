@@ -158,11 +158,15 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 										</tr>
 										<tr>
 											<th>Default Command Type:</th>
-											<td><select class="form-control select2" name="ctype" id="ctype" readonly>
+											<td><input type="text"  name="ctype" id="ctype"
+													value="Persisted"
+													class="slider form-control" readonly></td>
+
+											<!-- <select class="form-control select2" name="ctype" id="ctype" readonly>
 													<option value="0">Persisted</option>
 													<option value="1">Short Duration Pulse</option>
 													<option value="2">Long Duration Pulse</option>
-												</select></td>
+												</select></td> -->
 										</tr>
 									</table>
 								</div>
@@ -267,7 +271,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 						</div>
 					</div>
 				</div>
-				<center><button class="btn  btn-success btn-lg" style="width: 7%;" type='Submit' name='save' value='save' ><i class="fa fa-save"></i>&nbsp;&nbsp; Save</button></center>
+				<center><button class="btn  btn-success btn-lg"  type='Submit' name='save' value='save' ><i class="fa fa-save"></i>&nbsp;&nbsp; Save</button></center>
 			</form>
 		</section>
 		<!-- /.content -->
@@ -283,6 +287,5 @@ include 'scrollupp.php';
 ?>
 <script src="assets/js/iecConfig.js"></script>
 <script>
-	$('#ctype').val("<?php echo $configDetails['ctype']; ?>");
 	$('#penable').val("<?php echo $configDetails['penable']; ?>");
 </script>

@@ -62,7 +62,15 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 				</div>
 			</div>
 		</div>
+		<div class="row">
+					<div class="col-md-6">
+						<div class="alert alert-info alert-dismissible">
 
+							<h4><i class="icon fa fa-info"></i> On disabling port will delete all modbus master device added !</h4>
+
+						</div>
+					</div>
+				</div>
 		<div class="row">
 <?php foreach ($configDetails as $details) {
 
@@ -149,7 +157,7 @@ $BaudRates = array(1200, 4800, 9600, 19200);
 								</table>
 							</div>
 							<div>
-								<center><button class="btn  btn-success btn-lg" style="width: 11%;" type='submit'
+								<center><button class="btn  btn-success btn-lg" type='submit'
 										name='save' value='save'><i class="fa fa-save"></i>&nbsp;&nbsp; Save</button>
 								</center>
 

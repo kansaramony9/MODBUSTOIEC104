@@ -408,7 +408,7 @@ for ($n2 = 1; $n2 < 17; $n2++) {
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
-							<td>Periodic Intervel</td>
+							<td>Periodic Interval</td>
 							<td>
 								<select class="form-control select2" name="objperiodic" id="objperiodic">
 									<option value="0">No periodic</option>
@@ -613,7 +613,7 @@ for ($n21 = 1; $n21 < 17; $n21++) {
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
-							<td>Periodic Intervel</td>
+							<td>Periodic Interval</td>
 							<td>
 								<select class="form-control select2" name="eperiodic" id="eperiodic">
 									<option value="0">No periodic</option>

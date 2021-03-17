@@ -51,6 +51,8 @@ $deviceName = getDeviceDetails()->devicename;
 	<!-- Bootstrap Switch -->
 	<link href="plugins/bootstrap-switch/css/bootstrap-toggle.min.css" rel="stylesheet">
 	<script src="plugins/bootstrap-switch/js/bootstrap-toggle.min.js"></script>
+	<script src="assets/js/authenticate.js"></script>
+
 	<script>
 		$(function () {
 			$('form').on('focus', 'input[type=number]', function (e) {

@@ -16,10 +16,6 @@ $(function () {
     //     },
     // })
 
-    // disabling page reload onform submit and updates modbus master configuration
-    // $(
-    //     '#modbusMasterConfigForm1, #modbusMasterConfigForm2, #modbusMasterConfigForm3, #modbusMasterConfigForm4'
-    // )
     $('form').on('submit', function (event) {
         event.preventDefault()
 
@@ -34,17 +30,6 @@ $(function () {
             data: formValues,
             success: function (result) {
                 if (result !== 'fail') {
-                    // $('#databits').val(result['databit'])
-                    // $('#stopbit').val(result['stopbit'])
-                    // $('#parity').val(result['ip4'])
-
-                    // description = $('#description').val()
-                    // baudrate = $('#baudrate').val()
-                    // databit = $('#databit').val()
-                    // stopbit = $('#stopbit').val()
-                    // parity = $('#parity').val()
-                    // aldc = $('#aldc').val()
-
                     alert('Port ' + formValues['port'] + ' Updated ')
                 } else {
                     alert('Could not update Port ' + formValues['port'])
@@ -53,11 +38,12 @@ $(function () {
         })
     })
 
-    var isPortSwitchToggled = false
+    var isPortSwitchToggled = false //flag to see if port is changed
 
     //enabling specific port
     $('form #enableSwitch').on('change', function (event) {
-        //avoiding 2nd time change if user does not want to disable
+        //avoiding 2nd time change when user does not want to disable as
+        //"$(this).bootstrapToggle('on') " will trigger this event listener again.
         if (isPortSwitchToggled) {
             isPortSwitchToggled = false
             return
@@ -68,15 +54,24 @@ $(function () {
 
         formValues['ajaxCall'] = 'enable'
 
+        // if port is disable previously which was enable
         if (!formValues['enableSwitch']) {
-            if (!confirm('Do you want to disable port ?')) {
-                // User does not want to disable
+            //ask user to disable or not
+            if (
+                !confirm(
+                    'Disabling Port ' +
+                        formValues['port'] +
+                        ' will delete all modbus device binded to it. Do you want to disable port ?'
+                )
+            ) {
+                // User does not want to disable then enabling again and returning without sending ajax call
                 isPortSwitchToggled = true
                 $(this).bootstrapToggle('on')
                 return
             }
         }
 
+        //ajax call to disable/enable specific port
         $.ajax({
             type: 'post',
             data: formValues,
@@ -91,6 +86,8 @@ $(function () {
         })
     })
 })
+
+//retrieves form values from form input html elements and converts to key value pair
 function formSerialize(formElements) {
     formVal = {}
     Object.keys(formElements).map(id => {

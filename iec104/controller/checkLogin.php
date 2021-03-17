@@ -1,22 +1,23 @@
 <?php
 require_once 'db_connection.php';
 session_start();
-
+//logout
+if (isset($_GET['logout'])) {
+    $lgo = $_GET['logout'];
+    if ($lgo == "signout") {
+        session_destroy();
+        echo "<script>
+                sessionStorage.clear();
+            </script>";
+        $_SESSION = array();
+    }
+}
 error_reporting(E_ALL);
 $db = new MyDB_IEC104();
 if (!$db) {
     echo $db->lastErrorMsg();
 } else {
     // echo "Opened database successfully";
-}
-
-//logout
-if (isset($_GET['logout'])) {
-    $lgo = $_GET['logout'];
-    if ($lgo == "tatabye") {
-        session_destroy();
-
-    }
 }
 
 //check user credentials
@@ -45,7 +46,11 @@ if (isset($_POST['uname'])) {
             $_SESSION['entry'] = "iec104";
             $_SESSION["uname"] = $uname;
             // echo "123";
-            header('Location:home.php');
+            //header('Location:home.php');
+            echo "<script>
+                    sessionStorage.setItem('sessionID', '111');
+                    location.href = 'home.php';
+                </script>";
 
         } else {
 
@@ -64,3 +69,16 @@ if (isset($_POST['uname'])) {
         }
     }
 }
+
+?>
+<!-- <script>
+    sessionStorage.setItem("name", "123");
+
+    console.log(sessionStorage.getItem("name"));
+    sessionStorage.setItem("sessionID", document.cookie.split("=")[1]);
+    if(sessionStorage.getItem("name")){
+         alert('redirecting');
+
+        location.href = 'home.php';
+    }
+</script> -->

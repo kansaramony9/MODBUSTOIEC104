@@ -1,10 +1,12 @@
 $.fn.dataTable.ext.errMode = 'none'
-
+var mapIDList = {}
 function initializeTable(tableID, tableData) {
     var dataset = new Array()
+
     showData = Object.keys(tableData).map(value => {
         row = tableData[value]
         var startAddress, nodeAddress, value, totalReg
+        mapIDList[row.rowid] = row.map
 
         if (tableID.includes('modbus')) {
             nodeAddress = row.rowid
@@ -59,6 +61,23 @@ function setDatatableProperty(id, dataset) {
           })
 }
 
+function getNTState(tableID, rowid) {
+    return !tableID.includes('modbus')
+        ? new Promise((resolve, reject) => {
+              resolve('')
+          })
+        : new Promise((resolve, reject) => {
+              $.ajax({
+                  url: 'data_text/nt' + mapIDList[rowid] + '.txt',
+                  success: function (data) {
+                      resolve(data)
+                  },
+                  error: function (error) {
+                      reject(error)
+                  },
+              })
+          })
+}
 //ajax call to get data from text file and updates to table at specific interval
 function updateTable(tableID, colID) {
     var table = $('#' + tableID).DataTable()
@@ -70,48 +89,78 @@ function updateTable(tableID, colID) {
         .unique()
         .map(nodeAddress => {
             //fire ajax call for particular node address to get data from .txt file
-            fileName = tableID.includes('modbus')
-                ? 'id' + nodeAddress
-                : nodeAddress
-            $.ajax({
-                url: 'data_text/' + fileName + '.txt',
-                success: function (result) {
-                    // alert(result)
-                    if (result === 'fail') {
-                        return
-                    }
 
-                    var resultArrayIndex = 0
-                    console.log(`node address:: ${nodeAddress}`)
-                    console.log(result)
+            getNTState(tableID, nodeAddress)
+                .then(ntState => {
+                    fileName = tableID.includes('modbus')
+                        ? 'id' + nodeAddress
+                        : nodeAddress
 
-                    resultArray = result.toLowerCase().includes('error')
-                        ? ''
-                        : result.split(',')
+                    $.ajax({
+                        url: 'data_text/' + fileName + '.txt',
+                        success: function (result) {
+                            // alert(result)
+                            if (result === 'fail') {
+                                return
+                            }
 
-                    table.rows().every(function (rowIdx, tableLoop, rowLoop) {
-                        var data = this.data()
-                        // console.log(data[colID])
-                        var value = data[colID]
-                        if (data[colID] === nodeAddress) {
-                            //console.log(rowIdx + "," + value + "," + nodeAddress)
+                            var resultArrayIndex = 0
+                            console.log(`node address:: ${nodeAddress}`)
+                            console.log(result)
+
+                            resultArray = result.toLowerCase().includes('error')
+                                ? ''
+                                : result.split(',')
 
                             table
-                                .cell({
-                                    row: rowIdx,
-                                    column: 2,
-                                })
-                                .data(
-                                    resultArray === ''
-                                        ? 'null'
-                                        : parseFloat(
-                                              resultArray[resultArrayIndex++]
-                                          ).toFixed(2)
-                                ).draw
-                        }
-                    }).draw
-                },
-            })
+                                .rows()
+                                .every(function (rowIdx, tableLoop, rowLoop) {
+                                    var data = this.data()
+                                    // console.log(data[colID])
+                                    var value = data[colID]
+                                    if (data[colID] === nodeAddress) {
+                                        //console.log(rowIdx + "," + value + "," + nodeAddress)
+
+                                        table
+                                            .cell({
+                                                row: rowIdx,
+                                                column: 2,
+                                            })
+                                            .data(
+                                                // `${ntState == 1 ?
+                                                // `<h1 class="label bg-red">Failed</h1> `:
+                                                // `<h1 class="label bg-green">Success</h1>`}`
+
+                                                `${
+                                                    resultArray[
+                                                        resultArrayIndex
+                                                    ] === ''
+                                                        ? '0'
+                                                        : parseFloat(
+                                                              resultArray[
+                                                                  resultArrayIndex++
+                                                              ]
+                                                          ).toFixed(2)
+                                                }
+                                                     ${
+                                                         tableID.includes(
+                                                             'modbus'
+                                                         ) && ntState == 1
+                                                             ? `<span class="label pull-right bg-red">Failed</span> `
+                                                             : ``
+                                                     }
+                                                      `
+
+                                                //                                                      `<span class="label pull-right bg-green">Success</span>`}
+                                            ).draw
+                                    }
+                                }).draw
+                        },
+                    })
+                })
+                .catch(error => {
+                    console.error(error)
+                })
         })
     /* 
    *Old code getting data from text file using php by ajax calling 
@@ -190,10 +239,10 @@ $(function () {
 
                 setInterval(() => {
                     updateTable('modbusMappingTable', 0)
-                }, 1000)
+                }, 2000)
                 setInterval(() => {
                     updateTable('iec104MapppingTable', 1)
-                }, 1000)
+                }, 2000)
             }
         },
     })
