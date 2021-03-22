@@ -5,23 +5,30 @@ require_once 'functions.php';
 $str1 = "00142da2974f  IPv4 = [ Method=dhcp, Address=172.16.16.201, Netmask=255.255.255.0, Gateway=172.16.16.1 ]";
 $str2 = "  Nameservers = [ 8.8.8.8, 8.8.4.4, 4.2.2.2 ]";
 
-$ipv4Details = getIPv4Details($str1);
-$dnsDetails = getDNSDetails($str2);
+// $ethernet0 = $details["ethernet0"];
+// $ethernet1 = $details["ethernet1"];
 
 /* Network Summary Ajax calls */
 if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 
     // //if ajax call to get configuration
-    // if ($_POST['ajaxCall'] === "getNetworkSummary") {
+    if ($_POST['ajaxCall'] === "getNetworkSummary") {
 
-    //     $str1 = "00142da2974f  IPv4 = [ Method=dhcp, Address=172.16.16.201, Netmask=255.255.255.0, Gateway=172.16.16.1 ]";
-    //     $str2 = "  Nameservers = [ 8.8.8.8, 8.8.4.4, 4.2.2.2 ]";
+        $ipv4Details = getIPv4Details();
 
-    //     $ipv4Details = getIPv4Details($str1);
-    //     $dnsDetails = getDNSDetails($str2);
+        if ($ipv4Details == "fail" || empty($ipv4Details)) {
+            $result = "fail";
+        } else {
+            //if ip settings are received successfully
+            $dnsDetails = getDNSDetails();
 
-    //     $result = json_encode(array("ipv4" => $ipv4Details, "dns" => $dnsDetails));
-    // }
+            if ($dnsDetails != "fail" && !empty($dnsDetails)) {
+                $ipv4Details["dns"] = $dnsDetails;
+            }
+            $result = json_encode($ipv4Details);
+        }
+
+    }
 
     //if ajax call to update network configuration
     if (strtolower($_POST['ajaxCall']) === "edit") // you can write the variable name same as input name idas input in form element.
@@ -84,10 +91,10 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 							</div>
 							<div class="box-body table-responsive">
 								<div class="col-md-12">
-
-									<input type="radio" name="ip" id="ip1" value="dhcp" style="cursor:pointer" />
+								<input type="hidden" name="ethernetName" id="ethernetName" value=""/>
+									<input type="radio" name="status" id="dhcp" value="dhcp" style="cursor:pointer" />
 									<b>Automatic IP (DHCP)</b>&nbsp;&nbsp;
-									<input type="radio" name="ip" id="ip2" value="manual" style="cursor:pointer" />
+									<input type="radio" name="status" id="static" value="static" style="cursor:pointer" />
 									<b>Manual IP</b>
 									<table id="example1" class="table table-bordered table-striped" width="100%">
 										<tr>
@@ -195,10 +202,10 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 							<div class="box-body table-responsive">
 								<div class="col-md-12">
 
-
-									<input type="radio" name="ip" id="ip1" value="dhcp" style="cursor:pointer" />
+								<input type="hidden" name="ethernetName" id="ethernetName" value=""/>
+									<input type="radio" name="status" id="dhcp" value="dhcp" style="cursor:pointer" />
 									<b>Automatic IP (DHCP)</b>&nbsp;&nbsp;
-									<input type="radio" name="ip" id="ip2" value="manual" style="cursor:pointer" />
+									<input type="radio" name="status" id="static" value="static" style="cursor:pointer" />
 									<b>Manual IP</b>
 									<table id="example1" class="table table-bordered table-striped" width="100%">
 										<tr>
@@ -254,7 +261,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 								<div class="col-md-12">
 
 
-									<table id="example1" class="table table-bordered table-striped" width="100%">
+									<table id="example1" class="table table-bordered table-striped" width="100%" >
 										<tr>
 											<th>Preferred DNS Address:</th>
 											<td><input type="text" name="prednsaddress" id="prednsaddress"
@@ -291,7 +298,6 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 						</div>
 					</div>
 				</form>
-
 			</div>
 		</div>
 
@@ -313,7 +319,7 @@ include 'scrollupp.php';
 	ipv4Method = "<?php echo $ipv4Details['Method']; ?>";
 	subnetmask = "<?php echo trim($ipv4Details['Netmask']); ?>";
 	ipv4Method.trim().toLowerCase() === "dhcp" ? $('input[name=ip][value=dhcp]').prop('checked', true) : $(
-		'input[name=ip][value=manual]').prop('checked', true);
+		'input[name=ip][value=static]').prop('checked', true);
 	$('#ipsubnetmask').val(subnetmask);
 </script>
 <script src="assets/js/network.js"></script>

@@ -727,6 +727,63 @@ function copyToDevices($ip)
     // $out = shell_exec("scp -c aes256-ctr -r ../back_up/iec104_backup.tar.gz root@" . $ip . ":/www/pages/back_up/ ");
     // printMessage($out);
 }
+function getIPv4Details()
+{
+    //1. cat /etc/network/interfaces | grep "iface eth" //returns all eth0 and eth1 alongwith static/dhcp status
+
+    //2.netstat -rn | awk '/eth/{print $0}' | head -n 1 //returns detail about ip for eth0
+
+    $out = shell_exec('cat /etc/network/interfaces | grep "iface eth"');
+    printMessage('cat /etc/network/interfaces | grep "iface eth"');
+    $out = explode("\n", $out);
+    $networkInterfaces = array();
+    if (count($out) != 0) {
+        foreach ($out as $line) {
+            if (!empty($line)) {
+                printMessage("line :: " . $line);
+                $line = explode(" ", $line);
+                array_push($networkInterfaces, array("name" => $line[1], "status" => $line[3]));
+            }
+        }
+    }
+
+    $networkInterfaces = array_map(function ($device) {
+        //$out = shell_exec(" netstat -rn | awk '/".$device["name"]."/{print $0}' | head -n 1");
+        $out = explode("/", shell_exec('ip add | grep "scope global ' . $device["name"] . '" | awk \'{print $2}\'')); //returns ip for specific ethernet at column 2 so using '$2'
+        $device["ip"] = $out[0];
+        //printMessage("line ::  ,,,,".print_r($device));
+        return $device;
+    }, $networkInterfaces);
+
+    print_r($networkInterfaces);
+
+    //     $keyValueArr = explode("=", $val);
+    //     $keyValPair[trim($keyValueArr[0])] = $keyValueArr[1];
+
+    // }
+
+    // $a = "connmanctl services ethernet_";
+    // $b = $ip;
+    // $c = "_cable | grep \"IPv4 =\"";
+
+    // $ipv4Command = $a . $b . $c;
+    // //echo $d;
+    // $ipall = shell_exec($ipv4Command);
+    // $keyValPair = array();
+
+    // $t1 = explode('[', $ipall);
+    // $temp = explode(", ", preg_replace('/\]/i', "", $t1[1]));
+    // foreach ($temp as $val) {
+    //     $keyValueArr = explode("=", $val);
+    //     $keyValPair[trim($keyValueArr[0])] = $keyValueArr[1];
+
+    // }
+    // return $keyValPair;
+
+    //update dns command
+    //[ -z "`sed -n '1p' resolv.txt`" ] && sed -i '1 a\nameserver 1' resolv.txt|| sed -i '2 c\nameserver 1' resolv.txt
+
+}
 //runProg();
 copyToDevices("172.16.16.101");
 

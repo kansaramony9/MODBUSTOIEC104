@@ -100,13 +100,18 @@ function updateTable(tableID, colID) {
                         url: 'data_text/' + fileName + '.txt',
                         success: function (result) {
                             // alert(result)
-                            if (result === 'fail') {
+                            if (result === '') {
+                                console.log('empty')
                                 return
+                            } else {
+                                console.log(
+                                    `node address:: ${nodeAddress} ,, Data:: ${result}`
+                                )
                             }
 
                             var resultArrayIndex = 0
-                            console.log(`node address:: ${nodeAddress}`)
-                            console.log(result)
+                            // console.log(`node address:: ${nodeAddress}`)
+                            // console.log(result)
 
                             resultArray = result.toLowerCase().includes('error')
                                 ? ''
@@ -120,7 +125,12 @@ function updateTable(tableID, colID) {
                                     var value = data[colID]
                                     if (data[colID] === nodeAddress) {
                                         //console.log(rowIdx + "," + value + "," + nodeAddress)
-
+                                        if (
+                                            isNaN(resultArray[resultArrayIndex])
+                                        ) {
+                                            resultArrayIndex++
+                                            return
+                                        }
                                         table
                                             .cell({
                                                 row: rowIdx,
@@ -132,9 +142,11 @@ function updateTable(tableID, colID) {
                                                 // `<h1 class="label bg-green">Success</h1>`}`
 
                                                 `${
-                                                    resultArray[
-                                                        resultArrayIndex
-                                                    ] === ''
+                                                    isNaN(
+                                                        resultArray[
+                                                            resultArrayIndex
+                                                        ]
+                                                    )
                                                         ? '0'
                                                         : parseFloat(
                                                               resultArray[

@@ -4,8 +4,12 @@ function formSerialize(formElements) {
     formVal = {}
     Object.keys(formElements).map(id => {
         formVal[formElements[id].name] =
-            formElements[id].type === 'radio    '
-                ? formElements[id].checked
+            formElements[id].type === 'radio'
+                ? $(
+                      'form input[type=radio][name=' +
+                          formElements[id].name +
+                          ']:checked'
+                  ).val()
                 : formElements[id].value
     })
     return formVal
@@ -38,12 +42,14 @@ function stateAttribute() {
 }
 
 function changeInputProps(formElements) {
-    console.log('inside changeinputprops state ::' + state)
+    // console.log('inside changeinputprops state ::' + state)
     if (state == 'dhcp') {
         Object.keys(formElements).map(id => {
-            console.log('disabling ' + formElements[id].name)
-            formElements[id].disabled =
-                formElements[id].type === 'radio' ? false : true
+            // console.log('disabling ' + formElements[id].name)
+            if (formElements[id].type !== 'submit') {
+                formElements[id].disabled =
+                    formElements[id].type === 'radio' ? false : true
+            }
         })
         // $('#ipaddress').attr({ disabled: true })
         // $('#ipsubnetmask').attr('disabled', true)
@@ -57,7 +63,7 @@ function changeInputProps(formElements) {
         // document.getElementById('altdnsaddress').style.cursor = 'not-allowed'
     } else {
         Object.keys(formElements).map(id => {
-            console.log('disabling ' + formElements[id].name)
+            // console.log('disabling ' + formElements[id].name)
             formElements[id].disabled = false
         })
         // $('#ipaddress').removeAttr('disabled', false)
@@ -74,17 +80,16 @@ function changeInputProps(formElements) {
 }
 
 /*------Change state--------*/
-$('form input[type=radio][name=ip]').change(function (event) {
+$('form input[type=radio][name=status]').change(function (event) {
     var elems = event.target.form.elements
 
-    console.log(formSerialize(elems))
+    //console.log(formSerialize(elems))
     if (this.value == 'dhcp') {
-        state = elems.namedItem('ip').value
+        state = elems.namedItem('status').value
         // stateAttribute()
         changeInputProps(elems)
-    }
-    if (this.value == 'manual') {
-        state = elems.namedItem('ip').value
+    } else {
+        state = elems.namedItem('status').value
         // stateAttribute()
         changeInputProps(elems)
     }
@@ -92,72 +97,89 @@ $('form input[type=radio][name=ip]').change(function (event) {
 /*------!.Change state--------*/
 
 $(function () {
-    state = $("form input[name='ip']:checked").val()
+    state = $("form input[name='status']:checked").val()
     stateAttribute()
-
-    // $('#destination')
+    //$('#ethernet1Form #ip1').val('192.45.25.36')
     // //get network summary
-    // $.ajax({
-    //     dataType: 'json',
-    //     type: 'post',
-    //     data: { ajaxCall: 'getNetworkSummary' },
-    //     success: function (result) {
-    //         console.log(result)
-    //         if (result !== 'fail') {
-    //             let ipv4Details = result['ipv4']
-    //             let dnsDetails = result['dns']
+    $.ajax({
+        dataType: 'json',
+        type: 'post',
+        data: { ajaxCall: 'getNetworkSummary' },
+        success: function (result) {
+            if (result !== 'fail') {
+                let ethernet0 = result['ethernet0']
+                let ethernet1 = result['ethernet1']
+                let dns = result['dns']
 
-    //             ipv4Details['Method'].trim().toLowerCase() === 'dhcp'
-    //                 ? $('input[name=ip][value=dhcp]').prop('checked', true)
-    //                 : $('input[name=ip][value=manual]').prop('checked', true)
+                //Setting value for ethernet 0
+                ethernet0['status'].trim().toLowerCase() === 'dhcp'
+                    ? $('#ethernet0Form #dhcp').prop('checked', true)
+                    : $('#ethernet0Form #static').prop('checked', true)
+                $('#ethernet0Form #ipaddress').val(ethernet0['address'].trim())
+                $('#ethernet0Form #ipsubnetmask').val(
+                    ethernet0['netmask'].trim()
+                )
+                $('#ethernet0Form #defaultgateway').val(
+                    ethernet0['gateway'].trim()
+                )
+                $('#ethernet0Form #ethernetName').val(ethernet0['name'].trim())
 
-    //             $('#ipaddress').val(ipv4Details['Address'].trim())
-    //             $('#ipsubnetmask').val(ipv4Details['Netmask'].trim())
-    //             $('#defaultgateway').val(ipv4Details['Gateway'].trim())
-    //             // result['parity'] === '0' ? $('#parity').val('none') : null
+                $('#ethernet0Form #prednsaddress').val(dns[0].trim())
+                $('#ethernet0Form #altdnsaddress').val(dns[1].trim())
 
-    //             $('#prednsaddress').val(dnsDetails[0].trim())
-    //             $('#altdnsaddress').val(dnsDetails[1].trim())
-    //         } else {
-    //             alert('Could not get configuration details')
-    //         }
-    //     },
-    // })
+                //Setting value for ethernet 1
+                ethernet1['status'].trim().toLowerCase() === 'dhcp'
+                    ? $('#ethernet1Form #dhcp').prop('checked', true)
+                    : $('#ethernet1Form #static').prop('checked', true)
+
+                $('#ethernet1Form #ipaddress').val(ethernet1['address'].trim())
+                $('#ethernet1Form #ipsubnetmask').val(
+                    ethernet1['netmask'].trim()
+                )
+                $('#ethernet1Form #defaultgateway').val(
+                    ethernet1['gateway'].trim()
+                )
+                $('#ethernet1Form #ethernetName').val(ethernet1['name'].trim())
+                $('#ethernet1Form #prednsaddress').val(dns[2].trim())
+                $('#ethernet1Form #altdnsaddress').val(dns[3].trim())
+
+                changeInputProps($('#ethernet0Form')[0].elements)
+                changeInputProps($('#ethernet1Form')[0].elements)
+
+                // $('#ethernet1Form #ip1').val(ipv4Details['Netmask'].trim())
+                // $('#defaultgateway').val(ipv4Details['Gateway'].trim())
+                // // result['parity'] === '0' ? $('#parity').val('none') : null
+
+                // $('#prednsaddress').val(dnsDetails[0].trim())
+                // $('#altdnsaddress').val(dnsDetails[1].trim())
+            } else {
+                alert('Could not get configuration details')
+            }
+        },
+    })
 
     // disabling page reload onform submit and updates network configuration
 
-    $('#networkForm').on('submit', function (event) {
-        alert('Form submitted')
+    $('form').on('submit', function (event) {
         event.preventDefault()
 
         formValues = formSerialize(event.target.elements) //returns key(input name) value (input value) pair
 
-        console.log(formValues)
         //if dhcp then take all form values else return only config
         dataToSend =
             formValues['dhcp'] !== 'dhcp'
                 ? formValues
-                : [
-                      {
-                          name: 'ip',
-                          value: $("input[name='ip']:checked").val(),
-                      },
-                  ]
+                : { name: 'ip', value: $("input[name='ip']:checked").val() }
 
-        dataToSend.push({
-            name: 'ajaxCall',
-            value: 'edit',
-        })
+        dataToSend['ajaxCall'] = 'edit'
 
-        console.log(dataToSend)
-        return
         //ajax call to update configuration and  get uddated configuration in json (since url is not defined it is handled on the same php)
         $.ajax({
-            dataType: 'json',
+            // dataType: 'json',
             type: 'post',
             data: dataToSend,
             success: function (result) {
-                // console.log(result)
+                console.log(result)
                 if (result === 'success') {
                     // $('#baudrate').val(result['baudrate'])
                     // $('#databits').val(result['databit'])
@@ -171,7 +193,7 @@ $(function () {
                     // parity = $('#parity').val()
                     // aldc = $('#aldc').val()
 
-                    alert('updated')
+                    alert('Updated')
                 } else {
                     alert('Could not update configuration')
                 }

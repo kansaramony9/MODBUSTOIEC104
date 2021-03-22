@@ -71,28 +71,67 @@ function CRC16Normal($buffer)
 function getIPv4Details()
 {
     //1. cat /etc/network/interfaces | grep "iface eth" //returns all eth0 and eth1 alongwith static/dhcp status
+    //
+    // auto eth1
+    // iface eth1 inet static
+    //         address 172.16.16.103
+    //         netmask 255.255.255.0
+    //         gateway 172.16.16.1
 
-    //2. ip addr | grep "scope global eth0" //returns detail about ip for eth0
+    $out = shell_exec('cat /etc/network/interfaces | grep "iface eth"');
+    $out = explode("\n", $out);
+    $networkInterfaces = array();
 
-    $ip = shell_exec("connmanctl services  |  cut -d '_' -f2 | tr -d '\n'");
+    //getting all values from /etc/network/interfaces
+    if (count($out) > 0) {
+        foreach ($out as $line) {
+            if (!empty($line)) {
 
-    $a = "connmanctl services ethernet_";
-    $b = $ip;
-    $c = "_cable | grep \"IPv4 =\"";
+                $line = explode(" ", $line);
+                $ethName = trim($line[1]);
 
-    $ipv4Command = $a . $b . $c;
-    //echo $d;
-    $ipall = shell_exec($ipv4Command);
-    $keyValPair = array();
+                $ipdetails = explode("\n", shell_exec("awk '/iface " . $ethName . "/{x=NR+3;next}(NR<=x){print}' /etc/network/interfaces"));
 
-    $t1 = explode('[', $ipall);
-    $temp = explode(", ", preg_replace('/\]/i', "", $t1[1]));
-    foreach ($temp as $val) {
-        $keyValueArr = explode("=", $val);
-        $keyValPair[trim($keyValueArr[0])] = $keyValueArr[1];
+                $temp = array();
+                $temp["name"] = $ethName;
+                $temp["status"] = trim($line[3]);
+
+                foreach ($ipdetails as $details) {
+                    if (!empty($details)) {
+                        $details = explode(" ", trim($details));
+                        $temp[trim($details[0])] = trim($details[1]);
+                    }
+                }
+                array_push($networkInterfaces, $temp);
+            }
+        }
 
     }
-    return $keyValPair;
+
+    //old code
+    // $out = shell_exec('cat /etc/network/interfaces | grep "iface eth"');
+    // $out = explode("\n", $out);
+    // $networkInterfaces = array();
+    // if (count($out) != 0) {
+    //     foreach ($out as $line) {
+    //         if (!empty($line)) {
+    //             $line = explode(" ", $line);
+    //             array_push($networkInterfaces, array("name" => $line[1], "status" => $line[3]));
+    //         }
+    //     }
+    // }
+
+    // $networkInterfaces = array_map(function ($device) {
+    //     //$out = shell_exec(" netstat -rn | awk '/".$device["name"]."/{print $0}' | head -n 1");
+    //     $out = explode("/", shell_exec('ip add | grep "scope global ' . $device["name"] . '" | awk \'{print $2}\'')); //returns ip for specific ethernet at column 2 so using '$2'
+    //     $device["ip"] = $out[0];
+    //     return $device;
+    // }, $networkInterfaces);
+
+    if (empty($networkInterfaces)) {
+        return "fail";
+    }
+    return array("ethernet0" => $networkInterfaces[0], "ethernet1" => $networkInterfaces[1]);
 }
 
 // Converts hex to binary. Only one hex number at a time. Input format can be either X or XX. Returns in format: 00000000
@@ -107,67 +146,116 @@ function hextobin($hex)
 }
 function getDNSDetails()
 {
-    $ip = shell_exec("connmanctl services  |  cut -d '_' -f2 | tr -d '\n'");
-    $a1 = "connmanctl services ethernet_";
-    $b1 = $ip;
-    $c1 = "_cable | grep \"Nameservers =\"";
-    $dnsConfigCommand = $a1 . $b1 . $c1;
-    $ipnameserver = shell_exec($dnsConfigCommand);
-    // print_r(preg_replace('\/= [/i', " ", explode('IPv4', $ipnameserver)[1]));
-    $t1 = explode('[', $ipnameserver);
-    $temp = explode(", ", preg_replace('/\]/i', "", $t1[1]));
-    return $temp;
+    $out = shell_exec("sed -n '1,4p' /etc/resolv.conf");
+
+    $dns = array();
+    if (empty($out)) {
+        return "fail";
+    }
+
+    $out = explode("\n", $out);
+    foreach ($out as $line) {
+        if (!empty($line)) {
+            $line = explode(" ", $line);
+            array_push($dns, trim($line[1]));
+        }
+    }
+
+    return $dns;
 }
 //*Note:- Uncomment all shell_exec when testing on actual device
 
 function updateNetworkSummary()
 {
 
+    //to update network summary for ps100
+    //"sed -i '/eth0/!b;n;n;c\ \ \ \ \ \ \ \ address 192.168.100.111' /etc/network/interfaces" here
+    // | /eth0/ is matching pattern |n for next line | c for replacing entire line | '\ ' for entering space before text i.e. address
     $result = "success";
-    $ipMethod = $_POST['ip'];
 
-    $out_ip = shell_exec("connmanctl services  |  cut -d '_' -f2 | tr -d '\n'");
+    $ipMethod = strtolower($_POST['status']);
+    $ethernetName = $_POST['ethernetName'];
 
-    $a = "connmanctl config ethernet_";
-    $b = $out_ip;
+    $out = shell_exec("sed -i '/" . $ethernetName . "/!b;n;ciface " . $ethernetName . " inet " . $ipMethod . "' /etc/network/interfaces");
 
-    //manual ip
-    $c = "_cable --ipv4 manual ";
-
-    // dhcp
-    $f = "_cable --ipv4 dhcp";
-
-    // nameserver dns
-    $e = "_cable --nameservers ";
+    if (!empty($out)) {
+        return "fail";
+    }
     if (strtolower($ipMethod) === "dhcp") {
 
         //dhcp ip string
-        $updateIPv4Command = $a . $b . $f;
+        // $updateIPv4Command = $a . $b . $f;
 
-        $out = shell_exec($updateIPv4Command);
-        if (!empty($out)) {
-            $result = "fail";
-        }
+        // $out = shell_exec($updateIPv4Command);
+        // if (!empty($out)) {
+        //     $result = "fail";
+        // }
 
     } else {
+
+        $currentDirectory = getcwd() . "/";
+        $limit = 0;
+
+        //creating files when resolv.txt is not present
+        if (!file_exists($currentDirectory . "resolv.txt")) {
+            shell_exec("touch resolv.txt");
+            $startLine = 0;
+        } else {
+            $totalLines = explode(" ", shell_exec("wc -l resolv.txt"));
+            $startLine = $totalLines[0];
+        }
+        //inserting temporary data in resolv.txt to easily change dns
+        for ($i = $startLine; $i < 4; $i++) {
+
+            shell_exec("echo nameserver 0.0.0.0 >> resolv.txt");
+
+        }
+
         $ipaddress = $_POST['ipaddress'];
         $ipsubnetmask = $_POST['ipsubnetmask'];
         $defaultgateway = $_POST['defaultgateway'];
         $dns1 = $_POST['prednsaddress'];
         $dns2 = $_POST['altdnsaddress'];
 
-        //dns nameserver
-        $dnsUpdateCommand = $a . $b . $e . $dns1 . " " . $dns2;
-        //manualIP command string
+        //updating ip address
+        $out1 = shell_exec(" sed -i '/" . $ethernetName . "/!b;n;n;c\ \ \ \ \ \ \ \ address " . $ipaddress . "' /etc/network/interfaces");
 
-        $updateIPv4Command = $a . $b . $c . $ipaddress . " " . $ipsubnetmask . " " . $defaultgateway;
+        //updating ip subnet mask
+        $out2 = shell_exec(" sed -i '/" . $ethernetName . "/!b;n;n;n;c\ \ \ \ \ \ \ \ netmask " . $ipsubnetmask . "' /etc/network/interfaces");
 
-        $out1 = shell_exec($updateIPv4Command);
+        //updating ip gateway
+        $out3 = shell_exec(" sed -i '/" . $ethernetName . "/!b;n;n;n;n;c\ \ \ \ \ \ \ \ gateway " . $defaultgateway . "' /etc/network/interfaces");
 
-        $out2 = shell_exec($dnsUpdateCommand);
-        if (!empty($out1) && !empty($out2)) {
+        //updating dns
+        if (trim($ethernetName) === "eth0") {
+
+            //for eth0 updating dns for 1st two lines
+            //here 1p is matching if 1st line in resolv.txt is empty or not , if empty then append (between '&&' and '||') else just replace (after '||')
+            // $out4 = shell_exec('[ -z "`sed -n \'1p\' resolv.txt`" ] && echo \'nameserver ' . $dns1 . '\' >> resolv.txt || sed -i \'1 c\\nameserver ' . $dns1 . '\' resolv.txt');
+            // $out4 = shell_exec('[ -z "`sed -n \'2p\' resolv.txt`" ] && echo \'nameserver ' . $dns2 . '\' >> resolv.txt || sed -i \'2 c\\nameserver ' . $dns2 . '\' resolv.txt');
+            shell_exec('sed -i \'1 c\\nameserver ' . $dns1 . '\' resolv.txt');
+            shell_exec('sed -i \'2 c\\nameserver ' . $dns2 . '\' resolv.txt');
+
+        } else {
+
+            //for eth1 updating dns for 3rd and 4th line
+            // $out4 = shell_exec('[ -z "`sed -n \'3p\' resolv.txt`" ] && echo \'nameserver ' . $dns1 . '\' >> resolv.txt || sed -i \'3 c\\nameserver ' . $dns1 . '\' resolv.txt');
+            // $out4 = shell_exec('[ -z "`sed -n \'4p\' resolv.txt`" ] && echo \'nameserver ' . $dns2 . '\' >> resolv.txt || sed -i \'4 c\\nameserver ' . $dns2 . '\' resolv.txt');
+            shell_exec('sed -i \'3 c\\nameserver ' . $dns1 . '\' resolv.txt');
+            shell_exec('sed -i \'4 c\\nameserver ' . $dns2 . '\' resolv.txt');
+        }
+
+        //executing shell script file to reflect in original resolve config(dns) file
+        shell_exec("/www/pages/iec104/dns");
+        if (!empty($out1) && !empty($out2) && !empty($out3)) {
             $result = "fail";
         }
+
+        if (!empty($out1) && !empty($out2) && !empty($out3)) {
+            $result = "fail";
+        }
+        //resetting network settings
+        shell_exec("/etc/init.d/networking restart");
 
     }
     return $result;
