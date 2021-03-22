@@ -336,6 +336,7 @@ function getUnmappedDeviceList(updateListFunction) {
             getUnmappedList: '1',
         },
         success: function (result) {
+            // console.log(result)
             result = JSON.parse(result) //converting to array
             updateListFunction(result)
         },
@@ -357,19 +358,31 @@ function update104SlaveTypesList(
 ) {
     if (!deviceName.includes('DI')) {
         //If Modbus or AI
-        console.log(`deviceName :: ${deviceName}`)
+        // console.log(`deviceName :: ${deviceName}`)
         if (!deviceName.includes('AI')) {
             $('#' + pointID).prop('readonly', false)
             $.ajax({
-                //dataType: "json", /* enable this to get json */
+                dataType: 'json' /* enable this to get json */,
                 type: 'post',
                 data: { getFunctionType: deviceName },
                 success: function (data) {
+                    let funcType = data['fun']
+                    let points = data['points']
+
+                    //setting max points to be mapped
+                    $('#' + pointID).prop('max', points)
+
+                    // console.log(
+                    //     `max of input after set ::${$('#' + pointID).prop(
+                    //         'max'
+                    //     )}`
+                    // )
+
                     //if Read Holding / Input Register
-                    if (data == 3 || data == 4) {
+                    if (funcType == 3 || funcType == 4) {
                         deviceName = 'AI'
                     } //if Read Coil / Discrete Input
-                    else if (data == 1 || data == 2) {
+                    else if (funcType == 1 || funcType == 2) {
                         deviceName = 'DI'
                     }
                     changeMapModalInputProperties(
@@ -448,9 +461,9 @@ function changeMapModalInputProperties(
     shortPulseID,
     longPulseID
 ) {
-    console.log(
-        `lowerID ${lowerID}\n upperID ${upperID}\npercID ${percID}\nshortPulseID ${shortPulseID}\nlongPulseID ${longPulseID}\n`
-    )
+    // console.log(
+    //     `lowerID ${lowerID}\n upperID ${upperID}\npercID ${percID}\nshortPulseID ${shortPulseID}\nlongPulseID ${longPulseID}\n deviceName ${deviceName}`
+    // )
     let stype = +slaveType
     doubleTypeOptionLength = $('#' + doubleTypeInputID + ' > option').length
     deviceSplit = deviceName.split('-')
@@ -459,8 +472,11 @@ function changeMapModalInputProperties(
         id = +$(this).val() //converting eg ('5') string  to number (5).
 
         if (
-            deviceSplit[0] === 'DI' &&
-            ((doubleTypeOptionLength == 1 && id > 3) || id > 6) //if there ane no di left then hide double point datatype also
+            deviceName.includes('DI') &&
+            ((deviceName.includes('-') &&
+                doubleTypeOptionLength == 1 &&
+                id > 3) ||
+                id > 6) //if there ane no di left then hide double point datatype also
         ) {
             $(this).hide()
         } else if (deviceSplit[0] === 'AI' && id < 7) {
@@ -497,8 +513,6 @@ function changeMapModalInputProperties(
             $('#' + longPulseID).val('5000')
         }
     } else {
-        console.log(deviceName)
-
         //update value only while adding map
         if (!lowerID.includes('elower')) {
             $('#' + lowerID).val(-100000)
@@ -525,7 +539,6 @@ function getMapDetails(mapid) {
         success: function (result) {
             // ip1 = JSON.parse(result)
             ip1 = result
-            console.log(ip1['periodic_level'])
             stypee = ip1['slave_type']
 
             devicee = ip1['device']
@@ -642,9 +655,8 @@ function deleteMapping(mapid, device) {
 
 function getSlaveType(typee, slaveDeviceID, slaveTypeInputID, slaveTypeRowID) {
     selectedDevice = $(slaveDeviceID).val()
-
     if (
-        selectedDevice.includes('DI') &&
+        selectedDevice.includes('DI-') &&
         (typee === '4' || typee === '5' || typee === '6')
     ) {
         $(slaveTypeInputID).prop('required', true)

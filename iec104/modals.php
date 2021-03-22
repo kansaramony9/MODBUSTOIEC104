@@ -16,13 +16,13 @@
 							<td>1.</td>
 							<td>Slave Address <span class="required">*</span></td>
 							<td>
-								<input type="number" name="sadd" min="1" max="255" class="slider form-control" required>
+								<input type="number" name="sadd" id="sadd" min="1" max="255" class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
 							<td>2.</td>
 							<td>Description<span class="required">*</span></td>
-							<td><input type="text" name="desc" maxlength="20" class="slider form-control" required>
+							<td><input type="text" name="desc" id="desc" maxlength="20" class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
@@ -70,14 +70,14 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 						<tr>
 							<td>5.</td>
 							<td>Start Address<span class="required">*</span></td>
-							<td><input type="number" name="startadd" min="1" max="65535" class="slider form-control"
+							<td><input type="number" name="startadd" id="startadd" min="1" max="65535" class="slider form-control"
 									required>
 							</td>
 						</tr>
 						<tr>
 							<td>6.</td>
 							<td>No. of Points<span class="required">*</span></td>
-							<td><input type="number" name="point" min="0" max="50" class="slider form-control" required>
+							<td><input type="number" name="point" id="point" min="0" max="50" class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
@@ -124,8 +124,7 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 							<td>1.</td>
 							<td>Slave Address <span class="required">*</span></td>
 							<td>
-								<input type="number" name="esadd" min="1" max="255" class="slider form-control"
-									id="esadd" required>
+								<input type="number" name="esadd"   min="1" max="255" class="slider form-control" id="esadd" required>
 							</td>
 						</tr>
 						<tr>
@@ -324,7 +323,7 @@ foreach ($profileController->mdbus_unmappedDeviceList as $id => $mdbusDeviceName
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Description</td>
-							<td><input type="text" name="objslavedesc" class="slider form-control" maxlength="20"
+							<td><input type="text" id="objslavedesc" name="objslavedesc"  class="slider form-control" maxlength="20"
 									required></td>
 						</tr>
 						<tr>
@@ -366,7 +365,7 @@ for ($l = 0; $l < 4; $l++) {
 							<!--<td>1.</td>-->
 							<td style="color:red;">Select second digital input point</td>
 							<td>
-								<select class="form-control select2" name="objdoubleType" id="objdoubleType" id="objdoubleType" >
+								<select class="form-control select2" name="objdoubleType"  id="objdoubleType" >
 									<option value=''> Select </option>
 
 									<?php
@@ -399,12 +398,12 @@ foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Object Address</td>
-							<td><input type="number" name="objadd" id="objadd" min="0" class="slider form-control" required></td>
+							<td><input type="number" name="objadd" id="objadd" min="0" max="65535" class="slider form-control" required></td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
 							<td>No. of Points</td>
-							<td><input type="number" id="objpoint" name="objpoint" id="objpoint" min="0" class="slider form-control"
+							<td><input type="number" name="objpoint" id="objpoint" min="0" max="50" value="0" class="slider form-control"
 									required></td>
 						</tr>
 						<tr>
@@ -600,13 +599,13 @@ foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Object Address</td>
-							<td><input type="number" name="eobjectadd" min="0" id="eobjectadd"
+							<td><input type="number" name="eobjectadd"  id="eobjectadd" min="0" max="65535"
 									class="slider form-control" required></td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
 							<td>No. of Points</td>
-							<td><input type="number" name="enopoints" min="0" id="enopoints" class="slider form-control"
+							<td><input type="number" name="enopoints" min="0" max="50" id="enopoints" class="slider form-control"
 									required></td>
 						</tr>
 						<tr>

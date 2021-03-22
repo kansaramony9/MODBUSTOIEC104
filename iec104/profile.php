@@ -164,7 +164,7 @@ if (isset($_POST) && !empty($_POST['getFunctionType'])) {
 
     $rowid = $_POST['getFunctionType'];
 
-    $ftype = $profileController->mdbus_DeviceList[(int) $rowid]["fun"];
+    $ftype = json_encode($profileController->mdbus_DeviceList[(int) $rowid]);
     echo $ftype;
     $_POST = array();
 
