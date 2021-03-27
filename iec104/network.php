@@ -3,8 +3,7 @@ require_once 'controller/init.php';
 require_once 'functions.php';
 
 $str1 = "00142da2974f  IPv4 = [ Method=dhcp, Address=172.16.16.201, Netmask=255.255.255.0, Gateway=172.16.16.1 ]";
-$str2 = "  Nameservers = [ 8.8.8.8, 8.8.4.4, 4.2.2.2 ]";
-
+'$str2 = "  Nameservers = [ 8.8.8.8, 8.8.4.4, 4.2.2.2 ]";
 // $ethernet0 = $details["ethernet0"];
 // $ethernet1 = $details["ethernet1"];
 
@@ -26,6 +25,18 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
                 $ipv4Details["dns"] = $dnsDetails;
             }
             $result = json_encode($ipv4Details);
+        }
+
+    }
+
+    if ($_POST['ajaxCall'] === "getRoutingTable") {
+
+        $data = getRoutingTable();
+
+        if (empty($data)) {
+            $result = "fail";
+        } else {
+            $result = $data;
         }
 
     }
@@ -73,10 +84,10 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 		</div>
 		<div class="row">
 			<div class="col-md-6">
-			<div class="alert alert-warning alert-dismissible">
-                <h4><i class="icon fa fa-warning"></i> Warning!</h4>
-				Changes to these settings may result in loss of connectivity with the device.
-              </div>
+				<div class="alert alert-warning alert-dismissible">
+					<h4><i class="icon fa fa-warning"></i> Warning!</h4>
+					Changes to these settings may result in loss of connectivity with the device.
+				</div>
 			</div>
 		</div>
 		<div class="row">
@@ -91,10 +102,11 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 							</div>
 							<div class="box-body table-responsive">
 								<div class="col-md-12">
-								<input type="hidden" name="ethernetName" id="ethernetName" value=""/>
+									<input type="hidden" name="ethernetName" id="ethernetName" value="" />
 									<input type="radio" name="status" id="dhcp" value="dhcp" style="cursor:pointer" />
 									<b>Automatic IP (DHCP)</b>&nbsp;&nbsp;
-									<input type="radio" name="status" id="static" value="static" style="cursor:pointer" />
+									<input type="radio" name="status" id="static" value="static"
+										style="cursor:pointer" />
 									<b>Manual IP</b>
 									<table id="example1" class="table table-bordered table-striped" width="100%">
 										<tr>
@@ -202,10 +214,11 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 							<div class="box-body table-responsive">
 								<div class="col-md-12">
 
-								<input type="hidden" name="ethernetName" id="ethernetName" value=""/>
+									<input type="hidden" name="ethernetName" id="ethernetName" value="" />
 									<input type="radio" name="status" id="dhcp" value="dhcp" style="cursor:pointer" />
 									<b>Automatic IP (DHCP)</b>&nbsp;&nbsp;
-									<input type="radio" name="status" id="static" value="static" style="cursor:pointer" />
+									<input type="radio" name="status" id="static" value="static"
+										style="cursor:pointer" />
 									<b>Manual IP</b>
 									<table id="example1" class="table table-bordered table-striped" width="100%">
 										<tr>
@@ -261,7 +274,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 								<div class="col-md-12">
 
 
-									<table id="example1" class="table table-bordered table-striped" width="100%" >
+									<table id="example1" class="table table-bordered table-striped" width="100%">
 										<tr>
 											<th>Preferred DNS Address:</th>
 											<td><input type="text" name="prednsaddress" id="prednsaddress"
@@ -300,7 +313,25 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 				</form>
 			</div>
 		</div>
+		<div class="row">
+		<div class="col-md-3"></div>
+		<div class="col-md-6">
 
+				<form id="ethernet1Form" method="post">
+					<!-------IP Configuration------->
+					<div class="col-md-12">
+						<div class="box">
+							<div class="box-header with-border">
+								<h3 class="box-title">Routing Table</h3>
+							</div>
+							<div class="box-body table-responsive">
+								<pre id="routingTableData"></pre>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
 
 </div>
 
