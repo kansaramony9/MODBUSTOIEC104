@@ -24,7 +24,6 @@ d. SQLITE 3 as database
 location.replace("iec104/index.php")
 
 </script>
-
 </body></html>
 "
 ============================
