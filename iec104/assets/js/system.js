@@ -488,7 +488,7 @@ $(function () {
     })
 
     //generates export settings tar gz
-    $('#exportSettingsButton').on('click', function () {
+    $('#exportSettingsButton').on('click', function (e) {
         showProgressBar('Please Wait.....')
 
         $.ajax({
@@ -496,8 +496,11 @@ $(function () {
             data: { ajaxCallSystemManagement: 'exportSettings' },
             success: function (result) {
                 hideProgressBar()
+
                 if (result === 'success') {
                     alert('Exported Settings successfully')
+                    window.location.href =
+                        'export_settings/export_settings.tar.gz'
                 } else {
                     alert(result)
                 }
