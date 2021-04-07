@@ -690,14 +690,15 @@ function runProg()
     shell_exec("tar -czvf " . $backupPath . "export_settings.tar.gz db devicesummary.xml");
 
     //copy iec104 from local to remote connection
-    $out = shell_exec('scp -c aes256-ctr -r * root@172.16.16.201:/www/pages/iec104/');
+    $out = shell_exec('scp -c aes256-ctr -r * root@172.16.16.182:/www/pages/iec104/');
     printMessage($out);
 
     //copy backup from local to remote connection
 
-    $out = shell_exec("scp -c aes256-ctr -r ../../back_up/iec104_backup.tar.gz root@172.16.16.201:/www/pages/back_up/ ");
+    $out = shell_exec("scp -c aes256-ctr -r ../../back_up/iec104_backup.tar.gz root@172.16.16.182:/www/pages/back_up/ ");
     printMessage($out);
 }
+
 function copyToDevices($ip)
 {
     $pathForRSA = '/home/hp_digi_server/.ssh/id_rsa';
@@ -725,8 +726,8 @@ function copyToDevices($ip)
     // $out = shell_exec("scp -c aes256-ctr -r ../back_up/iec104_backup.tar.gz root@" . $ip . ":/www/pages/back_up/ ");
     // printMessage($out);
 }
-//runProg();
-copyToDevices("172.16.16.237");
+runProg();
+//copyToDevices("172.16.16.182");
 
 // copyToDevices("192.168.101.10");
 // copyToDevices("192.168.102.10");
