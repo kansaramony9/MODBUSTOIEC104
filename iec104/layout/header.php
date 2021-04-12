@@ -51,6 +51,23 @@ $deviceName = getDeviceDetails()->devicename;
 	<!-- Bootstrap Switch -->
 	<link href="plugins/bootstrap-switch/css/bootstrap-toggle.min.css" rel="stylesheet">
 	<script src="plugins/bootstrap-switch/js/bootstrap-toggle.min.js"></script>
+	<script src="assets/js/authenticate.js"></script>
+
+	<script>
+		$(function () {
+			$('form').on('focus', 'input[type=number]', function (e) {
+				$(this).on('wheel.disableScroll', function (e) {
+					e.preventDefault()
+				})
+			})
+			$(function () {
+				pageName = $("li.active > a > span")[0].innerHTML
+				pageTitle = "<?php echo $deviceName; ?> "+ " | "+ pageName
+				console.log(pageTitle)
+				$(document).prop('title', pageTitle);
+			})
+		})
+	</script>
 	<script>
 		$(function () {
 			$('form').on('focus', 'input[type=number]', function (e) {
