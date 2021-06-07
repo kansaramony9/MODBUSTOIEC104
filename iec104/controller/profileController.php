@@ -10,6 +10,8 @@ class profileController
     public $mdbus_dataFormatList;
     public $mdbus_unmappedDeviceList;
 
+    public $do_List;
+
     public $aidi_unmappedList;
     public $aidi_List;
 
@@ -24,6 +26,8 @@ class profileController
         $this->mdbus_functionTypeList = $this->pModel->getAllModbusFunctionTypes();
         $this->mdbus_dataFormatList = $this->pModel->getAllModbusDataFormat();
         $this->mdbus_unmappedDeviceList = $this->pModel->modbus_str->getModbusUnmappedDeviceList();
+
+        $this->do_List = $this->pModel->do_card->getDOList();
 
         $this->aidi_unmappedList = $this->pModel->card->getAIDIUnmappedList();
         $this->aidi_List = $this->pModel->card->getAllAIDIList();
@@ -58,6 +62,21 @@ class profileController
         }
 
     }
+    
+    public function renderDOList()
+    {
+        // $this->mdbus_functionTypeList = $this->pModel->getAllModbusFunctionTypes();
+        // $this->mdbus_dataFormatList = $this->pModel->getAllModbusDataFormat();
+        //$tblView = "";
+        // $this->iec104_mappedList = $this->pModel->map->getAllMappedList();
+        // $this->mdbus_unmappedDeviceList = $this->pModel->modbus_str->getModbusUnmappedDeviceList();
+        // $deviceList = $this->mdbus_DeviceList;
+        $doList = $this->do_List;
+
+        include 'view/doView.php';
+        return $tblView;
+    }
+
     public function renderModbusDeviceList()
     {
         // $this->mdbus_functionTypeList = $this->pModel->getAllModbusFunctionTypes();
@@ -72,7 +91,6 @@ class profileController
         include 'view/modbusDeviceView.php';
         return $tblView;
     }
-
     public function renderAIDIList()
     {
         // $this->aidi_unmappedList = $this->pModel->card->getAIDIUnmappedList();
@@ -243,6 +261,23 @@ class profileController
 
     }
 
+    public function updateDODetails()
+    {
+
+        $rowid = $_POST['erowid'];
+        $gpio = $_POST['egpio'];
+        $address = $_POST['eaddress'];
+        $description = $_POST['edescription'];
+        $status = $_POST['estatus'];
+
+        $doDetails = array("rowid" => $rowid, "do_address" => $address, "gpio" => $gpio, "description" => $description,"status" => $status);
+
+        $status = $this->pModel->do_card->update($doDetails);
+        if ($status === "success") {
+            $this->do_List = $this->pModel->do_card->getDOList();
+        }
+        return $status;
+    }
     public function updateAIDI()
     {
 

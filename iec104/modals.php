@@ -16,13 +16,15 @@
 							<td>1.</td>
 							<td>Slave Address <span class="required">*</span></td>
 							<td>
-								<input type="number" name="sadd" id="sadd" min="1" max="255" class="slider form-control" required>
+								<input type="number" name="sadd" id="sadd" min="1" max="255" class="slider form-control"
+									required>
 							</td>
 						</tr>
 						<tr>
 							<td>2.</td>
 							<td>Description<span class="required">*</span></td>
-							<td><input type="text" name="desc" id="desc" maxlength="20" class="slider form-control" required>
+							<td><input type="text" name="desc" id="desc" maxlength="20" class="slider form-control"
+									required>
 							</td>
 						</tr>
 						<tr>
@@ -70,26 +72,29 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 						<tr>
 							<td>5.</td>
 							<td>Start Address<span class="required">*</span></td>
-							<td><input type="number" name="startadd" id="startadd" min="1" max="65535" class="slider form-control"
-									required>
+							<td><input type="number" name="startadd" id="startadd" min="1" max="65535"
+									class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
 							<td>6.</td>
 							<td>No. of Points<span class="required">*</span></td>
-							<td><input type="number" name="point" id="point" min="0" max="50" class="slider form-control" required>
+							<td><input type="number" name="point" id="point" min="0" max="50"
+									class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
 							<td>7.</td>
 							<td>value lower limit<span class="required">*</span></td>
-							<td><input type="number" id="llimit" name="llimit" class="slider form-control" value="-100000" required>
+							<td><input type="number" id="llimit" name="llimit" class="slider form-control"
+									value="-100000" required>
 							</td>
 						</tr>
 						<tr>
 							<td>8.</td>
 							<td>value upper limit<span class="required">*</span></td>
-							<td><input type="number" id="ulimit" name="ulimit" class="slider form-control" value="100000" required>
+							<td><input type="number" id="ulimit" name="ulimit" class="slider form-control"
+									value="100000" required>
 							</td>
 						</tr>
 					</table>
@@ -124,7 +129,8 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 							<td>1.</td>
 							<td>Slave Address <span class="required">*</span></td>
 							<td>
-								<input type="number" name="esadd"   min="1" max="255" class="slider form-control" id="esadd" required>
+								<input type="number" name="esadd" min="1" max="255" class="slider form-control"
+									id="esadd" required>
 							</td>
 						</tr>
 						<tr>
@@ -205,6 +211,65 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 				<button class="btn btn-success pull-right" type='Submit' name='esave' value='esave'>Save</button>
 				</form>
 				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal">Cancel</button>
+			</div>
+
+		</div>
+	</div>
+</div>
+<!---------------------Edit DO----------------------------->
+
+<div class="modal fade" id="editDOModal">
+	<div class="modal-dialog">
+		<div class="modal-content" style="width:150%;">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;Edit
+						Digital Out &nbsp;&nbsp;</span></h4>
+			</div>
+			<div class="modal-body">
+				<form id="editDOModalForm" method="post">
+					<table class="table table-bordered">
+					<tr>
+							<td>Status</td>
+							<td>
+							<input type="checkbox" name="estatus" id="estatus" checked data-toggle="toggle"
+											data-onstyle="success" data-offstyle="danger">
+
+							</td>
+						</tr>
+						<tr>
+							<td>GPIO No<span class="required">*</span></td>
+							<td>
+								<input type="number" name="egpio" id="egpio" class="slider form-control" value=""
+									>
+							</td>
+						</tr>
+						<tr>
+							<td>Digital Out Address<span class="required">*</span></td>
+							<td>
+								<input type="number" name="eaddress" id="eaddress" min="1" max="65535"class="slider form-control" value=""
+									>
+							</td>
+						</tr>
+						<tr>
+							<td>Description</td>
+							<td>
+								<input type="text" name="edescription" id="edescription" maxlength="20"
+									class="slider form-control" value="Analog Input Module">
+							</td>
+						</tr>
+						
+
+					</table>
+					<input type='hidden' class='form-control' name='erowid' id="erowid">
+			</div>
+			<div class="modal-footer">
+				<button class="btn btn-success pull-right" type='Submit' name='save3' value='save'>Save</button>
+				</form>
+				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal"
+					aria-label="Close">Cancel</button>
 			</div>
 
 		</div>
@@ -323,8 +388,8 @@ foreach ($profileController->mdbus_unmappedDeviceList as $id => $mdbusDeviceName
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Description</td>
-							<td><input type="text" id="objslavedesc" name="objslavedesc"  class="slider form-control" maxlength="20"
-									required></td>
+							<td><input type="text" id="objslavedesc" name="objslavedesc" class="slider form-control"
+									maxlength="20" required></td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
@@ -365,7 +430,7 @@ for ($l = 0; $l < 4; $l++) {
 							<!--<td>1.</td>-->
 							<td style="color:red;">Select second digital input point</td>
 							<td>
-								<select class="form-control select2" name="objdoubleType"  id="objdoubleType" >
+								<select class="form-control select2" name="objdoubleType" id="objdoubleType">
 									<option value=''> Select </option>
 
 									<?php
@@ -398,26 +463,29 @@ foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Object Address</td>
-							<td><input type="number" name="objadd" id="objadd" min="0" max="65535" class="slider form-control" required></td>
+							<td><input type="number" name="objadd" id="objadd" min="0" max="65535"
+									class="slider form-control" required></td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
 							<td>No. of Points</td>
-							<td><input type="number" name="objpoint" id="objpoint" min="0" max="50" value="0" class="slider form-control"
-									required></td>
+							<td><input type="number" name="objpoint" id="objpoint" min="0" max="50" value="0"
+									class="slider form-control" required></td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Value Lower Limit</td>
 							<td>
-								<input type="number" name="objlower" id="objlower" value="0" class="slider form-control" required>
+								<input type="number" name="objlower" id="objlower" value="0" class="slider form-control"
+									required>
 							</td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Value Upper Limit</td>
 							<td>
-								<input type="number" name="objupper" id="objupper" value="0" class="slider form-control" required>
+								<input type="number" name="objupper" id="objupper" value="0" class="slider form-control"
+									required>
 
 							</td>
 						</tr>
@@ -449,8 +517,8 @@ for ($n2 = 1; $n2 < 17; $n2++) {
 							<!--<td>1.</td>-->
 							<td>Percentage of Change(%)</td>
 							<td>
-								<input type="number" name="objpercentage" id="objpercentage" class="slider form-control" min="0" max="100" step="any"
-									required>
+								<input type="number" name="objpercentage" id="objpercentage" class="slider form-control"
+									min="0" max="100" step="any" required>
 
 							</td>
 						</tr>
@@ -458,7 +526,8 @@ for ($n2 = 1; $n2 < 17; $n2++) {
 							<!--<td>1.</td>-->
 							<td>Short pulse time(ms)</td>
 							<td>
-								<input type="number" name="objshort" id="objshort" value="3000" class="slider form-control" readonly>
+								<input type="number" name="objshort" id="objshort" value="3000"
+									class="slider form-control" readonly>
 
 							</td>
 						</tr>
@@ -466,7 +535,8 @@ for ($n2 = 1; $n2 < 17; $n2++) {
 							<!--<td>1.</td>-->
 							<td>Long pulse time(ms)</td>
 							<td>
-								<input type="number" name="objlong" id="objlong" value="5000" class="slider form-control" readonly>
+								<input type="number" name="objlong" id="objlong" value="5000"
+									class="slider form-control" readonly>
 
 							</td>
 						</tr>
@@ -599,14 +669,14 @@ foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Object Address</td>
-							<td><input type="number" name="eobjectadd"  id="eobjectadd" min="0" max="65535"
+							<td><input type="number" name="eobjectadd" id="eobjectadd" min="0" max="65535"
 									class="slider form-control" required></td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
 							<td>No. of Points</td>
-							<td><input type="number" name="enopoints" min="0" max="50" id="enopoints" class="slider form-control"
-									required></td>
+							<td><input type="number" name="enopoints" min="0" max="50" id="enopoints"
+									class="slider form-control" required></td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
@@ -657,7 +727,7 @@ for ($n21 = 1; $n21 < 17; $n21++) {
 							<td>
 								<!-- <div id="epercentage"></div> -->
 								<input type="number" name="epercentage" id="epercentage" class="slider form-control"
-								min="0" max="100" step="any" required>
+									min="0" max="100" step="any" required>
 
 							</td>
 						</tr>

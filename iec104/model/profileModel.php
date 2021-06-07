@@ -2,6 +2,8 @@
 include_once "model/Modbus_str.php";
 include_once "model/Card.php";
 include_once "model/Map.php";
+include_once "model/Do_card.php";
+
 
 require_once 'controller/db_connection.php';
 
@@ -12,11 +14,13 @@ class profileModel
     public $modbus_str;
     public $card;
     public $map;
+    public $do_card;
 
     public function __construct()
     {
         $this->modbus_str = new Modbus_str();
         $this->card = new Card();
+        $this->do_card = new Do_card();
         $this->map = new Map();
         $this->db = new MyDB_IEC104();
 

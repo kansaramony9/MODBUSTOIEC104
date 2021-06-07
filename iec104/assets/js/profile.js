@@ -240,6 +240,88 @@ function deleteModbusDevice(rowid) {
 }
 /* Modbus Device Section ends */
 
+/* DO Section starts */
+
+function onChangeDOStatus(eTypeID) {
+    if ($('#' + eTypeID).val() === '1') {
+        $('#edescription').val('4-20 mA')
+    } else {
+        $('#edescription').val('0-10 V')
+    }
+}
+
+//checks for editDOModal when clicked outside of modal area and hides it
+$(window).on('click', function (event) {
+    let modal = $('#editDOModal')[0] //returns the first occurence of DOM element
+
+    if (event.target === modal) {
+        $('#' + event.target.id).modal('hide') //$('#editDOModal').hide() freezes the screen so using "modal('hide')"
+    }
+})
+
+//retrieves aidi device info
+function getDODetails(rowid) {
+    //ajax call to get modbus device info for particular id
+    $.ajax({
+        dataType: 'json',
+        type: 'post',
+        data: {
+            getDODetails: rowid,
+        }, //
+        success: function (jsonData) {
+            //assigning values to input elements for modbus edit modal for rwid
+            console.log(jsonData)
+            $('#erowid').val(jsonData['rowid'])
+            $('#egpio').val(jsonData['gpio'])
+            $('#eaddress').val(jsonData['do_address'])
+            $('#edescription').val(jsonData['description'])
+            $('#estatus').bootstrapToggle(
+                jsonData['status'] === 1 ? 'on' : 'off'
+            )
+        },
+    })
+}
+
+$(function () {
+    // disabling page reload onform submit and updates aidi
+    $('#editDOModalForm').on('submit', function (event) {
+        event.preventDefault()
+
+        var formValues = $('#editDOModalForm').serializeArray()
+        console.log($('#editDOModalForm #estatus').prop('checked'))
+        const status = $('#editDOModalForm #estatus').prop('checked')
+        console.log(status)
+        //to differentiate ajax call for php
+        formValues.push({
+            name: 'ajaxDOCall',
+            value: 'edit',
+        })
+
+        //first index is do status
+        if (status) {
+            formValues[0].value = 1
+        } else {
+            formValues.push({ name: 'estatus', value: 0 })
+        }
+
+        console.log(formValues)
+        $.ajax({
+            //dataType: "json", /* enable this to get json */
+            type: 'post',
+            data: formValues, //$("#editModbusModalForm").serialize(), //form serialize will send all the data to the server side in json formate, so there is no need to send data seperately.
+            success: function (data) {
+                if (data === 'fail') {
+                    alert('Could not update modbus device.')
+                } else {
+                    refreshTable('editDOModal', 'doTable', 'example1', data)
+                }
+            },
+        })
+    })
+})
+
+/* DO Section ends */
+
 /* AIDI Section starts */
 
 function onChangeAIDIType(eTypeID) {
