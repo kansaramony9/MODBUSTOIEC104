@@ -1,0 +1,61 @@
+echo "export in"
+        echo 124 > /sys/class/gpio/export
+        echo 133 > /sys/class/gpio/export
+        echo 7 > /sys/class/gpio/export
+        echo 120 > /sys/class/gpio/export
+        echo 139 > /sys/class/gpio/export
+        echo 8 > /sys/class/gpio/export
+        echo 132 > /sys/class/gpio/export
+        echo 63 > /sys/class/gpio/export
+        echo 45 > /sys/class/gpio/export
+        echo 126 > /sys/class/gpio/export
+        echo 134 > /sys/class/gpio/export
+        echo 138 > /sys/class/gpio/export
+        echo 119 > /sys/class/gpio/export
+        echo 125 > /sys/class/gpio/export
+        echo 137 > /sys/class/gpio/export
+        echo 136 > /sys/class/gpio/export
+        echo 122 > /sys/class/gpio/export
+        echo 116 > /sys/class/gpio/export
+        
+		echo 127 > /sys/class/gpio/export
+        echo 117 > /sys/class/gpio/export
+        echo 121 > /sys/class/gpio/export
+        echo 123 > /sys/class/gpio/export
+        echo 112 > /sys/class/gpio/export
+        echo 115 > /sys/class/gpio/export
+        echo 55 > /sys/class/gpio/export
+        echo 50 > /sys/class/gpio/export
+        echo 147 > /sys/class/gpio/export
+        echo 175 > /sys/class/gpio/export
+        echo 82 > /sys/class/gpio/export
+        echo 51 > /sys/class/gpio/export
+        echo 113 > /sys/class/gpio/export
+        echo 114 > /sys/class/gpio/export
+        echo 10 > /sys/class/gpio/export
+        echo 56 > /sys/class/gpio/export
+        echo 160 > /sys/class/gpio/export
+        echo 53 > /sys/class/gpio/export
+
+
+echo "export out"
+
+        echo 23 > /sys/class/gpio/export
+        echo 81 > /sys/class/gpio/export
+        echo 43 > /sys/class/gpio/export
+        echo 40 > /sys/class/gpio/export
+        echo 35 > /sys/class/gpio/export
+        echo 128 > /sys/class/gpio/export
+        echo 36 > /sys/class/gpio/export
+        echo 14 > /sys/class/gpio/export
+        echo 34 > /sys/class/gpio/export
+		
+        echo 11 > /sys/class/gpio/export
+        echo 84 > /sys/class/gpio/export
+        echo 135 > /sys/class/gpio/export
+        echo 166 > /sys/class/gpio/export
+        echo 106 > /sys/class/gpio/export
+        echo 42 > /sys/class/gpio/export
+        echo 118 > /sys/class/gpio/export
+        echo 15 > /sys/class/gpio/export
+        echo 111 > /sys/class/gpio/export

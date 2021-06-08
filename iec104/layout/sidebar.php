@@ -29,65 +29,21 @@
           <span>Home</span>
         </a>
       </li>
-      <li class='<?php if (basename($_SERVER['PHP_SELF']) === "network.php") {echo "active";} else {echo "";}?>'>
-        <a href="network.php">
-          <i class="fa fa-globe"></i>
-          <span>Network</span>
-        </a>
-      </li>
-      <li
-        class='<?php if (basename($_SERVER['PHP_SELF']) === "modbusmasterconfiguration.php") {echo "active";} else {echo "";}?>'>
-        <a href="modbusmasterconfiguration.php">
-          <i class="fa fa-cog"></i>
-          <span>Modbus Master Configuration</span>
-        </a>
-      </li>
-      <li class='<?php if (basename($_SERVER['PHP_SELF']) === "iecConfig.php") {echo "active";} else {echo "";}?>'>
-        <a href="iecConfig.php">
-          <i class="fa fa-cog"></i>
-          <span>IEC 104 Configuration</span>
-        </a>
-      </li>
-      <li class='<?php if (basename($_SERVER['PHP_SELF']) === "profile.php") {echo "active";} else {echo "";}?>'>
-        <a href="profile.php">
+      
+      <li class='<?php if (basename($_SERVER['PHP_SELF']) === "digitalOutput.php") {echo "active";} else {echo "";}?>'>
+        <a href="digitalOutput.php">
           <i class="fa fa-server"></i>
-          <span>Protocol Configuration</span>
+          <span>Digital Output</span>
         </a>
       </li>
 
-      <li class='<?php if (basename($_SERVER['PHP_SELF']) === "trafficMonitor.php") {echo "active";} else {echo "";}?>'>
-        <a href="trafficMonitor.php">
+      <li class='<?php if (basename($_SERVER['PHP_SELF']) === "digitalInput.php") {echo "active";} else {echo "";}?>'>
+        <a href="digitalInput.php">
           <i class="fa fa-tachometer"></i>
-          <span>Traffic Monitor</span>
+          <span>Digital Input</span>
         </a>
       </li>
-      <li class="treeview" id="sub-menu">
-      <a href="#"><i class="fa fa-link"></i> <span>System</span>
-              <span class="pull-right-container">
-                <i class="fa fa-angle-left pull-right"></i>
-              </span>
-            </a>
-        <ul class="treeview-menu" >
-          <li class='<?php if (basename($_SERVER['PHP_SELF']) === "system_devicename.php") {echo "active";} else {echo "";}?>'>
-            <a href="system_devicename.php">
-              <i class="fa fa-file-text"></i>
-              <span>Device Name</span>
-            </a>
-          </li>
-          <li class='<?php if (basename($_SERVER['PHP_SELF']) === "system_systemtime.php") {echo "active";} else {echo "";}?>'>
-            <a href="system_systemtime.php">
-              <i class="fa fa-calendar-times-o"></i>
-              <span>System Time</span>
-            </a>
-          </li>
-          <li class='<?php if (basename($_SERVER['PHP_SELF']) === "system_management.php") {echo "active";} else {echo "";}?>'>
-            <a href="system_management.php">
-              <i class="fa fa-tasks"></i>
-              <span>Device Management</span>
-            </a>
-          </li>
-        </ul>
-      </li>
+      
       <li class='<?php if (basename($_SERVER['PHP_SELF']) === "reboot.php") {echo "active";} else {echo "";}?>'>
         <a href="reboot.php">
           <i class="fa fa-refresh"></i>
