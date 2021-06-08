@@ -642,7 +642,7 @@ function runProg($ip)
 
     $pathForRSA = '/home/hp_digi_server/.ssh/id_rsa';
     $cdir = dirname(dirname(constant("currentDirectory"))) . "/";
-    $backupPath = $cdir . "back_up_233/";
+    $backupPath = $cdir . "back_up/";
     $uploaddirPath = $backupPath . "upload/";
 
     removeAllFilesFromBackup();
@@ -727,7 +727,7 @@ function copyToDevices($ip)
     // printMessage($out);
 }
 // runProg("172.16.16.233");
-copyToDevices("172.16.16.233");
+copyToDevices("172.16.16.206");
 
 // copyToDevices("192.168.101.10");
 // copyToDevices("192.168.102.10");
