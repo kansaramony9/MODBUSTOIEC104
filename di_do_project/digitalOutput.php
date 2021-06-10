@@ -29,11 +29,19 @@ if (isset($_POST) && !empty($_POST['ajaxCallDigitalOut'])) {
 
      /* Toggle DO status */
 
-     if (strtolower($_POST['ajaxCallDigitalOut']) === "toggle") {
+     if ($_POST['ajaxCallDigitalOut'] === "toggle") {
         $gpio = $_POST['gpio'];
         $status = $_POST['gpioStatus'];
 
         $result = toggleGPIO($gpio,$status);
+
+        $_POST = array();
+
+    }else if ($_POST['ajaxCallDigitalOut'] === "toggleAll") {
+        $gpios = $_POST['gpios'];
+        $status = $_POST['status'];
+
+        $result = toggleAllGPIO($gpios,$status);
 
         $_POST = array();
 
@@ -83,15 +91,29 @@ if (isset($_POST) && !empty($_POST['ajaxDOCall'])) {
                     <div class="box-header with-border">
                         <h3 class="box-title">Digital Out</h3>
                         <div class="box-tools pull-right">
-                            <!-- <button style="padding:3px 12px;" ; type="button" title="Add"
-                                class="btn btn-success pull-right" data-toggle="modal"
-                                data-target="#modbusDeviceAddModal">
-                                <i class="fa fa-plus">Add Device</i>
-                            </button> -->
+
                         </div>
                     </div>
                     <div class="box-body">
                         <div class="row">
+                            <div class="col-md-1">
+                                <button style="padding:3px 12px;"  type="button" title="Add"
+                                    class="btn btn-success btn-lg" id="allDO_OnBtn" 
+                                    >
+                                    Set All On
+                                </button>
+
+
+                            </div>
+
+                            <div class="col-md-1">
+                                <button style="padding:3px 12px;" ; type="button" title="Add"
+                                    class="btn btn-success btn-lg"  id="allDO_OffBtn">
+                                    Set All Off
+                                </button>
+
+
+                            </div>
                             <div class="col-md-12">
                                 <div class="box-body table-responsive">
 
@@ -130,8 +152,8 @@ if (isset($_POST) && !empty($_POST['ajaxDOCall'])) {
             </div>
         </div> -->
 
-       
-      
+
+
 
     </section>
     <!-- /.content -->

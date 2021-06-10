@@ -11,3 +11,14 @@ function toggleGPIO($gpio,$status)
     }
     return "fail";
 }
+
+function toggleAllGPIO($gpios,$status){
+
+    foreach($gpios as $gpioNo){
+        toggleGPIO('gpio'.$gpioNo,(int)$status);
+    }
+}
+
+
+
+

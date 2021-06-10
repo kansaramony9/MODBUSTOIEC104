@@ -40,15 +40,15 @@ function setDatatableProperty(id, data) {
                     // meta contains current row & column id
                     // add edit and delete button to last rouw
                     const htmlStr = `
-                        <input type="checkbox" 
-                            id="diStatus"
-                            data-gpio-no=${data.gpio}
-                            ${data.status === '0' ? 'checked' : ''}
-                            data-toggle="toggle" 
-                            data-onstyle="success" 
-                            data-offstyle="danger" 
-                            title="toggle"/>
-                        `
+                          <input type="checkbox" 
+                              id="diStatus"
+                              data-gpio-no=${data.gpio}
+                              ${data.status === '0' ? 'checked' : ''}
+                              data-toggle="toggle" 
+                              data-onstyle="success" 
+                              data-offstyle="danger" 
+                              title="toggle"/>
+                          `
                     return htmlStr
                 },
             },
@@ -157,13 +157,11 @@ $(function () {
                 console.log('setinterval then async')
                 $.each(response, function (key, item) {
                     console.log(item)
-                    const toggleStatus = item.status === '0' ? 'on' : 'off'
+                    const toggleStatus = item.status === 1 ? 'on' : 'off'
 
-                    console.log(
-                        $('input[data-gpio-no=' + item.gpio + ']').prop(
-                            'checked'
-                        )
-                    )
+                    //   console.log(
+                    //     $("input[data-gpio-no=" + item.gpio + "]").prop("checked")
+                    //   );
                     $('input[data-gpio-no=' + item.gpio + ']').bootstrapToggle(
                         'enable'
                     )
@@ -178,7 +176,7 @@ $(function () {
             .catch(error => {
                 console.error(error)
             })
-    }, 3000)
+    }, 1200)
 })
 
 /* DO Section ends */

@@ -71,6 +71,61 @@ function showProgressBar(message) {
 }
 
 /* DO Section starts */
+
+function getTableData(colId) {
+    return $('#digitalOutTable').DataTable().column(colId).data()
+}
+
+$('#allDO_OnBtn').on('click', function (e) {
+    console.log(e)
+    console.log(getTableData(2))
+    const gpios = []
+    getTableData(2).map(value => {
+        gpios.push(value)
+    })
+    $.ajax({
+        type: 'POST',
+        data: {
+            ajaxCallDigitalOut: 'toggleAll',
+            gpios,
+            status: 1,
+        },
+        success: function (result) {
+            waitingDialog.hide()
+            if (result !== 'fail') {
+                console.log('Updated digital out off')
+            } else {
+                console.log('Could not update gpio status.')
+            }
+        },
+    })
+})
+
+$('#allDO_OffBtn').on('click', function (e) {
+    console.log(e)
+    console.log(getTableData(2))
+    const gpios = []
+    getTableData(2).map(value => {
+        gpios.push(value)
+    })
+    $.ajax({
+        type: 'POST',
+        data: {
+            ajaxCallDigitalOut: 'toggleAll',
+            gpios,
+            status: 0,
+        },
+        success: function (result) {
+            waitingDialog.hide()
+            if (result !== 'fail') {
+                console.log('Updated digital out on')
+            } else {
+                console.log('Could not update gpio status.')
+            }
+        },
+    })
+})
+
 $('#digitalOutTable #gpioToggle').on('change', function (e) {
     console.log('Toggling ' + $(this).data('gpio-no'))
 
