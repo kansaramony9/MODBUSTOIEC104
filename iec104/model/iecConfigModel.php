@@ -28,7 +28,7 @@ class IECConfigModel
 
     public function updateConfig($updatedConfigDetails)
     {
-        $q1 = "Update iecConfig set `port` = '" . $updatedConfigDetails['port'] . "',`ip1`='" . $updatedConfigDetails['ip1'] . "' ,`ip2`='" . $updatedConfigDetails['ip2'] . "',`ip3`='" . $updatedConfigDetails['ip3'] . "',`ip4`='" . $updatedConfigDetails['ip4'] . "',`stime`='" . $updatedConfigDetails['stime'] . "',`outtime`='" . $updatedConfigDetails['outtime'] . "',`ctype`='" . $updatedConfigDetails['ctype'] . "',`t0`='" . $updatedConfigDetails['t0'] . "',
+        $q1 = "Update iecConfig set `port` = '" . $updatedConfigDetails['port'] . "',`ip1`='" . $updatedConfigDetails['ip1'] . "' ,`ip2`='" . $updatedConfigDetails['ip2'] . "',`ip3`='" . $updatedConfigDetails['ip3'] . "',`ip4`='" . $updatedConfigDetails['ip4'] . "',`short_pulse`='" . $updatedConfigDetails['short_pulse'] . "',`long_pulse`='" . $updatedConfigDetails['long_pulse'] . "',`ctype`='" . $updatedConfigDetails['ctype'] . "',`t0`='" . $updatedConfigDetails['t0'] . "',
         `t1`='" . $updatedConfigDetails['t1'] . "',`t2`='" . $updatedConfigDetails['t2'] . "',`t3`='" . $updatedConfigDetails['t3'] . "',`k`='" . $updatedConfigDetails['k'] . "',`w`='" . $updatedConfigDetails['w'] . "',`asdu`='" . $updatedConfigDetails['asdu'] . "',`p1`='" . $updatedConfigDetails['p1'] . "',`penable`='" . $updatedConfigDetails['penable'] . "',`ctime`='" . $updatedConfigDetails['ctime'] . "'";
 
         $details = $this->db->query($q1);

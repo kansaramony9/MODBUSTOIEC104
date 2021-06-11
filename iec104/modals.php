@@ -232,7 +232,7 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 									readonly>
 							</td>
 						</tr>
-						<tr>
+						<tr id="aidi_TypeRow">
 							<td>Type<span class="required">*</span></td>
 							<td>
 								<select class="form-control select2" name="etype" id="etype"
@@ -247,6 +247,13 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 							<td>
 								<input type="text" name="edescription" id="edescription" maxlength="20"
 									class="slider form-control" value="Analog Input Module" readonly>
+							</td>
+						</tr>
+						<tr id="aidi_GPIOEditRow">
+							<td>GPIO No</td>
+							<td>
+								<input type="text" name="egpio" id="egpio" maxlength="20"
+									class="slider form-control" value="Analog Input Module" value ='-1'>
 							</td>
 						</tr>
 					</table>
@@ -454,22 +461,7 @@ for ($n2 = 1; $n2 < 17; $n2++) {
 
 							</td>
 						</tr>
-						<tr>
-							<!--<td>1.</td>-->
-							<td>Short pulse time(ms)</td>
-							<td>
-								<input type="number" name="objshort" id="objshort" value="3000" class="slider form-control" readonly>
 
-							</td>
-						</tr>
-						<tr>
-							<!--<td>1.</td>-->
-							<td>Long pulse time(ms)</td>
-							<td>
-								<input type="number" name="objlong" id="objlong" value="5000" class="slider form-control" readonly>
-
-							</td>
-						</tr>
 					</table>
 			</div>
 			<div class="modal-footer">
@@ -661,26 +653,7 @@ for ($n21 = 1; $n21 < 17; $n21++) {
 
 							</td>
 						</tr>
-						<tr>
-							<!--<td>1.</td>-->
-							<td>Short pulse time(ms)</td>
-							<td>
-								<!-- <div id="eshort"></div> -->
-								<input type="number" name="eshort" id="eshort" value="3000" class="slider form-control"
-									required>
 
-							</td>
-						</tr>
-						<tr>
-							<!--<td>1.</td>-->
-							<td>Long pulse time(ms)</td>
-							<td>
-								<!-- <div id="elong"></div> -->
-								<input type="number" name="elong" id="elong" value="5000" class="slider form-control"
-									required>
-
-							</td>
-						</tr>
 					</table>
 					<input type='hidden' class='form-control' name='mapid' id="mapid">
 			</div>

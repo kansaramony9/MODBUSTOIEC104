@@ -41,7 +41,7 @@ class Card
 
     public function updateAIDIDetails($aidiDetails)
     {
-        $q2 = "Update card set `type`='" . $aidiDetails['type'] . "',`description`='" . $aidiDetails['description'] . "' where rowid='" . $aidiDetails['rowid'] . "'";
+        $q2 = "Update card set `type`='" . $aidiDetails['type'] . "',`description`='" . $aidiDetails['description'] . "',`gpio_no`='" . $aidiDetails['gpio_no'] . "' where rowid='" . $aidiDetails['rowid'] . "'";
 
         $re1 = $this->db->exec($q2);
         if (!$re1) {

@@ -250,8 +250,9 @@ class profileController
         $channel = $_POST['echannel'];
         $type = $_POST['etype'];
         $description = $_POST['edescription'];
+        $gpio_no = $_POST['egpio'];
 
-        $aidiDetails = array("rowid" => $rowid, "type" => $type, "description" => $description, "channel" => $channel);
+        $aidiDetails = array("rowid" => $rowid, "type" => $type, "description" => $description, "channel" => $channel, "gpio_no" => $gpio_no);
 
         $status = $this->pModel->card->updateAIDIDetails($aidiDetails);
         if ($status === "success") {

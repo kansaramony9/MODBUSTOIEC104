@@ -1,0 +1,18 @@
+CREATE TABLE modbus_str(rowid INTEGER PRIMARY KEY AUTOINCREMENT,sid INT NOT NULL,fun INT NOT NULL,sadd INT NOT NULL,sadd_H INT NOT NULL,sadd_L INT NOT NULL,len INT NOT NULL,points INT NOT NULL,crc INT NOT NULL,crc_H INT NOT NULL,crc_L INT NOT NULL,data_format INT NOT NULL,description CHAR(10),lower_limit INT NOT NULL,upper_limit INT NOT NULL,map INT NOT NULL);
+CREATE TABLE users(srno INTEGER PRIMARY KEY AUTOINCREMENT,uname CHAR(5) NOT NULL,password CHAR(10) NOT NULL);
+CREATE TABLE data_format(srno INTEGER PRIMARY KEY AUTOINCREMENT,dtype CHAR(15) NOT NULL);
+CREATE TABLE asdu(srno INTEGER PRIMARY KEY AUTOINCREMENT,asduid INT NOT NULL,asdu_type CHAR(100) NOT NULL);
+CREATE TABLE card(rowid INTEGER PRIMARY KEY AUTOINCREMENT,channel CHAR(10),map INT NOT NULL,type INT NOT NULL,description CHAR(10),gpio_no INT);
+CREATE TABLE iecConfig(srno INTEGER PRIMARY KEY AUTOINCREMENT, port INT NOT NULL, ip1 CHAR(15), ip2 CHAR(15), ip3 CHAR(15), ip4 CHAR(15), short_pulse INT NOT NULL, long_pulse INT NOT NULL, ctype INT NOT NULL, t0 INT NOT NULL, t1 INT NOT NULL, t2 INT NOT NULL, t3 INT NOT NULL, k INT NOT NULL, w INT NOT NULL, asdu INT NOT NULL, p1 INT NOT NULL, p2 INT NOT NULL, p3 INT NOT NULL, p4 INT NOT NULL, penable INT NOT NULL, ctime INT NOT NULL);
+CREATE TABLE function_type(srno INTEGER PRIMARY KEY AUTOINCREMENT,dtype CHAR(15) NOT NULL);
+CREATE TABLE modbusconfig(srno INTEGER PRIMARY KEY AUTOINCREMENT,baudrate int,databits int,stopbits int,parity int);
+CREATE TABLE map(srno INTEGER PRIMARY KEY AUTOINCREMENT, mapid INT NOT NULL, device CHAR(15), description CHAR(50), slave_type INT NOT NULL, address_type INT NOT NULL, object_address INT NOT NULL, points INT NOT NULL, lower_limit INT NOT NULL,upper_limit INT NOT NULL, group_id INT NOT NULL, periodic_level CHAR(25), span REAL NOT NULL, event_logging NUMERIC NOT NULL);
+
+
+
+//default iec104 configuration value
+insert into iecConfig values(1,2404,'0.0.0.0','0.0.0.0','0.0.0.0','0.0.0.0', 3000, 5000, 1,5,20,10,20,12,9,1,60,60,60,60,0,60);
+//default digital/analog values
+insert into card values (1,'AI-1',0,1,'4-20 mA',NULL),(2,'AI-2',0,2,'0-10 V',NULL),(3,'DO-1',0,0,'DO',NULL),(4,'DO-2',0,0,'DO',NULL),(5,'DI-1',0,1,'DI',105),(6,'DI-2',0,1,'DI',104),(7,'DI-3',0,1,'DI',106),(8,'DI-4',0,1,'DI',107),(9,'DI-4',0,1,'DI',47),(10,'DI-4',0,1,'DI',60),(11,'DI-4',0,1,'DI',59),(12,'DI-4',0,1,'DI',145);
+
+

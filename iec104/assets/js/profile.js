@@ -261,6 +261,7 @@ $(window).on('click', function (event) {
 
 //retrieves aidi device info
 function getaidiDetails(ai) {
+    console.log(ai)
     //ajax call to get modbus device info for particular id
     $.ajax({
         dataType: 'json',
@@ -269,12 +270,24 @@ function getaidiDetails(ai) {
             getaidiDetails: ai,
         }, //
         success: function (jsonData) {
-            //assigning values to input elements for modbus edit modal for rwid
+            $('#aidi_TypeRow').show()
+            $('#aidi_GPIOEditRow').show()
 
+            console.log(jsonData)
+
+            if (ai < 3) {
+                //hiding gpio row for analog inputs
+                $('#aidi_GPIOEditRow').hide()
+            } else {
+                //hiding type row for analog inputs
+                $('#aidi_TypeRow').hide()
+            }
+            //assigning values to input elements for modbus edit modal for rwid
+            $('#erowid').val(jsonData['rowid'])
             $('#echannel').val(jsonData['channel'])
             $('#etype').val(jsonData['type'])
             $('#edescription').val(jsonData['description'])
-            $('#erowid').val(jsonData['rowid'])
+            $('#egpio').val(jsonData['gpio_no'])
         },
     })
 }
@@ -292,15 +305,23 @@ $(function () {
             value: 'edit',
         })
 
+        console.log(!('etype' in formValues))
+
+        console.log(formValues)
+
+        //    (+formValues['erowid'] < 3)
+        //         formValues['egpio'] = '-1'
+        //     }
         $.ajax({
             //dataType: "json", /* enable this to get json */
             type: 'post',
             data: formValues, //$("#editModbusModalForm").serialize(), //form serialize will send all the data to the server side in json formate, so there is no need to send data seperately.
             success: function (data) {
                 if (data === 'fail') {
-                    alert('Could not update modbus device.')
+                    alert('Could not update digital/analog')
                 } else {
                     refreshTable('editaidiModal', 'aidiTable', 'example2', data)
+                    alert('Updated')
                 }
             },
         })
@@ -350,15 +371,26 @@ function update104SlaveTypesList(
     lowerID,
     upperID,
     percID,
-    shortPulseID,
-    longPulseID,
     pointID,
     doubleTypeRowID,
     doubleTypeInputID
 ) {
+    //If Modbus or AI
     if (!deviceName.includes('DI')) {
-        //If Modbus or AI
-        // console.log(`deviceName :: ${deviceName}`)
+        //if device name is modbus
+        if (deviceName.includes('DO')) {
+            changeMapModalInputProperties(
+                slaveType,
+                deviceName,
+                slaveTypeSelectId,
+                doubleTypeInputID,
+                lowerID,
+                upperID,
+                percID
+            )
+
+            return
+        }
         if (!deviceName.includes('AI')) {
             $('#' + pointID).prop('readonly', false)
             $.ajax({
@@ -392,13 +424,12 @@ function update104SlaveTypesList(
                         doubleTypeInputID,
                         lowerID,
                         upperID,
-                        percID,
-                        shortPulseID,
-                        longPulseID
+                        percID
                     )
                 },
             })
         } else {
+            //if device name is ai
             $('#' + pointID).prop('readonly', true)
             $('#' + pointID).val('1')
 
@@ -409,9 +440,7 @@ function update104SlaveTypesList(
                 doubleTypeInputID,
                 lowerID,
                 upperID,
-                percID,
-                shortPulseID,
-                longPulseID
+                percID
             )
         }
     } else {
@@ -437,9 +466,7 @@ function update104SlaveTypesList(
                 doubleTypeInputID,
                 lowerID,
                 upperID,
-                percID,
-                shortPulseID,
-                longPulseID
+                percID
             )
         })
     }
@@ -457,9 +484,7 @@ function changeMapModalInputProperties(
     doubleTypeInputID,
     lowerID,
     upperID,
-    percID,
-    shortPulseID,
-    longPulseID
+    percID
 ) {
     // console.log(
     //     `lowerID ${lowerID}\n upperID ${upperID}\npercID ${percID}\nshortPulseID ${shortPulseID}\nlongPulseID ${longPulseID}\n deviceName ${deviceName}`
@@ -471,7 +496,9 @@ function changeMapModalInputProperties(
         // console.log("inside objslavetype option eachh.......................");
         id = +$(this).val() //converting eg ('5') string  to number (5).
 
-        if (
+        if (deviceName.includes('DO') && id < 26) {
+            $(this).hide()
+        } else if (
             deviceName.includes('DI') &&
             ((deviceName.includes('-') &&
                 doubleTypeOptionLength == 1 &&
@@ -479,7 +506,7 @@ function changeMapModalInputProperties(
                 id > 6) //if there ane no di left then hide double point datatype also
         ) {
             $(this).hide()
-        } else if (deviceSplit[0] === 'AI' && id < 7) {
+        } else if (deviceSplit[0] === 'AI' && id < 7 && id == 26) {
             $(this).hide()
         } else {
             if (
@@ -501,16 +528,12 @@ function changeMapModalInputProperties(
         $('#' + lowerID).prop('readonly', true)
         $('#' + upperID).prop('readonly', true)
         $('#' + percID).prop('readonly', true)
-        $('#' + shortPulseID).prop('readonly', true)
-        $('#' + longPulseID).prop('readonly', true)
 
         //update value only while adding map
         if (!lowerID.includes('elower')) {
             $('#' + lowerID).val('0')
             $('#' + upperID).val('0')
             $('#' + percID).val('0')
-            $('#' + shortPulseID).val('3000')
-            $('#' + longPulseID).val('5000')
         }
     } else {
         //update value only while adding map
@@ -522,8 +545,6 @@ function changeMapModalInputProperties(
         $('#' + lowerID).prop('readonly', false)
         $('#' + upperID).prop('readonly', false)
         $('#' + percID).prop('readonly', false)
-        $('#' + shortPulseID).prop('readonly', false)
-        $('#' + longPulseID).prop('readonly', false)
     }
 }
 
@@ -554,8 +575,7 @@ function getMapDetails(mapid) {
             $('#egroup').val(ip1['group_id'])
             $('#eperiodic').val(ip1['periodic_level'])
             $('#epercentage').val(ip1['percentage'])
-            $('#eshort').val(ip1['short_time'])
-            $('#elong').val(ip1['long_time'])
+
             update104SlaveTypesList(
                 stypee,
                 devicee,
@@ -563,8 +583,6 @@ function getMapDetails(mapid) {
                 'elower',
                 'eupper',
                 'epercentage',
-                'eshort',
-                'elong',
                 'enopoints',
                 'edoubleTypeRow',
                 'edoubleType'
@@ -756,8 +774,6 @@ $(function () {
             'objlower',
             'objupper',
             'objpercentage',
-            'objshort',
-            'objlong',
             'objpoint',
             'doubleTypeRow',
             'objdoubleType'
