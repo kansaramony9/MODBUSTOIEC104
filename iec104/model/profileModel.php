@@ -84,7 +84,7 @@ class profileModel
     {
 
         $deviceSplit = explode("-", $rowid);
-        if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
+        if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0 && strcmp($deviceSplit[0], "DO") != 0) {
             $this->modbus_str->updateMap('0', $rowid);
         } else {
             $di_list = explode("|", $rowid);

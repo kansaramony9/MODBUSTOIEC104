@@ -375,6 +375,8 @@ function update104SlaveTypesList(
     doubleTypeRowID,
     doubleTypeInputID
 ) {
+    $('#' + doubleTypeRowID).hide()
+
     //If Modbus or AI
     if (!deviceName.includes('DI')) {
         //if device name is modbus
@@ -386,6 +388,7 @@ function update104SlaveTypesList(
                 doubleTypeInputID,
                 lowerID,
                 upperID,
+                pointID,
                 percID
             )
 
@@ -424,14 +427,15 @@ function update104SlaveTypesList(
                         doubleTypeInputID,
                         lowerID,
                         upperID,
+                        pointID,
                         percID
                     )
                 },
             })
         } else {
             //if device name is ai
-            $('#' + pointID).prop('readonly', true)
-            $('#' + pointID).val('1')
+            // $('#' + pointID).prop('readonly', true)
+            // $('#' + pointID).val('1')
 
             changeMapModalInputProperties(
                 slaveType,
@@ -440,6 +444,7 @@ function update104SlaveTypesList(
                 doubleTypeInputID,
                 lowerID,
                 upperID,
+                pointID,
                 percID
             )
         }
@@ -453,8 +458,9 @@ function update104SlaveTypesList(
         //         $(this).show()
         //     }
         // })
-        $('#' + pointID).prop('readonly', true)
-        $('#' + pointID).val('1')
+
+        // $('#' + pointID).prop('readonly', true)
+        // $('#' + pointID).val('1')
 
         getUnmappedDeviceList(result => {
             updateSecondDIDropdown(doubleTypeInputID, result, deviceName)
@@ -466,6 +472,7 @@ function update104SlaveTypesList(
                 doubleTypeInputID,
                 lowerID,
                 upperID,
+                pointID,
                 percID
             )
         })
@@ -484,6 +491,7 @@ function changeMapModalInputProperties(
     doubleTypeInputID,
     lowerID,
     upperID,
+    pointID,
     percID
 ) {
     // console.log(
@@ -523,8 +531,18 @@ function changeMapModalInputProperties(
             }
         }
     })
-    //$('#' + slaveTypeSelectId).val('')
-    if (deviceName.includes('DI') || (stype > 0 && stype < 7)) {
+
+    //setting points to 1 for digital in/out ,analog in
+    if (deviceName.includes('-')) {
+        console.log(deviceName)
+        $('#' + pointID).prop('readonly', true)
+        $('#' + pointID).val('1')
+    }
+    if (
+        deviceName.includes('DO') ||
+        deviceName.includes('DI') ||
+        (stype > 0 && stype < 7)
+    ) {
         $('#' + lowerID).prop('readonly', true)
         $('#' + upperID).prop('readonly', true)
         $('#' + percID).prop('readonly', true)
@@ -574,7 +592,15 @@ function getMapDetails(mapid) {
             $('#eupper').val(ip1['upper_limit'])
             $('#egroup').val(ip1['group_id'])
             $('#eperiodic').val(ip1['periodic_level'])
-            $('#epercentage').val(ip1['percentage'])
+            $('#espan').val(ip1['span'])
+
+            var eventLoggingBool
+            if (ip1['event_logging'] === 1) {
+                eventLoggingBool = true
+            }
+            $('#eeventyes').attr('checked', eventLoggingBool)
+            $('#eeventno').attr('checked', !eventLoggingBool)
+            //     : $('#eeventno').attr('checked', true)
 
             update104SlaveTypesList(
                 stypee,
@@ -582,7 +608,7 @@ function getMapDetails(mapid) {
                 'eslavetype',
                 'elower',
                 'eupper',
-                'epercentage',
+                'espan',
                 'enopoints',
                 'edoubleTypeRow',
                 'edoubleType'
@@ -593,7 +619,7 @@ function getMapDetails(mapid) {
             //     'eslavetype',
             //     'elower',
             //     'eupper',
-            //     'epercentage',
+            //     'espan',
             //     'eshort',
             //     'elong'
             // )
@@ -756,7 +782,7 @@ $(function () {
         // if (add_deviceName.includes('DI') || (stype > 0 && stype < 7)) {
         //     $('#objlower').val('0')
         //     $('#objupper').val('0')
-        //     $('#objpercentage').val('0')
+        //     $('#objspan').val('0')
         //     $('#objshort').val('3000')
         //     $('#objlong').val('5000')
         // } else {
@@ -764,7 +790,7 @@ $(function () {
 
         //     $('#objlower').val(-100000)
         //     $('#objupper').val(100000)
-        //     $('#objpercentage').val(10)
+        //     $('#objspan').val(10)
         // }
 
         update104SlaveTypesList(
@@ -773,7 +799,7 @@ $(function () {
             'objslavetype',
             'objlower',
             'objupper',
-            'objpercentage',
+            'objspan',
             'objpoint',
             'doubleTypeRow',
             'objdoubleType'

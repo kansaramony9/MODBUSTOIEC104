@@ -454,10 +454,19 @@ for ($n2 = 1; $n2 < 17; $n2++) {
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
-							<td>Percentage of Change(%)</td>
+							<td>Change of value span ( value +-)</td>
 							<td>
-								<input type="number" name="objpercentage" id="objpercentage" class="slider form-control" min="0" max="100" step="any"
+								<input type="number" name="objspan" id="objspan" class="slider form-control" min="0" max="100" step="any"
 									required>
+
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Event Logging / Buffering</td>
+							<td>
+								<input type="radio" id="objeventyes" name="objeventlogging" value="1"> Yes
+								<input type="radio" id="objeventno" name="objeventlogging" value="0" checked> No
 
 							</td>
 						</tr>
@@ -645,11 +654,20 @@ for ($n21 = 1; $n21 < 17; $n21++) {
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
-							<td>Percentage of Change(%)</td>
+							<td>span of Change(%)</td>
 							<td>
-								<!-- <div id="epercentage"></div> -->
-								<input type="number" name="epercentage" id="epercentage" class="slider form-control"
+								<!-- <div id="espan"></div> -->
+								<input type="number" name="espan" id="espan" class="slider form-control"
 								min="0" max="100" step="any" required>
+
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Event Logging / Buffering</td>
+							<td>
+								<input type="radio" id="eeventyes" name="eeventlogging" value="1"> Yes
+								<input type="radio" id="eeventno" name="eeventlogging" value="0" checked> No
 
 							</td>
 						</tr>

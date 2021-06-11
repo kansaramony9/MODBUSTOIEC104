@@ -1,6 +1,6 @@
 <?php
 $th2 = "<tr><th>srno</th><th>Device</th><th>Description</th><th>ASDU Type</th><th>Object Address</th><th>No of Point</th><th>Value Lower Limit</th><th>Value Upper Limit</th>
- <th>Group</th><th>Percentage of Change</th><th>Periodic Interval</th><th>Short Pulse Time(ms)</th><th>Long Pulse Time(ms)</th><th>Action</th></tr>";
+ <th>Group</th><th>Span</th><th>Periodic Interval</th><th>Event Logging</th><th>Action</th></tr>";
 
 $tr2 = "<tr>";
 $r = 1;
@@ -11,6 +11,10 @@ $periodicListArray = ["No Periodic", "Periodic 1"];
 // while ($r7 = $iec104MappedDeviceList->fetchArray(SQLITE3_ASSOC)) {
 foreach ($iec104MappedDeviceList as $mapid => $r7) {
 
+    $eventLogging = 'No';
+    if ($r7['event_logging'] === 1) {
+        $eventLogging = 'Yes';
+    }
     $tr2 .= "<td>" . $r . "</td>
 			<td>" . $r7['device'] . "</td>
 			<td>" . $r7['description'] . "</td>
@@ -21,11 +25,10 @@ foreach ($iec104MappedDeviceList as $mapid => $r7) {
 			<td>" . $r7['lower_limit'] . "</td>
 			<td>" . $r7['upper_limit'] . "</td>
 			<td>" . $r7['group_id'] . "</td>
-
-			<td>" . $r7['percentage'] . "</td>
+			<td>" . $r7['span'] . "</td>
 			<td>" . $periodicListArray[(int) $r7['periodic_level']] . "</td>
-			<td>" . $r7['short_time'] . "</td>
-			<td>" . $r7['long_time'] . "</td>
+			<td>" . $eventLogging . "</td>
+
 			<td>
 				<a  title='Edit' data-toggle='modal' data-target='#editMapModal' data-keyboard='false'  style='cursor: pointer;' onclick='getMapDetails(\"" . $r7['mapid'] . "\")' >
 					<i class='fa fa-edit'>

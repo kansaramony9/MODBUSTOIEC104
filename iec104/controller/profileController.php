@@ -276,16 +276,16 @@ class profileController
         $upper = $_POST['objupper'];
         $group = $_POST['objgroup'];
         $periodic = $_POST['objperiodic'];
-        $percentage = $_POST['objpercentage'];
-        $short = $_POST['objshort'];
-        $long = $_POST['objlong'];
-        $currentTime = date("Y-m-d H:i:s");
+        $span = $_POST['objspan'];
+        $eventLogging = $_POST['objeventlogging'];
+
+        // $currentTime = date("Y-m-d H:i:s");
         $mapid = end($this->iec104_mappedList) ? end($this->iec104_mappedList)["mapid"] : 0;
         $mapid = $mapid + 1;
 
         $deviceSplit = explode("-", $device);
 
-        if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
+        if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0 && strcmp($deviceSplit[0], "DO") != 0) {
             $this->pModel->modbus_str->updateMap($mapid, $device);
         } else {
             $this->pModel->card->updateMap($mapid, $device);
@@ -296,7 +296,7 @@ class profileController
             }
         }
         $mapDetails = array("mapid" => $mapid, "device" => $device, "description" => $desc, "device" => $device, "slave_type" => $type, "address_type" => $add, "object_address" => $obj,
-            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime);
+            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "span" => $span, "event_logging" => $eventLogging);
 
         $status = $this->pModel->map->addMappingDetails($mapDetails);
         if ($status === "success") {
@@ -321,14 +321,14 @@ class profileController
         $upper = $_POST['eupper'];
         $group = $_POST['egroup'];
         $periodic = $_POST['eperiodic'];
-        $percentage = $_POST['epercentage'];
-        $short = $_POST['eshort'];
-        $long = $_POST['elong'];
-        $currentTime = date("Y-m-d H:i:s");
+        $span = $_POST['espan'];
+        $eventLogging = $_POST['eeventlogging'];
+
+        // $currentTime = date("Y-m-d H:i:s");
 
         $deviceSplit = explode("-", $device);
 
-        if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
+        if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0 && strcmp($deviceSplit[0], "DO")) {
             $this->pModel->modbus_str->updateMap($mapid, $device);
         } else {
             $this->pModel->card->updateMap($mapid, $device);
@@ -339,7 +339,7 @@ class profileController
             }
         }
         $mapDetails = array("mapid" => $mapid, "device" => $device, "description" => $description, "device" => $device, "slave_type" => $type, "address_type" => $add, "object_address" => $obj,
-            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime);
+            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "span" => $span, "event_logging" => $eventLogging);
 
         $status = $this->pModel->map->updateMappingDetails($mapDetails);
         if ($status === "success") {
