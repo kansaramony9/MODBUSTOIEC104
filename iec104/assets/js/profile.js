@@ -820,6 +820,8 @@ $(function () {
             value: 'add',
         })
 
+        console.log(formValues)
+
         $.ajax({
             type: 'post',
             data: formValues,

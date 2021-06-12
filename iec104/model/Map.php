@@ -103,7 +103,7 @@ class Map
     {
         $q1 = "Insert into map (`mapid`,`device`,`description`,`slave_type`,`address_type`,`object_address`,`points`,`lower_limit`,`upper_limit`,
         `group_id`,`periodic_level`,`span`,`event_logging`) values ('" . $details['mapid'] . "','" . $details['device'] . "','" . $details['description'] . "','" . $details['slave_type'] . "','" . $details['address_type'] . "','" . $details['object_address'] . "','" . $details['points'] . "','" . $details['lower_limit'] . "','" . $details['upper_limit'] . "',
-            '" . $details['group_id'] . "','" . $details['periodic_level'] . "','" . $details['event_logging'] . "','" . $details['event_logging'] . "')";
+            '" . $details['group_id'] . "','" . $details['periodic_level'] . "','" . $details['span'] . "','" . $details['event_logging'] . "')";
 
         $re1 = $this->db->exec($q1);
         if (!$re1) {
