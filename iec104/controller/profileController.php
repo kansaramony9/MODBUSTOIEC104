@@ -118,7 +118,7 @@ class profileController
 
         $totalReg = $point;
 
-        if ($dtype > 2) {
+        if ($dtype > 3) {
             $totalReg = $point * 2;
         }
         $phex = dechex($totalReg);
@@ -180,7 +180,7 @@ class profileController
         $hh = decToHex($startadd);
 
         $totalReg = $point;
-        if ($dtype > 2) {
+        if ($dtype > 3) {
             $totalReg = $point * 2;
         }
 
