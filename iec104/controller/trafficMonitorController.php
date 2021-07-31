@@ -21,8 +21,8 @@ class TrafficMonitorController
     public function getAllMappingDetails()
     {
         $modbusDeviceList = $this->modbusModel->getAllModbusDevice();
-        $iec104MappingList = $this->iec104MapModel->getAllMappedList();
-        return array("Modbus_Table" => $modbusDeviceList, "IEC104_Table" => $iec104MappingList);
+        
+        return $modbusDeviceList;
     }
     public function getDataFromTxt()
     {

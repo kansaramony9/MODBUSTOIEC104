@@ -1,41 +1,39 @@
 <?php
 require_once 'controller/init.php';
-require_once 'controller/profileController.php';
+require_once 'controller/modelConfigController.php';
 
-$profileController = new profileController();
-$profileController->render();
 
-$mdbusView = $profileController->renderModbusDeviceList();
+$modelConfigController = new modelConfigController();
 
-$aidiListVIew = $profileController->renderAIDIList();
-$iec104SlaveMappingListView = $profileController->renderiec104SlaveMappingList();
+$modelSlaveListView = $modelConfigController->renderModelSlaveList();
 
-/*  Modbus Ajax Calls */
+/*  Model slave config Ajax calls*/
 
-/* Get Modbus Details */
-if (isset($_POST) && !empty($_POST['getDeviceDetails'])) {
+if (isset($_POST) && !empty($_POST['getModelSlave'])) {
 
-    $rowid = $_POST['getDeviceDetails']; // you can write the variable name same as input in form element.
+    $id = $_POST['getModelSlave']; // you can write the variable name same as input in form element.
 
     //Perform any operations on this variable and send in response whatever you want it will send the response to success function of jquery ajax and you can check response in `data`
     // echo json_encode( $cars[$days);
-    $jsonData = json_encode($profileController->mdbus_DeviceList[(int) $rowid]);
-    echo $jsonData;
+    
+    $jsonData = $modelConfigController->modelConfigModel->model_details->getModelSlaveById($id) ;
+
+    
+    echo json_encode($jsonData);
     $_POST = array();
     exit(); //to avoid sending garbage
 }
 
-/* Update Modbus Device Details */
-if (isset($_POST) && !empty($_POST['ajaxModbusCall'])) {
+if (isset($_POST) && !empty($_POST['ajaxSlaveConfigCall'])) {
 
-    if (strtolower($_POST['ajaxModbusCall']) === "edit") // you can write the variable name same as input in form element.
+    if (strtolower($_POST['ajaxSlaveConfigCall']) === "edit") // you can write the variable name same as input in form element.
     {
-        $status = $profileController->updateModbusDevice();
-        // $jsonData = json_encode($profileController->mdbus_DeviceList[(int) $rowid]);
+        $status = $modelConfigController->updateModelSlaveId();
+        // $jsonData = json_encode($modelConfigController->mdbus_DeviceList[(int) $rowid]);
         // $_POST = array();
 
         // if ($status === "success") {
-        //     $mdbusView = $profileController->renderModbusDeviceList();
+        //     $mdbusView = $modelConfigController->renderModbusDeviceList();
         //     echo $mdbusView;
 
         // } else {
@@ -45,48 +43,44 @@ if (isset($_POST) && !empty($_POST['ajaxModbusCall'])) {
         // echo "gg";
 
         // exit(); //returns the response to the ajax
-    } else if (strtolower($_POST['ajaxModbusCall']) === "add") // you can write the variable name same as input in form element.
+    } else if (strtolower($_POST['ajaxSlaveConfigCall']) === "add") // you can write the variable name same as input in form element.
     {
-        $status = $profileController->addModbusDevice();
-        // $jsonData = json_encode($profileController->mdbus_DeviceList[(int) $rowid]);
+        $status = $modelConfigController->addSlaveModbusStr();
+        // $jsonData = json_encode($modelConfigController->mdbus_DeviceList[(int) $rowid]);
         // $_POST = array();
 
         // if ($status === "success") {
-        //     $mdbusView = $profileController->renderModbusDeviceList();
+        //     $mdbusView = $modelConfigController->renderModbusDeviceList();
         //     echo $mdbusView;
 
         // } else {
+            
         //     echo $status;
-
         // }
-        // echo "gg";
+        // echo $status;
 
         // exit(); //returns the response to the ajax
-    } else if (strtolower($_POST['ajaxModbusCall']) === "delete") // you can write the variable name same as input in form element.
+    } 
+    else if (strtolower($_POST['ajaxSlaveConfigCall']) === "delete") // you can write the variable name same as input in form element.
     {
-        $status = $profileController->deleteModbusDevice();
+
+        $sid = $_POST["sid"];
+        $status = $modelConfigController->pModel->modbus_str->deleteBySlaveId($sid);
 
         $_POST = array();
-        $iec104SlaveMappingListView = $profileController->renderiec104SlaveMappingList();
+        
 
-        if ($status === "success") {
-
-            $mdbusView = $profileController->renderModbusDeviceList();
-            $iec104SlaveMappingListView = $profileController->renderiec104SlaveMappingList();
-
-            echo json_encode(array("Modbus_Table" => $mdbusView, "IEC104_Table" => $iec104SlaveMappingListView));
-
-            exit();
-        }
+      
         // echo "gg";
 
     }
     $_POST = array();
 
     if ($status === "success") {
-        $mdbusView = $profileController->renderModbusDeviceList();
+        $modelSlaveListView = $modelConfigController->renderModelSlaveList();
 
-        echo $mdbusView;
+        echo json_encode(array("ModelSlave_Table" => $modelSlaveListView));
+        
 
     } else {
         echo $status;
@@ -98,110 +92,6 @@ if (isset($_POST) && !empty($_POST['ajaxModbusCall'])) {
 }
 /* Modbus Ajax Call ends */
 
-/* AIDI  Ajax Calls */
-/* Get AIDI Details */
-if (isset($_POST) && !empty($_POST['getaidiDetails'])) {
-
-    $aidiID = $_POST['getaidiDetails'];
-
-    // echo json_encode( $cars[$days);
-    $jsonData = json_encode($profileController->aidi_List[(int) $aidiID]);
-    $_POST = array();
-
-    echo $jsonData;
-    exit(); //to avoid sending garbage
-}
-if (isset($_POST) && !empty($_POST['ajaxAIDICall'])) {
-
-    if (strtolower($_POST['ajaxAIDICall']) === "edit") // you can write the variable name same as input in form element.
-    {
-        $status = $profileController->updateAIDI();
-
-    }
-
-    if ($status === "success") {
-        $aidiListVIew = $profileController->renderAIDIList();
-        echo $aidiListVIew;
-    } else {
-        echo $status;
-    }
-    $_POST = array();
-
-    exit(); //to avoid sending garbage
-
-}
-/* AIDI  Ajax ends here */
-
-/* Map Ajax Calls */
-
-/* Get Unmapped Device List */
-if (isset($_POST) && !empty($_POST['getUnmappedList'])) {
-
-    $mapid = $_POST['getUnmappedList'];
-    $unmappedList = $profileController->getAllUnmappedDeviceList(); //returns array of unmapped devices
-    echo json_encode($unmappedList);
-    $_POST = array();
-    exit(); //to avoid sending garbage
-}
-/* Get Unmapped Device List ends */
-
-/* Get Mapping Details */
-if (isset($_POST) && !empty($_POST['getMappingDetails'])) {
-
-    $mapid = $_POST['getMappingDetails'];
-
-    // echo json_encode( $cars[$days);
-    $jsonData = json_encode($profileController->iec104_mappedList[(int) $mapid]);
-    echo $jsonData;
-    $_POST = array();
-    exit(); //to avoid sending garbage
-}
-/* Get function type for add map dropdown bifercation for modbus device */
-
-/* IF function type 1 or 2 then Digital, 3 or 4 then Analog*/
-
-if (isset($_POST) && !empty($_POST['getFunctionType'])) {
-
-    $rowid = $_POST['getFunctionType'];
-
-    $ftype = json_encode($profileController->mdbus_DeviceList[(int) $rowid]);
-    echo $ftype;
-    $_POST = array();
-
-    exit();
-}
-if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
-
-    if (strtolower($_POST['ajaxMapCall']) === "edit") // you can write the variable name same as input in form element.
-    {
-        $status = $profileController->updateMappingDetails();
-
-    }
-
-    if (strtolower($_POST['ajaxMapCall']) === "add") // you can write the variable name same as input in form element.
-    {
-        $status = $profileController->addMappingDetails();
-
-    }
-    if (strtolower($_POST['ajaxMapCall']) === "delete") // you can write the variable name same as input in form element.
-    {
-
-        $status = $profileController->deleteMapping();
-
-    }
-
-    if ($status === "success") {
-        $iec104SlaveMappingListView = $profileController->renderiec104SlaveMappingList();
-        echo $iec104SlaveMappingListView;
-    } else {
-        echo $status;
-    }
-    $_POST = array();
-
-    exit(); //to avoid sending garbage
-
-}
-/* Map  Ajax Calls ends */
 
 ?>
 <!-- Header -->
@@ -218,77 +108,79 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
 
 
         <div class="row">
+            <div class="col-md-3">
+            </div>
+            <div class="col-md-6">
+                <div class="box">
+                    <form id="addModelSlaveConfigForm" method="get">
+                        <div class="box-body with-border">
+                            <table class="table table-bordered table-striped">
+
+
+                                <tr>
+                                    <th>Model No :</th>
+                                    <td>
+                                        <select class="form-control select2" id="msModelNo" name="model_details_id"
+                                            required>
+                                            <option value="">Select</option>
+                                            <?php
+                                                // for ($iw = 0; $iw < sizeof($did); $iw++) {
+
+                                                //     echo "<option value='$did[$iw]' > $dtype[$iw] </option>";
+
+                                                // }
+                                                foreach ($modelConfigController->modelList as $list) {
+
+                                                    echo "<option value='".$list['id']."'> ".$list['name']."</option>";
+
+                                                }
+                                                ?>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Slave Id :</th>
+                                    <td>
+                                        <input type="number" class="slider form-control" name="sid" id="msSlaveId"
+                                            min="1" max="255" value="1" />
+
+
+                                    </td>
+                                </tr>
+
+                            </table>
+                        </div>
+                        <div>
+                            <center><button class="btn  btn-success btn-lg" style="width: 11%;" type='Submit'
+                                    name='save' value='save'><i class="fa fa-save"></i>&nbsp;&nbsp; Save</button>
+                            </center>
+
+                        </div>
+                        <br />
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Model Modbus Str  -->
+        <div class="row">
             <div class="col-md-12">
                 <div class="box">
                     <div class="box-header with-border">
-                        <h3 class="box-title">Modbus Device</h3>
+                        <h3 class="box-title">Model Modbus String</h3>
                         <div class="box-tools pull-right">
-                            <button style="padding:3px 12px;" ; type="button" title="Add"
-                                class="btn btn-success pull-right" data-toggle="modal"
-                                data-target="#modbusDeviceAddModal">
-                                <i class="fa fa-plus">Add Device</i>
-                            </button>
+                           
+                            
                         </div>
-                    </div>
+                    </div>  
                     <div class="box-body">
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="box-body table-responsive">
+                                    
+                                    
+                                    <div id="modelSlaveTableHTMLLocation"><?php echo $modelSlaveListView; ?></div>
 
-                                    <div id="modbusDeviceTable"><?php echo $mdbusView; ?></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!--------------------AI/DI-------------------------->
-        <div class="row">
-            <div class="col-md-12">
-                <div class="box">
-                    <div class="box-header with-border">
-                        <h3 class="box-title">Analog/Digital Inputs </h3>
-                        <div class="box-tools pull-right">
-
-                        </div>
-                    </div>
-                    <div class=" box-body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="box-body ">
-
-                                    <div id="aidiTable"><?php echo $aidiListVIew; ?></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-----  Mapping start ----->
-
-        <div class="row">
-            <div class="col-md-12">
-                <div class="box">
-                    <div class="box-header with-border">
-                        <h3 class="box-title">IEC 104 Mapping</h3>
-                        <div class="box-tools pull-right">
-                            <button style="padding:3px 12px;" type="button" title="Add"
-                                class="btn btn-success pull-right" data-toggle="modal" data-target="#addMapModal"
-                                id="addMapButton">
-                                <i class="fa fa-plus">Add Map</i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class=" box-body table-responsive">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="box-body ">
-
-                                    <div id="iec104SlaveMappingTable"><?php echo $iec104SlaveMappingListView; ?></div>
                                 </div>
                             </div>
                         </div>

@@ -25,6 +25,10 @@ $deviceName = getDeviceDetails()->devicename;
 	<link rel="stylesheet" href="dist/css/googlefont.css">
 
 	<link rel="icon" type="image/png" href="dist/img/DR_PNG.png" />
+
+	<!-- Select2 -->
+	<link rel="stylesheet" href="plugins/select2/css/select2.min.css">
+	
 	<script src="dist/js/jquery.min.js"></script>
 
 
@@ -53,8 +57,14 @@ $deviceName = getDeviceDetails()->devicename;
 	<script src="plugins/bootstrap-switch/js/bootstrap-toggle.min.js"></script>
 	<script src="assets/js/authenticate.js"></script>
 
+	<script src="plugins/select2/js/select2.full.min.js"></script>
+
 	<script>
 		$(function () {
+
+			//Initialize Select2 Elements
+			$('.select2').select2()
+
 			$('form').on('focus', 'input[type=number]', function (e) {
 				$(this).on('wheel.disableScroll', function (e) {
 					e.preventDefault()

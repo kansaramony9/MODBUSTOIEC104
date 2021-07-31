@@ -1,0 +1,40 @@
+
+CREATE TABLE users(srno INTEGER PRIMARY KEY AUTOINCREMENT,uname CHAR(5) NOT NULL,password CHAR(10) NOT NULL);
+
+CREATE TABLE data_format(srno INTEGER PRIMARY KEY AUTOINCREMENT,dtype CHAR(15) NOT NULL);
+
+CREATE TABLE asdu(srno INTEGER PRIMARY KEY AUTOINCREMENT,asduid INT NOT NULL,asdu_type CHAR(100) NOT NULL);
+
+CREATE TABLE card(rowid INTEGER PRIMARY KEY AUTOINCREMENT,channel CHAR(10),map INT NOT NULL,type INT NOT NULL,description CHAR(10));
+
+CREATE TABLE model_details(id INTEGER PRIMARY KEY AUTOINCREMENT,name CHAR(100),slave_id INT NOT NULL);
+
+CREATE TABLE model_modbus(id INTEGER PRIMARY KEY AUTOINCREMENT,model_details_id INTEGER,function_code INT NOT NULL,sadd INT NOT NULL,points INT NOT NULL,data_format INT NOT NULL,parameter_type CHAR(200));
+
+CREATE TABLE modbus_str(rowid INTEGER PRIMARY KEY AUTOINCREMENT,model_details_id INT NOT NULL,model_modbus_id INT NOT NULL, sid INT NOT NULL, fun INT NOT NULL,sadd INT NOT NULL,sadd_H INT NOT NULL,sadd_L INT NOT NULL,len INT NOT NULL,points INT NOT NULL,crc INT NOT NULL,crc_H INT NOT NULL,crc_L INT NOT NULL,data_format INT NOT NULL,description CHAR(10));
+
+
+CREATE TABLE iecConfig(srno INTEGER PRIMARY KEY AUTOINCREMENT, port INT NOT NULL, ip1 CHAR(15), ip2 CHAR(15), ip3 CHAR(15), ip4 CHAR(15), stime INT NOT NULL, outtime INT NOT NULL, ctype INT NOT NULL, t0 INT NOT NULL, t1 INT NOT NULL, t2 INT NOT NULL, t3 INT NOT NULL, k INT NOT NULL, w INT NOT NULL, asdu INT NOT NULL, p1 INT NOT NULL, p2 INT NOT NULL, p3 INT NOT NULL, p4 INT NOT NULL, penable INT NOT NULL, ctime INT NOT NULL);
+
+CREATE TABLE function_type(srno INTEGER PRIMARY KEY AUTOINCREMENT,dtype CHAR(15) NOT NULL);
+
+CREATE TABLE modbusconfig(srno INTEGER PRIMARY KEY AUTOINCREMENT,baudrate int,databits int,stopbits int,parity int);
+
+CREATE TABLE map(srno INTEGER PRIMARY KEY AUTOINCREMENT, mapid INT NOT NULL, device CHAR(15), description CHAR(50), slave_type INT NOT NULL, address_type INT NOT NULL, object_address INT NOT NULL, points INT NOT NULL, lower_limit INT NOT NULL,upper_limit INT NOT NULL, group_id INT NOT NULL, periodic_level CHAR(25), percentage CHAR(10) NOT NULL, short_time INT NOT NULL, long_time INT NOT NULL, updateon TEXT);
+
+CREATE TABLE parameter_name(id INTEGER PRIMARY KEY AUTOINCREMENT,type CHAR(100) NOT NULL);
+
+//get all model with slave details
+ SELECT a.name, b.rowid, b.sid FROM model_details as a INNER JOIN modbus_str as b on a.id = b.model_details_id;
+
+ //get slave id for given model id
+ SELECT a.name, b.rowid, b.sid FROM model_details as a INNER JOIN modbus_str as b on a.id = b.model_details_id where a.id = 4;
+
+SELECT a1.name, b1.id, b2.sid 
+FROM modbus_details as a
+INNER JOIN modbus_str as b
+on a.id = b.model_details_id;
+
+
+
+insert into parameter_name (`type`) values ('S_Position'),('GState'),('Fault'),('Fault_type'),('L1N_V'),('L2N_V'),('L3N_V'),('LNAvg_V'),('L12_V'),('L23_V'),('V31_V'),('L1_C'),('L2_C'),('L3_C'),('Avg_C'),('L1_C'),('Neutral_C'),('Total_kw'),('Total_kva'),('Total_Pf'),('Freq'),('Net_kwh'),('Battery_V'),('Oil_P'),('Oil_T'),('Coolant_T'),('Engine_S'),('Total_Run_Time'),('Total_Fuel_Consumption');

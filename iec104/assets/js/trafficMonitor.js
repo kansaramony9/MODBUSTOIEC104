@@ -3,7 +3,9 @@ $.fn.dataTable.ext.errMode = 'none'
 function initializeTable(tableID, tableData) {
     var dataset = new Array()
     showData = Object.keys(tableData).map(value => {
+
         row = tableData[value]
+        
         var startAddress, nodeAddress, value, totalReg
 
         if (tableID.includes('modbus')) {
@@ -36,7 +38,7 @@ function initializeTable(tableID, tableData) {
 function setDatatableProperty(id, dataset) {
     var tbody = $('#' + id + ' tbody')
 
-    //console.log(dataset);
+    console.log(dataset);
 
     dataset.length === 0 ?
         $('#' + id).DataTable({
@@ -173,8 +175,7 @@ function updateTable(tableID, colID) {
 }
 
 $(function () {
-    // setDatatableProperty("modbusMappingTable", []);
-    // setDatatableProperty("iec104MapppingTable", []);
+    
 
     $.ajax({
         dataType: 'json' /* enable this to get json */ ,
@@ -184,19 +185,20 @@ $(function () {
             ajaxTrafficMonitor: 'getAllDetails',
         },
         success: function (data) {
+            console.log(data)
             if (data === 'fail') {
                 alert('Could not delete modbus device.')
             } else {
                 //reloads table
-                initializeTable('modbusMappingTable', data['Modbus_Table'])
-                initializeTable('iec104MapppingTable', data['IEC104_Table'])
+                initializeTable('modbusMappingTable', data)
+                // initializeTable('iec104MapppingTable', data['IEC104_Table'])
 
-                setInterval(() => {
-                    updateTable('modbusMappingTable', 0)
-                }, 1000)
-                setInterval(() => {
-                    updateTable('iec104MapppingTable', 1)
-                }, 1000)
+                // setInterval(() => {
+                //     updateTable('modbusMappingTable', 0)
+                // }, 1000)
+                // setInterval(() => {
+                //     updateTable('iec104MapppingTable', 1)
+                // }, 1000)
             }
         },
     })

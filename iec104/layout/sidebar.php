@@ -48,6 +48,21 @@
           <span>IEC 104 Configuration</span>
         </a>
       </li>
+      <?php
+          $user =  $_SESSION["uname"];
+          if($user === "digi")
+          {
+      ?>
+        <li class='<?php if (basename($_SERVER['PHP_SELF']) === "modelConfig.php") {echo "active";} else {echo "";}?>'>
+          <a href="modelConfig.php">
+            <i class="fa fa-server"></i>
+            <span>Model Configuration</span>
+          </a>
+        </li>
+      <?php 
+          }
+      ?>
+
       <li class='<?php if (basename($_SERVER['PHP_SELF']) === "profile.php") {echo "active";} else {echo "";}?>'>
         <a href="profile.php">
           <i class="fa fa-server"></i>

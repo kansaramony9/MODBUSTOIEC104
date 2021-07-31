@@ -59,6 +59,7 @@ if (isset($_POST) && !empty($_POST['ajaxTrafficMonitor'])) {
         </div>
 
         <div class="row">
+        <div class="col-md-3"></div>
             <div class="col-md-6">
                 <div class="box">
                     <div class="box-header with-border">
@@ -92,39 +93,7 @@ if (isset($_POST) && !empty($_POST['ajaxTrafficMonitor'])) {
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="box">
-                    <div class="box-header with-border">
-                        <h3 class="box-title ">IEC104 Mapping</h3>
-                    </div>
-                    <div class="box-body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="box-body table-responsive heightt">
-                                    <table id="iec104MapppingTable" class="table table-bordered table-striped" width="100%">
-                                        <thead>
-                                            <tr>
-                                                <th>Row Id</th>
-                                                <th>Address</th>
-                                                <th>Value</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="mastervalue"></tbody>
-                                        <thead>
-                                            <tr>
-                                                <th>Row Id</th>
-                                                <th>Address</th>
-                                                <th>Value</th>
-                                            </tr>
-                                        </thead>
-                                    </table>
-
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+           
         </div>
 
 </div>

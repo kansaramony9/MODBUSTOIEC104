@@ -3,15 +3,21 @@
 
 $th1 = "<tr>
 <th>Row id</th>
-<th>Slave Address</th>
+<th>Model Id</th>
+<th>Model Modbus Id</th>
+<th>Slave Id</th>
 <th>Function Type</th>
-<th>Description</th>
 <th>Data format</th>
 <th>Start Address</th>
+<th>Start Address Higher</th>
+<th>Start Address Lower</th>
 <th>No of Points.</th>
-<th>Value Lower Limit</th>
-<th>Value Upper Limit</th>
-<th>Action</th>
+<th>Total Register.</th>
+<th>CRC</th>
+<th>CRC Higher</th>
+<th>CRC Lower</th>
+<th>Description</th>
+
 </tr>";
 $tr1 = '<tr>';
 if (empty($deviceList)) {
@@ -26,21 +32,23 @@ foreach ($deviceList as $rowid => $r4) {
     // $re6 = $db->query($q9);
     // $r9 = $re6->fetchArray(SQLITE3_ASSOC);
     $tr1 .= '<td>' . $r4['rowid'] . '</td>
+<td>' . $r4['model_details_id'] . '</td>
+<td>' . $r4['model_modbus_id'] . '</td>
 <td>' . $r4['sid'] . '</td>
 <td>' . $functionTypeList[$r4['fun']] . '</td>
-<td>' . $r4['description'] . '</td>
 <td>' . $dataFormatList[$r4['data_format']] . '</td>
 <td>' . $r4['sadd'] . '</td>
+<td>' . $r4['sadd_H'] . '</td>
+<td>' . $r4['sadd_L'] . '</td>
 <td>' . $r4['points'] . '</td>
-<td>' . $r4['lower_limit'] . '</td>
-<td>' . $r4['upper_limit'] . '</td>
-<td><a  title="Edit" data-toggle="modal" data-target="#modbusDeviceEditModal" data-keyboard="false" style="cursor: pointer" onclick="getModbusDeviceInfo(\'' . $r4['rowid'] . '\')" >
-<i class="fa fa-edit"></i></a>
-<a title="Delete"  style="cursor: pointer;"  id="deleteModbus"  onclick="deleteModbusDevice(\'' . $r4['rowid'] . '\')" >
-<i class="fa fa-trash-o" ></i></a></td>';
+<td>' . $r4['len'] . '</td>
+<td>' . $r4['crc'] . '</td>
+<td>' . $r4['crc_H'] . '</td>
+<td>' . $r4['crc_L'] . '</td>
+<td>' . $r4['description'] . '</td>';
     $tr1 .= '</tr>';
 }
-$tblView = '<table id="example1" class="table table-bordered table-striped" width="100%">
+$tblView = '<table id="modbusStrTable" class="table table-bordered table-striped" width="100%">
 <thead>' . $th1 . '</thead>
 <tbody>' . $tr1 . ' </tbody>
 </table>';
