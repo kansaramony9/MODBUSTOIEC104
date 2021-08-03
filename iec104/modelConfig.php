@@ -1,7 +1,19 @@
 <?php
+
+
 require_once 'controller/init.php';
 require_once 'controller/modelConfigController.php';
 
+$user =  $_SESSION["uname"];
+
+
+if($user !== "digi")
+{
+    $host  = $_SERVER['HTTP_HOST'];
+    $uri   = rtrim(dirname($_SERVER['PHP_SELF']), '/\\');
+    $extra = 'index.php';
+    header("Location: http://$host$uri/$extra");
+}
 $modelConfigController = new modelConfigController();
 
 $modelConfigController->render();

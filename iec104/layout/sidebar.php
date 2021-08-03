@@ -42,12 +42,6 @@
           <span>Modbus Master Configuration</span>
         </a>
       </li>
-      <li class='<?php if (basename($_SERVER['PHP_SELF']) === "iecConfig.php") {echo "active";} else {echo "";}?>'>
-        <a href="iecConfig.php">
-          <i class="fa fa-cog"></i>
-          <span>IEC 104 Configuration</span>
-        </a>
-      </li>
       <?php
           $user =  $_SESSION["uname"];
           if($user === "digi")
