@@ -32,7 +32,7 @@ class modbus_str
 
     public function listByModelIdModbusid($modelDetailsId,$modelModbusId)
     {
-        $getMapQuery = "select * from modbus_str where model_details_id='" . $modelDetailsId . "' and model_modbus_id='" . $modelModbusId . "'";
+        $getMapQuery = "select * from modbus_str where model_details_id='" . $modelDetailsId . "' and model_modbus_id='" . $modelModbusId . "' order by rowid";
         $re4 = $this->db->query($getMapQuery);
         $deviceList = array();
         while ($r4 = $re4->fetchArray(SQLITE3_ASSOC)) {
@@ -42,7 +42,7 @@ class modbus_str
     }
     public function getListByModelId($modelDetailsId)
     {
-        $getMapQuery = "select * from modbus_str where model_details_id='" . $modelDetailsId . "'";
+        $getMapQuery = "select * from modbus_str where model_details_id='" . $modelDetailsId . "' order by rowid";
         $r3 = $this->db->query($getMapQuery);
         $list = array();
         while ($r4 = $r3->fetchArray(SQLITE3_ASSOC)) {
@@ -52,7 +52,7 @@ class modbus_str
     }
     public function getListBySlaveId($slaveId)
     {
-        $getMapQuery = "select * from modbus_str where sid='" . $slaveId . "'";
+        $getMapQuery = "select * from modbus_str where sid='" . $slaveId . "' order by rowid";
         $r3 = $this->db->query($getMapQuery);
         $list = array();
         while ($r4 = $r3->fetchArray(SQLITE3_ASSOC)) {

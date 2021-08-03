@@ -2,27 +2,74 @@
 require_once 'controller/db_connection.php';
 
 include_once "model/Modbus_str.php";
-include_once "model/Map.php";
+include_once "model/modelConfigModel.php";
+
 define("HOME_USER_PATH", "/home/" . get_current_user() . "/");
 
 class TrafficMonitorController
 {
 
     public $modbusModel;
-    public $iec104MapModel;
+    public $modelConfigModel;
+
+    public $parameterList;
+    
 
     public function __construct()
     {
-
         $this->modbusModel = new Modbus_str();
-        $this->iec104MapModel = new Map();
+        $this->modelConfigModel = new modelConfigModel();
 
+        $this->parameterList = $this->modelConfigModel->parameter_name->getAllParameters();
     }
-    public function getAllMappingDetails()
+    public function getSlaveIds(){
+        $modelId = $_POST["model_details_id"];
+        $list = array();
+
+        if($modelId){
+            $result = $this->modbusModel->getListByModelId($modelId); //returns modbus and iec104 array
+
+            foreach ($result as $rowid => $value) {
+                $list[$value["sid"]] =  $value["sid"];
+            }
+        }
+
+        return $list;
+    }
+    public function getModbusStr()
     {
-        $modbusDeviceList = $this->modbusModel->getAllModbusDevice();
+        $list = array();
+
+        $slaveId = $_POST["sid"];
+        $modbusStrList = $this->modbusModel->getListBySlaveId($slaveId);
+
+        foreach ($modbusStrList as $rowid => $modbusStr) {
+            $modelModbus = $this->modelConfigModel->model_modbus->getDeviceInfo($modbusStr["model_modbus_id"]);
+            if($modelModbus){
+                $startAdd = $modelModbus["sadd"];
+                $points = $modelModbus["points"];
+                $endAdd = $startAdd+$points;
+            
+                $bindedList = explode(",",$modelModbus["parameter_type"]);
+                $parameterList = $this->modelConfigModel->parameter_name->getNameFromList($bindedList);    
+                $list[$rowid] = ["rowid" => $rowid,"sadd" => $startAdd,"len" => $points,"parameter_list" => $parameterList  ];
+
+
+                // foreach ($parameterList as $id => $parameterName) {
+                //     $list[$rowid] = ["rowid" => $rowid,"object_address" => $startAdd,"parameter_name" => $parameterName, "value" => 0  ];
+
+                //     if($startAdd != $endAdd){
+                //         $startAdd++;
+                //     }
+
+                // }
+                
+            }
+        }
         
-        return $modbusDeviceList;
+
+
+        return $list;
     }
     public function getDataFromTxt()
     {

@@ -27,6 +27,9 @@ class Model_modbus
         $r3 = $getMapInfo->fetchArray(SQLITE3_ASSOC);
         return $r3;
     }
+
+    
+
     public function getModbusByModelId($modelId)
     {
         $getMapQuery = "select * from model_modbus where model_details_id='" . $modelId . "'";
@@ -37,6 +40,8 @@ class Model_modbus
         }
         return $deviceList;
     }
+
+    
     
     public function insertDevice($newDeviceDetails)
     {

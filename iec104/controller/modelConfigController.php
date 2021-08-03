@@ -7,6 +7,7 @@ class modelConfigController
 {
     public $pModel;
     public $modelConfigModel;
+    
     public $mdbus_DeviceList;
     public $mdbus_functionTypeList;
     public $mdbus_dataFormatList;
@@ -144,16 +145,12 @@ class modelConfigController
         $startadd = $_POST['startadd'] ;
         $parameter_type = $_POST['parameter_type'];
         
-    
-
         $hh = decToHex($startadd);
 
         $totalReg = $point;
         if ($dtype > 3) {
             $totalReg = $point * 2;
         }
-
-       
 
         $deviceDetails = array("model_details_id" => $model_details_id, "function_code" => $ftype, "data_format" => $dtype, "sadd" => $startadd, "points" => $point, "parameter_type" => $parameter_type);
 
