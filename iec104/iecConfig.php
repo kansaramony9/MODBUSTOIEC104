@@ -154,16 +154,40 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 											<th>Select /Execute Time Out(sec):</th>
 											<td><input type="text" name="outtime" id="outtime"
 													value="<?php echo $configDetails['outtime']; ?>"
-													class="slider form-control" readonly></td>
+													class="slider form-control" ></td>
 										</tr>
-										<tr>
+										<!-- <tr>
 											<th>Default Command Type:</th>
 											<td><select class="form-control select2" name="ctype" id="ctype" readonly>
 													<option value="0">Persisted</option>
 													<option value="1">Short Duration Pulse</option>
 													<option value="2">Long Duration Pulse</option>
 												</select></td>
+										</tr> -->
+									</table>
+								</div>
+								<div class="col-md-6">
+									<table class="table table-bordered table-striped">
+										<tr>
+											<th>Short Duration Pulse Time (ms):</th>
+											<td><input type="text" name="short_pulse" id="short_pulse"
+													value="<?php echo $configDetails['short_pulse']; ?>"
+													class="slider form-control" required></td>
 										</tr>
+										<tr>
+											<th>Long Duration Pulse Time(ms):</th>
+											<td><input type="text" name="long_pulse" id="long_pulse"
+													value="<?php echo $configDetails['long_pulse']; ?>"
+													class="slider form-control" required></td>
+										</tr>
+										<!-- <tr>
+											<th>Default Command Type:</th>
+											<td><select class="form-control select2" name="ctype" id="ctype" readonly>
+													<option value="0">Persisted</option>
+													<option value="1">Short Duration Pulse</option>
+													<option value="2">Long Duration Pulse</option>
+												</select></td>
+										</tr> -->
 									</table>
 								</div>
 							</div>
@@ -283,6 +307,6 @@ include 'scrollupp.php';
 ?>
 <script src="assets/js/iecConfig.js"></script>
 <script>
-	$('#ctype').val("<?php echo $configDetails['ctype']; ?>");
+	// $('#ctype').val("<?php //echo $configDetails['ctype']; ?>");
 	$('#penable').val("<?php echo $configDetails['penable']; ?>");
 </script>
