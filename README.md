@@ -1,6 +1,6 @@
 # MODBUSTOIEC104
 
-Modbus to IEC104 Converter
+Modbus to IEC104 Converter. Contains Modbus RTU to iec104 converter.
 
 IEC104 Software
 
