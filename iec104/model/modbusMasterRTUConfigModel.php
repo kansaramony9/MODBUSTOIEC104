@@ -2,7 +2,7 @@
 
 require_once 'controller/db_connection.php';
 
-class ModbusMasterConfigModel
+class ModbusMasterRTUConfigModel
 {
     public $db;
 
@@ -14,7 +14,7 @@ class ModbusMasterConfigModel
     public function getConfigurations()
     {
 
-        $q1 = "Select * from modbusconfig order by srno desc limit 1";
+        $q1 = "Select * from modbusconfig_rtu order by srno desc limit 1";
         $re1 = $this->db->query($q1);
         $details = $re1->fetchArray(SQLITE3_ASSOC);
         if (!$details) {
@@ -28,7 +28,7 @@ class ModbusMasterConfigModel
 
     public function updateConfig($updatedConfigDetails)
     {
-        $q1 = "Update modbusconfig set `baudrate` = '" . $updatedConfigDetails['baudrate'] . "'";
+        $q1 = "Update modbusconfig_rtu set `baudrate` = '" . $updatedConfigDetails['baudrate'] . "'";
 
         $details = $this->db->query($q1);
         if (!$details) {

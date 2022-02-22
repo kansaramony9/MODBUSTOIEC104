@@ -1,25 +1,29 @@
 <?php
-include_once "model/modbusMasterConfigModel.php";
+include_once "model/modbusMasterRTUConfigModel.php";
+include_once "model/modbusMasterTCPConfigModel.php";
 
 class ModbusMasterConfigController
 {
-    public $modbusMasterConfigModel;
+    public $modbusMasterRTUConfigModel;
+    public $modbusMasterTCPConfigModel;
 
     public function __construct()
     {
-        $this->modbusMasterConfigModel = new ModbusMasterConfigModel();
+        $this->modbusMasterRTUConfigModel = new ModbusMasterRTUConfigModel();
+        $this->modbusMasterTCPConfigModel = new ModbusMasterTCPConfigModel();
     }
 
     public function getConfigurationDetails()
     {
-        $details = $this->modbusMasterConfigModel->getConfigurations();
+        $details = $this->modbusMasterRTUConfigModel->getConfigurations();
         if ($details === "fail") {
             return null;
         }
+        $details = array_merge($details, $this->modbusMasterTCPConfigModel->getConfigurations());
         return $details;
     }
 
-    public function updateConfigurationDetails()
+    public function updateRTUConfigurationDetails()
     {
 
         $baudrate = $_POST['baudrate'];
@@ -29,7 +33,20 @@ class ModbusMasterConfigController
 
         $deviceDetails = array('baudrate' => $baudrate, 'databits' => $databits, 'stopbits' => $stopbits, 'parity' => $parity);
 
-        $status = $this->modbusMasterConfigModel->updateConfig($deviceDetails);
+        $status = $this->modbusMasterRTUConfigModel->updateConfig($deviceDetails);
+
+        return $status;
+    }
+
+    public function updateTCPConfigurationDetails()
+    {
+
+        $ip = $_POST['ip'];
+        $port = $_POST['port'];
+
+        $deviceDetails = array('ip' => $ip, 'port' => $port);
+
+        $status = $this->modbusMasterTCPConfigModel->updateConfig($deviceDetails);
 
         return $status;
     }

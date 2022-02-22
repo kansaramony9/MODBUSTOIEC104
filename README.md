@@ -1,6 +1,7 @@
 # MODBUSTOIEC104
 
-Modbus to IEC104 Converter. Contains Modbus RTU to iec104 converter.
+Modbus to IEC104 Converter.
+Contains Modbus RTU to iec104 converter.
 
 IEC104 Software
 
@@ -94,3 +95,12 @@ b. sidebar :- sidebar.php has a side panel consisting of all pages list and thei
 c. footer :- footer.php contains view about the company logo and rights.
 
 ->functions.php :- most common functions like CRC16 are defined inside this page.
+
+Added:-
+22-02-2022
+
+1. Added modbus tcp functionality
+
+-   Renamed existing 'modbusconfig' table (containing details for modbus rtu serial communication) to 'modbusconfig_rtu'.
+-   Created 'modbusconfig_tcp' table to 'db/iec104' db sqlite3 file.
+-   Added modbus tcp ip settings to 'Modbus Master Configuration' page.

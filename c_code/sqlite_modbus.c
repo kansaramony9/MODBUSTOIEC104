@@ -167,7 +167,7 @@ void main(int argc, char *argv[])
 	char data[150]={0};
 	int sid, ftype, str1, str2, pt1, pt2, crc1, crc2, frm, rowid,u_limit,l_limit,map;
 	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'select rowid,sid,fun,sadd_H,sadd_L,len,crc_H,crc_L,data_format,lower_limit,upper_limit,map from modbus_str\';";
-	fp = popen("sqlite3 /www/pages/iec104/db/iec104 \' select baudrate,databits,stopbits,parity from modbusconfig\';" ,"r");
+	fp = popen("sqlite3 /www/pages/iec104/db/iec104 \' select baudrate,databits,stopbits,parity from modbusconfig_tcp\';" ,"r");
 	fscanf(fp, "%d|%d|%d|%d", &Baud_Rate, &Data_Bits, &Stop_Bits, &Parity);
 	fclose(fp);
 	printf("%d %d %d %d\n", Baud_Rate, Data_Bits, Stop_Bits, Parity);
@@ -437,13 +437,13 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			printf("dont know what to do\n");
 			break;
 		}
-		sprintf(command,"echo -n \"0\" > /home/root/nt%d.txt",map);
+		sprintf(command,"echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt",map);
 		system(command);
 
 	}
 	else
 	{
-		sprintf(command,"echo -n \"1\" > /home/root/nt%d.txt",map);
+		sprintf(command,"echo -n \"1\" > /www/pages/iec104/data_text/nt%d.txt",map);
 		system(command);
 	}
 	tcflush(fd, TCIOFLUSH);

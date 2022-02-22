@@ -184,7 +184,7 @@ return fd;
 void main(int argc,char *argv[])
 {
 FILE *fp1;
-fp=popen("curl http://localhost/iec104/controller/modbusconfigcall.py","r");
+fp=popen("curl http://localhost/iec104/controller/modbusconfig_rtucall.py","r");
 fscanf(fp,"%d|%d|%d|%d",&Baud_Rate,&Data_Bits,&Stop_Bits,&Parity);
 pclose(fp);
 printf("%d %d %d %d\n",Baud_Rate,Data_Bits,Stop_Bits,Parity);
