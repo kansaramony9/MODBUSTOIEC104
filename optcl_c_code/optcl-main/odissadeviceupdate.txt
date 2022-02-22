@@ -1,0 +1,22 @@
+opkg update
+opkg install cronie lighttpd php php-cgi lighttpd-module-fastcgi ntp
+
+systemctl restart lighttpd
+systemctl stop lxdm
+systemctl disable lxdm.service
+
+
+connmanctl services
+connmanctl config ethernet_00142da53027_cable --ipv4 manual 10.10.10.51 255.255.255.0 10.10.10.1
+
+Transfer
+scp lighttpd.conf  root@172.16.16.219:/etc
+scp * root@172.16.16.219:/home/root/
+scp -r digi root@172.16.16.219:/home
+scp -r iec104 index.html  root@172.16.16.207:/www/pages
+
+[Match]
+Name=eth1
+
+[Network]
+Address=10.1.1.10/24

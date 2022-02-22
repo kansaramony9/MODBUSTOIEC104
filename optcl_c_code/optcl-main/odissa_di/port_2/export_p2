@@ -1,0 +1,94 @@
+#!/bin/bash
+PATH=/usr/sbin:/usr/bin:/sbin:/bin:/home/root
+
+echo "export in"
+	echo 127 > /sys/class/gpio/export
+	echo 117 > /sys/class/gpio/export       
+	echo 121 > /sys/class/gpio/export       
+	echo 123 > /sys/class/gpio/export     
+	echo 112 > /sys/class/gpio/export
+	echo 115 > /sys/class/gpio/export       
+	echo 55 > /sys/class/gpio/export       
+	echo 50 > /sys/class/gpio/export
+	echo 147 > /sys/class/gpio/export
+	echo 175 > /sys/class/gpio/export       
+	echo 82 > /sys/class/gpio/export       
+	echo 51 > /sys/class/gpio/export
+	echo 113 > /sys/class/gpio/export
+	echo 114 > /sys/class/gpio/export       
+	echo 10 > /sys/class/gpio/export       
+	echo 56 > /sys/class/gpio/export  
+	echo 160 > /sys/class/gpio/export
+	echo 53 > /sys/class/gpio/export
+
+        echo in > /sys/class/gpio/gpio127/direction
+        echo in > /sys/class/gpio/gpio117/direction
+        echo in > /sys/class/gpio/gpio121/direction
+        echo in > /sys/class/gpio/gpio123/direction
+        echo in > /sys/class/gpio/gpio112/direction
+        echo in > /sys/class/gpio/gpio115/direction
+        echo in > /sys/class/gpio/gpio55/direction
+        echo in > /sys/class/gpio/gpio50/direction
+        echo in > /sys/class/gpio/gpio147/direction
+        echo in > /sys/class/gpio/gpio175/direction
+        echo in > /sys/class/gpio/gpio82/direction
+        echo in > /sys/class/gpio/gpio51/direction
+        echo in > /sys/class/gpio/gpio113/direction
+        echo in > /sys/class/gpio/gpio114/direction
+        echo in > /sys/class/gpio/gpio10/direction
+        echo in > /sys/class/gpio/gpio56/direction
+        echo in > /sys/class/gpio/gpio160/direction
+        echo in > /sys/class/gpio/gpio53/direction
+	
+	
+        echo both > /sys/class/gpio/gpio127/edge
+        echo both > /sys/class/gpio/gpio117/edge
+        echo both > /sys/class/gpio/gpio121/edge
+        echo both > /sys/class/gpio/gpio123/edge
+        echo both > /sys/class/gpio/gpio112/edge
+        echo both > /sys/class/gpio/gpio115/edge
+        echo both > /sys/class/gpio/gpio55/edge
+        echo both > /sys/class/gpio/gpio50/edge
+        echo both > /sys/class/gpio/gpio147/edge
+        echo both > /sys/class/gpio/gpio175/edge
+        echo both > /sys/class/gpio/gpio82/edge
+        echo both > /sys/class/gpio/gpio51/edge
+        echo both > /sys/class/gpio/gpio113/edge
+        echo both > /sys/class/gpio/gpio114/edge
+        echo both > /sys/class/gpio/gpio10/edge
+        echo both > /sys/class/gpio/gpio56/edge
+        echo both > /sys/class/gpio/gpio160/edge
+        echo both > /sys/class/gpio/gpio53/edge
+
+echo "export out"
+
+	echo 11 > /sys/class/gpio/export
+	echo 84 > /sys/class/gpio/export
+	echo 135 > /sys/class/gpio/export       
+	echo 166 > /sys/class/gpio/export       
+	echo 106 > /sys/class/gpio/export       
+	echo 42 > /sys/class/gpio/export
+	echo 118 > /sys/class/gpio/export       
+	echo 15 > /sys/class/gpio/export       
+	echo 111 > /sys/class/gpio/export       
+
+        echo out > /sys/class/gpio/gpio11/direction
+        echo out > /sys/class/gpio/gpio84/direction
+        echo out > /sys/class/gpio/gpio135/direction
+        echo out > /sys/class/gpio/gpio166/direction
+        echo out > /sys/class/gpio/gpio106/direction
+        echo out > /sys/class/gpio/gpio42/direction
+        echo out > /sys/class/gpio/gpio118/direction
+        echo out > /sys/class/gpio/gpio15/direction
+        echo out > /sys/class/gpio/gpio111/direction
+
+echo "export reset/gn/err"
+
+	echo 107 > /sys/class/gpio/export
+	echo 90 > /sys/class/gpio/export
+	echo 12 > /sys/class/gpio/export       
+
+        echo in > /sys/class/gpio/gpio107/direction
+        echo out > /sys/class/gpio/gpio90/direction
+        echo out > /sys/class/gpio/gpio12/direction
+
