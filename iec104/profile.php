@@ -10,6 +10,7 @@ $mdbusView = $profileController->renderModbusDeviceList();
 $aidiListVIew = $profileController->renderAIDIList();
 $iec104SlaveMappingListView = $profileController->renderiec104SlaveMappingList();
 
+
 /*  Modbus Ajax Calls */
 
 /* Get Modbus Details */
@@ -87,10 +88,8 @@ if (isset($_POST) && !empty($_POST['ajaxModbusCall'])) {
         $mdbusView = $profileController->renderModbusDeviceList();
 
         echo $mdbusView;
-
     } else {
         echo $status;
-
     }
 
     exit(); //returns the response to the ajax
@@ -116,7 +115,6 @@ if (isset($_POST) && !empty($_POST['ajaxAIDICall'])) {
     if (strtolower($_POST['ajaxAIDICall']) === "edit") // you can write the variable name same as input in form element.
     {
         $status = $profileController->updateAIDI();
-
     }
 
     if ($status === "success") {
@@ -175,19 +173,16 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
     if (strtolower($_POST['ajaxMapCall']) === "edit") // you can write the variable name same as input in form element.
     {
         $status = $profileController->updateMappingDetails();
-
     }
 
     if (strtolower($_POST['ajaxMapCall']) === "add") // you can write the variable name same as input in form element.
     {
         $status = $profileController->addMappingDetails();
-
     }
     if (strtolower($_POST['ajaxMapCall']) === "delete") // you can write the variable name same as input in form element.
     {
 
         $status = $profileController->deleteMapping();
-
     }
 
     if ($status === "success") {
@@ -205,7 +200,7 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
 
 ?>
 <!-- Header -->
-<?php include "layout/header.php";?>
+<?php include "layout/header.php"; ?>
 
 
 
@@ -223,9 +218,7 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
                     <div class="box-header with-border">
                         <h3 class="box-title">Modbus Device</h3>
                         <div class="box-tools pull-right">
-                            <button style="padding:3px 12px;" ; type="button" title="Add"
-                                class="btn btn-success pull-right" data-toggle="modal"
-                                data-target="#modbusDeviceAddModal">
+                            <button style="padding:3px 12px;" ; type="button" title="Add" class="btn btn-success pull-right" data-toggle="modal" data-target="#modbusDeviceAddModal">
                                 <i class="fa fa-plus">Add Device</i>
                             </button>
                         </div>
@@ -276,9 +269,7 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
                     <div class="box-header with-border">
                         <h3 class="box-title">IEC 104 Mapping</h3>
                         <div class="box-tools pull-right">
-                            <button style="padding:3px 12px;" type="button" title="Add"
-                                class="btn btn-success pull-right" data-toggle="modal" data-target="#addMapModal"
-                                id="addMapButton">
+                            <button style="padding:3px 12px;" type="button" title="Add" class="btn btn-success pull-right" data-toggle="modal" data-target="#addMapModal" id="addMapButton">
                                 <i class="fa fa-plus">Add Map</i>
                             </button>
                         </div>
@@ -303,9 +294,9 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
 <!-- /.content-wrapper -->
 
 <!-- Modals -->
-<?php include 'modals.php';?>
+<?php include 'modals.php'; ?>
 
-<?php include 'layout/footer.php';?>
+<?php include 'layout/footer.php'; ?>
 
 <?php
 include 'scrollupp.php';

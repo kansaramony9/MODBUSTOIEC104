@@ -1,10 +1,13 @@
 <?php
 include_once "model/profileModel.php";
+include_once "model/Connection_type.php";
 include_once "functions.php";
 
 class profileController
 {
     public $pModel;
+    public $connection_typeList;
+
     public $mdbus_DeviceList;
     public $mdbus_functionTypeList;
     public $mdbus_dataFormatList;
@@ -18,6 +21,8 @@ class profileController
 
     public function __construct()
     {
+        $this->connection_typeList = (new Connection_type())->getAll();
+
         $this->pModel = new profileModel();
 
         $this->mdbus_DeviceList = $this->pModel->modbus_str->getAllModbusDevice();
@@ -37,7 +42,6 @@ class profileController
         $this->aidi_unmappedList = $this->pModel->card->getAIDIUnmappedList();
         $this->mdbus_unmappedDeviceList = $this->pModel->modbus_str->getModbusUnmappedDeviceList();
         return array_merge($this->aidi_unmappedList, $this->mdbus_unmappedDeviceList);
-
     }
     public function render()
     {
@@ -56,7 +60,6 @@ class profileController
             // header('Location:profile.php');
 
         }
-
     }
     public function renderModbusDeviceList()
     {
@@ -68,6 +71,7 @@ class profileController
         $deviceList = $this->mdbus_DeviceList;
         $functionTypeList = $this->mdbus_functionTypeList;
         $dataFormatList = $this->mdbus_dataFormatList;
+        $connectionType = $this->connection_typeList;
 
         include 'view/modbusDeviceView.php';
         return $tblView;
@@ -113,6 +117,18 @@ class profileController
         $llimit = $_POST['ellimit'];
 
         $ulimit = $_POST['eulimit'];
+
+        $connection_type = intval($_POST['connection_type']);
+
+        if ($connection_type == 2) {
+            $ip = $_POST['ip'];
+            $port = $_POST['port'];
+
+            //check if ip exists
+            // if ($this->pModel->modbusconfig_tcp->isIPExists($ip, $rowid)) {
+            //     return "IP '$ip' is already present";
+            // }
+        }
         // $shex = dechex($startadd);
         $hh = decToHex($startadd);
 
@@ -124,7 +140,6 @@ class profileController
         $phex = dechex($totalReg);
         if ((strlen($phex) == 2) || (strlen($phex) == 1)) {
             $x21 = '00';
-
         } else {
             $x21 = '0';
         }
@@ -154,13 +169,34 @@ class profileController
         $switch = $crcHexArr[1] . $crcHexArr[0];
         $crcDec = hexdec($switch);
         $hexArray = decToHex($startadd);
-        $deviceDetails = array("rowid" => $rowid, "sid" => $sadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
-            "points" => $point, "len" => $totalReg, "description" => $desc, "lower_limit" => $llimit, "upper_limit" => $ulimit, "crc" => $crcDec, "crc_H" => $crcHexArr[1], "crc_L" => $crcHexArr[0]);
+        $deviceDetails = array(
+            "rowid" => $rowid, "sid" => $sadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
+            "points" => $point, "len" => $totalReg, "description" => $desc, "lower_limit" => $llimit, "upper_limit" => $ulimit, "crc" => $crcDec, "crc_H" => $crcHexArr[1], "crc_L" => $crcHexArr[0],
+            "connection_type" => $connection_type
+        );
 
         $status = $this->pModel->modbus_str->updateDevice($deviceDetails);
+        // if ($status === "success") {
+        //     $this->mdbus_DeviceList = $this->pModel->modbus_str->getAllModbusDevice();
+        // }
+
+        //checks if row is present then deletes it
+        if ($this->pModel->modbusconfig_tcp->isRowPresent($rowid)) {
+            $status = $this->pModel->modbusconfig_tcp->delete($rowid);
+        }
         if ($status === "success") {
+            if (intval($connection_type) == 2) {
+                $newModbusTCPDetails = array("rowid" => $rowid, "ip" => $ip, "port" => $port);
+
+
+
+
+                $status = $this->pModel->modbusconfig_tcp->insertModbusConnection($newModbusTCPDetails);
+            }
+
             $this->mdbus_DeviceList = $this->pModel->modbus_str->getAllModbusDevice();
         }
+
         return $status;
     }
 
@@ -176,6 +212,13 @@ class profileController
         $startadd_row = $_POST['startadd'];
         $llimit = $_POST['llimit'];
         $ulimit = $_POST['ulimit'];
+        $connection_type = intval($_POST['connection_type']);
+
+        if ($connection_type == 2) {
+            $ip = $_POST['ip'];
+            $port = $_POST['port'];
+        }
+
 
         $hh = decToHex($startadd);
 
@@ -187,7 +230,6 @@ class profileController
         $phex = dechex($totalReg);
         if ((strlen($phex) == 2) || (strlen($phex) == 1)) {
             $x21 = '00';
-
         } else {
             $x21 = '0';
         }
@@ -219,11 +261,31 @@ class profileController
         $crcDec = hexdec($switch);
         $hexArray = decToHex($startadd);
 
-        $deviceDetails = array("sid" => $sadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
-            "points" => $point, "len" => $totalReg, "description" => $desc, "lower_limit" => $llimit, "upper_limit" => $ulimit, "crc" => $crcDec, "crc_H" => $crcHex[1], "crc_L" => $crcHex[0]);
+        //check if ip exists
 
-        $status = $this->pModel->modbus_str->insertDevice($deviceDetails);
-        if ($status === "success") {
+
+        // if ($connection_type == 2 && $this->pModel->modbusconfig_tcp->isIPExists($ip)) {
+        //     return "IP '$ip' is already present";
+        // }
+
+
+        $deviceDetails = array(
+            "sid" => $sadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
+            "points" => $point, "len" => $totalReg, "description" => $desc, "lower_limit" => $llimit, "upper_limit" => $ulimit, "crc" => $crcDec, "crc_H" => $crcHex[1], "crc_L" => $crcHex[0],
+            "connection_type" => $connection_type
+        );
+
+
+
+        $status = $this->pModel->modbus_str->insertDevice($deviceDetails); //returns row id if successfully inserted
+
+        if ($status !== "Fail") {
+            if (intval($connection_type) == 2) {
+                $newModbusTCPDetails = array("rowid" => $status, "ip" => $ip, "port" => $port);
+                $status = $this->pModel->modbusconfig_tcp->insertModbusConnection($newModbusTCPDetails);
+            }
+            $status = "success";
+
             $this->mdbus_DeviceList = $this->pModel->modbus_str->getAllModbusDevice();
         }
         return $status;
@@ -235,12 +297,11 @@ class profileController
 
         $status = $this->pModel->deleteModbusDevice($rowid);
         if ($status === "success") {
+            $this->pModel->modbusconfig_tcp->delete($rowid);
             $this->mdbus_DeviceList = $this->pModel->modbus_str->getAllModbusDevice();
             $this->iec104_mappedList = $this->pModel->map->getAllMappedList();
-
         }
         return $status;
-
     }
 
     public function updateAIDI()
@@ -294,8 +355,10 @@ class profileController
                 $this->pModel->card->updateMap($mapid, $secondDIInput);
             }
         }
-        $mapDetails = array("mapid" => $mapid, "device" => $device, "description" => $desc, "device" => $device, "slave_type" => $type, "address_type" => $add, "object_address" => $obj,
-            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime);
+        $mapDetails = array(
+            "mapid" => $mapid, "device" => $device, "description" => $desc, "device" => $device, "slave_type" => $type, "address_type" => $add, "object_address" => $obj,
+            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime
+        );
 
         $status = $this->pModel->map->addMappingDetails($mapDetails);
         if ($status === "success") {
@@ -337,8 +400,10 @@ class profileController
                 $this->pModel->card->updateMap($mapid, $secondDIInput);
             }
         }
-        $mapDetails = array("mapid" => $mapid, "device" => $device, "description" => $description, "device" => $device, "slave_type" => $type, "address_type" => $add, "object_address" => $obj,
-            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime);
+        $mapDetails = array(
+            "mapid" => $mapid, "device" => $device, "description" => $description, "device" => $device, "slave_type" => $type, "address_type" => $add, "object_address" => $obj,
+            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime
+        );
 
         $status = $this->pModel->map->updateMappingDetails($mapDetails);
         if ($status === "success") {
@@ -361,7 +426,6 @@ class profileController
             $this->aidi_unmappedList = $this->pModel->card->getAIDIUnmappedList();
         }
         return $status;
-
     }
 }
 

@@ -2,6 +2,7 @@
 include_once "model/Modbus_str.php";
 include_once "model/Card.php";
 include_once "model/Map.php";
+include_once "model/Modbusconfig_tcp.php";
 
 require_once 'controller/db_connection.php';
 
@@ -12,14 +13,15 @@ class profileModel
     public $modbus_str;
     public $card;
     public $map;
+    public $modbusconfig_tcp;
 
     public function __construct()
     {
         $this->modbus_str = new Modbus_str();
         $this->card = new Card();
         $this->map = new Map();
+        $this->modbusconfig_tcp = new Modbusconfig_tcp();
         $this->db = new MyDB_IEC104();
-
     }
 
     public function getAllModbusFunctionTypes()
@@ -32,7 +34,6 @@ class profileModel
             // array_push($ftype_id, $r1['srno']);
             // array_push($ftype, $r1['srno']);
             $ftype[$r1['srno']] = $r1['dtype'];
-
         }
         return $ftype;
     }
@@ -49,7 +50,6 @@ class profileModel
             // array_push($did, $rr['srno']);
             // array_push($dtype, $rr['dtype']);
             $dtype[$rr['srno']] = $rr['dtype'];
-
         }
         return $dtype;
     }
@@ -75,7 +75,6 @@ class profileModel
             // array_push($slavetype, $r5['asdu_type']);
             // array_push($slaveid, $r5['asduid']);
             $asduTypeList[$r5['asduid']] = $r5['asdu_type'];
-
         }
         return $asduTypeList;
     }
@@ -96,7 +95,5 @@ class profileModel
         }
         $status = $this->map->deleteMappingByMapId($mapid);
         return $status;
-
     }
-
 }

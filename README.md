@@ -15,6 +15,9 @@ d. SQLITE 3 as database
 1. The project folder "iec104" must be placed inside "/www/pages/"
 2. Create index.html inside "/www/pages/" directory with below code to redirect directly to project
 
+=> Run below command to create iec104 sqlite database:-
+$ cd /www/pages/iec104 && sqlite3 db/iec104 '.read db/schema.sql'
+
 ============================
 "
 

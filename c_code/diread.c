@@ -7,9 +7,7 @@ FILE *fp,*fp1;
 int i=0,j=0;;
 char buffer[200],temp[10],newbuf[200];
 char data[100];
-//char gpio[][5]={"0","0","0","0","0","85","86","92","130","53","50","166","51","7","8"};//old board and  imx6
-//char gpio[][5]={"0","0","0","0","0","84","85","86","87","53","50","166","51","7","8"};//vf 50 old board
-char gpio[][4]={"0","0","0","0","0","34","15","35","52","53","50","166","51","7","8"};//imx6 on telit or direct viola board
+char gpio[][5]={"0","0","0","0","0","34","15","35","52","53","50","166","51","7","8"};
 int rowid,mapid,count=0,dble,dble1,mapidold;
 int gpiovalue=0,gpiovalue1=0;
 fp= popen("sqlite3 /www/pages/iec104/db/iec104 'select rowid,map from card where map>0 and rowid>=5'","r");
@@ -53,8 +51,6 @@ while(1)
 				sprintf(newbuf,"echo  -n \"1\" > /www/pages/iec104/data_text/%d.txt",mapid);
 				system(newbuf);	
 				}
-				sprintf(newbuf,"echo  -n \"0\" > /home/root/nt%d.txt",mapid);
-				system(newbuf);	
 			}	
 			else if(count==2 && mapid!=mapidold)
 			{
@@ -94,8 +90,6 @@ while(1)
 				printf("double=%d\n",dble);
 				sprintf(newbuf,"echo  -n \"%d\" > /www/pages/iec104/data_text/%d.txt",dble,mapid);
 				system(newbuf);
-				sprintf(newbuf,"echo  -n \"0\" > /home/root/nt%d.txt",mapid);
-				system(newbuf);	
 			}	
 			mapidold=mapid;
 			j=-1;

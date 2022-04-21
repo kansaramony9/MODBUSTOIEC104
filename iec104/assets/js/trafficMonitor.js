@@ -17,7 +17,8 @@ function initializeTable(tableID, tableData) {
         }
         value = 0
 
-        nodes = Array.from({
+        nodes = Array.from(
+            {
                 length: totalReg,
             },
             () => [nodeAddress, startAddress++, value]
@@ -38,27 +39,28 @@ function setDatatableProperty(id, dataset) {
 
     //console.log(dataset);
 
-    dataset.length === 0 ?
-        $('#' + id).DataTable({
-            data: [],
-        }) :
-        $('#' + id).DataTable({
-            data: dataset,
-            columns: [{
-                    title: 'Row Id',
-                },
-                {
-                    title: 'Address',
-                },
-                {
-                    title: 'Value',
-                },
-            ],
-        })
+    dataset.length === 0
+        ? $('#' + id).DataTable({
+              data: [],
+          })
+        : $('#' + id).DataTable({
+              data: dataset,
+              columns: [
+                  {
+                      title: 'Row Id',
+                  },
+                  {
+                      title: 'Address',
+                  },
+                  {
+                      title: 'Value',
+                  },
+              ],
+          })
 }
 
 //ajax call to get data from text file and updates to table at specific interval
-function updateTable(tableID, colID) {
+function updateTable(tableID, colID, sqlData = null) {
     var table = $('#' + tableID).DataTable()
     //table.destroy();
     // $(table.column(2).nodes()).fadeIn("fast");
@@ -66,55 +68,54 @@ function updateTable(tableID, colID) {
         .column(colID)
         .data()
         .unique()
-        .map(nodeAddress => {
+        .map((nodeAddress, index) => {
             //fire ajax call for particular node address to get data from .txt file
-            ;
-            (fileName = tableID.includes('modbus') ?
-                'id' + nodeAddress :
-                nodeAddress),
-            $.ajax({
-                url: 'data_text/' + fileName + '.txt',
-                success: function (result) {
-                    // alert(result)
-                    if (result === 'fail') {
-                        return
-                    }
+            ;(fileName = tableID.includes('modbus')
+                ? 'id' + nodeAddress
+                : sqlData[nodeAddress].object_address),
+                $.ajax({
+                    url: 'data_text/' + fileName + '.txt',
+                    success: function (result) {
+                        // alert(result)
+                        if (result === 'fail') {
+                            return
+                        }
 
-                    var resultArrayIndex = 0
-                    console.log(`node address:: ${nodeAddress}`)
-                    console.log(result)
+                        var resultArrayIndex = 0
+                        console.log(`node address:: ${nodeAddress}`)
+                        console.log(result)
 
-                    resultArray = result.toLowerCase().includes('error') ?
-                        '' :
-                        result.split(',')
+                        resultArray = result.toLowerCase().includes('error')
+                            ? ''
+                            : result.split(',')
 
-                    table
-                        .rows()
-                        .every(function (rowIdx, tableLoop, rowLoop) {
-                            var data = this.data()
-                            // console.log(data[colID])
-                            var value = data[colID]
-                            if (data[colID] === nodeAddress) {
-                                //console.log(rowIdx + "," + value + "," + nodeAddress)
+                        table
+                            .rows()
+                            .every(function (rowIdx, tableLoop, rowLoop) {
+                                var data = this.data()
+                                // console.log(data[colID])
+                                var value = data[colID]
+                                if (data[colID] === nodeAddress) {
+                                    //console.log(rowIdx + "," + value + "," + nodeAddress)
 
-                                table
-                                    .cell({
-                                        row: rowIdx,
-                                        column: 2,
-                                    })
-                                    .data(
-                                        resultArray === '' ?
-                                        'null' :
-                                        parseFloat(
-                                            resultArray[
-                                                resultArrayIndex++
-                                            ]
-                                        ).toFixed(2)
-                                    ).draw
-                            }
-                        }).draw
-                },
-            })
+                                    table
+                                        .cell({
+                                            row: rowIdx,
+                                            column: 2,
+                                        })
+                                        .data(
+                                            resultArray === ''
+                                                ? 'null'
+                                                : parseFloat(
+                                                      resultArray[
+                                                          resultArrayIndex++
+                                                      ]
+                                                  ).toFixed(2)
+                                        ).draw
+                                }
+                            }).draw
+                    },
+                })
         })
     /* 
    *Old code getting data from text file using php by ajax calling 
@@ -177,7 +178,7 @@ $(function () {
     // setDatatableProperty("iec104MapppingTable", []);
 
     $.ajax({
-        dataType: 'json' /* enable this to get json */ ,
+        dataType: 'json' /* enable this to get json */,
         type: 'post',
         data: {
             //to differentiate ajax call for php
@@ -193,10 +194,10 @@ $(function () {
 
                 setInterval(() => {
                     updateTable('modbusMappingTable', 0)
-                }, 1000)
+                }, 5000)
                 setInterval(() => {
-                    updateTable('iec104MapppingTable', 1)
-                }, 1000)
+                    updateTable('iec104MapppingTable', 0, data['IEC104_Table'])
+                }, 5000)
             }
         },
     })

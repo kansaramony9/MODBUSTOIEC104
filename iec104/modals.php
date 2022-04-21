@@ -29,19 +29,17 @@
 							<td>3.</td>
 							<td>Function Type<span class="required">*</span></td>
 							<td>
-								<select class="form-control select2" id="ftype" name="ftype"
-									onchange="onFunctionTypeChange('ftype','dtype','llimit','ulimit')" required>
+								<select class="form-control select2" id="ftype" name="ftype" onchange="onFunctionTypeChange('ftype','dtype','llimit','ulimit')" required>
 									<option value="">Select</option>
 									<?php
-// for ($i = 0; $i < sizeof($); $i++) {
-//     echo "<option value='$sid[$i]' > $stype[$i] </option>";
-// }
+									// for ($i = 0; $i < sizeof($); $i++) {
+									//     echo "<option value='$sid[$i]' > $stype[$i] </option>";
+									// }
 
-foreach ($profileController->mdbus_functionTypeList as $id => $type) {
-    echo "<option value='$id' > $type </option>";
-
-}
-?>
+									foreach ($profileController->mdbus_functionTypeList as $id => $type) {
+										echo "<option value='$id' > $type </option>";
+									}
+									?>
 								</select>
 							</td>
 						</tr>
@@ -52,17 +50,16 @@ foreach ($profileController->mdbus_functionTypeList as $id => $type) {
 								<select class="form-control select2" id="dtype" name="dtype" required>
 									<option value="">Select</option>
 									<?php
-// for ($iw = 0; $iw < sizeof($did); $iw++) {
+									// for ($iw = 0; $iw < sizeof($did); $iw++) {
 
-//     echo "<option value='$did[$iw]' > $dtype[$iw] </option>";
+									//     echo "<option value='$did[$iw]' > $dtype[$iw] </option>";
 
-// }
-foreach ($profileController->mdbus_dataFormatList as $id => $format) {
+									// }
+									foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 
-    echo "<option value='$id' > $format </option>";
-
-}
-?>
+										echo "<option value='$id' > $format </option>";
+									}
+									?>
 								</select>
 							</td>
 						</tr>
@@ -70,8 +67,7 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 						<tr>
 							<td>5.</td>
 							<td>Start Address<span class="required">*</span></td>
-							<td><input type="number" name="startadd" id="startadd" min="1" max="65535" class="slider form-control"
-									required>
+							<td><input type="number" name="startadd" id="startadd" min="1" max="65535" class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
@@ -91,6 +87,37 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 							<td>value upper limit<span class="required">*</span></td>
 							<td><input type="number" id="ulimit" name="ulimit" class="slider form-control" value="100000" required>
 							</td>
+						</tr>
+						<tr>
+							<td>9.</td>
+							<td>Select<span class="required">*</span></td>
+							<td>
+								<select class="form-control select2" name="connection_type" id="connection_type" onchange="onConnectionTypeChange(this.value,'modbusDeviceAddModal')" required>
+									<option value="">Select</option>
+									<?php
+									// for ($i = 0; $i < sizeof($sid); $i++) {
+									//     echo "<option value='$sid[$i]' > $stype[$i] </option>";
+									// }
+
+									foreach ($profileController->connection_typeList as $id => $type) {
+										echo "<option value='$id' > $type </option>";
+									}
+									?>
+								</select>
+							</td>
+						</tr>
+
+						<tr id="modbusTcpIPField">
+							<td>10.</td>
+							<td>IP<span class="required">*</span></td>
+							<td><input type="text" name="ip" id="ip" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4">
+							</td>
+
+						</tr>
+						<tr id="modbusTcpPortField">
+							<td>11.</td>
+							<td>Port<span class="required">*</span></td>
+							<td><input type="number" name="port" id="port" min="1" max="65535"></td>
 						</tr>
 					</table>
 			</div>
@@ -124,32 +151,29 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 							<td>1.</td>
 							<td>Slave Address <span class="required">*</span></td>
 							<td>
-								<input type="number" name="esadd"   min="1" max="255" class="slider form-control" id="esadd" required>
+								<input type="number" name="esadd" min="1" max="255" class="slider form-control" id="esadd" required>
 							</td>
 						</tr>
 						<tr>
 							<td>2.</td>
 							<td>Description<span class="required">*</span></td>
-							<td><input type="text" name="edesc" maxlength="20" class="slider form-control" id="edesc"
-									required></td>
+							<td><input type="text" name="edesc" maxlength="20" class="slider form-control" id="edesc" required></td>
 						</tr>
 						<tr>
 							<td>3.</td>
 							<td>Function Type<span class="required">*</span></td>
 							<td>
-								<select class="form-control select2" name="eftype" id="eftype"
-									onchange="onFunctionTypeChange('eftype','edtype','ellimit','eulimit')" required>
+								<select class="form-control select2" name="eftype" id="eftype" onchange="onFunctionTypeChange('eftype','edtype','ellimit','eulimit')" required>
 									<option value="">Select</option>
 									<?php
-// for ($i = 0; $i < sizeof($sid); $i++) {
-//     echo "<option value='$sid[$i]' > $stype[$i] </option>";
-// }
+									// for ($i = 0; $i < sizeof($sid); $i++) {
+									//     echo "<option value='$sid[$i]' > $stype[$i] </option>";
+									// }
 
-foreach ($profileController->mdbus_functionTypeList as $id => $type) {
-    echo "<option value='$id' > $type </option>";
-
-}
-?>
+									foreach ($profileController->mdbus_functionTypeList as $id => $type) {
+										echo "<option value='$id' > $type </option>";
+									}
+									?>
 								</select>
 							</td>
 						</tr>
@@ -160,15 +184,14 @@ foreach ($profileController->mdbus_functionTypeList as $id => $type) {
 								<select class="form-control select2" name="edtype" id="edtype" required>
 									<option value="">Select</option>
 									<?php
-// for ($iw = 0; $iw < sizeof($did); $iw++) {
-//     echo "<option value='$did[$iw]' > $dtype[$iw] </option>";
-// }
-foreach ($profileController->mdbus_dataFormatList as $id => $format) {
+									// for ($iw = 0; $iw < sizeof($did); $iw++) {
+									//     echo "<option value='$did[$iw]' > $dtype[$iw] </option>";
+									// }
+									foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 
-    echo "<option value='$id' > $format </option>";
-
-}
-?>
+										echo "<option value='$id' > $format </option>";
+									}
+									?>
 								</select>
 							</td>
 						</tr>
@@ -176,15 +199,13 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 						<tr>
 							<td>5.</td>
 							<td>Start Address<span class="required">*</span></td>
-							<td><input type="number" name="estartadd" min="1" max="65535" id="estartadd"
-									class="slider form-control" required>
+							<td><input type="number" name="estartadd" min="1" max="65535" id="estartadd" class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
 							<td>6.</td>
 							<td>No. of Points<span class="required">*</span></td>
-							<td><input type="number" name="epoint" min="0" max="50" id="epoint"
-									class="slider form-control" required></td>
+							<td><input type="number" name="epoint" min="0" max="50" id="epoint" class="slider form-control" required></td>
 						</tr>
 						<tr>
 							<td>7.</td>
@@ -197,6 +218,37 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 							<td>value upper limit<span class="required">*</span></td>
 							<td><input type="number" name="eulimit" id="eulimit" class="slider form-control" required>
 							</td>
+						</tr>
+						<tr>
+							<td>9.</td>
+							<td>Select<span class="required">*</span></td>
+							<td>
+								<select class="form-control select2" name="connection_type" id="econnection_type" onchange="onConnectionTypeChange(this.value,'modbusDeviceEditModal')" required>
+									<option value="">Select</option>
+									<?php
+									// for ($i = 0; $i < sizeof($sid); $i++) {
+									//     echo "<option value='$sid[$i]' > $stype[$i] </option>";
+									// }
+
+									foreach ($profileController->connection_typeList as $id => $type) {
+										echo "<option value='$id' > $type </option>";
+									}
+									?>
+								</select>
+							</td>
+						</tr>
+
+						<tr id="modbusTcpIPField">
+							<td>10.</td>
+							<td>IP<span class="required">*</span></td>
+							<td><input type="text" name="ip" id="eip" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4">
+							</td>
+
+						</tr>
+						<tr id="modbusTcpPortField">
+							<td>11.</td>
+							<td>Port<span class="required">*</span></td>
+							<td><input type="number" name="port" id="eport" min="1" max="65535"></td>
 						</tr>
 					</table>
 					<input type='hidden' class='form-control' name='rowid' id="rowid">
@@ -228,15 +280,13 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 						<tr>
 							<td>Channel<span class="required">*</span></td>
 							<td>
-								<input type="text" name="echannel" id="echannel" class="slider form-control" value=""
-									readonly>
+								<input type="text" name="echannel" id="echannel" class="slider form-control" value="" readonly>
 							</td>
 						</tr>
 						<tr>
 							<td>Type<span class="required">*</span></td>
 							<td>
-								<select class="form-control select2" name="etype" id="etype"
-									onchange="onChangeAIDIType('etype')">
+								<select class="form-control select2" name="etype" id="etype" onchange="onChangeAIDIType('etype')">
 									<option value="1">1</option>
 									<option value="2">2</option>
 								</select>
@@ -245,8 +295,7 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 						<tr>
 							<td>Description</td>
 							<td>
-								<input type="text" name="edescription" id="edescription" maxlength="20"
-									class="slider form-control" value="Analog Input Module" readonly>
+								<input type="text" name="edescription" id="edescription" maxlength="20" class="slider form-control" value="Analog Input Module" readonly>
 							</td>
 						</tr>
 					</table>
@@ -255,8 +304,7 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 			<div class="modal-footer">
 				<button class="btn btn-success pull-right" type='Submit' name='save3' value='save'>Save</button>
 				</form>
-				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal"
-					aria-label="Close">Cancel</button>
+				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal" aria-label="Close">Cancel</button>
 			</div>
 
 		</div>
@@ -297,61 +345,55 @@ foreach ($profileController->mdbus_dataFormatList as $id => $format) {
 									<option value=''> Select </option>
 
 									<?php
-// for ($n = 0; $n < sizeof($aidi_add); $n++) {
-//     echo "<option value='$aidi_add[$n]' > $aidi_add[$n] </option>";
-// }
+									// for ($n = 0; $n < sizeof($aidi_add); $n++) {
+									//     echo "<option value='$aidi_add[$n]' > $aidi_add[$n] </option>";
+									// }
 
-// for ($n = 0; $n < sizeof($slave_add); $n++) {
-//     echo "<option value='$slave_add[$n]' > $slave_add[$n] </option>";
-// }
+									// for ($n = 0; $n < sizeof($slave_add); $n++) {
+									//     echo "<option value='$slave_add[$n]' > $slave_add[$n] </option>";
+									// }
 
-foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
+									foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
 
-    echo "<option value='$aidiName' > $aidiName </option>";
+										echo "<option value='$aidiName' > $aidiName </option>";
+									}
+									foreach ($profileController->mdbus_unmappedDeviceList as $id => $mdbusDeviceName) {
 
-}
-foreach ($profileController->mdbus_unmappedDeviceList as $id => $mdbusDeviceName) {
+										echo "<option value='$mdbusDeviceName' > $mdbusDeviceName </option>";
+									}
 
-    echo "<option value='$mdbusDeviceName' > $mdbusDeviceName </option>";
-
-}
-
-?>
+									?>
 								</select>
 							</td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Description</td>
-							<td><input type="text" id="objslavedesc" name="objslavedesc"  class="slider form-control" maxlength="20"
-									required></td>
+							<td><input type="text" id="objslavedesc" name="objslavedesc" class="slider form-control" maxlength="20" required></td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Select Slave type <span class="required">*</span></td>
 							<td>
 								<!-- <div id="sltypee"></div> -->
-								<select class="form-control select2" id="objslavetype" name="objslavetype"
-									onchange="getSlaveType(this.value,'#objslavedevice','#objdoubleType','#doubleTypeRow');"
-									required>
+								<select class="form-control select2" id="objslavetype" name="objslavetype" onchange="getSlaveType(this.value,'#objslavedevice','#objdoubleType','#doubleTypeRow');" required>
 									<option value=''>Select</option>
 									<?php
-foreach ($profileController->asdu_typeList as $id => $asdu_type) {
+									foreach ($profileController->asdu_typeList as $id => $asdu_type) {
 
-    echo "<option value='$id' > $asdu_type </option>";
-
-}
-?>
+										echo "<option value='$id' > $asdu_type </option>";
+									}
+									?>
 								</select>
 							</td>
 						</tr>
 						<!--<tr>
 							<td>Select Block</td>
 							<?php
-for ($l = 0; $l < 4; $l++) {
-    echo '<td><input type="checkbox" name="b' . $l . '" id="b' . $l . '"></input></td>';
-}
-?>
+							for ($l = 0; $l < 4; $l++) {
+								echo '<td><input type="checkbox" name="b' . $l . '" id="b' . $l . '"></input></td>';
+							}
+							?>
 							</tr>
 							<tr>
 							<td>Range</td>
@@ -365,23 +407,21 @@ for ($l = 0; $l < 4; $l++) {
 							<!--<td>1.</td>-->
 							<td style="color:red;">Select second digital input point</td>
 							<td>
-								<select class="form-control select2" name="objdoubleType"  id="objdoubleType" >
+								<select class="form-control select2" name="objdoubleType" id="objdoubleType">
 									<option value=''> Select </option>
 
 									<?php
-// for ($n = 0; $n < sizeof($di_add); $n++) {
+									// for ($n = 0; $n < sizeof($di_add); $n++) {
 
-//     echo "<option value='$di_add[$n]' > $di_add[$n] </option>";
-// }
-foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
-    if (explode("-", $aidiName)[0] === "DI") {
-        echo "<option value='$aidiName' > $aidiName </option>";
+									//     echo "<option value='$di_add[$n]' > $di_add[$n] </option>";
+									// }
+									foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
+										if (explode("-", $aidiName)[0] === "DI") {
+											echo "<option value='$aidiName' > $aidiName </option>";
+										}
+									}
 
-    }
-
-}
-
-?>
+									?>
 								</select>
 							</td>
 						</tr>
@@ -403,8 +443,7 @@ foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
 						<tr>
 							<!--<td>1.</td>-->
 							<td>No. of Points</td>
-							<td><input type="number" name="objpoint" id="objpoint" min="0" max="50" value="0" class="slider form-control"
-									required></td>
+							<td><input type="number" name="objpoint" id="objpoint" min="0" max="50" value="0" class="slider form-control" required></td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
@@ -428,10 +467,10 @@ foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
 								<select class="form-control select2" name="objgroup" id="objgroup">
 									<option value="0">0</option>
 									<?php
-for ($n2 = 1; $n2 < 17; $n2++) {
-    echo "<option value='$n2' > $n2 </option>";
-}
-?>
+									for ($n2 = 1; $n2 < 17; $n2++) {
+										echo "<option value='$n2' > $n2 </option>";
+									}
+									?>
 								</select>
 							</td>
 						</tr>
@@ -449,8 +488,7 @@ for ($n2 = 1; $n2 < 17; $n2++) {
 							<!--<td>1.</td>-->
 							<td>Percentage of Change(%)</td>
 							<td>
-								<input type="number" name="objpercentage" id="objpercentage" class="slider form-control" min="0" max="100" step="any"
-									required>
+								<input type="number" name="objpercentage" id="objpercentage" class="slider form-control" min="0" max="100" step="any" required>
 
 							</td>
 						</tr>
@@ -512,15 +550,13 @@ for ($n2 = 1; $n2 < 17; $n2++) {
 							<!--<td>1.</td>-->
 							<td>Select Device <span class="required">*</span></td>
 							<td>
-								<input type="text" name="eslavedevice" id="eslavedevice" class="slider form-control"
-									readonly>
+								<input type="text" name="eslavedevice" id="eslavedevice" class="slider form-control" readonly>
 							</td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Description</td>
-							<td><input type="text" name="eslavedesc" id="eslavedesc" maxlength="20"
-									class="slider form-control" required></td>
+							<td><input type="text" name="eslavedesc" id="eslavedesc" maxlength="20" class="slider form-control" required></td>
 						</tr>
 
 						<tr>
@@ -528,33 +564,30 @@ for ($n2 = 1; $n2 < 17; $n2++) {
 							<td>Select Slave type <span class="required">*</span></td>
 							<td>
 								<!-- <div id="esltypee"></div> -->
-								<select class="form-control select2" name="eslavetype" id="eslavetype"
-									onchange="getSlaveType(this.value,'#eslavedevice','#edoubleType','#edoubleTypeRow');"
-									required>
+								<select class="form-control select2" name="eslavetype" id="eslavetype" onchange="getSlaveType(this.value,'#eslavedevice','#edoubleType','#edoubleTypeRow');" required>
 									<option value="">Select</option>
 									<?php
-// for ($n12 = 0; $n12 < sizeof($slaveid); $n12++) {
+									// for ($n12 = 0; $n12 < sizeof($slaveid); $n12++) {
 
-//     echo "<option value='$slaveid[$n12]' > $slavetype[$n12] </option>";
-// }
+									//     echo "<option value='$slaveid[$n12]' > $slavetype[$n12] </option>";
+									// }
 
-foreach ($profileController->asdu_typeList as $id => $asdu_type) {
+									foreach ($profileController->asdu_typeList as $id => $asdu_type) {
 
-    echo "<option value='$id' > $asdu_type </option>";
-
-}
-?>
+										echo "<option value='$id' > $asdu_type </option>";
+									}
+									?>
 								</select>
 							</td>
 						</tr>
 						<!--<tr>
 							<td>Select Block</td>
 							<?php
-for ($l1 = 0; $l1 < 4; $l1++) {
-    echo '<td><input type="checkbox" name="eb' . $l1 . '" id="eb' . $l1 . '"></input></td>';
-}
-//<td><input type='checkbox' ></input></td>
-?>
+							for ($l1 = 0; $l1 < 4; $l1++) {
+								echo '<td><input type="checkbox" name="eb' . $l1 . '" id="eb' . $l1 . '"></input></td>';
+							}
+							//<td><input type='checkbox' ></input></td>
+							?>
 							</tr>
 							<tr>
 							<td>Range</td>
@@ -572,17 +605,17 @@ for ($l1 = 0; $l1 < 4; $l1++) {
 									<option value=''> Select </option>
 
 									<?php
-// for ($n = 0; $n < sizeof($di_add); $n++) {
+									// for ($n = 0; $n < sizeof($di_add); $n++) {
 
-//     echo "<option value='$di_add[$n]' > $di_add[$n] </option>";
-// }
+									//     echo "<option value='$di_add[$n]' > $di_add[$n] </option>";
+									// }
 
-foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
-    if (explode("-", $aidiName)[0] === "DI") {
-        echo "<option value='$id' > $aidiName </option>";
-    }
-}
-?>
+									foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
+										if (explode("-", $aidiName)[0] === "DI") {
+											echo "<option value='$id' > $aidiName </option>";
+										}
+									}
+									?>
 								</select>
 							</td>
 						</tr>
@@ -599,14 +632,12 @@ foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Object Address</td>
-							<td><input type="number" name="eobjectadd"  id="eobjectadd" min="0" max="65535"
-									class="slider form-control" required></td>
+							<td><input type="number" name="eobjectadd" id="eobjectadd" min="0" max="65535" class="slider form-control" required></td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
 							<td>No. of Points</td>
-							<td><input type="number" name="enopoints" min="0" max="50" id="enopoints" class="slider form-control"
-									required></td>
+							<td><input type="number" name="enopoints" min="0" max="50" id="enopoints" class="slider form-control" required></td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
@@ -632,10 +663,10 @@ foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
 								<select class="form-control select2" name="egroup" id="egroup">
 									<option value="0">0</option>
 									<?php
-for ($n21 = 1; $n21 < 17; $n21++) {
-    echo "<option value='$n21' > $n21 </option>";
-}
-?>
+									for ($n21 = 1; $n21 < 17; $n21++) {
+										echo "<option value='$n21' > $n21 </option>";
+									}
+									?>
 								</select>
 							</td>
 						</tr>
@@ -656,8 +687,7 @@ for ($n21 = 1; $n21 < 17; $n21++) {
 							<td>Percentage of Change(%)</td>
 							<td>
 								<!-- <div id="epercentage"></div> -->
-								<input type="number" name="epercentage" id="epercentage" class="slider form-control"
-								min="0" max="100" step="any" required>
+								<input type="number" name="epercentage" id="epercentage" class="slider form-control" min="0" max="100" step="any" required>
 
 							</td>
 						</tr>
@@ -666,8 +696,7 @@ for ($n21 = 1; $n21 < 17; $n21++) {
 							<td>Short pulse time(ms)</td>
 							<td>
 								<!-- <div id="eshort"></div> -->
-								<input type="number" name="eshort" id="eshort" value="3000" class="slider form-control"
-									required>
+								<input type="number" name="eshort" id="eshort" value="3000" class="slider form-control" required>
 
 							</td>
 						</tr>
@@ -676,8 +705,7 @@ for ($n21 = 1; $n21 < 17; $n21++) {
 							<td>Long pulse time(ms)</td>
 							<td>
 								<!-- <div id="elong"></div> -->
-								<input type="number" name="elong" id="elong" value="5000" class="slider form-control"
-									required>
+								<input type="number" name="elong" id="elong" value="5000" class="slider form-control" required>
 
 							</td>
 						</tr>

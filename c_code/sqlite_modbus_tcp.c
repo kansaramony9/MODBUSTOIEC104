@@ -1,0 +1,391 @@
+#include<unistd.h>
+#include<fcntl.h>
+#include<signal.h>
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include<signal.h>
+#include<termios.h> 
+#include<math.h>
+#include <setjmp.h>
+#include<netinet/in.h>
+#include<sys/types.h>
+#include<sys/socket.h>
+#include<netdb.h>
+#include<sys/ioctl.h>
+#include <arpa/inet.h>
+#define MAX 80
+#define PORT 502
+#define SA struct sockaddr
+
+int fd; /* File descriptor for the port */
+union 
+{
+	unsigned char c[4];
+ 	signed short int short_data_signed;
+ 	unsigned short int short_data_unsigned;
+ 	signed int big_data_signed;
+	unsigned int big_data_unsigned;
+} u2;
+union 
+{
+	unsigned char c[4];
+	float f;
+} u;
+int sockfd,connfd,len,v;
+struct sockaddr_in serv_addr,cli;
+int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
+		int crc11, int crc12, int frm1, int rowidd,int llimit,int ulimit,int map)
+{
+	unsigned char sqlcommand[300]={0};
+	char ip[40];
+	int port;
+	FILE *ftcp;
+	printf("Mread Function\n");
+
+	// sprintf(sqlcommand,"sqlite3 /www/pages/iec104/db/iec104 'select ip,port from modbusConfig_tcp where `rowid` = 2 '");
+	sprintf(sqlcommand,"sqlite3 /www/pages/iec104/db/iec104 'select ip,port from modbusConfig_tcp where rowid = %d'",rowidd);
+	printf("Mread Function 1 sqlcommand = %s\n",sqlcommand);
+
+	ftcp=popen(sqlcommand,"r");
+	fscanf(ftcp,"%21[^|]|%d",ip,&port);
+	pclose(ftcp);
+	printf("ip=%s port= %d \n",ip,port);
+	printf("checking flushing or not..\n");
+ if ((sockfd = socket(AF_INET, SOCK_STREAM, 0)) < 0)
+    {
+        printf("\n Socket creation error \n");
+        return -1;
+    }
+   
+    serv_addr.sin_family = AF_INET;
+    serv_addr.sin_port = htons(port);
+       
+    // Convert IPv4 and IPv6 addresses from text to binary form
+    if(inet_pton(AF_INET, ip, &serv_addr.sin_addr)<=0) 
+    {
+        printf("\nInvalid address/ Address not supported \n");
+        return -1;
+    }
+   
+    if (connect(sockfd, (struct sockaddr *)&serv_addr, sizeof(serv_addr)) < 0)
+    {
+        printf("\nConnection Failed \n");
+        return -1;
+    }
+    else
+    {
+	   printf("\nConnection esatblished \n");
+	}
+
+
+	unsigned char command[300]={0};
+	unsigned char ntcommand[300]={0};
+	unsigned char writebuf[10]={0};
+	unsigned char readbuf[255]={0};
+	unsigned char bin_buf[150]={0};	
+	
+	int c=0;
+	int start=0,repeat=0,a=0,z=0;
+	int bin_i,bin_j,bin_f;
+	printf("%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d\n",sid1,fty1,hadd,ladd,poit1,poit2,crc11,crc12,frm1,rowidd,llimit,ulimit,map);
+	writebuf[0] = 0x01;
+	writebuf[1] = 0x00;
+	writebuf[2] = 0x00;
+	writebuf[3] = 0x00;
+	writebuf[4] = 0x00;
+	writebuf[5] = 0x06;	
+	writebuf[6] = sid1;
+	writebuf[7] = fty1;
+	writebuf[8] = hadd;
+	writebuf[9] = ladd;
+	writebuf[10] = poit1;
+	writebuf[11] = poit2;
+	printf("arr=%x\n", writebuf[0]);
+	printf("arr=%x\n", writebuf[1]);
+	printf("arr=%x\n", writebuf[2]);
+	printf("arr=%x\n", writebuf[3]);
+	printf("arr=%x\n", writebuf[4]);
+	printf("arr=%x\n", writebuf[5]);
+	printf("arr=%x\n", writebuf[6]);
+	printf("arr=%x\n", writebuf[7]);
+	printf("arr=%x\n", writebuf[8]);
+	printf("arr=%x\n", writebuf[9]);
+	printf("arr=%x\n", writebuf[10]);
+	printf("arr=%x\n", writebuf[11]);
+	write(sockfd, writebuf, 12);
+	sleep(1);
+	v = read(sockfd, readbuf, 249);
+	printf("buf=%x\n", readbuf[0]);
+	printf("buf=%x\n", readbuf[1]);
+	printf("buf=%x\n", readbuf[2]);
+	printf("buf=%x\n", readbuf[3]);
+	printf("buf=%x\n", readbuf[4]);
+	printf("buf=%x\n", readbuf[5]);
+	printf("buf=%x\n", readbuf[6]);
+	printf("buf=%x\n", readbuf[7]);
+	printf("buf=%x\n", readbuf[8]);
+	printf("buf=%x\n", readbuf[9]);
+	printf("buf=%x\n", readbuf[10]);
+	printf("buf=%x\n", readbuf[11]);
+	printf("buf=%x\n", readbuf[12]);
+	printf("buf=%x\n", readbuf[13]);
+	printf("buf=%x\n", readbuf[14]);
+	printf("buf=%x\n", readbuf[15]);
+	printf("buf=%x\n", readbuf[16]);
+	printf("buf=%x\n", readbuf[17]);
+	printf("buf=%x\n", readbuf[18]);
+	
+	printf("\nv = %d",v);
+	
+	
+	close(sockfd);
+		
+	
+	if (readbuf[6] == writebuf[6] && readbuf[7] == writebuf[7])
+	{
+		start = 9;
+		printf("frm1=%d\n", frm1);
+		switch (frm1)
+		{
+		case 1:
+			repeat = readbuf[8];
+			bin_j=0;
+			for (a = 0; a < repeat; a++) 
+			{
+				bin_f = readbuf[start];
+				for (bin_i = 0, bin_j = bin_j; bin_i <= 7; bin_i++, bin_j++) 
+				{
+					sprintf(&bin_buf[bin_j], "%d", (bin_f >> bin_i) & 1);
+				}
+				start++;
+				printf("buf2=%s\n", bin_buf);
+			}
+			for (a = 0; a < writebuf[5]; a++)
+			{
+				if (a == 0) 
+				{
+					sprintf(command,"echo -n \"%c\" > /www/pages/iec104/data_text/id%d.txt",bin_buf[a],rowidd);
+					system(command);
+				} 
+				else 
+				{
+					sprintf(command,"echo -n \",%c\" >> /www/pages/iec104/data_text/id%d.txt",bin_buf[a],rowidd);
+					system(command);
+				}		
+			}
+				memset(bin_buf,0,sizeof(bin_buf));
+				
+			break;
+		case 2:
+			repeat = readbuf[8] / 2;
+			for (a = 0; a < repeat; a++) 
+			{
+				for (z = 1; z >= 0; z--, start++)
+				{
+					u2.c[z] = readbuf[start];
+					//printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
+				}
+				printf("\r\nvalue got::%d\r\n", u2.short_data_signed);
+				if (a == 0) 
+				{
+					sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt",u2.short_data_signed, rowidd);
+					system(command);
+				}
+				else
+				{
+					sprintf(command,"echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt",u2.short_data_signed, rowidd);
+					system(command);
+				}
+			}
+			sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
+			system(command);
+			break;
+		case 3:
+			repeat = readbuf[8] / 2;
+			for (a = 0; a < repeat; a++) 
+			{
+				for (z = 1; z >= 0; z--, start++) 
+				{
+					u2.c[z] = readbuf[start];
+					//printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
+				}
+				printf("\r\nvalue got::%d\r\n", u2.short_data_unsigned);
+				if (a == 0) 
+				{
+					sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt",u2.short_data_unsigned, rowidd);
+					system(command);
+				}
+				else
+				{
+					sprintf(command,"echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt",u2.short_data_unsigned, rowidd);
+					system(command);
+				}
+			}
+			
+			break;
+		case 4:
+			repeat = readbuf[8] / 4;
+			for (a = 0; a < repeat; a++) 
+			{
+				for (z = 3; z >= 0; z--, start++) 
+				{
+					u2.c[z] = readbuf[start];
+					//printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
+				}
+			//	printf("a:%d\n", a);
+				printf("\r\nvalue got::%d\r\n", u2.big_data_signed);
+				if (a == 0) 
+				{
+					sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt",u2.big_data_signed, rowidd);
+					system(command);
+				}
+				else
+				{
+					sprintf(command,"echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt",u2.big_data_signed, rowidd);
+					system(command);
+				}
+			}
+			
+		
+			break;
+		case 5:
+			repeat = readbuf[8] / 4;
+			for (a = 0; a < repeat; a++) 
+			{
+				for (z = 3; z >= 0; z--, start++) 
+				{
+					u.c[z] = readbuf[start];
+					//printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
+				}
+			//	printf("a:%d\n", a);
+				printf("\r\nvalue got::%d\r\n", u2.big_data_unsigned);
+				if (a == 0) 
+				{
+					sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt",u2.big_data_unsigned, rowidd);
+					system(command);
+				}
+				else
+				{
+					sprintf(command,"echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt",u2.big_data_unsigned, rowidd);
+					system(command);
+				}
+			}
+		
+			break;
+		case 6:
+			repeat = readbuf[8] / 4;
+			for (a = 0; a < repeat; a++) 
+			{
+				for (z = 3; z >= 0; z--, start++) 
+				{
+					u.c[z] = readbuf[start];
+					//printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
+				}
+			//	printf("a:%d\n", a);
+				printf("\r\nvalue got::%f\r\n", u.f);
+				if (a == 0) 
+				{
+					sprintf(command,"echo -n \"%.3f\" > /www/pages/iec104/data_text/id%d.txt",u.f, rowidd);
+					system(command);
+				} 
+				else 
+				{
+					sprintf(command,"echo -n \",%.3f\" >> /www/pages/iec104/data_text/id%d.txt",u.f, rowidd);
+					system(command);
+				}
+			}
+			
+			break;
+		case 7:
+			repeat = readbuf[8] / 4;
+			printf("case 7\n");
+			for (a = 0; a < repeat; a++) 
+			{
+				for (z = 1; z >= 0; z--, start++) 
+				{
+					u.c[z] = readbuf[start];
+				}
+				for (z = 3; z >= 2; z--, start++) 
+				{
+					u.c[z] = readbuf[start];
+				}
+			//	printf("a:%d\n", a);
+				printf("\r\nvalue got::%f\r\n", u.f);
+				if (a == 0) 
+				{
+					sprintf(command,"echo -n \"%.3f\" > /www/pages/iec104/data_text/id%d.txt",u.f, rowidd);
+					system(command);
+				} 
+				else 
+				{
+					sprintf(command,"echo -n \",%.3f\" >> /www/pages/iec104/data_text/id%d.txt",u.f, rowidd);
+					system(command);
+				}
+			}
+			
+			sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
+			system(command);
+			break;
+		default:
+			printf("dont know what to do\n");
+			break;
+		}
+		// sprintf(command,"echo -n \"1,\" > /home/root/alldip.txt");
+		// system(command);
+		printf("MREAD if after switch \n ");
+		sprintf(ntcommand,"echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt",rowidd);
+		system(ntcommand);
+
+	}
+	else
+	{
+		// sprintf(command,"echo -n \"0,\" > /home/root/alldip.txt");
+		// system(command);
+		printf("\nMREAD else\n ");
+
+		sprintf(ntcommand,"echo -n \"1\" > /www/pages/iec104/data_text/nt%d.txt",rowidd);
+		system(ntcommand);
+	}
+
+memset(ntcommand, 0, sizeof(ntcommand));
+	return 0;
+
+}
+int main(int argc,char *argv[])
+{
+int sid, ftype, str1, str2, pt1, pt2, crc1, crc2, frm, rowid,u_limit,l_limit,map,ab,count,port;
+char data[150]={0};
+char ip[40],logg[100];
+	FILE *fp;
+
+ab=0,count=0;
+while(1)
+{
+	fp=popen("sqlite3 /www/pages/iec104/db/iec104 \'select rowid,sid,fun,sadd_H,sadd_L,len,crc_H,crc_L,data_format,lower_limit,upper_limit,map from modbus_str where connection_type = 2\'","r");
+	while(fgets(data,sizeof(data),fp)!=0)
+	{
+		printf("data=%s\n",data);
+		sscanf(data, "%d|%x|%x|%x|%x|%d|%x|%x|%d|%d|%d|%d", &rowid , &sid, &ftype, &str1,&str2, &pt1,&crc1, &crc2, &frm,&l_limit,&u_limit,&map);
+		printf("%x|%x|%x|%x|%x|%x|%x|%x|%x|%d|%d|%d\n",sid, ftype, str1, str2,pt1, crc1, crc2, frm, rowid,l_limit,u_limit,map);
+		mread(sid, ftype, str1, str2,(int)0,pt1, crc1, crc2, frm, rowid,l_limit,u_limit,map);
+		// if(v==-1||v==0)
+		// {
+		// 	close(sockfd);
+		// 	exit(0);
+		// }
+		v=0;
+		memset(data, 0, sizeof(data));
+		ab++;
+	}
+pclose(fp);
+printf("Main while loop\n");
+sleep(5);
+}
+if(v==-1||v==0)
+//goto abc;
+close(sockfd);
+//close(fd);
+}

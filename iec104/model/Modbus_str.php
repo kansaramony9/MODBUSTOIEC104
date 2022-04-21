@@ -10,10 +10,11 @@ class modbus_str
     }
     public function getAllModbusDevice()
     {
-        $q4 = "select * from modbus_str order by rowid";
+        $q4 = "SELECT m_str.*,m_tcp.ip,m_tcp.port FROM modbus_str m_str LEFT OUTER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid ORDER BY m_str.rowid";
         $re4 = $this->db->query($q4);
         $deviceList = array();
         while ($r4 = $re4->fetchArray(SQLITE3_ASSOC)) {
+
             $deviceList[$r4['rowid']] = $r4;
         }
         return $deviceList;
@@ -51,7 +52,6 @@ class modbus_str
             //echo $this->db->changes(), "updated successfully\n";
             return "success";
         }
-
     }
     public function updateMap($mapVal, $rowid)
     {
@@ -64,13 +64,12 @@ class modbus_str
             //echo $this->db->changes(), "updated successfully\n";
             return "success";
         }
-
     }
 
     public function updateDevice($deviceDetails)
     {
 
-        $q1 = "Update modbus_str set `sid`='" . $deviceDetails["sid"] . "',`fun`='" . $deviceDetails["fun"] . "',`data_format`='" . $deviceDetails["data_format"] . "',`sadd`='" . $deviceDetails["sadd"] . "',`sadd_H`='" . $deviceDetails["sadd_H"] . "',`sadd_L`='" . $deviceDetails["sadd_L"] . "',`points`='" . $deviceDetails["points"] . "',`len`='" . $deviceDetails["len"] . "',`description`='" . $deviceDetails["description"] . "',`lower_limit`='" . $deviceDetails["lower_limit"] . "',`upper_limit`='" . $deviceDetails["upper_limit"] . "',`crc`='" . $deviceDetails["crc"] . "',`crc_H`='" . $deviceDetails["crc_H"] . "', `crc_L`='" . $deviceDetails["crc_L"] . "'  where rowid='" . $deviceDetails["rowid"] . "'";
+        $q1 = "Update modbus_str set `sid`='" . $deviceDetails["sid"] . "',`fun`='" . $deviceDetails["fun"] . "',`data_format`='" . $deviceDetails["data_format"] . "',`sadd`='" . $deviceDetails["sadd"] . "',`sadd_H`='" . $deviceDetails["sadd_H"] . "',`sadd_L`='" . $deviceDetails["sadd_L"] . "',`points`='" . $deviceDetails["points"] . "',`len`='" . $deviceDetails["len"] . "',`description`='" . $deviceDetails["description"] . "',`lower_limit`='" . $deviceDetails["lower_limit"] . "',`upper_limit`='" . $deviceDetails["upper_limit"] . "',`crc`='" . $deviceDetails["crc"] . "',`crc_H`='" . $deviceDetails["crc_H"] . "', `crc_L`='" . $deviceDetails["crc_L"] . "',`connection_type`='" . $deviceDetails["connection_type"] . "'  where rowid='" . $deviceDetails["rowid"] . "'";
 
         $re = $this->db->exec($q1);
         if (!$re) {
@@ -84,8 +83,8 @@ class modbus_str
     public function insertDevice($newDeviceDetails)
     {
 
-        $q1 = "Insert into modbus_str (`sid`,`fun`,`data_format`,`sadd`,`sadd_H`,`sadd_L`,`len`,`points`,`description`,`lower_limit`,`upper_limit`,`map`,`crc`,`crc_H`,`crc_L`)
-        values ('" . $newDeviceDetails["sid"] . "','" . $newDeviceDetails["fun"] . "','" . $newDeviceDetails["data_format"] . "','" . $newDeviceDetails["sadd"] . "','" . $newDeviceDetails["sadd_H"] . "','" . $newDeviceDetails["sadd_L"] . "','" . $newDeviceDetails["len"] . "','" . $newDeviceDetails["points"] . "','" . $newDeviceDetails["description"] . "','" . $newDeviceDetails["lower_limit"] . "','" . $newDeviceDetails["upper_limit"] . "','0','" . $newDeviceDetails["crc"] . "','" . $newDeviceDetails["crc_H"] . "','" . $newDeviceDetails["crc_L"] . "')";
+        $q1 = "Insert into modbus_str (`sid`,`fun`,`data_format`,`sadd`,`sadd_H`,`sadd_L`,`len`,`points`,`description`,`lower_limit`,`upper_limit`,`map`,`crc`,`crc_H`,`crc_L`,`connection_type`)
+        values ('" . $newDeviceDetails["sid"] . "','" . $newDeviceDetails["fun"] . "','" . $newDeviceDetails["data_format"] . "','" . $newDeviceDetails["sadd"] . "','" . $newDeviceDetails["sadd_H"] . "','" . $newDeviceDetails["sadd_L"] . "','" . $newDeviceDetails["len"] . "','" . $newDeviceDetails["points"] . "','" . $newDeviceDetails["description"] . "','" . $newDeviceDetails["lower_limit"] . "','" . $newDeviceDetails["upper_limit"] . "','0','" . $newDeviceDetails["crc"] . "','" . $newDeviceDetails["crc_H"] . "','" . $newDeviceDetails["crc_L"] . "','" . $newDeviceDetails["connection_type"] . "')";
 
         $re1 = $this->db->exec($q1);
         if (!$re1) {
@@ -93,15 +92,13 @@ class modbus_str
             return "Fail";
         } else {
             //echo $db->changes(), "updated successfully\n";
-            return "success";
-
+            return $this->db->lastInsertRowID();
+            // return "success";
         }
     }
     public function resetAutoIncrement()
     {
         $q1 = "UPDATE `sqlite_sequence` SET `seq` = 0 WHERE `name` = 'modbus_str'";
         $re1 = $this->db->exec($q1);
-
     }
-
 }

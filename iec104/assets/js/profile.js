@@ -96,6 +96,27 @@ function onFunctionTypeChange(ftypeID, dtypeID, llimitID, hlimitID) {
         })
     }
 }
+function onConnectionTypeChange(connectionType, modalId) {
+    // const ftype_name = $("#ftype").val();
+    // const dtype_name = $("#dtype").val();
+    const formId = $(this).closest('form').prop('id')
+
+    console.log('12')
+    //hides if selected connection type is modbus serial
+    if (+connectionType === 1) {
+        $(`#${modalId} #modbusTcpIPField`).hide()
+        $(`#${modalId} #modbusTcpPortField`).hide()
+        $(`#${modalId} #modbusTcpIPField input`).val('')
+        $(`#${modalId} #modbusTcpPortField input`).val('')
+        $(`#${modalId} #modbusTcpIPField input`).attr('required', false)
+        $(`#${modalId} #modbusTcpPortField input`).attr('required', false)
+    } else {
+        $(`#${modalId} #modbusTcpIPField`).show()
+        $(`#${modalId} #modbusTcpPortField`).show()
+        $(`#${modalId} #modbusTcpIPField input`).attr('required', true)
+        $(`#${modalId} #modbusTcpPortField input`).attr('required', true)
+    }
+}
 
 //retrieves modbus device info
 function getModbusDeviceInfo(rwid) {
@@ -110,7 +131,7 @@ function getModbusDeviceInfo(rwid) {
             getDeviceDetails: rwid,
         }, //
         success: function (result) {
-            // console.log(result)
+            console.log(result)
 
             //assigning values to input elements for modbus edit modal for rwid
             $('#esadd').val(result['sid'])
@@ -121,6 +142,14 @@ function getModbusDeviceInfo(rwid) {
             $('#epoint').val(result['points'])
             $('#ellimit').val(result['lower_limit'])
             $('#eulimit').val(result['upper_limit'])
+            $('#econnection_type')
+                .val(result['connection_type'])
+                .trigger('change')
+
+            if (+result['connection_type'] == 2) {
+                $('#eip').val(result['ip'])
+                $('#eport').val(result['port'])
+            }
 
             //onFunctionTypeChange('eftype', 'edtype', 'ellimit', 'eulimit')
         },
@@ -150,6 +179,11 @@ $(function () {
                 // let html = JSON.parse(data)
                 if (data === 'fail') {
                     alert('Could not update modbus device.')
+                } else if (
+                    typeof data === 'string' &&
+                    data.toLowerCase().includes('already present')
+                ) {
+                    alert(data)
                 } else {
                     refreshTable(
                         'modbusDeviceEditModal',
@@ -190,6 +224,11 @@ $(function () {
             success: function (data) {
                 if (data === 'fail') {
                     alert('Could not update modbus device.')
+                } else if (
+                    typeof data === 'string' &&
+                    data.toLowerCase().includes('already present')
+                ) {
+                    alert(data)
                 } else {
                     //reloads table
                     refreshTable(
