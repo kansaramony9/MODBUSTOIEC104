@@ -355,9 +355,12 @@ class profileController
                 $this->pModel->card->updateMap($mapid, $secondDIInput);
             }
         }
+        $mdbusDevice = $this->mdbus_DeviceList[(int)$device];
+        [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $mdbusDevice["lower_limit"], $mdbusDevice["upper_limit"]);
+
         $mapDetails = array(
             "mapid" => $mapid, "device" => $device, "description" => $desc, "device" => $device, "slave_type" => $type, "address_type" => $add, "object_address" => $obj,
-            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime
+            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope
         );
 
         $status = $this->pModel->map->addMappingDetails($mapDetails);
@@ -400,9 +403,13 @@ class profileController
                 $this->pModel->card->updateMap($mapid, $secondDIInput);
             }
         }
+
+        $mdbusDevice = $this->mdbus_DeviceList[(int)$device];
+        [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $mdbusDevice["lower_limit"], $mdbusDevice["upper_limit"]);
+
         $mapDetails = array(
             "mapid" => $mapid, "device" => $device, "description" => $description, "device" => $device, "slave_type" => $type, "address_type" => $add, "object_address" => $obj,
-            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime
+            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope
         );
 
         $status = $this->pModel->map->updateMappingDetails($mapDetails);

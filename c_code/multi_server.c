@@ -44,28 +44,28 @@ struct sCP24Time2a  newTime1;
 		newTime.encodedValue[3]=newTime.encodedValue[3]-24;
 		newTime.encodedValue[4]=newTime.encodedValue[4]+1;
 		}
-		// printf("%02i %02i %02i %02i %02i %02i %02i \n",newTime.encodedValue[0],newTime.encodedValue[1],newTime.encodedValue[2],newTime.encodedValue[3],newTime.encodedValue[4],newTime.encodedValue[5],newTime.encodedValue[6]);
+		printf("%02i %02i %02i %02i %02i %02i %02i \n",newTime.encodedValue[0],newTime.encodedValue[1],newTime.encodedValue[2],newTime.encodedValue[3],newTime.encodedValue[4],newTime.encodedValue[5],newTime.encodedValue[6]);
 		newTime1.encodedValue[0]=newTime.encodedValue[0];
 		newTime1.encodedValue[1]=newTime.encodedValue[1];
 		newTime1.encodedValue[2]=newTime.encodedValue[2];
 		fperiodic1 = fopen("/www/pages/iec104/data_text/iec104string.txt","r");
 		if(fperiodic1 == NULL)
 		{
-			// printf("data is not fetching..\n");
+			printf("data is not fetching..\n");
 		}
 		else
 		{
 		while(fgets(data,sizeof(data),fperiodic1) != 0)
 		{
 		io=0;
-		// printf("data=%s\n",data);
+		printf("data=%s\n",data);
 		sscanf(data,"%d|%d|%d|%d|%d|%d|%d",&mapid,&masdu,&objadd,&points,&grp,&device,&period);
-		// printf("%d|%d|%d|%d|%d|%d|%d\n",mapid,masdu,objadd,points,grp,device,period);
+		printf("%d|%d|%d|%d|%d|%d|%d\n",mapid,masdu,objadd,points,grp,device,period);
     	sprintf(command2,"/www/pages/iec104/data_text/nt%d.txt",mapid);
     	fperiodic = fopen(command2,"r");
     	fscanf(fperiodic,"%d",&dvalue);
     	fclose(fperiodic);
-    	// // printf("period=%d \n",period);
+    	// printf("period=%d \n",period);
 		switch(masdu)
 			{
 			case 1://single point with out time tag
@@ -74,14 +74,14 @@ struct sCP24Time2a  newTime1;
 					fperiodic = popen(command2,"r");
 					if(fperiodic == NULL)
 					{
-                    // printf("data not fetched from map point = %d",mapid);
+                    printf("data not fetched from map point = %d",mapid);
                     pclose(fperiodic);
                     }
                     else
                     {
                     	fgets(buf,sizeof(buf),fperiodic);
                     	pclose(fperiodic);
-                    	// printf("single =%s\n",buf);
+                    	printf("single =%s\n",buf);
                     	k=0;
                     	if(strlen(buf) >= 1 && period==1)
                     	{
@@ -122,14 +122,14 @@ struct sCP24Time2a  newTime1;
 					fperiodic=popen(command2,"r");
 					if(fperiodic == NULL)
 					{
-                    // printf("data not fetched from map point = %d",mapid);
+                    printf("data not fetched from map point = %d",mapid);
                     pclose(fperiodic);
                     }
                     else
                     {
                     	fgets(buf,sizeof(buf),fperiodic);
                     	pclose(fperiodic);
-                    	// printf("single =%s\n",buf);
+                    	printf("single =%s\n",buf);
                     	k=0;
                     	if(strlen(buf) >= 1 && period==1)
                     	{
@@ -169,14 +169,14 @@ struct sCP24Time2a  newTime1;
 					fperiodic = popen(command2,"r");
 					if(fperiodic == NULL)
 					{
-                    // printf("data not fetched from map point = %d",mapid);
+                    printf("data not fetched from map point = %d",mapid);
                     pclose(fperiodic);
                     }
                     else
                     {
                     	fgets(buf,sizeof(buf),fperiodic);
                     	pclose(fperiodic);
-                    	// printf("single =%s\n",buf);
+                    	printf("single =%s\n",buf);
                     	k=0;
                     	if(strlen(buf) >= 1 && period==1)
 
@@ -217,14 +217,14 @@ struct sCP24Time2a  newTime1;
 					fperiodic = popen(command2,"r");
 					if(fperiodic == NULL)
 					{
-                    // printf("data not fetched from map point = %d",mapid);
+                    printf("data not fetched from map point = %d",mapid);
                     pclose(fperiodic);
                     }
                     else
                     {
                     	fgets(buf,sizeof(buf),fperiodic);
                     	pclose(fperiodic);
-                    	// printf("single =%s\n",buf);
+                    	printf("single =%s\n",buf);
                     	k=0;
                     	if(strlen(buf) >= 1&& period==1)
                     	{
@@ -264,14 +264,14 @@ struct sCP24Time2a  newTime1;
 					fperiodic = popen(command2,"r");
 					if(fperiodic == NULL)
 					{
-                    // printf("data not fetched from map point = %d",mapid);
+                    printf("data not fetched from map point = %d",mapid);
                     pclose(fperiodic);
                     }
                     else
                     {
                     	fgets(buf,sizeof(buf),fperiodic);
                     	pclose(fperiodic);
-                    	// printf("single =%s\n",buf);
+                    	printf("single =%s\n",buf);
                     	k=0;
                     	if(strlen(buf) >= 1&& period==1)
                     	{
@@ -312,14 +312,14 @@ struct sCP24Time2a  newTime1;
 					fperiodic = popen(command2,"r");
 					if(fperiodic == NULL)
 					{
-                    // printf("data not fetched from map point = %d",mapid);
+                    printf("data not fetched from map point = %d",mapid);
                     pclose(fperiodic);
                     }
                     else
                     {
                     	fgets(buf,sizeof(buf),fperiodic);
                     	pclose(fperiodic);
-                    	// printf("single =%s\n",buf);
+                    	printf("single =%s\n",buf);
                     	k=0;
                     	if(strlen(buf) >= 1&& period==1)
                     	{
@@ -360,14 +360,14 @@ struct sCP24Time2a  newTime1;
 				fperiodic = popen(command2,"r");
 				if(fperiodic == NULL)
 				{
-                // printf("data not fetched from map point = %d",mapid);
+                printf("data not fetched from map point = %d",mapid);
                 pclose(fperiodic);
                 }
                 else
                 {
                 	fgets(buf,sizeof(buf),fperiodic);
                 	pclose(fperiodic);
-                	// printf("single =%s\n",buf);
+                	printf("single =%s\n",buf);
                 	k=0;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
@@ -414,14 +414,14 @@ struct sCP24Time2a  newTime1;
 				fperiodic = popen(command2,"r");
 				if(fperiodic == NULL)
 				{
-                // printf("data not fetched from map point = %d",mapid);
+                printf("data not fetched from map point = %d",mapid);
                 pclose(fperiodic);
                 }
                 else
                 {
                 	fgets(buf,sizeof(buf),fperiodic);
                 	pclose(fperiodic);
-                	// printf("single =%s\n",buf);
+                	printf("single =%s\n",buf);
                 	k=0;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
@@ -467,14 +467,14 @@ struct sCP24Time2a  newTime1;
 				fperiodic = popen(command2,"r");
 				if(fperiodic == NULL)
 				{
-					// printf("data not fetched from map point = %d",mapid);
+					printf("data not fetched from map point = %d",mapid);
 					pclose(fperiodic);
                 }
                 else
                 {
                 	fgets(buf,sizeof(buf),fperiodic);
                 	pclose(fperiodic);
-                	// printf("single =%s\n",buf);
+                	printf("single =%s\n",buf);
                 	k=0;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
@@ -516,19 +516,19 @@ struct sCP24Time2a  newTime1;
                 }
                	break;
 			case 10	://Mesasurd short (float) point with out time tag
-				// printf("10.\n");
+				printf("10.\n");
 				sprintf(command2,"cat /www/pages/iec104/data_text/%d.txt",objadd);
 				fperiodic = popen(command2,"r");
 				if(fperiodic == NULL)
 				{
-					// printf("data not fetched from map point = %d",mapid);
+					printf("data not fetched from map point = %d",mapid);
 					pclose(fperiodic);
                 }
                 else
                 {
                 	fgets(buf,sizeof(buf),fperiodic);
                 	pclose(fperiodic);
-                	// printf("single =%s\n",buf);
+                	printf("single =%s\n",buf);
                 	k=0;
                 	if(strlen(buf) >= 1 && period==1)
                 	{
@@ -541,7 +541,7 @@ struct sCP24Time2a  newTime1;
                 			{
                 				temp[j]='\0';
                 				sscanf(temp,"%f",&value);
-                				// printf("value=%f\n",value);
+                				printf("value=%f\n",value);
                 				if(k==20)
                 				{
                 					InformationObject_destroy(io);
@@ -584,14 +584,14 @@ struct sCP24Time2a  newTime1;
 				fperiodic = popen(command2,"r");
 				if(fperiodic == NULL)
 				{
-					// printf("data not fetched from map point = %d",mapid);
+					printf("data not fetched from map point = %d",mapid);
 					pclose(fperiodic);
                 }
                 else
                 {
                 	fgets(buf,sizeof(buf),fperiodic);
                 	pclose(fperiodic);
-                	// printf("single =%s\n",buf);
+                	printf("single =%s\n",buf);
                 	k=0;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
@@ -604,7 +604,7 @@ struct sCP24Time2a  newTime1;
                 			{
                 				temp[j]='\0';
                 				sscanf(temp,"%f",&value);
-                    			// printf("value=%f\n",value);
+                    			printf("value=%f\n",value);
                     			if(k==0)
                     			{
                     				if(dvalue==0)
@@ -637,14 +637,14 @@ struct sCP24Time2a  newTime1;
 				fperiodic = popen(command2,"r");
 				if(fperiodic == NULL)
 				{
-					// printf("data not fetched from map point = %d",mapid);
+					printf("data not fetched from map point = %d",mapid);
 					pclose(fperiodic);
                 }
                 else
                 {
                 	fgets(buf,sizeof(buf),fperiodic);
                 	pclose(fperiodic);
-                	// printf("single =%s\n",buf);
+                	printf("single =%s\n",buf);
                 	k=0;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
@@ -690,14 +690,14 @@ struct sCP24Time2a  newTime1;
 				fperiodic = popen(command2,"r");
 				if(fperiodic == NULL)
 				{
-                // printf("data not fetched from map point = %d",mapid);
+                printf("data not fetched from map point = %d",mapid);
                 pclose(fperiodic);
                 }
                 else
                 {
                 	fgets(buf,sizeof(buf),fperiodic);
                 	pclose(fperiodic);
-                	// printf("single =%s\n",buf);
+                	printf("single =%s\n",buf);
                 	k=0;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
@@ -743,14 +743,14 @@ struct sCP24Time2a  newTime1;
 				fperiodic = popen(command2,"r");
 				if(fperiodic == NULL)
 				{
-					// printf("data not fetched from map point = %d",mapid);
+					printf("data not fetched from map point = %d",mapid);
 					pclose(fperiodic);
                 }
                 else
                 {
                 	fgets(buf,sizeof(buf),fperiodic);
                 	pclose(fperiodic);
-                	// printf("single =%s\n",buf);
+                	printf("single =%s\n",buf);
                 	k=0;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
@@ -796,14 +796,14 @@ struct sCP24Time2a  newTime1;
 				fperiodic = popen(command2,"r");
 				if(fperiodic == NULL)
 				{
-					// printf("data not fetched from map point = %d",mapid);
+					printf("data not fetched from map point = %d",mapid);
 					pclose(fperiodic);
                 }
                 else
                 {
                 	fgets(buf,sizeof(buf),fperiodic);
                 	pclose(fperiodic);
-                	// printf("single =%s\n",buf);
+                	printf("single =%s\n",buf);
                 	k=0;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
@@ -849,14 +849,14 @@ struct sCP24Time2a  newTime1;
 				fperiodic = popen(command2,"r");
 				if(fperiodic == NULL)
 				{
-					// printf("data not fetched from map point = %d",mapid);
+					printf("data not fetched from map point = %d",mapid);
 					pclose(fperiodic);
                 }
                 else
                 {
                 	fgets(buf,sizeof(buf),fperiodic);
                 	pclose(fperiodic);
-                	// printf("single =%s\n",buf);
+                	printf("single =%s\n",buf);
                 	k=0;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
@@ -897,14 +897,14 @@ struct sCP24Time2a  newTime1;
 				fperiodic = popen(command2,"r");
 				if(fperiodic == NULL)
 				{
-					// printf("data not fetched from map point = %d",mapid);
+					printf("data not fetched from map point = %d",mapid);
                 	pclose(fperiodic);
                 }
                 else
                 {
                 	fgets(buf,sizeof(buf),fperiodic);
                 	pclose(fperiodic);
-                	// printf("single =%s\n",buf);
+                	printf("single =%s\n",buf);
                 	k=0;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
@@ -944,14 +944,14 @@ struct sCP24Time2a  newTime1;
 				fperiodic = popen(command2,"r");
 				if(fperiodic == NULL)
 				{
-					// printf("data not fetched from map point = %d",mapid);
+					printf("data not fetched from map point = %d",mapid);
 					pclose(fperiodic);
                 }
                 else
                 {
                 	fgets(buf,sizeof(buf),fperiodic);
                 	pclose(fperiodic);
-                	// printf("single =%s\n",buf);
+                	printf("single =%s\n",buf);
                 	k=0;
                 	if(strlen(buf) >= 1&& period==1)
                 	{
@@ -987,7 +987,7 @@ struct sCP24Time2a  newTime1;
                 }
 				break;
 			default:
-			// printf("dont know what to do\n");
+			printf("dont know what to do\n");
 			break;
 			}
 		memset(buf,0,sizeof(buf));
@@ -1000,7 +1000,7 @@ alarm(periodicData);
 void
 printCP56Time2a(CP56Time2a time)
 {
-    // printf("%02i:%02i:%02i %02i/%02i/%04i", CP56Time2a_getHour(time),
+    printf("%02i:%02i:%02i %02i/%02i/%04i", CP56Time2a_getHour(time),
                              CP56Time2a_getMinute(time),
                              CP56Time2a_getSecond(time),
                              CP56Time2a_getDayOfMonth(time),
@@ -1012,9 +1012,9 @@ static bool
 clockSyncHandler (void* parameter, IMasterConnection connection, CS101_ASDU asdu, CP56Time2a newTime)
 {
 	char command[120]= {0};
-    // // printf("Process time sync command with time "); printCP56Time2a(newTime); printf("\n");
+    printf("Process time sync command with time "); printCP56Time2a(newTime); printf("\n");
     sprintf(command,"timedatectl set-time \"20%02i-%02i-%02i %02i:%02i:%02i\"",newTime->encodedValue[6],newTime->encodedValue[5],newTime->encodedValue[4],newTime->encodedValue[3],newTime->encodedValue[2],  CP56Time2a_getSecond(newTime));
-    // //printf("commad=%s\n",command);
+    //printf("commad=%s\n",command);
     system(command);
     return true;
 }
@@ -1022,7 +1022,7 @@ clockSyncHandler (void* parameter, IMasterConnection connection, CS101_ASDU asdu
 static bool
 interrogationHandler(void* parameter, IMasterConnection connection, CS101_ASDU asdu, uint8_t qoi)
 {
-// printf("Received interrogation for group %i\n", qoi);
+printf("Received interrogation for group %i\n", qoi);
 FILE *fintero,*fintero1;
 float value;
 signed short int svalue;
@@ -1035,58 +1035,58 @@ struct sCP56Time2a newTime;
 struct sCP24Time2a  newTime1;
     if (qoi>=20 && qoi <=36)
     { 	
-		// printf("\n Inside if (qoi>=20 && qoi <=36) \n");
+		printf("\n Inside if (qoi>=20 && qoi <=36) \n");
 
 		//only handle station interrogation
 		CS101_AppLayerParameters alParams = IMasterConnection_getApplicationLayerParameters(connection);
 		IMasterConnection_sendACT_CON(connection, asdu, false);
 		CP56Time2a_createFromMsTimestamp(&newTime, Hal_getTimeInMs());
 
-		// printf("\n Inside if 1\n");
+		printf("\n Inside if 1\n");
 		newTime.encodedValue[2]=newTime.encodedValue[2]+30;
 		if(newTime.encodedValue[2]>=60)
 		{
 		newTime.encodedValue[2]=newTime.encodedValue[2]-60;
 		newTime.encodedValue[3]=newTime.encodedValue[3]+1;
 		}
-		// printf("\n Inside if 2\n");
+		printf("\n Inside if 2\n");
 		newTime.encodedValue[3]=newTime.encodedValue[3]+5;
 		if(newTime.encodedValue[3]>=24)
 		{
 		newTime.encodedValue[3]=newTime.encodedValue[3]-24;
 		newTime.encodedValue[4]=newTime.encodedValue[4]+1;
 		}
-		// printf("\n Inside if 3\n");
+		printf("\n Inside if 3\n");
 
-		// printf("%02i %02i %02i %02i %02i %02i %02i \n",newTime.encodedValue[0],newTime.encodedValue[1],newTime.encodedValue[2],newTime.encodedValue[3],newTime.encodedValue[4],newTime.encodedValue[5],newTime.encodedValue[6]);
+		printf("%02i %02i %02i %02i %02i %02i %02i \n",newTime.encodedValue[0],newTime.encodedValue[1],newTime.encodedValue[2],newTime.encodedValue[3],newTime.encodedValue[4],newTime.encodedValue[5],newTime.encodedValue[6]);
 
-		// printf("\n Inside if 4\n");
+		printf("\n Inside if 4\n");
 
 		newTime1.encodedValue[0]=newTime.encodedValue[0];
 			newTime1.encodedValue[1]=newTime.encodedValue[1];
 			newTime1.encodedValue[2]=newTime.encodedValue[2];
 			fintero1 = fopen("/www/pages/iec104/data_text/iec104string.txt","r");
 
-			// printf("\n Inside if 5\n");
+			printf("\n Inside if 5\n");
 		if(fintero1 == NULL)
 		{
-			// printf("data fetching is not done..\n");
+			printf("data fetching is not done..\n");
 			//pclose(fintero1);
 		}
 		else
 		{
 			while(fgets(data,sizeof(data),fintero1)!=0)
 			{	io=0;
-				// printf("data=%s\n",data);
+				printf("data=%s\n",data);
 				sscanf(data,"%d|%d|%d|%d|%d|%d",&mapid,&masdu,&objadd,&points,&grp,&period);
-				// printf("%d|%d|%d|%d|%d|%d\n",mapid,masdu,objadd,points,grp,period);
+				printf("%d|%d|%d|%d|%d|%d\n",mapid,masdu,objadd,points,grp,period);
 				grp=grp+20;
 				k=0;
 				sprintf(command1,"/www/pages/iec104/data_text/nt%d.txt",mapid);
 				fintero = fopen(command1,"r");
 				fscanf(fintero,"%d",&dvalue);
 				fclose(fintero);
-				// printf("passes the interrro\n");
+				printf("passes the interrro\n");
 				memset(buf,0,sizeof(buf));
 
 				switch(masdu)
@@ -1098,14 +1098,14 @@ struct sCP24Time2a  newTime1;
 						fintero = popen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",mapid);
+							printf("data not fetched from map point = %d",mapid);
 							pclose(fintero);
 		                }
 		                else
 		                {
 		                    fgets(buf,sizeof(buf),fintero);
 		                    pclose(fintero);
-		                    // printf("single =%s\n",buf);
+		                    printf("single =%s\n",buf);
 		                    k=0;
 		                    if(strlen(buf) >= 1)
 		                    {
@@ -1115,7 +1115,7 @@ struct sCP24Time2a  newTime1;
 		                    	}
 		                    	newAsdu = CS101_ASDU_create(alParams, false, grp,0, 1, false, false);
 		                    	buf[strlen(buf)]=',';
-		                    	// printf("single =%s\n",buf);
+		                    	printf("single =%s\n",buf);
 		                    	for(i=0,j=0;buf[i]!='\0';i++,j++)
 		                    	{
 		                    		temp[j]=buf[i];
@@ -1153,7 +1153,7 @@ struct sCP24Time2a  newTime1;
 					fintero = popen(command1,"r");
 					if(fintero == NULL)
 					{
-						// printf("data not fetched from map point = %d",mapid);
+						printf("data not fetched from map point = %d",mapid);
 						pclose(fintero);
 	                }
 	                else
@@ -1161,7 +1161,7 @@ struct sCP24Time2a  newTime1;
 	                    fgets(buf,sizeof(buf),fintero);
 	                    pclose(fintero);
 	                    k=0;
-	                    // printf("single =%s\n",buf);
+	                    printf("single =%s\n",buf);
 	                    if(strlen(buf) >= 1)
 	                    {
 	                    	if(qoi==20)
@@ -1170,7 +1170,7 @@ struct sCP24Time2a  newTime1;
 	                    	}
 	                    	newAsdu = CS101_ASDU_create(alParams, false, grp,0, 1, false, false);
 	                    	buf[strlen(buf)]=',';
-	                        // printf("single =%s\n",buf);
+	                        printf("single =%s\n",buf);
 	                    	for(i=0,j=0;buf[i]!='\0';i++,j++)
 	                    	{
 	                    		temp[j]=buf[i];
@@ -1209,7 +1209,7 @@ struct sCP24Time2a  newTime1;
 						fintero = popen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",mapid);
+							printf("data not fetched from map point = %d",mapid);
 							pclose(fintero);
 						}
 						else
@@ -1262,7 +1262,7 @@ struct sCP24Time2a  newTime1;
 						fintero = popen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",mapid);
+							printf("data not fetched from map point = %d",mapid);
 							pclose(fintero);
 						}
 						else
@@ -1278,7 +1278,7 @@ struct sCP24Time2a  newTime1;
 								}
 								newAsdu = CS101_ASDU_create(alParams, false, grp,0, 1, false, false);
 								buf[strlen(buf)]=',';
-								// printf("double =%s\n",buf);
+								printf("double =%s\n",buf);
 								for(i=0,j=0;buf[i]!='\0';i++,j++)
 								{
 									temp[j]=buf[i];
@@ -1316,7 +1316,7 @@ struct sCP24Time2a  newTime1;
 						fintero = popen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",mapid);
+							printf("data not fetched from map point = %d",mapid);
 							pclose(fintero);
 						}
 						else
@@ -1332,7 +1332,7 @@ struct sCP24Time2a  newTime1;
 								}
 								newAsdu = CS101_ASDU_create(alParams, false, grp,0, 1, false, false);
 								buf[strlen(buf)]=',';
-								// printf("double =%s\n",buf);
+								printf("double =%s\n",buf);
 								for(i=0,j=0;buf[i]!='\0';i++,j++)
 								{
 									temp[j]=buf[i];
@@ -1370,7 +1370,7 @@ struct sCP24Time2a  newTime1;
 						fintero = popen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",mapid);
+							printf("data not fetched from map point = %d",mapid);
 							pclose(fintero);
 						}
 						else
@@ -1423,7 +1423,7 @@ struct sCP24Time2a  newTime1;
 						fintero = popen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",mapid);
+							printf("data not fetched from map point = %d",mapid);
 							pclose(fintero);
 						}
 						else
@@ -1483,7 +1483,7 @@ struct sCP24Time2a  newTime1;
 					fintero = popen(command1,"r");
 					if(fintero == NULL)
 					{
-						// printf("data not fetched from map point = %d",mapid);
+						printf("data not fetched from map point = %d",mapid);
 						pclose(fintero);
 					}
 					else
@@ -1542,7 +1542,7 @@ struct sCP24Time2a  newTime1;
 					fintero = popen(command1,"r");
 					if(fintero == NULL)
 					{
-						// printf("data not fetched from map point = %d",mapid);
+						printf("data not fetched from map point = %d",mapid);
 						pclose(fintero);
 					}
 					else
@@ -1597,12 +1597,12 @@ struct sCP24Time2a  newTime1;
 			case 10	://Mesasurd short(float) point with out time tag
 					if( qoi == grp || qoi == 20)
 					{
-						// printf("float..\n");
+						printf("float..\n");
 						sprintf(command1,"/www/pages/iec104/data_text/%d.txt",objadd);
 						fintero = fopen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",objadd);
+							printf("data not fetched from map point = %d",objadd);
 							fclose(fintero);
 						}
 						else
@@ -1610,7 +1610,7 @@ struct sCP24Time2a  newTime1;
 							fgets(buf,sizeof(buf),fintero);
 							fclose(fintero);
 							k=0;
-							// printf("buf=%s\n",buf);
+							printf("buf=%s\n",buf);
 							if(strlen(buf) >= 1)
 							{
 								if(qoi==20)
@@ -1626,9 +1626,9 @@ struct sCP24Time2a  newTime1;
 									{
 										temp[j]='\0';
 										sscanf(temp,"%f",&value);
-										// printf("0value=%f\n",value);
-										// printf("0k=%d\n",k);
-										// printf("0dvalue=%d\n",dvalue);
+										printf("0value=%f\n",value);
+										printf("0k=%d\n",k);
+										printf("0dvalue=%d\n",dvalue);
 										if(k==10)
 										{
 											InformationObject_destroy(io);
@@ -1645,7 +1645,7 @@ struct sCP24Time2a  newTime1;
 		                						io = (InformationObject) MeasuredValueShort_create(NULL, objadd, value, IEC60870_QUALITY_NON_TOPICAL);
 		                					objadd++;
 		                					CS101_ASDU_addInformationObject(newAsdu, io);
-		                					// printf("1value=%f\n",value);
+		                					printf("1value=%f\n",value);
 		                				}
 		                				else
 		                				{
@@ -1655,7 +1655,7 @@ struct sCP24Time2a  newTime1;
 		                					else if(dvalue==1)
 		                						CS101_ASDU_addInformationObject(newAsdu, (InformationObject)MeasuredValueShort_create(( MeasuredValueShort) io, objadd,value, IEC60870_QUALITY_NON_TOPICAL));
 		                					objadd++;
-		                					// printf("2value=%f\n",value);
+		                					printf("2value=%f\n",value);
 		                				}
 
 										j=-1;
@@ -1677,7 +1677,7 @@ struct sCP24Time2a  newTime1;
 						fintero = popen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",mapid);
+							printf("data not fetched from map point = %d",mapid);
 							pclose(fintero);
 						}
 						else
@@ -1700,7 +1700,7 @@ struct sCP24Time2a  newTime1;
 									{
 										temp[j]='\0';
 										sscanf(temp,"%f",&value);
-										// //printf("value=%f\n",value);
+										//printf("value=%f\n",value);
 		                    			if(k==0)
 		                    			{
 		                    				if(dvalue==0)
@@ -1736,7 +1736,7 @@ struct sCP24Time2a  newTime1;
 						fintero = popen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",mapid);
+							printf("data not fetched from map point = %d",mapid);
 							pclose(fintero);
 						}
 						else
@@ -1794,7 +1794,7 @@ struct sCP24Time2a  newTime1;
 						fintero = popen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",mapid);
+							printf("data not fetched from map point = %d",mapid);
 							pclose(fintero);
 						}
 						else
@@ -1853,7 +1853,7 @@ struct sCP24Time2a  newTime1;
 						fintero = popen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",mapid);
+							printf("data not fetched from map point = %d",mapid);
 							pclose(fintero);
 						}
 						else
@@ -1912,7 +1912,7 @@ struct sCP24Time2a  newTime1;
 						fintero = popen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",mapid);
+							printf("data not fetched from map point = %d",mapid);
 							pclose(fintero);
 						}
 						else
@@ -1972,7 +1972,7 @@ struct sCP24Time2a  newTime1;
 						fintero = popen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",mapid);
+							printf("data not fetched from map point = %d",mapid);
 							pclose(fintero);
 						}
 						else
@@ -2025,7 +2025,7 @@ struct sCP24Time2a  newTime1;
 						fintero = popen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",mapid);
+							printf("data not fetched from map point = %d",mapid);
 							pclose(fintero);
 						}
 						else
@@ -2078,7 +2078,7 @@ struct sCP24Time2a  newTime1;
 						fintero = popen(command1,"r");
 						if(fintero == NULL)
 						{
-							// printf("data not fetched from map point = %d",mapid);
+							printf("data not fetched from map point = %d",mapid);
 							pclose(fintero);
 						}
 						else
@@ -2125,7 +2125,7 @@ struct sCP24Time2a  newTime1;
 					}
 					break;
 			default:
-					// printf("dont know what to do\n");
+					printf("dont know what to do\n");
 					break;
 				}
 				memset(buf,0,sizeof(buf));
@@ -2146,7 +2146,7 @@ asduHandler(void* parameter, IMasterConnection connection, CS101_ASDU asdu)
 {
     if (CS101_ASDU_getTypeID(asdu) == C_SC_NA_1 ||CS101_ASDU_getTypeID(asdu) == C_SC_TA_1)
     {
-    	// printf("received single command\n");
+    	printf("received single command\n");
     	if  (CS101_ASDU_getCOT(asdu) == CS101_COT_ACTIVATION)
     	{
             InformationObject io = CS101_ASDU_getElement(asdu, 0);
@@ -2155,12 +2155,12 @@ asduHandler(void* parameter, IMasterConnection connection, CS101_ASDU asdu)
             	SingleCommand sc = (SingleCommand) io;
             	if (CS101_ASDU_getTypeID(asdu) == C_SC_NA_1)
             	{
-            	// printf("IOA=%i state=%i qualifier=%i state=%i\n", InformationObject_getObjectAddress(io),SingleCommand_getState(sc),SingleCommand_getQU(sc),SingleCommand_isSelect(sc));
+            	printf("IOA=%i state=%i qualifier=%i state=%i\n", InformationObject_getObjectAddress(io),SingleCommand_getState(sc),SingleCommand_getQU(sc),SingleCommand_isSelect(sc));
             	}
             	else
             	{//timecommand
             	}
-            	// //printf("IOA: %i switch to %i\n", InformationObject_getObjectAddress(io),SingleCommand_getState(sc));
+            	//printf("IOA: %i switch to %i\n", InformationObject_getObjectAddress(io),SingleCommand_getState(sc));
                 CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_CON);
             }
             else
@@ -2178,7 +2178,7 @@ asduHandler(void* parameter, IMasterConnection connection, CS101_ASDU asdu)
     }
     else if (CS101_ASDU_getTypeID(asdu) == C_SE_NA_1 ||CS101_ASDU_getTypeID(asdu) == C_SE_TA_1 )
     {
-    	// printf("received Normalized command\n");
+    	printf("received Normalized command\n");
     	if  (CS101_ASDU_getCOT(asdu) == CS101_COT_ACTIVATION)
     	{
     		InformationObject io = CS101_ASDU_getElement(asdu, 0);
@@ -2187,7 +2187,7 @@ asduHandler(void* parameter, IMasterConnection connection, CS101_ASDU asdu)
     			SetpointCommandNormalized sc = (SetpointCommandNormalized) io;
     			if(CS101_ASDU_getTypeID(asdu) == C_SE_NA_1)
     			{
-    				// printf("IOA: %i value=%f to quality=%i state=%i\n", InformationObject_getObjectAddress(io),SetpointCommandNormalized_getValue(sc),SetpointCommandNormalized_getQL(sc),SetpointCommandNormalized_isSelect(sc));
+    				printf("IOA: %i value=%f to quality=%i state=%i\n", InformationObject_getObjectAddress(io),SetpointCommandNormalized_getValue(sc),SetpointCommandNormalized_getQL(sc),SetpointCommandNormalized_isSelect(sc));
     			}
     			else
     			{//timecommand
@@ -2209,7 +2209,7 @@ asduHandler(void* parameter, IMasterConnection connection, CS101_ASDU asdu)
     }
     else if (CS101_ASDU_getTypeID(asdu) == C_SE_NB_1 || CS101_ASDU_getTypeID(asdu) == C_SE_TB_1)
     {
-    	// printf("received scaled command\n");
+    	printf("received scaled command\n");
     	if  (CS101_ASDU_getCOT(asdu) == CS101_COT_ACTIVATION)
     	{
     		InformationObject io = CS101_ASDU_getElement(asdu, 0);
@@ -2218,7 +2218,7 @@ asduHandler(void* parameter, IMasterConnection connection, CS101_ASDU asdu)
     			SetpointCommandScaled sc = (SetpointCommandScaled) io;
     			if(CS101_ASDU_getTypeID(asdu) == C_SE_NB_1 )
     			{
-    				// printf("IOA: %i value=%d to quality=%i state=%i\n", InformationObject_getObjectAddress(io),SetpointCommandScaled_getValue(sc),SetpointCommandScaled_getQL(sc),SetpointCommandScaled_isSelect(sc));
+    				printf("IOA: %i value=%d to quality=%i state=%i\n", InformationObject_getObjectAddress(io),SetpointCommandScaled_getValue(sc),SetpointCommandScaled_getQL(sc),SetpointCommandScaled_isSelect(sc));
     			}
     			else
     			{
@@ -2240,7 +2240,7 @@ asduHandler(void* parameter, IMasterConnection connection, CS101_ASDU asdu)
     }
     else if (CS101_ASDU_getTypeID(asdu) == C_SE_NC_1 || CS101_ASDU_getTypeID(asdu) == C_SE_TC_1)
     {
-    	// printf("received scaled command\n");
+    	printf("received scaled command\n");
     	if  (CS101_ASDU_getCOT(asdu) == CS101_COT_ACTIVATION)
     	{
     		InformationObject io = CS101_ASDU_getElement(asdu, 0);
@@ -2249,7 +2249,7 @@ asduHandler(void* parameter, IMasterConnection connection, CS101_ASDU asdu)
     			SetpointCommandShort sc = (SetpointCommandShort) io;
     			if(CS101_ASDU_getTypeID(asdu) == C_SE_NB_1 )
     			{
-    				// printf("IOA: %i value=%f to quality=%i state=%i\n", InformationObject_getObjectAddress(io),SetpointCommandShort_getValue(sc),SetpointCommandShort_getQL(sc),SetpointCommandShort_isSelect(sc));
+    				printf("IOA: %i value=%f to quality=%i state=%i\n", InformationObject_getObjectAddress(io),SetpointCommandShort_getValue(sc),SetpointCommandShort_getQL(sc),SetpointCommandShort_isSelect(sc));
     			}
     			else
     			{
@@ -2276,12 +2276,12 @@ static bool
 connectionRequestHandler(void* parameter, const char* ipAddress)
 {
 	char ip1[20],ip2[20],ip3[20],ip4[20],p1[5],p2[5],p3[5],p4[5],peanble[5];
-    // printf("New connection from %s\n", ipAddress);
+    printf("New connection from %s\n", ipAddress);
     FILE *fip;
     fip=popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,p1,p2,p3,p4,penable from iecConfig\'","r");
     fscanf(fip,"%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]",ip1,ip2,ip3,ip4,p1,p2,p3,p4,peanble);
     pclose(fip);
-    // printf("%s %s %s %s %s %s %s %s %s ",ip1,ip2,ip3,ip4,p1,p2,p3,p4,peanble);
+    printf("%s %s %s %s %s %s %s %s %s ",ip1,ip2,ip3,ip4,p1,p2,p3,p4,peanble);
     if ((!strcmp(ipAddress,ip1)||!strcmp(ipAddress,ip2)||!strcmp(ipAddress,ip3)||!strcmp(ipAddress,ip4))||!strcmp(ip1,"127.0.0.1"))
     {
     	if(peanble[0]=='0')
@@ -2291,7 +2291,7 @@ connectionRequestHandler(void* parameter, const char* ipAddress)
     			periodicData=atoi(p1);
     			signal(SIGALRM, sigalarm_handler);
     			alarm(periodicData);
-    			// printf("periodic on..\n");
+    			printf("periodic on..\n");
     		}
     		else
     		{
@@ -2317,11 +2317,11 @@ periodicAlert=1;
 /*
 #if 0
     if (strcmp(ipAddress, "127.0.0.1") == 0) {
-        // printf("Accept connection\n");
+        printf("Accept connection\n");
         return true;
     }
     else {
-        // printf("Deny connection\n");
+        printf("Deny connection\n");
         return false;
     }
 #else
@@ -2335,21 +2335,21 @@ connectionEventHandler(void* parameter, IMasterConnection con, CS104_PeerConnect
 
   //  MasterConnection con1 = (MasterConnection) con->object;
 	 //  IMasterConnection_getPeerAddress(con,addr,iplenght);
-	//   // printf("addr=%s \n",addr);
+	  // printf("addr=%s \n",addr);
     if (event == CS104_CON_EVENT_CONNECTION_OPENED) {
-        // printf("Connection opened (%p)\n", con);
+        printf("Connection opened (%p)\n", con);
     }
     else if (event == CS104_CON_EVENT_CONNECTION_CLOSED) {
-        // printf("Connection closed (%p)\n", con);
+        printf("Connection closed (%p)\n", con);
     }
     else if (event == CS104_CON_EVENT_ACTIVATED) {
-        // printf("Connection activated (%p)\n", con);
+        printf("Connection activated (%p)\n", con);
     }
     else if (event == CS104_CON_EVENT_DEACTIVATED) {
-        // printf("Connection deactivated (%p)\n", con);
+        printf("Connection deactivated (%p)\n", con);
     }
    /*IMasterConnection_getPeerAddress(con,addr,iplenght);
-//    printf("addr=%s \n",addr);*/
+   printf("addr=%s \n",addr);*/
 }
 int spontaneousData(int ret)
 {
@@ -2382,23 +2382,23 @@ int spontaneousData(int ret)
 	 newTime.encodedValue[3]=newTime.encodedValue[3]-24;
 	 newTime.encodedValue[4]=newTime.encodedValue[4]+1;
  }
-//  printf("spontenous time : %02i %02i %02i %02i %02i %02i %02i \n",newTime.encodedValue[0],newTime.encodedValue[1],newTime.encodedValue[2],newTime.encodedValue[3],newTime.encodedValue[4],newTime.encodedValue[5],newTime.encodedValue[6]);
+ printf("spontenous time : %02i %02i %02i %02i %02i %02i %02i \n",newTime.encodedValue[0],newTime.encodedValue[1],newTime.encodedValue[2],newTime.encodedValue[3],newTime.encodedValue[4],newTime.encodedValue[5],newTime.encodedValue[6]);
  system("echo \"1\" > /home/root/runnning.txt");
  fmain=fopen("/www/pages/iec104/data_text/perofchange.txt","r");
  if(fmain == NULL)
  {
-	//  printf("data fetched for spantenous failed");
+	 printf("data fetched for spantenous failed");
  }
  else
  {
-	//  printf("data fetched ..\n");
+	 printf("data fetched ..\n");
 	 while(fgets(buf,sizeof(buf),fmain)!=0)
 	 {
-		//  //printf("data fetched ..=%s\n",buf);
+		 //printf("data fetched ..=%s\n",buf);
 		 // usleep(750);
 	      sscanf(buf,"%hhu|%f|%hu|%d|%hu|%hhu",&mapid,&pr,&asduadd,&addr,&points,&event_log);
     	  newadd = addr;
-    	//   printf("newadd=%d\n",newadd);
+    	  printf("newadd=%d\n",newadd);
     	  	  if(asduadd ==1|| asduadd == 2 || asduadd == 3)
     	  	  {
     	  		 if(event_log==1 || Activeconnection>=1)
@@ -2407,7 +2407,7 @@ int spontaneousData(int ret)
     	  			 flocal = fopen(command,"r");
     	  			 if(flocal == NULL)
     	  			 {
-    	  				//  printf("data not feletech in spantaneos from mapid=%d\n",mapid);
+    	  				 printf("data not feletech in spantaneos from mapid=%d\n",mapid);
     	  			 }
     	  			 else
     	  			 {
@@ -2415,16 +2415,16 @@ int spontaneousData(int ret)
     	  				 {}
     	  				 fclose(flocal);
     	  				 data1[strlen(data1)] = ',';
-    	  				//  printf("data1=%s\n",data1);
-    	  				//  //printf(" data[%d]=%c\n",lenght,data1[lenght-1]);
+    	  				 printf("data1=%s\n",data1);
+    	  				 //printf(" data[%d]=%c\n",lenght,data1[lenght-1]);
     	  				 for(i=0,j=0;data1[i]!='\0';i++,j++)
     	  				 {
     	  					 temp[j]=data1[i];
-    	  					//  //printf("temp[]=%c\n",temp[j]);
+    	  					 //printf("temp[]=%c\n",temp[j]);
     	  					 if(temp[j]==',')
     	  					 {
     	  						 temp[j]='\0';
-    	  						//  //printf("temp=%s\n",temp);
+    	  						 //printf("temp=%s\n",temp);
     	  						 sscanf(temp,"%hd",&single1);
     	  						 sprintf(command,"/www/pages/iec104/data_text/%d.txt",newadd);
     	  						 flocal=fopen(command,"r");
@@ -2432,9 +2432,9 @@ int spontaneousData(int ret)
     	  						 fclose(flocal);
     	  						 if(single!=single1)
     	  						 {
-    	  							//  printf("value changed..\n");
+    	  							 printf("value changed..\n");
     	  							 sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/%d.txt",single1,newadd);
-    	  							//  //printf("command=%s\n",command);
+    	  							 //printf("command=%s\n",command);
     	  							//  system(command);
     	  							 newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
     	  							 io = (InformationObject) SinglePointWithCP56Time2a_create(NULL, newadd, single1, IEC60870_QUALITY_GOOD,&newTime);
@@ -2446,7 +2446,7 @@ int spontaneousData(int ret)
     	  						 else
     	  						 {
     	  							 sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/%d.txt",single1,newadd);
-    	  							//  //	  printf("command=%s\n",command);
+    	  							 //	  printf("command=%s\n",command);
     	  							//  system(command);
     	  						 }
     	  						 newadd++;
@@ -2464,7 +2464,7 @@ int spontaneousData(int ret)
      	  			 flocal = fopen(command,"r");
      	  			 if(flocal == NULL)
      	  			 {
-     	  				//  printf("data not feletech in spantaneos from mapid=%d\n",mapid);
+     	  				 printf("data not feletech in spantaneos from mapid=%d\n",mapid);
      	  			 }
      	  			 else
      	  			 {
@@ -2472,16 +2472,16 @@ int spontaneousData(int ret)
      	  				 {}
      	  				 fclose(flocal);
      	  				 data1[strlen(data1)] = ',';
-     	  				//  printf("data1=%s\n",data1);
-     	  				//  //printf(" data[%d]=%c\n",lenght,data1[lenght-1]);
+     	  				 printf("data1=%s\n",data1);
+     	  				 //printf(" data[%d]=%c\n",lenght,data1[lenght-1]);
      	  				 for(i=0,j=0;data1[i]!='\0';i++,j++)
      	  				 {
      	  					 temp[j]=data1[i];
-     	  					//  //printf("temp[]=%c\n",temp[j]);
+     	  					 //printf("temp[]=%c\n",temp[j]);
      	  					 if(temp[j]==',')
      	  					 {
      	  						 temp[j]='\0';
-     	  						//  //printf("temp=%s\n",temp);
+     	  						 //printf("temp=%s\n",temp);
      	  						 sscanf(temp,"%hd",&single1);
      	  						 sprintf(command,"/www/pages/iec104/data_text/%d.txt",newadd);
      	  						 flocal=fopen(command,"r");
@@ -2489,9 +2489,9 @@ int spontaneousData(int ret)
      	  						 fclose(flocal);
      	  						 if(single!=single1)
      	  						 {
-     	  							//  printf("value changed..\n");
+     	  							 printf("value changed..\n");
      	  							 sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/%d.txt",single1,newadd);
-     	  							//  //printf("command=%s\n",command);
+     	  							 //printf("command=%s\n",command);
      	  							//  system(command);
      	  							 newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
      	  							 io = (InformationObject) DoublePointWithCP56Time2a_create(NULL, newadd, single1, IEC60870_QUALITY_GOOD,&newTime);
@@ -2503,7 +2503,7 @@ int spontaneousData(int ret)
      	  						 else
      	  						 {
      	  							 sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/%d.txt",single1,newadd);
-     	  							//  //  printf("command=%s\n",command);
+     	  							 //  printf("command=%s\n",command);
      	  							//  system(command);
      	  						 }
      	  						 newadd++;
@@ -2521,7 +2521,7 @@ int spontaneousData(int ret)
     	  			  flocal = fopen(command,"r");
     	  			  if(flocal == NULL)
     	  			  {
-	            		//   printf("data not feletech in spantaneos from mapid=%d\n",mapid);
+	            		  printf("data not feletech in spantaneos from mapid=%d\n",mapid);
 	            	  }
 	            	  else
 	            	  {
@@ -2529,29 +2529,29 @@ int spontaneousData(int ret)
 	            		  {}
 	            		  fclose(flocal);
 	            		  data1[strlen(data1)] = ',';
-	            		// //  printf("data1=%s\n",data1);
-	            		// //  printf(" data[%d]=%c\n",lenght,data1[lenght-1]);
+	            		//  printf("data1=%s\n",data1);
+	            		//  printf(" data[%d]=%c\n",lenght,data1[lenght-1]);
 	            		  for(i=0,j=0;data1[i]!='\0';i++,j++)
 	            		  {
 	            			  temp[j]=data1[i];
-	            			//   //printf("temp[]=%c\n",temp[j]);
+	            			  //printf("temp[]=%c\n",temp[j]);
 	            			  if(temp[j]==',')
 	            			  {
 	            				  temp[j]='\0';
-	            				//   //printf("temp=%s\n",temp);
+	            				  //printf("temp=%s\n",temp);
 	            				  sscanf(temp,"%hd",&svalue);
 	            				  sprintf(command,"/www/pages/iec104/data_text/%d.txt",newadd);
 	            				  flocal=fopen(command,"r");
 	            				  fscanf(flocal,"%hd",&svalue1);
 	            				  fclose(flocal);
-	            				// //  printf("cvlave=%hd\n",cvalue);
+	            				//  printf("cvlave=%hd\n",cvalue);
 	            				  ftvalue1 = fvalue + ((fvalue*pr)/100) ;
 	            				  ftvalue = fvalue - ((fvalue*pr)/100) ;
 	            				  if((svalue > tvalue1) || (svalue < tvalue))///stripping down the queue
 	            				  {
-	            					//  // printf("value changed..\n");
+	            					 // printf("value changed..\n");
 	            				  	  sprintf(command,"echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt",svalue,newadd);
-	            				  	// //  printf("command=%s\n",command);
+	            				  	//  printf("command=%s\n",command);
 	            				  	//   system(command);
 	            				  	  newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
 	            				  	  io = (InformationObject) MeasuredValueScaledWithCP56Time2a_create(NULL, newadd, svalue, IEC60870_QUALITY_GOOD,&newTime);
@@ -2563,7 +2563,7 @@ int spontaneousData(int ret)
 	            				  else
 	            				  {
 	            					  sprintf(command,"echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt",svalue,newadd);
-	            				  	// //  printf("command=%s\n",command);
+	            				  	//  printf("command=%s\n",command);
 	            				  	//   system(command);
 	            				  }
 	            				  newadd++;
@@ -2583,7 +2583,7 @@ int spontaneousData(int ret)
 	            	  flocal = fopen(command,"r");
 	            	  if(flocal == NULL)
 	            	  {
-	            		//   printf("data not feletech in spantaneos from mapid=%d\n",mapid);
+	            		  printf("data not feletech in spantaneos from mapid=%d\n",mapid);
 	            	  }
 	            	  else
 	            	  {
@@ -2592,7 +2592,7 @@ int spontaneousData(int ret)
 	            		  {}
 	            		  fclose(flocal);
 	            		  data1[strlen(data1)] = ',';
-	            		//   printf("data1=%s and address = %d\n",data1,newadd);
+	            		  printf("data1=%s and address = %d\n",data1,newadd);
 						  
 
 						  //old value
@@ -2608,15 +2608,15 @@ int spontaneousData(int ret)
 								sprintf(command,"echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt",data1,addr);
 							 	system(command);
 								// olddata[strlen(olddata)] = ',';
-								// printf("oldvalue=%s\n",olddata);
+								printf("oldvalue=%s\n",olddata);
 
-								// // printf(" data[%d]=%c\n",lenght,data1[lenght-1]);
+								// printf(" data[%d]=%c\n",lenght,data1[lenght-1]);
 								for(i=0,j=0;data1[i]!='\0';i++,j++)
 								{
 									temp[j]=data1[i]; //new value
 									oldValTemp[j]=olddata[i];//old value
 
-									// //printf("temp[]=%c\n",temp[j]);
+									//printf("temp[]=%c\n",temp[j]);
 									if(temp[j]==',')
 									{
 										//getting new data from buffer
@@ -2626,7 +2626,7 @@ int spontaneousData(int ret)
 										//getting old data from buffer
 										oldValTemp[j]='\0';
 										sscanf(oldValTemp,"%f",&foldvalue);
-										// //  printf("value= %f\n",value);
+										//  printf("value= %f\n",value);
 										
 										//   fscanf(flocal,"%f",&fvalue);
 										//   fclose(flocal);
@@ -2637,7 +2637,7 @@ int spontaneousData(int ret)
 										ftvalue1 = foldvalue + ((foldvalue*pr)/100) ; //high
 										ftvalue = foldvalue - ((foldvalue*pr)/100) ; //low
 
-										// printf("old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n",foldvalue,value,ftvalue,ftvalue1);
+										printf("old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n",foldvalue,value,ftvalue,ftvalue1);
 										// usleep(1000);
 										if(value > 0.0f)
 										{
@@ -2645,9 +2645,9 @@ int spontaneousData(int ret)
 
 											if((value > ftvalue1) || (value < ftvalue))
 											{
-												// printf("value changed..\n");
+												printf("value changed..\n");
 												sprintf(command,"echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt",value,newadd);
-										// //	  printf("command=%s\n",command);
+										//	  printf("command=%s\n",command);
 												//   system(command);
 												newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
 												io = (InformationObject) MeasuredValueShortWithCP56Time2a_create(NULL, newadd, value, IEC60870_QUALITY_GOOD,&newTime);
@@ -2660,18 +2660,18 @@ int spontaneousData(int ret)
 											{
 
 												sprintf(command,"echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt",value,newadd);
-												// //  printf("command=%s\n",command);
+												//  printf("command=%s\n",command);
 												//   system(command);
 											}
 										}
-										else if(value < 0.0f)
+										else if(value <= 0.0f)
 										{
 
 											if((value < ftvalue1) || (value > ftvalue))
 											{
-												// printf("value changed..\n");
+												printf("value changed..\n");
 												sprintf(command,"echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt",value,newadd);
-												// //	  printf("command=%s\n",command);
+												//	  printf("command=%s\n",command);
 												//   system(command);
 												newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
 												io = (InformationObject) MeasuredValueShortWithCP56Time2a_create(NULL, newadd, value, IEC60870_QUALITY_GOOD,&newTime);
@@ -2683,7 +2683,7 @@ int spontaneousData(int ret)
 											else
 											{
 												sprintf(command,"echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt",value,newadd);
-												// //  printf("command=%s\n",command);
+												//  printf("command=%s\n",command);
 												//   system(command);
 											}
 										}
@@ -2694,7 +2694,7 @@ int spontaneousData(int ret)
 								}
 						    } // if old value file pointer is not null 
 							else{
-								//  printf("old data is null for file %d_old_data.txt\n",newadd);
+								 printf("old data is null for file %d_old_data.txt\n",newadd);
 
 								 //adding new data to old data file for reference for next data [spontaneous]
 								 sprintf(command,"echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt",data1,addr);
@@ -2717,7 +2717,7 @@ int spontaneousData(int ret)
 	            	  flocal = fopen(command,"r");
 	            	  if(flocal == NULL)
 	            	  {
-	            		//   printf("data not feletech in spantaneos from mapid=%d\n",mapid);
+	            		  printf("data not feletech in spantaneos from mapid=%d\n",mapid);
 	            	  }
 	            	  else
 	            	  {
@@ -2725,16 +2725,16 @@ int spontaneousData(int ret)
 	            		  {}
 	            		  fclose(flocal);
 	            		  data1[strlen(data1)] = ',';
-	            		// //  printf("data1=%s\n",data1);
-	            		// //  printf(" data[%d]=%c\n",lenght,data1[lenght-1]);
+	            		//  printf("data1=%s\n",data1);
+	            		//  printf(" data[%d]=%c\n",lenght,data1[lenght-1]);
 	            		  for(i=0,j=0;data1[i]!='\0';i++,j++)
 	            		  {
 	            			  temp[j]=data1[i];
-	            			//   //printf("temp[]=%c\n",temp[j]);
+	            			  //printf("temp[]=%c\n",temp[j]);
 	            			  if(temp[j]==',')
 	            			  {
 	            				  temp[j]='\0';
-	            				//   printf("newadd=%d\n",newadd);
+	            				  printf("newadd=%d\n",newadd);
 	            				  sscanf(temp,"%hd",&nvalue);
 	            				  sprintf(command,"/www/pages/iec104/data_text/%d.txt",newadd);
 	            				  flocal=fopen(command,"r");
@@ -2744,9 +2744,9 @@ int spontaneousData(int ret)
 	            				  tvalue = nvalue1 - pr ;
 	            				  if((nvalue > tvalue1) || (nvalue < tvalue))
 	            				  {
-	            					//  // printf("value changed..\n");
+	            					 // printf("value changed..\n");
 	            				  	  sprintf(command,"echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt",svalue,newadd);
-	            				  	// //  printf("command=%s\n",command);
+	            				  	//  printf("command=%s\n",command);
 	            				  	//   system(command);
 	            				  	  newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
 	            				  	  io = (InformationObject) MeasuredValueNormalizedWithCP56Time2a_create(NULL, newadd, svalue, IEC60870_QUALITY_GOOD,&newTime);
@@ -2758,7 +2758,7 @@ int spontaneousData(int ret)
 	            				  else
 	            				  {
 	            					  sprintf(command,"echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt",svalue,newadd);
-	            				  	//   printf("command=%s\n",command);
+	            				  	  printf("command=%s\n",command);
 	            				  	//   system(command);
 	            				  }
 	            				  newadd++;
@@ -2796,7 +2796,7 @@ main(int argc, char** argv)
     fnew=popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,port,stime,outtime,ctype,t0,t1,t2,t3,k,w,asdu,ctime,srno from iecConfig\'","r");
     fscanf(fnew,"%20[^|]|%20[^|]|%20[^|]|%20[^|]|%7[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]",ip1,ip2,ip3,ip4,port1,surpress_time,excute_timeout,command_type,t0,t1,t2,t3,k1,w,asdu1,tout);
     pclose(fnew);
-    // printf("port =%s,surpress_time=%s excute_timeout=%s command_type=%s t0=%s,t1=%s,t2=%s,t3=%s,k=%s,w=%s,asdu1=%s,tout=%s  \n",port1,surpress_time,excute_timeout,command_type,t0,t1,t2,t3,k1,w,asdu1,tout);
+    printf("port =%s,surpress_time=%s excute_timeout=%s command_type=%s t0=%s,t1=%s,t2=%s,t3=%s,k=%s,w=%s,asdu1=%s,tout=%s  \n",port1,surpress_time,excute_timeout,command_type,t0,t1,t2,t3,k1,w,asdu1,tout);
     PORT=atoi(port1);
     /* Add Ctrl-C handler */
     signal(SIGINT, sigint_handler);
@@ -2811,7 +2811,7 @@ main(int argc, char** argv)
 
     /* get the connection parameters - we need them to create correct ASDUs */
     appLayerParameters = CS104_Slave_getAppLayerParameters(slave);
-    // printf("asdu length %d\n",appLayerParameters->maxSizeOfASDU);
+    printf("asdu length %d\n",appLayerParameters->maxSizeOfASDU);
     conParameters = CS104_Slave_getConnectionParameters(slave);
     conParameters->t0 = atoi(t0);
     conParameters->t1 = atoi(t1);
@@ -2819,7 +2819,7 @@ main(int argc, char** argv)
     conParameters->t3 = atoi(t3);
     conParameters->k = atoi(k1);
     conParameters->w = atoi(w);
-    // printf("t1= %d  \n",conParameters->t1);
+    printf("t1= %d  \n",conParameters->t1);
 
     /* set the callback handler for the clock synchronization command */
     CS104_Slave_setClockSyncHandler(slave, clockSyncHandler, NULL);
@@ -2856,12 +2856,10 @@ main(int argc, char** argv)
 	CS104_Slave_addRedundancyGroup(slave, redGroup3);
 	CS104_Slave_addRedundancyGroup(slave, redGroup4);
 
-    CS104_Slave_addRedundancyGroup(slave, redGroup3);
-
     CS104_Slave_start(slave);
 
     if (CS104_Slave_isRunning(slave) == false) {
-        // printf("Starting server failed!\n");
+        printf("Starting server failed!\n");
         goto exit_program;
     }
     ret=0;
@@ -2871,12 +2869,12 @@ main(int argc, char** argv)
         if (connectionsCount != openConnections)
         {
             openConnections = connectionsCount;
-            // printf("Connected clients: %i\n", openConnections);
+            printf("Connected clients: %i\n", openConnections);
             Activeconnection = openConnections;
         }
         Thread_sleep(2500);
         ret = spontaneousData(ret);// spontaneous data calculation
-        // printf("ret=%d\n",ret);
+        printf("ret=%d\n",ret);
        // sleep(1);
     }
 

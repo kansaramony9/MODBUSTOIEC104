@@ -15,14 +15,12 @@ function decToHex($dec)
         $hex = '0' . $hex;
         $h = substr($hex, 0, 2);
         $l = substr($hex, 2, 2);
-
     } else if ($len == 2) {
         $hex = '00' . $hex;
         $h = '00';
         $l = substr($hex, 2, 2);
-
     } else if ($len == 1) {
-//$hex='.$hex;
+        //$hex='.$hex;
         $h = '00';
         $l = '0' . substr($hex, 0, 2);
     }
@@ -42,7 +40,6 @@ function crc16($data)
             } else {
                 $crc >>= 1;
             }
-
         }
     }
     return $crc;
@@ -85,7 +82,6 @@ function getIPv4Details()
     foreach ($temp as $val) {
         $keyValueArr = explode("=", $val);
         $keyValPair[trim($keyValueArr[0])] = $keyValueArr[1];
-
     }
     return $keyValPair;
 }
@@ -132,7 +128,6 @@ function updateNetworkSummary()
         if (!empty($out)) {
             $result = "fail";
         }
-
     } else {
         $ipaddress = $_POST['ipaddress'];
         $ipsubnetmask = $_POST['ipsubnetmask'];
@@ -152,10 +147,8 @@ function updateNetworkSummary()
         if (!empty($out1) && !empty($out2)) {
             $result = "fail";
         }
-
     }
     return $result;
-
 }
 
 /* Network ends */
@@ -164,5 +157,13 @@ function rebootDevice()
     //*Note:- Uncomment all shell_exec when testing on actual device
 
     shell_exec("/sbin/reboot");
-
+}
+/**
+ * Calculates slope & b_yintercept
+ */
+function slopeAndIntercept($ymin, $ymax, $xmin, $xmax)
+{
+    $slope = ($ymax - $ymin) / ($xmax - $xmin);
+    $b_yintercept = $ymin - ($slope * $xmin);
+    return array($slope, $b_yintercept);
 }

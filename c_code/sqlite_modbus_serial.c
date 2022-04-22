@@ -28,20 +28,20 @@ int DATABITS, Data_Bits;
 int STOPBITS, Stop_Bits;
 int PARITYON, PARITY, Parity;
 int fd;
-int mread(int, int, int, int, int, int, int, int, int, int, int, int, int);
+int mread(int, int, int, int, int, int, int, int, int, int, int, int, int ,int, float,float );
+int getModbusStrCount();
 int open_port(char port[]) {
 	unsigned char portPath[200]={0};
 
 	sprintf(portPath,"/dev/%s",port);
 	fd = open(portPath, O_RDWR | O_NOCTTY | O_EXCL);
 	//fd = open("/dev/ttyLP3", O_RDWR | O_NOCTTY | O_EXCL);
-	printf("port opened\n\n");
+	printf("Opening port %s\n",portPath);
 	if (fd == -1) {
-		perror("cannot open");
+		perror("Cannot open \n");
 	}
-
 	else
-		printf("done.\n");
+		printf("Port Opened.\n");
 	fcntl(fd, F_SETFL, 0);
 	struct termios options;
 //tcgetattr(fd, &options);
@@ -167,44 +167,65 @@ int open_port(char port[]) {
 void main(int argc, char *argv[]) 
 {
 	FILE *fp;
-	char data[150]={0};
+	// char data[150]={0};
 	char port[100]={0};
-	int sid, ftype, str1, str2, pt1, pt2, crc1, crc2, frm, rowid,u_limit,l_limit,map;
-	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'select rowid,sid,fun,sadd_H,sadd_L,len,crc_H,crc_L,data_format,lower_limit,upper_limit,map from modbus_str where connection_type = 1 \';";
+	float slope,b_yintercept;
+	int sid, ftype, str1, str2, pt1, pt2, crc1, crc2, frm, rowid,map,objAdd=0,asdu=0,point=0,modStrCount = 0,i = 0;
+	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sid,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.crc_H,m_str.crc_L,m_str.data_format,m_str.map,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 1 \';";
+	// char *command = "sqlite3 /www/pages/iec104/db/iec104 \'select rowid,sid,fun,sadd_H,sadd_L,len,crc_H,crc_L,data_format,lower_limit,upper_limit,map from modbus_str where connection_type = 1 \';";
 	fp = popen("sqlite3 /www/pages/iec104/db/iec104 \' select baudrate,databits,stopbits,parity,serial_port from modbusconfig_rtu\';" ,"r");
 	fscanf(fp, "%d|%d|%d|%d|%s", &Baud_Rate, &Data_Bits, &Stop_Bits, &Parity, port);
 	fclose(fp);
 	printf("%d %d %d %d %s\n", Baud_Rate, Data_Bits, Stop_Bits, Parity, port);
 	open_port(port);	
+	modStrCount = getModbusStrCount();
+	printf("\nTotalModbus Serial Str = %d\n",modStrCount);
+	char modbusStr[modStrCount][50];
+
+	fp =popen(command, "r");
+	while (fgets(modbusStr[i], sizeof(modbusStr[i]), fp) != 0) 
+	{
+		printf("modbusStr=%s", modbusStr[i]);
+		i++;
+	}
+	pclose(fp);
+	//system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
+	//system("/home/root/spamconversatio &");
+	pclose(fp);
 	while (1)
 	{
-		fp =popen(command, "r");
-		while (fgets(data, sizeof(data), fp) != 0) 
+		i = 0;
+		while (i != modStrCount) 
 		{
-			//printf("data=%s", data);
-			sscanf(data, "%d|%x|%x|%x|%x|%d|%x|%x|%d|%d|%d|%d", &rowid , &sid, &ftype, &str1,&str2, &pt1,&crc1, &crc2, &frm,&l_limit,&u_limit,&map);
-			printf("%x|%x|%x|%x|%x|%x|%x|%x|%x|%d|%d|%d\n",sid, ftype, str1, str2,pt1, crc1, crc2, frm, rowid,l_limit,u_limit,map);
-			mread(sid, ftype, str1, str2,(int)0,pt1, crc1, crc2, frm, rowid,l_limit,u_limit,map);
-			memset(data, 0, sizeof(data));
+			printf("===================\n\n Str %d = ",i+1);
+			sscanf(modbusStr[i], "%d|%x|%x|%x|%x|%d|%x|%x|%d|%d|%d|%d|%d|%f|%f", &rowid , &sid, &ftype, &str1,&str2, &pt1,&crc1, &crc2, &frm,&map,&objAdd,&asdu,&point,&b_yintercept,&slope);
+			printf("%x|%x|%x|%x|%x|%x|%x|%x|%x|%d|%d|%d|%d|%f|%f\n",sid, ftype, str1, str2,pt1, crc1, crc2, frm, rowid,map,objAdd,asdu,point,b_yintercept,slope);
+			mread(sid, ftype, str1, str2,(int)0,pt1, crc1, crc2, frm, rowid,map,objAdd,asdu,point,b_yintercept,slope);
+			// memset(data, 0, sizeof(data));
+			i++;
+			objAdd = 0 ;
+			asdu = 0 ;
+			point = 0 ;
+			b_yintercept = 0 ;
+			slope = 0 ;
 		}
-		//system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
-		//system("/home/root/spamconversatio &");
-		pclose(fp);
+		
 		usleep(300000);
+		
 	}
 
 }
 int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
-		int crc11, int crc12, int frm1, int rowidd,int llimit,int ulimit,int map)
+		int crc11, int crc12, int frm1, int rowidd,int map,int objAdd,int asdu,int point,float b_yintercept,float slope)
 {
 	unsigned char writebuf[10]={0};
 	unsigned char readbuf[255]={0};
 	unsigned char bin_buf[150]={0};	
-	unsigned char command[300]={0};
+	unsigned char command[100]={0};
 	int c=0;
 	int start=0,repeat=0,a=0,z=0;
 	int bin_i,bin_j,bin_f;
-	printf("%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d\n",sid1,fty1,hadd,ladd,poit1,poit2,crc11,crc12,frm1,rowidd,llimit,ulimit,map);
+	// printf("%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d\n",sid1,fty1,hadd,ladd,poit1,poit2,crc11,crc12,frm1,rowidd,map);
 	writebuf[0] = sid1;
 	writebuf[1] = fty1;
 	writebuf[2] = hadd;
@@ -277,8 +298,8 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}		
 			}
 				memset(bin_buf,0,sizeof(bin_buf));
-				sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
-				system(command);
+				// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+				// system(command);
 			break;
 		case 2:
 			repeat = readbuf[2] / 2;
@@ -301,8 +322,8 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 					system(command);
 				}
 			}
-				sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
-				system(command);
+				// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+				// system(command);
 			break;
 		case 3:
 			repeat = readbuf[2] / 2;
@@ -326,8 +347,8 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 			
-			sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
-			system(command);
+			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+			// system(command);
 			break;
 		case 4:
 			repeat = readbuf[2] / 4;
@@ -352,8 +373,8 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 			
-			sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
-			system(command);
+			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+			// system(command);
 			break;
 		case 5:
 			repeat = readbuf[2] / 4;
@@ -378,8 +399,8 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 			
-			sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
-			system(command);
+			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+			// system(command);
 			break;
 		case 6:
 			repeat = readbuf[2] / 4;
@@ -404,8 +425,8 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 			
-			sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
-			system(command);
+			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+			// system(command);
 			break;
 		case 7:
 			repeat = readbuf[2] / 4;
@@ -434,13 +455,18 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 			
-			sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
-			system(command);
+			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+			// system(command);
 			break;
 		default:
 			printf("dont know what to do\n");
 			break;
 		}
+		if(map!=0){
+			sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+			system(command);
+		}
+
 		sprintf(command,"echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt",rowidd);
 		system(command);
 
@@ -453,4 +479,13 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 	tcflush(fd, TCIOFLUSH);
 	return 0;
 
+}
+
+int getModbusStrCount(){
+	FILE *fsql;
+	int count = 0;
+	fsql =popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str where connection_type = 1 \';", "r");
+	fscanf(fsql, "%d", &count);
+	fclose(fsql);
+	return count;
 }

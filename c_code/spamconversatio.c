@@ -8,26 +8,31 @@ int main(int argc,char*argv[])
 {
 	FILE *fp,*fp1;
 	int asdu=0,point=0,objAdd=0;
-	float ymin,ymax,xmin,xmax;
+	// float ymin,ymax,xmin,xmax;
 	float y,x;
 	float slope,b_yintercept,value,fvalue;
 	char buf[200],command[300];
 	char convdata[250]={0};
 	unsigned char temp[80],data[500],temp1[50];
-	sprintf(command,"sqlite3 /www/pages/iec104/db/iec104 \'select object_address,lower_limit,upper_limit,slave_type,points from map where mapid=%s\'",argv[2]);
-	printf("%s\n",command);
-	fp=popen(command,"r");
-	fscanf(fp,"%d|%f|%f|%d|%d",&objAdd,&ymin,&ymax,&asdu,&point);
-	printf(" ymin=%f ymax=%f asdu=%d point=%d\n",ymin,ymax,asdu,point);
-	pclose(fp);
-	sscanf(argv[3],"%f",&xmin);
-	sscanf(argv[4],"%f",&xmax);	
+	// sprintf(command,"sqlite3 /www/pages/iec104/db/iec104 \'select object_address,lower_limit,upper_limit,slave_type,points from map where mapid=%s\'",argv[2]);
+	// printf("%s\n",command);
+	// fp=popen(command,"r");
+	// fscanf(fp,"%d|%f|%f|%d|%d",&objAdd,&ymin,&ymax,&asdu,&point);
+	// printf(" ymin=%f ymax=%f asdu=%d point=%d\n",ymin,ymax,asdu,point);
+	// pclose(fp);
+	sscanf(argv[2],"%d",&objAdd);
+	sscanf(argv[3],"%d",&asdu);
+	sscanf(argv[4],"%d",&point);	
+	sscanf(argv[5],"%f",&b_yintercept);	
+	sscanf(argv[6],"%f",&slope);	
+	printf("* SPAM CONVERSATION *\n");
+	printf("rowid=%s, object_address=%d, asdu=%d point=%d b_yintercept=%f slope=%f\n",argv[1],objAdd,asdu,point,b_yintercept,slope);
 	if(asdu >= 13 && asdu <=15)//MEASURED NORMALIZED
 	{
-		slope = (ymax-ymin)/(xmax-xmin);
+		// slope = (ymax-ymin)/(xmax-xmin);
 
 		printf("slope=%f\n",slope);
-		b_yintercept = ymin-(slope * xmin);
+		// b_yintercept = ymin-(slope * xmin);
 		//printf("b_yintercept=%f\n",b_yintercept);
 		sprintf(command,"/www/pages/iec104/data_text/id%s.txt",argv[1]);
 		fp1 = fopen(command,"r");
@@ -73,9 +78,9 @@ int main(int argc,char*argv[])
 	}
 	else if(asdu >= 7 && asdu <=9)//MEASURED SCALED
 	{
-		slope = (ymax-ymin)/(xmax-xmin);
+		// slope = (ymax-ymin)/(xmax-xmin);
 		printf("slope=%f\n",slope);
-		b_yintercept = ymin-(slope * xmin);
+		// b_yintercept = ymin-(slope * xmin);
 		//printf("b_yintercept=%f\n",b_yintercept);
 		sprintf(command,"/www/pages/iec104/data_text/id%s.txt",argv[1]);
 		fp1 = fopen(command,"r");
@@ -120,9 +125,9 @@ int main(int argc,char*argv[])
 	else if(asdu >= 10 && asdu <=12)///FLOAT
 	{
 		printf("FLOAT ASDU COMPARISON **\r\n");
-		slope = (ymax-ymin)/(xmax-xmin);
-		printf("slope=%f\n",slope);
-		b_yintercept = ymin-(slope * xmin);
+		// slope = (ymax-ymin)/(xmax-xmin);
+		// printf("slope=%f\n",slope);
+		// b_yintercept = ymin-(slope * xmin);
 		//printf("b_yintercept=%f\n",b_yintercept);
 		sprintf(command,"/www/pages/iec104/data_text/id%s.txt",argv[1]);
 		fp1 = fopen(command,"r");

@@ -43,7 +43,6 @@ class Map
         } else {
 
             return "success";
-
         }
     }
 
@@ -54,11 +53,9 @@ class Map
         if (!$red222) {
             // echo $this->db->lastErrorMsg();
             return "fail";
-
         } else {
 
             return "success";
-
         }
     }
 
@@ -73,53 +70,45 @@ class Map
         if (!$red222) {
             // echo $this->db->lastErrorMsg();
             return "fail";
-
         } else {
             //echo $db->changes(), "updated successfully\n";
             return "success";
-
         }
-
     }
 
     public function updateMappingDetails($details)
     {
         $q1 = "Update map set `device`='" . $details['device'] . "',`description`='" . $details['description'] . "',`slave_type`='" . $details['slave_type'] . "',
-        `address_type`='" . $details['address_type'] . "',`object_address`='" . $details['object_address'] . "',`points`='" . $details['points'] . "',`lower_limit`='" . $details['lower_limit'] . "',`upper_limit`='" . $details['upper_limit'] . "',`group_id`='" . $details['group_id'] . "',`periodic_level`='" . $details['periodic_level'] . "',`percentage`='" . $details['percentage'] . "',`short_time`='" . $details['short_time'] . "',`long_time`='" . $details['long_time'] . "',`updateon`='" . $details['updateon'] . "' where mapid='" . $details['mapid'] . "' ";
+        `address_type`='" . $details['address_type'] . "',`object_address`='" . $details['object_address'] . "',`points`='" . $details['points'] . "',`lower_limit`='" . $details['lower_limit'] . "',`upper_limit`='" . $details['upper_limit'] . "',`group_id`='" . $details['group_id'] . "',`periodic_level`='" . $details['periodic_level'] . "',`percentage`='" . $details['percentage'] . "',`short_time`='" . $details['short_time'] . "',`long_time`='" . $details['long_time'] . "',`updateon`='" . $details['updateon'] . "',`b_yintercept`='" . $details['b_yintercept'] . "',`slope`='" . $details['slope'] . "' where mapid='" . $details['mapid'] . "' ";
 
         $re1 = $this->db->exec($q1);
         if (!$re1) {
             // echo $this->db->lastErrorMsg();
             return "fail";
-
         } else {
             //echo $db->changes(), "updated successfully\n";
             return "success";
-
         }
     }
 
     public function addMappingDetails($details)
     {
         $q1 = "Insert into map (`mapid`,`device`,`description`,`slave_type`,`address_type`,`object_address`,`points`,`lower_limit`,`upper_limit`,
-        `group_id`,`periodic_level`,`percentage`,`short_time`,`long_time`,`updateon`) values ('" . $details['mapid'] . "','" . $details['device'] . "','" . $details['description'] . "','" . $details['slave_type'] . "','" . $details['address_type'] . "','" . $details['object_address'] . "','" . $details['points'] . "','" . $details['lower_limit'] . "','" . $details['upper_limit'] . "',
-            '" . $details['group_id'] . "','" . $details['periodic_level'] . "','" . $details['percentage'] . "','" . $details['short_time'] . "','" . $details['long_time'] . "','" . $details['updateon'] . "')";
+        `group_id`,`periodic_level`,`percentage`,`short_time`,`long_time`,`updateon`,`b_yintercept`,`slope`) values ('" . $details['mapid'] . "','" . $details['device'] . "','" . $details['description'] . "','" . $details['slave_type'] . "','" . $details['address_type'] . "','" . $details['object_address'] . "','" . $details['points'] . "','" . $details['lower_limit'] . "','" . $details['upper_limit'] . "',
+            '" . $details['group_id'] . "','" . $details['periodic_level'] . "','" . $details['percentage'] . "','" . $details['short_time'] . "','" . $details['long_time'] . "','" . $details['updateon'] . "','" . $details['b_yintercept'] . "','" . $details['slope'] . "')";
 
         $re1 = $this->db->exec($q1);
         if (!$re1) {
             // echo $this->db->lastErrorMsg();
             return "fail";
-
         } else {
             //echo $db->changes(), "updated successfully\n";
             return "success";
-
         }
     }
     public function resetAutoIncrement()
     {
         $q1 = "UPDATE `sqlite_sequence` SET `seq` = 0 WHERE `name` = 'map'";
         $re1 = $this->db->exec($q1);
-
     }
 }
