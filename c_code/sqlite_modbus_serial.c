@@ -128,29 +128,34 @@ int open_port(char port[]) {
 		break;
 	}
 
-	switch (Parity) {
-	case 0:
-	default:                       //none
-		PARITYON = 0;
-		PARITY = 0;
-		break;
-	case 1:                        //odd
-		PARITYON = PARENB;
-		PARITY = PARODD;
-		break;
-	case 2:                        //even
-		PARITYON = PARENB;
-		PARITY = 0;
-		break;
-	}
-
+	
+	printf("\nPARITY = %d, PARENB = %d, PARITYON = %d\n",PARITY,PARENB,PARITYON);
 	cfsetispeed(&options, BAUD);
 	cfsetospeed(&options, BAUD);
+	switch (Parity) {
+		case 0:
+		default:                       //none
+			printf("\n* NONE *");
+			options.c_cflag &= ~PARENB;
+			break;
+		case 1:                        //odd
+			printf("\n* ODD *");
+
+			options.c_cflag |= (PARODD | PARENB);
+			printf("\nPARITY ODD VALUE = %d\n",PARODD);
+			break;
+		case 2:                        //even
+			printf("\n* EVEN *");
+			options.c_cflag |= PARENB;
+			options.c_cflag &= ~PARODD;
+			PARITY = 0;
+			break;
+	}
 	options.c_cflag |= (CLOCAL | CREAD);
 	options.c_cflag &= ~CSIZE;
 	options.c_cflag |= CS8;
 	options.c_cflag &= ~CSTOPB;
-	options.c_cflag &= ~PARENB;
+	// options.c_cflag &= ~PARENB;
 	options.c_iflag &= ICANON | ECHO | ECHOE | ISIG; /* Non Cannonical mode */
 	options.c_iflag &= ~INPCK;
 	options.c_iflag &= ~(IXON | IXOFF | IXANY);
@@ -271,7 +276,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 		printf("frm1=%d\n", frm1);
 		switch (frm1)
 		{
-		case 1:
+		case 1: //Binary
 			repeat = readbuf[2];
 			bin_j=0;
 			for (a = 0; a < repeat; a++) 
@@ -301,7 +306,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 				// system(command);
 			break;
-		case 2:
+		case 2: //Signed Int16
 			repeat = readbuf[2] / 2;
 			for (a = 0; a < repeat; a++) 
 			{
@@ -325,7 +330,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 				// system(command);
 			break;
-		case 3:
+		case 3: //Unsigned Int16
 			repeat = readbuf[2] / 2;
 			for (a = 0; a < repeat; a++) 
 			{
@@ -350,7 +355,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 			// system(command);
 			break;
-		case 4:
+		case 4: //Signed Int32
 			repeat = readbuf[2] / 4;
 			for (a = 0; a < repeat; a++) 
 			{
@@ -376,7 +381,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 			// system(command);
 			break;
-		case 5:
+		case 5: //Unsigned Int32
 			repeat = readbuf[2] / 4;
 			for (a = 0; a < repeat; a++) 
 			{
@@ -402,7 +407,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 			// system(command);
 			break;
-		case 6:
+		case 6: //Float
 			repeat = readbuf[2] / 4;
 			for (a = 0; a < repeat; a++) 
 			{
@@ -428,7 +433,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 			// system(command);
 			break;
-		case 7:
+		case 7: //Float Inverse
 			repeat = readbuf[2] / 4;
 			printf("case 7\n");
 			for (a = 0; a < repeat; a++) 
@@ -462,7 +467,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			printf("dont know what to do\n");
 			break;
 		}
-		if(map!=0){
+		if(map!=0 && frm1 != 1){
 			sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 			system(command);
 		}

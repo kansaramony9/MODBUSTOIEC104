@@ -110,7 +110,7 @@ function updateTable(tableID, colID, sqlData = null) {
                                                       resultArray[
                                                           resultArrayIndex++
                                                       ]
-                                                  ).toFixed(2)
+                                                  ).toFixed(5)
                                         ).draw
                                 }
                             }).draw
