@@ -28,7 +28,7 @@ class ModbusMasterRTUConfigModel
 
     public function updateConfig($updatedConfigDetails)
     {
-        $q1 = "Update modbusconfig_rtu set `baudrate` = '" . $updatedConfigDetails['baudrate'] . "',serial_port = '" . $updatedConfigDetails['serial_port'] . "'";
+        $q1 = "Update modbusconfig_rtu set `baudrate` = '" . $updatedConfigDetails['baudrate'] . "',serial_port = '" . $updatedConfigDetails['serial_port'] . "',parity = '" . $updatedConfigDetails['parity'] . "'";
 
         $details = $this->db->query($q1);
         if (!$details) {

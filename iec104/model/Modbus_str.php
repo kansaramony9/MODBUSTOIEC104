@@ -23,10 +23,10 @@ class modbus_str
     public function getModbusUnmappedDeviceList()
     {
         $slave_add = array();
-        $q3 = "select DISTINCT(rowid) from modbus_str where map='0' ";
+        $q3 = "select DISTINCT(rowid),description from modbus_str where map='0' ";
         $re3 = $this->db->query($q3);
         while ($r3 = $re3->fetchArray(SQLITE3_ASSOC)) {
-            array_push($slave_add, $r3['rowid']);
+            array_push($slave_add, $r3['rowid'] . "-" . $r3['description']);
         }
         return $slave_add;
     }
@@ -100,5 +100,35 @@ class modbus_str
     {
         $q1 = "UPDATE `sqlite_sequence` SET `seq` = 0 WHERE `name` = 'modbus_str'";
         $re1 = $this->db->exec($q1);
+    }
+
+    public function isAddressAvailable($slaveId, $searchAddr, $connectionType, $ip = null, $rowId = null)
+    {
+        $searchAddr = intval($searchAddr);
+        $slave_add = array();
+
+        if ($connectionType === 2) {
+            $q3 = "SELECT m_str.*,m_tcp.ip,m_tcp.port FROM modbus_str m_str LEFT OUTER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.sid='$slaveId' AND m_str.connection_type='$connectionType' AND m_str.rowid!='$rowId' AND m_tcp.ip='$ip'";
+        } else {
+            $q3 = "SELECT * FROM modbus_str WHERE rowid!='$rowId' AND sid='$slaveId' AND connection_type='$connectionType'";
+        }
+
+
+
+        $re3 = $this->db->query($q3);
+
+        while ($r3 = $re3->fetchArray(SQLITE3_ASSOC)) {
+            $startAdd = intval($r3['sadd']);
+            $regCount = intval($r3['len']) - 1;
+            // echo "$startAdd , $regCount";
+
+            $addrArr = range($startAdd, $startAdd + $regCount);
+            // echo "\n" . print_r($addrArr, true);
+
+            if (in_array($searchAddr, $addrArr)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

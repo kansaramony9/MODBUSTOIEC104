@@ -11,10 +11,11 @@ $(function () {
                 $('#baudrate').val(result['baudrate'])
                 $('#databits').val(result['databits'])
                 $('#stopbits').val(result['stopbits'])
+                $('#parity').val(result['parity'])
                 // $('#ip').val(result['ip'])
                 // $('#port').val(result['port'])
 
-                result['parity'] === '0' ? $('#parity').val('none') : null
+                // result['parity'] === '0' ? $('#parity').val('none') : null
             } else {
                 alert('Could not get configuration details')
             }

@@ -47,7 +47,7 @@
 							<td>4.</td>
 							<td>Data Format<span class="required">*</span></td>
 							<td>
-								<select class="form-control select2" id="dtype" name="dtype" required>
+								<select class="form-control select2" id="dtype" name="dtype" onchange="onDataFormatChange(this.value,'addModbusModalForm')" required>
 									<option value="">Select</option>
 									<?php
 									// for ($iw = 0; $iw < sizeof($did); $iw++) {
@@ -181,7 +181,7 @@
 							<td>4.</td>
 							<td>Data Format<span class="required">*</span></td>
 							<td>
-								<select class="form-control select2" name="edtype" id="edtype" required>
+								<select class="form-control select2" name="edtype" id="edtype" required onchange="onDataFormatChange(this.value,'editModbusModalForm')">
 									<option value="">Select</option>
 									<?php
 									// for ($iw = 0; $iw < sizeof($did); $iw++) {

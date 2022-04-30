@@ -111,4 +111,25 @@ class Map
         $q1 = "UPDATE `sqlite_sequence` SET `seq` = 0 WHERE `name` = 'map'";
         $re1 = $this->db->exec($q1);
     }
+
+    public function isAddressAvailable($searchAddr, $mapid = null)
+    {
+        $searchAddr = intval($searchAddr);
+        $q3 = "SELECT * FROM map WHERE mapid!='$mapid'";
+        $re3 = $this->db->query($q3);
+
+        while ($r3 = $re3->fetchArray(SQLITE3_ASSOC)) {
+            $startAdd = intval($r3['object_address']);
+            $regCount = intval($r3['points']) - 1;
+            // echo "$startAdd , $regCount";
+
+            $addrArr = range($startAdd, $startAdd + $regCount);
+            // echo "\n" . print_r($addrArr, true);
+
+            if (in_array($searchAddr, $addrArr)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

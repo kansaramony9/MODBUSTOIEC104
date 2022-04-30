@@ -96,6 +96,32 @@ function onFunctionTypeChange(ftypeID, dtypeID, llimitID, hlimitID) {
         })
     }
 }
+
+function onDataFormatChange(dataFormat, formId) {
+    // const ftype_name = $("#ftype").val();
+    // const dtype_name = $("#dtype").val();
+
+    const llimitNameAttr = formId.toLowerCase().includes('edit')
+        ? 'ellimit'
+        : 'llimit'
+    const llimitVal = $(`#${formId} input[name=${llimitNameAttr}]`).val()
+    console.log(formId)
+    console.log(llimitVal)
+    console.log($(`#${formId} input[name=${llimitNameAttr}]`))
+    console.log(dataFormat)
+    if (+dataFormat === 3 || +dataFormat === 5) {
+        $(`#${formId} input[name=${llimitNameAttr}]`).attr('min', 0)
+
+        $(`#${formId} input[name=${llimitNameAttr}]`).val(
+            llimitVal < 0 ? 0 : llimitVal
+        )
+    } else {
+        $(`#${formId} input[name=${llimitNameAttr}]`).attr({
+            min: -100000,
+        })
+        $(`#${formId} input[name=${llimitNameAttr}]`).val(-100000)
+    }
+}
 function onConnectionTypeChange(connectionType, modalId) {
     // const ftype_name = $("#ftype").val();
     // const dtype_name = $("#dtype").val();
@@ -137,7 +163,7 @@ function getModbusDeviceInfo(rwid) {
             $('#esadd').val(result['sid'])
             $('#edesc').val(result['description'])
             $('#eftype').val(result['fun'])
-            $('#edtype').val(result['data_format'])
+            $('#edtype').val(result['data_format']).trigger('change')
             $('#estartadd').val(result['sadd'])
             $('#epoint').val(result['points'])
             $('#ellimit').val(result['lower_limit'])
@@ -721,6 +747,7 @@ $(function () {
     //update Add map dropdown list showing unmapped devices,AI/DI, modbus
     $('#addMapButton').on('click', function () {
         getUnmappedDeviceList(result => {
+            console.log(result)
             $('#objslavedevice').empty() //clearing previous device list
 
             selectOption = new Option('Select', '', true, false)
@@ -728,7 +755,9 @@ $(function () {
 
             //adding updated unmapped list
             result.forEach(function (value, index, array) {
-                newOption = new Option(value, value, false, false) //creates new option 1st arg= value for option, 2nd arg v= value to show on dropdown to user
+                const opttxt = value
+                const optVal = value.split('-')[0]
+                newOption = new Option(opttxt, optVal, false, false) //creates new option 1st arg= value for option, 2nd arg v= value to show on dropdown to user
                 $('#objslavedevice').append(newOption)
             })
             updateSecondDIDropdown('objdoubleType', result)
@@ -823,6 +852,11 @@ $(function () {
             success: function (data) {
                 if (data === 'fail') {
                     alert('Could not add Mapping.')
+                } else if (
+                    typeof data === 'string' &&
+                    data.toLowerCase().includes('already present')
+                ) {
+                    alert(data)
                 } else {
                     refreshTable(
                         'addMapModal',
@@ -853,6 +887,11 @@ $(function () {
             success: function (data) {
                 if (data === 'fail') {
                     alert('Could not update Mapping.')
+                } else if (
+                    typeof data === 'string' &&
+                    data.toLowerCase().includes('already present')
+                ) {
+                    alert(data)
                 } else {
                     refreshTable(
                         'editMapModal',

@@ -120,6 +120,9 @@ class profileController
 
         $connection_type = intval($_POST['connection_type']);
 
+        $ip = null;
+        $port = null;
+
         if ($connection_type == 2) {
             $ip = $_POST['ip'];
             $port = $_POST['port'];
@@ -129,6 +132,11 @@ class profileController
             //     return "IP '$ip' is already present";
             // }
         }
+
+        if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type, $ip, $rowid)) {
+            return "Address '$startadd_row' already present";
+        }
+
         // $shex = dechex($startadd);
         $hh = decToHex($startadd);
 
@@ -213,12 +221,17 @@ class profileController
         $llimit = $_POST['llimit'];
         $ulimit = $_POST['ulimit'];
         $connection_type = intval($_POST['connection_type']);
-
+        $ip = null;
+        $port = null;
         if ($connection_type == 2) {
             $ip = $_POST['ip'];
             $port = $_POST['port'];
         }
 
+
+        if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type, $ip)) {
+            return "Address '$startadd_row' already present";
+        }
 
         $hh = decToHex($startadd);
 
@@ -345,6 +358,13 @@ class profileController
 
         $deviceSplit = explode("-", $device);
 
+        //checks for object address available or not
+        if ($this->pModel->map->isAddressAvailable($obj)) {
+            // echo "Address '$obj' already present";
+            return "Address '$obj' already present";
+        }
+
+
         if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
             $this->pModel->modbus_str->updateMap($mapid, $device);
         } else {
@@ -355,6 +375,8 @@ class profileController
                 $this->pModel->card->updateMap($mapid, $secondDIInput);
             }
         }
+
+
         $mdbusDevice = $this->mdbus_DeviceList[(int)$device];
         [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $mdbusDevice["lower_limit"], $mdbusDevice["upper_limit"]);
 
@@ -392,6 +414,12 @@ class profileController
         $currentTime = date("Y-m-d H:i:s");
 
         $deviceSplit = explode("-", $device);
+
+        //checks for object address available or not
+        if ($this->pModel->map->isAddressAvailable($obj, $mapid)) {
+            // echo "Address '$obj' already present";
+            return "Address '$obj' already present";
+        }
 
         if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
             $this->pModel->modbus_str->updateMap($mapid, $device);

@@ -104,10 +104,14 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 									<td>
 										<select class="slider form-control" style="cursor: pointer;" name="baudrate" id="baudrate" required>
 											<option value="">Select</option>
+											<option value="300">300</option>
+											<option value="600">600</option>
 											<option value="1200">1200</option>
+											<option value="2400">2400</option>
 											<option value="4800">4800</option>
 											<option value="9600">9600</option>
 											<option value="19200">19200</option>
+											<option value="38400">38400</option>
 										</select>
 									</td>
 								</tr>
@@ -135,7 +139,12 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 								<tr>
 									<th>Parity :</th>
 									<td>
-										<input type="text" class="slider form-control" name="parity" id="parity" value="none" readonly />
+										<!-- <input type="text" class="slider form-control" name="parity" id="parity" value="none" readonly /> -->
+										<select class="slider form-control" style="cursor: pointer;" name="parity" id="parity">
+											<option value="0">None</option>
+											<option value="1">Odd</option>
+											<option value="2">Even</option>
+										</select>
 									</td>
 								</tr>
 
