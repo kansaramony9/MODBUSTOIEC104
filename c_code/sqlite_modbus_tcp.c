@@ -154,7 +154,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 		printf("frm1=%d\n", frm1);
 		switch (frm1)
 		{
-		case 1:
+		case 1: //Binary
 			repeat = readbuf[8];
 			bin_j=0;
 			for (a = 0; a < repeat; a++) 
@@ -183,7 +183,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				memset(bin_buf,0,sizeof(bin_buf));
 				
 			break;
-		case 2:
+		case 2: //Signed Int16
 			repeat = readbuf[8] / 2;
 			for (a = 0; a < repeat; a++) 
 			{
@@ -207,7 +207,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			// sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
 			// system(command);
 			break;
-		case 3:
+		case 3: //Unsigned Int16
 			repeat = readbuf[8] / 2;
 			for (a = 0; a < repeat; a++) 
 			{
@@ -230,7 +230,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			}
 			
 			break;
-		case 4:
+		case 4: //Signed Int32
 			repeat = readbuf[8] / 4;
 			for (a = 0; a < repeat; a++) 
 			{
@@ -255,7 +255,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			
 		
 			break;
-		case 5:
+		case 5: //Unsigned Int32
 			repeat = readbuf[8] / 4;
 			for (a = 0; a < repeat; a++) 
 			{
@@ -279,7 +279,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			}
 		
 			break;
-		case 6:
+		case 6: //Float
 			repeat = readbuf[8] / 4;
 			for (a = 0; a < repeat; a++) 
 			{
@@ -303,7 +303,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			}
 			
 			break;
-		case 7:
+		case 7: //Float Inverse
 			repeat = readbuf[8] / 4;
 			printf("case 7\n");
 			for (a = 0; a < repeat; a++) 
@@ -339,7 +339,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 		}
 
 		//if mapping available then only do spam
-		if(map!=0){
+		if(map!=0 && frm1!=1){
 			sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 			system(command);
 		}

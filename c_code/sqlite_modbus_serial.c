@@ -48,16 +48,12 @@ int open_port(char port[]) {
 	memset(&options, 0, sizeof(struct termios));
 
 	switch (Baud_Rate) {
-	case 57600:
-		BAUD = B57600;
+	
 	case 38400:
 		BAUD = B38400;
 		break;
 	case 19200:
 		BAUD = B19200;
-		break;
-	case 115200:
-		BAUD = B115200;
 		break;
 	case 9600:
 		BAUD = B9600;
@@ -467,7 +463,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			printf("dont know what to do\n");
 			break;
 		}
-		if(map!=0 && frm1 != 1){
+		if(map!=0 && frm1!=1){
 			sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 			system(command);
 		}
