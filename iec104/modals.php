@@ -109,7 +109,18 @@
 
 						<tr id="modbusTcpIPField">
 							<td>10.</td>
-							<td>IP<span class="required">*</span></td>
+							<td>IP Settings<span class="required">*</span></td>
+							<td>
+								<div id="ipPortFieldDivGroup">
+
+								</div>
+								<button id="addIPPortBtn" class="btn btn-primary">Add Row</button>
+							</td>
+
+						</tr>
+						<!-- <tr id="modbusTcpIPField">
+							<td>10.</td>
+							<td>IP Port<span class="required">*</span></td>
 							<td><input type="text" name="ip" id="ip" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4">
 							</td>
 
@@ -118,7 +129,7 @@
 							<td>11.</td>
 							<td>Port<span class="required">*</span></td>
 							<td><input type="number" name="port" id="port" min="1" max="65535"></td>
-						</tr>
+						</tr> -->
 					</table>
 			</div>
 			<div class="modal-footer">
@@ -240,6 +251,17 @@
 
 						<tr id="modbusTcpIPField">
 							<td>10.</td>
+							<td>IP Settings<span class="required">*</span></td>
+							<td>
+								<div id="ipPortFieldDivGroup">
+
+								</div>
+								<button id="addIPPortBtn" class="btn btn-primary">Add Row</button>
+							</td>
+
+						</tr>
+						<!-- <tr id="modbusTcpIPField">
+							<td>10.</td>
 							<td>IP<span class="required">*</span></td>
 							<td><input type="text" name="ip" id="eip" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4">
 							</td>
@@ -249,7 +271,7 @@
 							<td>11.</td>
 							<td>Port<span class="required">*</span></td>
 							<td><input type="number" name="port" id="eport" min="1" max="65535"></td>
-						</tr>
+						</tr> -->
 					</table>
 					<input type='hidden' class='form-control' name='rowid' id="rowid">
 			</div>

@@ -167,3 +167,20 @@ function slopeAndIntercept($ymin, $ymax, $xmin, $xmax)
     $b_yintercept = $ymin - ($slope * $xmin);
     return array($slope, $b_yintercept);
 }
+
+/**
+ * fetches ip port from post 
+ */
+function getIP_PortList()
+{
+    $ipPort = [];
+
+    $totalIPs = $_POST['totalIPs'];
+    for ($i = 1; $i <= $totalIPs; $i++) {
+        if (isset($_POST["ip$i"]) && isset($_POST["port$i"])) {
+            $ipPort[] = ["ip" => $_POST["ip$i"], "port" => $_POST["port$i"]];
+        }
+    }
+
+    return $ipPort;
+}

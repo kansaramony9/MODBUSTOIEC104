@@ -24,8 +24,32 @@ $('#modbusDeviceAddModal, #addMapModal, #editMapModal').on(
     'hidden.bs.modal',
     function (data) {
         $(this).find('form')[0].reset() // finds form element from modal and resets
+        const formId = $(this).find('form').prop('id')
+        console.log(formId)
+
+        //deletes all ip ports row from modbus form added after modal close
+        if (
+            formId.toLowerCase().includes('modbus') &&
+            $(`#${formId} #ipPortFieldDivGroup > div`).length > 0
+        ) {
+            // $(`#${formId} #ipPortFieldDivGroup`).empty()
+            removeAllIPPortElements(formId)
+        }
     }
 )
+
+// on modbus add/edit modal open
+$('#modbusDeviceAddModal').on('show.bs.modal', function (data) {
+    const formId = $(this).find('form').prop('id') //gets form id of modal
+    console.log(formId)
+    console.log($(`#${formId} #ipPortFieldDivGroup > div`).length)
+    if (
+        formId.toLowerCase().includes('modbus') &&
+        $(`#${formId} #ipPortFieldDivGroup > div`).length <= 0
+    ) {
+        appendIPPortElement(formId)
+    }
+})
 
 $('window').on('load', function () {
     $('#doubleTypeRow').hide() //disabling Double-point selection on first page load for"Add Map"
@@ -125,11 +149,15 @@ function onDataFormatChange(dataFormat, formId) {
 function onConnectionTypeChange(connectionType, modalId) {
     // const ftype_name = $("#ftype").val();
     // const dtype_name = $("#dtype").val();
-    const formId = $(this).closest('form').prop('id')
+    const formId = modalId.toLowerCase().includes('add')
+        ? 'addModbusModalForm'
+        : 'editModbusModalForm'
 
-    console.log('12')
+    console.log(formId)
     //hides if selected connection type is modbus serial
     if (+connectionType === 1) {
+        // $(`#${formId} #ipPortFieldDivGroup`).empty() //removes all ip&port fields from modbus add/edit form
+        removeAllIPPortElements(formId)
         $(`#${modalId} #modbusTcpIPField`).hide()
         $(`#${modalId} #modbusTcpPortField`).hide()
         $(`#${modalId} #modbusTcpIPField input`).val('')
@@ -141,12 +169,21 @@ function onConnectionTypeChange(connectionType, modalId) {
         $(`#${modalId} #modbusTcpPortField`).show()
         $(`#${modalId} #modbusTcpIPField input`).attr('required', true)
         $(`#${modalId} #modbusTcpPortField input`).attr('required', true)
+
+        if (
+            formId.toLowerCase().includes('modbus') &&
+            $(`#${formId} #ipPortFieldDivGroup > div`).length <= 0
+        ) {
+            appendIPPortElement(formId)
+        }
     }
 }
 
 //retrieves modbus device info
 function getModbusDeviceInfo(rwid) {
     $('#rowid').val(rwid)
+    const formId = 'editModbusModalForm'
+    removeAllIPPortElements(formId)
 
     //ajax call to get modbus device info for particular id
     $.ajax({
@@ -157,7 +194,15 @@ function getModbusDeviceInfo(rwid) {
             getDeviceDetails: rwid,
         }, //
         success: function (result) {
-            console.log(result)
+            // console.log(result)
+
+            if (+result['connection_type'] == 2) {
+                result['ipPortList'].forEach(ipPort => {
+                    const ipPortId = appendIPPortElement(formId)
+                    $(`#${formId} #ip${ipPortId}`).val(ipPort['ip'])
+                    $(`#${formId} #port${ipPortId}`).val(ipPort['port'])
+                })
+            }
 
             //assigning values to input elements for modbus edit modal for rwid
             $('#esadd').val(result['sid'])
@@ -172,11 +217,6 @@ function getModbusDeviceInfo(rwid) {
                 .val(result['connection_type'])
                 .trigger('change')
 
-            if (+result['connection_type'] == 2) {
-                $('#eip').val(result['ip'])
-                $('#eport').val(result['port'])
-            }
-
             //onFunctionTypeChange('eftype', 'edtype', 'ellimit', 'eulimit')
         },
     })
@@ -188,13 +228,26 @@ $(function () {
         event.preventDefault()
 
         var formValues = $(this).serializeArray()
+        const formId = $(this).prop('id')
 
         //to differentiate ajax call for php
         formValues.push({
             name: 'ajaxModbusCall',
             value: 'edit',
         })
-        // console.log(formValues)
+
+        //adding ipPort List count if present
+        if (
+            $(`#${formId} #ipPortFieldDivGroup > div`).length &&
+            $(`#${formId} #ipPortFieldDivGroup > div`).length > 0
+        ) {
+            formValues.push({
+                name: 'totalIPs',
+                value: $(`#${formId} #ipPortFieldDivGroup > div`).length,
+            })
+        }
+
+        console.log(formValues)
 
         //ajax call to update modbus device info.(since url is not defined it is handled on the same php)
         $.ajax({
@@ -236,11 +289,27 @@ $(function () {
         //retrieves form value
         var formValues = $(this).serializeArray()
 
+        const formId = $(this).prop('id')
+
+        console.log(formId)
+        console.log($(`#${formId} #ipPortFieldDivGroup > div`).length)
+        //adding ipPort List count if present
+        if (
+            $(`#${formId} #ipPortFieldDivGroup > div`).length &&
+            $(`#${formId} #ipPortFieldDivGroup > div`).length > 0
+        ) {
+            formValues.push({
+                name: 'totalIPs',
+                value: $(`#${formId} #ipPortFieldDivGroup > div`).length,
+            })
+        }
         //to differentiate ajax call for php
         formValues.push({
             name: 'ajaxModbusCall',
             value: 'add',
         })
+
+        console.log(formValues)
 
         //ajax call to add modbus device
         $.ajax({

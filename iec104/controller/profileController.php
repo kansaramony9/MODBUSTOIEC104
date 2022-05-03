@@ -119,23 +119,22 @@ class profileController
         $ulimit = $_POST['eulimit'];
 
         $connection_type = intval($_POST['connection_type']);
+        $ipPortList = null;
 
-        $ip = null;
-        $port = null;
 
+        // for tcp 
         if ($connection_type == 2) {
-            $ip = $_POST['ip'];
-            $port = $_POST['port'];
+            $ipPortList = getIP_PortList();
 
-            //check if ip exists
-            // if ($this->pModel->modbusconfig_tcp->isIPExists($ip, $rowid)) {
-            //     return "IP '$ip' is already present";
-            // }
-        }
-
-        if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type, $ip, $rowid)) {
+            foreach ($ipPortList as $ipPort) {
+                if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type, $ipPort['ip'], $rowid)) {
+                    return "Address '$startadd_row' already present for ip '" . $ipPort['ip'] . "'.";
+                }
+            }
+        } else if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type, null, $rowid)) {
             return "Address '$startadd_row' already present";
         }
+
 
         // $shex = dechex($startadd);
         $hh = decToHex($startadd);
@@ -193,15 +192,16 @@ class profileController
             $status = $this->pModel->modbusconfig_tcp->delete($rowid);
         }
         if ($status === "success") {
+            // if (intval($connection_type) == 2) {
+            //     $newModbusTCPDetails = array("rowid" => $rowid, "ip" => $ip, "port" => $port);
+            //     $status = $this->pModel->modbusconfig_tcp->insertModbusConnection($newModbusTCPDetails);
+            // }
             if (intval($connection_type) == 2) {
-                $newModbusTCPDetails = array("rowid" => $rowid, "ip" => $ip, "port" => $port);
-
-
-
-
-                $status = $this->pModel->modbusconfig_tcp->insertModbusConnection($newModbusTCPDetails);
+                foreach ($ipPortList as $ipPort) {
+                    $newModbusTCPDetails = array("rowid" => $rowid, "ip" => $ipPort["ip"], "port" => $ipPort["port"]);
+                    $status = $this->pModel->modbusconfig_tcp->insertModbusConnection($newModbusTCPDetails);
+                }
             }
-
             $this->mdbus_DeviceList = $this->pModel->modbus_str->getAllModbusDevice();
         }
 
@@ -221,17 +221,22 @@ class profileController
         $llimit = $_POST['llimit'];
         $ulimit = $_POST['ulimit'];
         $connection_type = intval($_POST['connection_type']);
-        $ip = null;
-        $port = null;
+        $ipPortList = null;
+
+
+        // for tcp 
         if ($connection_type == 2) {
-            $ip = $_POST['ip'];
-            $port = $_POST['port'];
-        }
+            $ipPortList = getIP_PortList();
 
-
-        if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type, $ip)) {
+            foreach ($ipPortList as $ipPort) {
+                if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type, $ipPort['ip'])) {
+                    return "Address '$startadd_row' already present for ip '" . $ipPort['ip'] . "'.";
+                }
+            }
+        } else if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type)) {
             return "Address '$startadd_row' already present";
         }
+
 
         $hh = decToHex($startadd);
 
@@ -293,9 +298,13 @@ class profileController
         $status = $this->pModel->modbus_str->insertDevice($deviceDetails); //returns row id if successfully inserted
 
         if ($status !== "Fail") {
+            $rowId = $status;
             if (intval($connection_type) == 2) {
-                $newModbusTCPDetails = array("rowid" => $status, "ip" => $ip, "port" => $port);
-                $status = $this->pModel->modbusconfig_tcp->insertModbusConnection($newModbusTCPDetails);
+                foreach ($ipPortList as $ipPort) {
+                    $newModbusTCPDetails = array("rowid" => $rowId, "ip" => $ipPort["ip"], "port" => $ipPort["port"]);
+
+                    $status = $this->pModel->modbusconfig_tcp->insertModbusConnection($newModbusTCPDetails);
+                }
             }
             $status = "success";
 

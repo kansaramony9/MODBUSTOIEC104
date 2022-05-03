@@ -10,6 +10,25 @@ class modbus_str
     }
     public function getAllModbusDevice()
     {
+        $q4 = "SELECT m_str.* FROM modbus_str m_str ORDER BY m_str.rowid";
+        $re4 = $this->db->query($q4);
+        $deviceList = array();
+
+        while ($r4 = $re4->fetchArray(SQLITE3_ASSOC)) {
+            $ipPortList = [];
+            $q5 = "SELECT * FROM modbusconfig_tcp WHERE rowid = '" . $r4['rowid'] . "'";
+            $re5 = $this->db->query($q5);
+            while ($r5 = $re5->fetchArray(SQLITE3_ASSOC)) {
+                $ipPortList[] = ["ip" => $r5['ip'], "port" => $r5['port']];
+                $r4 = array_merge($r4, ["ipPortList" => $ipPortList]);
+            }
+            $deviceList[$r4['rowid']] = $r4;
+        }
+
+        return $deviceList;
+    }
+    public function getAllModbusDevice1()
+    {
         $q4 = "SELECT m_str.*,m_tcp.ip,m_tcp.port FROM modbus_str m_str LEFT OUTER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid ORDER BY m_str.rowid";
         $re4 = $this->db->query($q4);
         $deviceList = array();
@@ -104,14 +123,17 @@ class modbus_str
 
     public function isAddressAvailable($slaveId, $searchAddr, $connectionType, $ip = null, $rowId = null)
     {
+
         $searchAddr = intval($searchAddr);
         $slave_add = array();
 
         if ($connectionType === 2) {
+
             $q3 = "SELECT m_str.*,m_tcp.ip,m_tcp.port FROM modbus_str m_str LEFT OUTER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.sid='$slaveId' AND m_str.connection_type='$connectionType' AND m_str.rowid!='$rowId' AND m_tcp.ip='$ip'";
         } else {
             $q3 = "SELECT * FROM modbus_str WHERE rowid!='$rowId' AND sid='$slaveId' AND connection_type='$connectionType'";
         }
+
 
 
 
