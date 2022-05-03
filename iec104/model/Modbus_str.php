@@ -88,7 +88,7 @@ class modbus_str
     public function updateDevice($deviceDetails)
     {
 
-        $q1 = "Update modbus_str set `sid`='" . $deviceDetails["sid"] . "',`fun`='" . $deviceDetails["fun"] . "',`data_format`='" . $deviceDetails["data_format"] . "',`sadd`='" . $deviceDetails["sadd"] . "',`sadd_H`='" . $deviceDetails["sadd_H"] . "',`sadd_L`='" . $deviceDetails["sadd_L"] . "',`points`='" . $deviceDetails["points"] . "',`len`='" . $deviceDetails["len"] . "',`description`='" . $deviceDetails["description"] . "',`lower_limit`='" . $deviceDetails["lower_limit"] . "',`upper_limit`='" . $deviceDetails["upper_limit"] . "',`crc`='" . $deviceDetails["crc"] . "',`crc_H`='" . $deviceDetails["crc_H"] . "', `crc_L`='" . $deviceDetails["crc_L"] . "',`connection_type`='" . $deviceDetails["connection_type"] . "'  where rowid='" . $deviceDetails["rowid"] . "'";
+        $q1 = "Update modbus_str set `sid`='" . $deviceDetails["sid"] . "',`sid_hex`='" . $deviceDetails["sid_hex"] . "',`fun`='" . $deviceDetails["fun"] . "',`data_format`='" . $deviceDetails["data_format"] . "',`sadd`='" . $deviceDetails["sadd"] . "',`sadd_H`='" . $deviceDetails["sadd_H"] . "',`sadd_L`='" . $deviceDetails["sadd_L"] . "',`points`='" . $deviceDetails["points"] . "',`len`='" . $deviceDetails["len"] . "',`description`='" . $deviceDetails["description"] . "',`lower_limit`='" . $deviceDetails["lower_limit"] . "',`upper_limit`='" . $deviceDetails["upper_limit"] . "',`crc`='" . $deviceDetails["crc"] . "',`crc_H`='" . $deviceDetails["crc_H"] . "', `crc_L`='" . $deviceDetails["crc_L"] . "',`connection_type`='" . $deviceDetails["connection_type"] . "'  where rowid='" . $deviceDetails["rowid"] . "'";
 
         $re = $this->db->exec($q1);
         if (!$re) {
@@ -102,8 +102,8 @@ class modbus_str
     public function insertDevice($newDeviceDetails)
     {
 
-        $q1 = "Insert into modbus_str (`sid`,`fun`,`data_format`,`sadd`,`sadd_H`,`sadd_L`,`len`,`points`,`description`,`lower_limit`,`upper_limit`,`map`,`crc`,`crc_H`,`crc_L`,`connection_type`)
-        values ('" . $newDeviceDetails["sid"] . "','" . $newDeviceDetails["fun"] . "','" . $newDeviceDetails["data_format"] . "','" . $newDeviceDetails["sadd"] . "','" . $newDeviceDetails["sadd_H"] . "','" . $newDeviceDetails["sadd_L"] . "','" . $newDeviceDetails["len"] . "','" . $newDeviceDetails["points"] . "','" . $newDeviceDetails["description"] . "','" . $newDeviceDetails["lower_limit"] . "','" . $newDeviceDetails["upper_limit"] . "','0','" . $newDeviceDetails["crc"] . "','" . $newDeviceDetails["crc_H"] . "','" . $newDeviceDetails["crc_L"] . "','" . $newDeviceDetails["connection_type"] . "')";
+        $q1 = "Insert into modbus_str (`sid`,`sid_hex`,`fun`,`data_format`,`sadd`,`sadd_H`,`sadd_L`,`len`,`points`,`description`,`lower_limit`,`upper_limit`,`map`,`crc`,`crc_H`,`crc_L`,`connection_type`)
+        values ('" . $newDeviceDetails["sid"] . "','" . $newDeviceDetails["sid_hex"] . "','" . $newDeviceDetails["fun"] . "','" . $newDeviceDetails["data_format"] . "','" . $newDeviceDetails["sadd"] . "','" . $newDeviceDetails["sadd_H"] . "','" . $newDeviceDetails["sadd_L"] . "','" . $newDeviceDetails["len"] . "','" . $newDeviceDetails["points"] . "','" . $newDeviceDetails["description"] . "','" . $newDeviceDetails["lower_limit"] . "','" . $newDeviceDetails["upper_limit"] . "','0','" . $newDeviceDetails["crc"] . "','" . $newDeviceDetails["crc_H"] . "','" . $newDeviceDetails["crc_L"] . "','" . $newDeviceDetails["connection_type"] . "')";
 
         $re1 = $this->db->exec($q1);
         if (!$re1) {

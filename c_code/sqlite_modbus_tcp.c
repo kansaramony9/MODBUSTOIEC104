@@ -359,6 +359,8 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 
 		sprintf(ntcommand,"echo -n \"1\" > /www/pages/iec104/data_text/nt%d.txt",rowidd);
 		system(ntcommand);
+		memset(ntcommand, 0, sizeof(ntcommand));
+		return -1;
 	}
 
 	memset(ntcommand, 0, sizeof(ntcommand));
@@ -368,12 +370,13 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 int main(int argc,char *argv[])
 {
 	float slope,b_yintercept;
-	int sid, ftype, str1, str2, pt1, pt2, frm, rowid,map,ab,count,port,objAdd=0,asdu=0,point=0,modStrCount = 0,i = 0;;
+	int sid=0, ftype=0, str1=0, str2 = 0, pt1 = 0, pt2 = 0, frm = 0, rowid = -1,map=0,ab=0,count=0,port=0,objAdd=0,asdu=0,point=0,modStrCount = 0,i = 0,mReadFunStatus,prevRowId=-1;
 	char data[150]={0};
-	char ip[15],logg[100];
+	char ip[15] ={0},logg[100];
 	FILE *fp;
 	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sid,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope,m_tcp.port,m_tcp.ip FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 2\';";
 
+printf("\ncommand %s ",command);
 	modStrCount = getModbusStrCount();
 	printf("\nTotalModbus TCP Str = %d\n",modStrCount);
 	char modbusStr[modStrCount][100];
@@ -381,6 +384,7 @@ int main(int argc,char *argv[])
 
 	while (fgets(modbusStr[i], sizeof(modbusStr[i]), fp) != 0) 
 	{
+		
 		printf("\nmodbusStr=%s", modbusStr[i]);
 		i++;
 	}
@@ -389,20 +393,38 @@ int main(int argc,char *argv[])
 
 	while(1)
 	{
+		prevRowId = -1;
+		rowid = 0;
 		i = 0;
 		while (i != modStrCount) 
 		{
+		
 			printf("===================\n\n Str %d = ",i+1);
 			// _str.rowid,m_str.sid,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.crc_H,m_str.crc_L,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope
 			sscanf(modbusStr[i], "%d|%x|%x|%x|%x|%d|%d|%d|%d|%d|%d|%f|%f|%d|%s", &rowid , &sid, &ftype, &str1,&str2, &pt1, &frm,&map,&objAdd,&asdu,&point,&b_yintercept,&slope,&port,ip);
 			printf("%d|%x|%x|%x|%x|%d|%d|%d|%d|%d|%d|%f|%f|%d|%s", rowid , sid, ftype, str1,str2, pt1, frm,map,objAdd,asdu,point,b_yintercept,slope,port,ip);
-			mread(sid, ftype, str1, str2,(int)0,pt1, frm, rowid,map,ip,port,objAdd,asdu,point,b_yintercept,slope);
-			// if(v==-1||v==0)
-			// {
-			// 	close(sockfd);
-			// 	exit(0);
-			// }
-			v=0;
+		
+
+		    	
+			if(rowid == prevRowId && mReadFunStatus == -1){
+				mReadFunStatus = mread(sid, ftype, str1, str2,(int)0,pt1, frm, rowid,map,ip,port,objAdd,asdu,point,b_yintercept,slope);
+			}
+			else if(rowid != prevRowId)
+			{
+				mReadFunStatus = mread(sid, ftype, str1, str2,(int)0,pt1, frm, rowid,map,ip,port,objAdd,asdu,point,b_yintercept,slope);
+			}
+	
+		
+             prevRowId = rowid;
+
+			if(mReadFunStatus == -1 )
+			{
+				close(sockfd);
+				//exit(0);
+			}
+			printf("\nmReadFunStatus : %d",mReadFunStatus);
+
+
 			
 			ab++;
 			i++;
@@ -411,10 +433,12 @@ int main(int argc,char *argv[])
 			point = 0 ;
 			b_yintercept = 0 ;
 			slope = 0 ;
+			
+			
 		}
-	
-	printf("Main while loop\n");
-	sleep(5);
+		
+		printf("Main while loop\n");
+		sleep(1);
 	}
 	if(v==-1||v==0)
 	//goto abc;
@@ -425,7 +449,7 @@ int main(int argc,char *argv[])
 int getModbusStrCount(){
 	FILE *fsql;
 	int count = 0;
-	fsql =popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str where connection_type = 2 \';", "r");
+	fsql =popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2 \';", "r");
 	fscanf(fsql, "%d", &count);
 	fclose(fsql);
 	return count;

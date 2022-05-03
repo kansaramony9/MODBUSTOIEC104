@@ -155,11 +155,14 @@ class profileController
         } else {
             $x55 = $phex;
         }
-        if ($sadd <= 9) {
-            $xsadd = '0' . $sadd;
+
+        $phex = dechex($sadd);
+        if ($sadd <= 0xf) {
+            $xsadd = '0' . $phex;
         } else {
-            $xsadd = $sadd;
+            $xsadd = $phex;
         }
+
         $xftype = '0' . $ftype;
 
         // define('CRC16POLYN', 0xA001);
@@ -177,7 +180,7 @@ class profileController
         $crcDec = hexdec($switch);
         $hexArray = decToHex($startadd);
         $deviceDetails = array(
-            "rowid" => $rowid, "sid" => $sadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
+            "rowid" => $rowid, "sid" => $sadd, "sid_hex" => $xsadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
             "points" => $point, "len" => $totalReg, "description" => $desc, "lower_limit" => $llimit, "upper_limit" => $ulimit, "crc" => $crcDec, "crc_H" => $crcHexArr[1], "crc_L" => $crcHexArr[0],
             "connection_type" => $connection_type
         );
@@ -258,11 +261,13 @@ class profileController
             $x55 = $phex;
         }
 
-        if ($sadd <= 9) {
-            $xsadd = '0' . $sadd;
+        $phex = dechex($sadd);
+        if ($sadd <= 0xf) {
+            $xsadd = '0' . $phex;
         } else {
-            $xsadd = $sadd;
+            $xsadd = $phex;
         }
+
         $xftype = '0' . $ftype;
 
         // define('CRC16POLYN', 0xA001);
@@ -288,7 +293,7 @@ class profileController
 
 
         $deviceDetails = array(
-            "sid" => $sadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
+            "sid" => $sadd, "sid_hex" => $xsadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
             "points" => $point, "len" => $totalReg, "description" => $desc, "lower_limit" => $llimit, "upper_limit" => $ulimit, "crc" => $crcDec, "crc_H" => $crcHex[1], "crc_L" => $crcHex[0],
             "connection_type" => $connection_type
         );

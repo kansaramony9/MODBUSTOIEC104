@@ -1,3 +1,4 @@
+const MAX_TCP_CONNECTIONS = 2
 $(function () {
     $('form #addIPPortBtn').on('click', function (e) {
         e.preventDefault()
@@ -16,6 +17,7 @@ $(function () {
             `#${formId} select[name="connection_type"]`
         ).val()
 
+        console.log($(`#${formId} select[name="connection_type"]`))
         console.log(formId)
         console.log($(`#${formId} #ipPortFieldDivGroup #ipPortRow_${id}`))
 
@@ -26,8 +28,12 @@ $(function () {
 
         console.log(connectionType)
         console.log(totalIPPortRows)
-        if (connectionType === 2 && totalIPPortRows < 1) {
-            appendIPPortElement(formId)
+        if (connectionType === 2) {
+            if (totalIPPortRows < 1) {
+                appendIPPortElement(formId)
+            } else if (totalIPPortRows < 2) {
+                $(`#${formId} #addIPPortBtn`).show()
+            }
         }
     })
 })
@@ -38,11 +44,19 @@ $(function () {
  * @returns
  */
 function appendIPPortElement(formId) {
-    let totalRows = $(`#${formId} #ipPortFieldDivGroup > div:last-child`).data(
-        'id'
-    )
+    let totalRows = $(`#${formId} #ipPortFieldDivGroup > div`).length
         ? +$(`#${formId} #ipPortFieldDivGroup > div:last-child`).data('id')
         : 0
+    // let totalRows = $(`#${formId} #ipPortFieldDivGroup > div:last-child`).data(
+    //     'id'
+    // )
+    //     ? +$(`#${formId} #ipPortFieldDivGroup > div:last-child`).data('id')
+    //     : 0
+
+    console.log(totalRows)
+    if (totalRows >= MAX_TCP_CONNECTIONS) {
+    }
+
     totalRows++
 
     const htmlEle = `<div id="ipPortRow_${totalRows}" class="form-group" style="display:flex;align-items: center;" data-id="${totalRows}">
@@ -59,6 +73,10 @@ function appendIPPortElement(formId) {
     // console.log(htmlEle)
     $(`#${formId} #ipPortFieldDivGroup`).append(htmlEle)
 
+    console.log(totalRows)
+    if (totalRows >= 2) {
+        $(`#${formId} #addIPPortBtn`).hide()
+    }
     return totalRows
 }
 

@@ -48,6 +48,7 @@ $('#modbusDeviceAddModal').on('show.bs.modal', function (data) {
         $(`#${formId} #ipPortFieldDivGroup > div`).length <= 0
     ) {
         appendIPPortElement(formId)
+        $(`#${formId} #modbusTcpIPField`).hide()
     }
 })
 
