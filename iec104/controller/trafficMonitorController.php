@@ -16,12 +16,11 @@ class TrafficMonitorController
 
         $this->modbusModel = new Modbus_str();
         $this->iec104MapModel = new Map();
-
     }
     public function getAllMappingDetails()
     {
         $modbusDeviceList = $this->modbusModel->getAllModbusDevice();
-        $iec104MappingList = $this->iec104MapModel->getAllMappedList();
+        $iec104MappingList = $this->iec104MapModel->getAllListByRowid();
         return array("Modbus_Table" => $modbusDeviceList, "IEC104_Table" => $iec104MappingList);
     }
     public function getDataFromTxt()
@@ -29,7 +28,7 @@ class TrafficMonitorController
 
         try {
             $id = $_POST["id"];
-//            $path = "/var/www/html/iec104_v2/db/root/" . $id . ".txt";
+            //            $path = "/var/www/html/iec104_v2/db/root/" . $id . ".txt";
             $path = constant("HOME_USER_PATH") . "data_text/" . $id . ".txt";
 
             $contents = file_get_contents($path); //set path to where data files (.txt) is saved

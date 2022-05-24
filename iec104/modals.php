@@ -323,8 +323,56 @@
 								<input type="text" name="edescription" id="edescription" maxlength="20" class="slider form-control" value="Analog Input Module" readonly>
 							</td>
 						</tr>
+						<tr>
+							<td>value lower limit<span class="required">*</span></td>
+							<td><input type="number" name="ellimit" id="eaidillimit" class="slider form-control" step="any" required>
+							</td>
+						</tr>
+						<tr>
+							<td>value upper limit<span class="required">*</span></td>
+							<td><input type="number" name="eulimit" id="eaidiulimit" class="slider form-control" step="any" required>
+							</td>
+						</tr>
 					</table>
 					<input type='hidden' class='form-control' name='erowid' id="erowid">
+			</div>
+			<div class="modal-footer">
+				<button class="btn btn-success pull-right" type='Submit' name='gpiosave' value='save'>Save</button>
+				</form>
+				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal" aria-label="Close">Cancel</button>
+			</div>
+
+		</div>
+	</div>
+</div>
+<!--------------------------Edit GPIO -------------------------------------->
+
+<div class="modal fade" id="editGPIOModal">
+	<div class="modal-dialog">
+		<div class="modal-content" style="width:100%;">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;Edit
+						GPIO &nbsp;&nbsp;</span></h4>
+			</div>
+			<div class="modal-body">
+				<form id="editGPIOModalForm" method="post">
+					<table class="table table-bordered">
+						<tr>
+							<td>Channel<span class="required">*</span></td>
+							<td>
+								<input type="text" name="channel" id="egpiochannel" class="slider form-control" value="" readonly>
+							</td>
+						</tr>
+						<tr>
+							<td>GPIO No:<span class="required">*</span></td>
+							<td><input type="number" name="gpio_no" id="egpiono" class="slider form-control" min="1" required>
+							</td>
+						</tr>
+					</table>
+					<input type='hidden' class='form-control' name='rowid' id="erowid">
 			</div>
 			<div class="modal-footer">
 				<button class="btn btn-success pull-right" type='Submit' name='save3' value='save'>Save</button>
@@ -335,6 +383,7 @@
 		</div>
 	</div>
 </div>
+
 <!--------------------------Add map-------------------------------------->
 <div class="modal fade" id="addMapModal">
 	<div class="modal-dialog">
@@ -401,7 +450,7 @@
 							<td>Select Slave type <span class="required">*</span></td>
 							<td>
 								<!-- <div id="sltypee"></div> -->
-								<select class="form-control select2" id="objslavetype" name="objslavetype" onchange="getSlaveType(this.value,'#objslavedevice','#objdoubleType','#doubleTypeRow');" required>
+								<select class="form-control select2" id="objslavetype" name="objslavetype" onchange="getSlaveType(this.value,'#objslavedevice','#objdoubleType','#doubleTypeRow','#objpoint');" required>
 									<option value=''>Select</option>
 									<?php
 									foreach ($profileController->asdu_typeList as $id => $asdu_type) {
@@ -533,6 +582,14 @@
 
 							</td>
 						</tr>
+						<!--<td>1.</td>-->
+						<tr>
+							<td>Spontaneous Event Log</td>
+							<td>
+								<input type="checkbox" name="event_log" id="objEventLog" data-toggle="toggle" data-onstyle="success" data-offstyle="danger">
+								<p class="text-danger"><strong>*Note : </strong>Setting <strong>ON</strong> will enable spontaneous data storing, <strong>OFF</strong> will disable spontaneous data storing even if client is connected or disconnected.</p>
+							</td>
+						</tr>
 					</table>
 			</div>
 			<div class="modal-footer">
@@ -589,7 +646,7 @@
 							<td>Select Slave type <span class="required">*</span></td>
 							<td>
 								<!-- <div id="esltypee"></div> -->
-								<select class="form-control select2" name="eslavetype" id="eslavetype" onchange="getSlaveType(this.value,'#eslavedevice','#edoubleType','#edoubleTypeRow');" required>
+								<select class="form-control select2" name="eslavetype" id="eslavetype" onchange="getSlaveType(this.value,'#eslavedevice','#edoubleType','#edoubleTypeRow','#enopoints');" required>
 									<option value="">Select</option>
 									<?php
 									// for ($n12 = 0; $n12 < sizeof($slaveid); $n12++) {
@@ -732,6 +789,13 @@
 								<!-- <div id="elong"></div> -->
 								<input type="number" name="elong" id="elong" value="5000" class="slider form-control" required>
 
+							</td>
+						</tr>
+						<tr>
+							<td>Spontaneous Event Log</td>
+							<td>
+								<input type="checkbox" name="event_log" id="eobjEventLog" data-toggle="toggle" data-onstyle="success" data-offstyle="danger">
+								<p class="text-danger"><strong>*Note : </strong>Setting <strong>ON</strong> will enable spontaneous data storing, <strong>OFF</strong> will disable spontaneous data storing even if client is connected or disconnected.</p>
 							</td>
 						</tr>
 					</table>

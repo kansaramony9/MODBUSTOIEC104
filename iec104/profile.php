@@ -116,6 +116,11 @@ if (isset($_POST) && !empty($_POST['ajaxAIDICall'])) {
     {
         $status = $profileController->updateAIDI();
     }
+    if (strtolower($_POST['ajaxAIDICall']) === "editgpio") // you can write the variable name same as input in form element.
+    {
+        $status = $profileController->updateAIDI_GPIO();
+    }
+
 
     if ($status === "success") {
         $aidiListVIew = $profileController->renderAIDIList();

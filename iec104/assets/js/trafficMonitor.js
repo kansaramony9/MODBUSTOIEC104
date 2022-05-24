@@ -64,58 +64,65 @@ function updateTable(tableID, colID, sqlData = null) {
     var table = $('#' + tableID).DataTable()
     //table.destroy();
     // $(table.column(2).nodes()).fadeIn("fast");
+    console.log(sqlData)
+    console.log(table.column(colID).data().unique())
     table
         .column(colID)
         .data()
         .unique()
         .map((nodeAddress, index) => {
             //fire ajax call for particular node address to get data from .txt file
+
             ;(fileName = tableID.includes('modbus')
                 ? 'id' + nodeAddress
                 : sqlData[nodeAddress].object_address),
-                $.ajax({
-                    url: 'data_text/' + fileName + '.txt',
-                    success: function (result) {
-                        // alert(result)
-                        if (result === 'fail') {
-                            return
+                console.log(fileName)
+
+            //test
+
+            //test ends
+            $.ajax({
+                url: 'data_text/' + fileName + '.txt',
+                success: function (result) {
+                    // alert(result)
+                    if (result === 'fail') {
+                        return
+                    }
+
+                    var resultArrayIndex = 0
+                    console.log(`node address:: ${nodeAddress}`)
+                    console.log(result)
+
+                    resultArray = result.toLowerCase().includes('error')
+                        ? ''
+                        : result.split(',')
+
+                    table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                        var data = this.data()
+                        // console.log(data[colID])
+                        var value = data[colID]
+                        if (data[colID] === nodeAddress) {
+                            //console.log(rowIdx + "," + value + "," + nodeAddress)
+
+                            table
+                                .cell({
+                                    row: rowIdx,
+                                    column: 2,
+                                })
+                                .data(
+                                    resultArray === ''
+                                        ? 'null'
+                                        : resultArray[resultArrayIndex++]
+                                    // resultArray === ''
+                                    //     ? 'null'
+                                    //     : parseFloat(
+                                    //           resultArray[resultArrayIndex++]
+                                    //       ).toFixed(5)
+                                ).draw
                         }
-
-                        var resultArrayIndex = 0
-                        console.log(`node address:: ${nodeAddress}`)
-                        console.log(result)
-
-                        resultArray = result.toLowerCase().includes('error')
-                            ? ''
-                            : result.split(',')
-
-                        table
-                            .rows()
-                            .every(function (rowIdx, tableLoop, rowLoop) {
-                                var data = this.data()
-                                // console.log(data[colID])
-                                var value = data[colID]
-                                if (data[colID] === nodeAddress) {
-                                    //console.log(rowIdx + "," + value + "," + nodeAddress)
-
-                                    table
-                                        .cell({
-                                            row: rowIdx,
-                                            column: 2,
-                                        })
-                                        .data(
-                                            resultArray === ''
-                                                ? 'null'
-                                                : parseFloat(
-                                                      resultArray[
-                                                          resultArrayIndex++
-                                                      ]
-                                                  ).toFixed(5)
-                                        ).draw
-                                }
-                            }).draw
-                    },
-                })
+                    }).draw
+                },
+            })
         })
     /* 
    *Old code getting data from text file using php by ajax calling 
@@ -188,6 +195,7 @@ $(function () {
             if (data === 'fail') {
                 alert('Could not delete modbus device.')
             } else {
+                console.log(data)
                 //reloads table
                 initializeTable('modbusMappingTable', data['Modbus_Table'])
                 initializeTable('iec104MapppingTable', data['IEC104_Table'])

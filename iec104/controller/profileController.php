@@ -186,6 +186,8 @@ class profileController
         );
 
         $status = $this->pModel->modbus_str->updateDevice($deviceDetails);
+
+
         // if ($status === "success") {
         //     $this->mdbus_DeviceList = $this->pModel->modbus_str->getAllModbusDevice();
         // }
@@ -206,6 +208,18 @@ class profileController
                 }
             }
             $this->mdbus_DeviceList = $this->pModel->modbus_str->getAllModbusDevice();
+
+            $mapid = $this->mdbus_DeviceList[(int)$rowid]["map"];
+
+            //updating b_yintercept and slope
+            if ($mapid != 0) {
+                $ymin = $this->iec104_mappedList[$mapid]["lower_limit"];
+                $ymax = $this->iec104_mappedList[$mapid]["upper_limit"];
+
+                [$slope, $b_yintercept] = slopeAndIntercept($ymin, $ymax, $llimit, $ulimit);
+                $scalingDetails = ["mapid" => $mapid, "b_yintercept" => $b_yintercept, "slope" => $slope];
+                $this->pModel->map->updateScalingValues($scalingDetails);
+            }
         }
 
         return $status;
@@ -338,10 +352,29 @@ class profileController
         $channel = $_POST['echannel'];
         $type = $_POST['etype'];
         $description = $_POST['edescription'];
+        $lower_limit = $_POST['ellimit'];
+        $upper_limit = $_POST['eulimit'];
 
-        $aidiDetails = array("rowid" => $rowid, "type" => $type, "description" => $description, "channel" => $channel);
+        $aidiDetails = array("rowid" => $rowid, "type" => $type, "description" => $description, "channel" => $channel, "lower_limit" => $lower_limit, "upper_limit" => $upper_limit);
 
         $status = $this->pModel->card->updateAIDIDetails($aidiDetails);
+        if ($status === "success") {
+            $this->aidi_List = $this->pModel->card->getAllAIDIList();
+        }
+        return $status;
+    }
+
+    public function updateAIDI_GPIO()
+    {
+
+        $rowid = $_POST['rowid'];
+        $channel = $_POST['channel'];
+        $gpio_no = $_POST['gpio_no'];
+
+        $aidiDetails = array("rowid" => $rowid, "channel" => $channel, "gpio_no" => $gpio_no);
+
+        $status = $this->pModel->card->updateGPIO($aidiDetails);
+
         if ($status === "success") {
             $this->aidi_List = $this->pModel->card->getAllAIDIList();
         }
@@ -366,11 +399,13 @@ class profileController
         $percentage = $_POST['objpercentage'];
         $short = $_POST['objshort'];
         $long = $_POST['objlong'];
+        $event_log = $_POST['event_log'];
         $currentTime = date("Y-m-d H:i:s");
         $mapid = end($this->iec104_mappedList) ? end($this->iec104_mappedList)["mapid"] : 0;
         $mapid = $mapid + 1;
 
         $deviceSplit = explode("-", $device);
+
 
         //checks for object address available or not
         if ($this->pModel->map->isAddressAvailable($obj)) {
@@ -381,8 +416,20 @@ class profileController
 
         if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
             $this->pModel->modbus_str->updateMap($mapid, $device);
+            $mdbusDevice = $this->mdbus_DeviceList[(int)$device];
+            $deviceLower = $mdbusDevice["lower_limit"];
+            $deviceUpper = $mdbusDevice["upper_limit"];
         } else {
+
+            //for Analog input fetching lower and upper limit for slope and yintercept calculation
+            if (strcmp($deviceSplit[0], "AI") == 0) {
+                $aidiDevice = $this->pModel->card->getAIDIDeviceByChannel($device);
+                $deviceLower = floatval($aidiDevice["lower_limit"]);
+                $deviceUpper = floatval($aidiDevice["upper_limit"]);
+            }
+
             $this->pModel->card->updateMap($mapid, $device);
+
             if (!empty($secondDIInput)) {
                 $device = $device . " | " . $secondDIInput;
 
@@ -391,12 +438,11 @@ class profileController
         }
 
 
-        $mdbusDevice = $this->mdbus_DeviceList[(int)$device];
-        [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $mdbusDevice["lower_limit"], $mdbusDevice["upper_limit"]);
+        [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
 
         $mapDetails = array(
             "mapid" => $mapid, "device" => $device, "description" => $desc, "device" => $device, "slave_type" => $type, "address_type" => $add, "object_address" => $obj,
-            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope
+            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
         );
 
         $status = $this->pModel->map->addMappingDetails($mapDetails);
@@ -425,6 +471,7 @@ class profileController
         $percentage = $_POST['epercentage'];
         $short = $_POST['eshort'];
         $long = $_POST['elong'];
+        $event_log = $_POST['event_log'];
         $currentTime = date("Y-m-d H:i:s");
 
         $deviceSplit = explode("-", $device);
@@ -437,21 +484,29 @@ class profileController
 
         if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
             $this->pModel->modbus_str->updateMap($mapid, $device);
+            $mdbusDevice = $this->mdbus_DeviceList[(int)$device];
+            $deviceLower = $mdbusDevice["lower_limit"];
+            $deviceUpper = $mdbusDevice["upper_limit"];
         } else {
+            //for Analog input fetching lower and upper limit for slope and yintercept calculation
+            if (strcmp($deviceSplit[0], "AI") == 0) {
+                $aidiDevice = $this->pModel->card->getAIDIDeviceByChannel($device);
+                $deviceLower = floatval($aidiDevice["lower_limit"]);
+                $deviceUpper = floatval($aidiDevice["upper_limit"]);
+            }
             $this->pModel->card->updateMap($mapid, $device);
             if (!empty($secondDIInput)) {
                 $device = $device . " | " . $secondDIInput;
-
                 $this->pModel->card->updateMap($mapid, $secondDIInput);
             }
         }
 
-        $mdbusDevice = $this->mdbus_DeviceList[(int)$device];
-        [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $mdbusDevice["lower_limit"], $mdbusDevice["upper_limit"]);
 
+        // [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $mdbusDevice["lower_limit"], $mdbusDevice["upper_limit"]);
+        [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
         $mapDetails = array(
             "mapid" => $mapid, "device" => $device, "description" => $description, "device" => $device, "slave_type" => $type, "address_type" => $add, "object_address" => $obj,
-            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope
+            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
         );
 
         $status = $this->pModel->map->updateMappingDetails($mapDetails);

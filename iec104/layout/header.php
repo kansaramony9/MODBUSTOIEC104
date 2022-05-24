@@ -54,30 +54,30 @@ $deviceName = getDeviceDetails()->devicename;
 	<script src="assets/js/authenticate.js"></script>
 
 	<script>
-		$(function () {
-			$('form').on('focus', 'input[type=number]', function (e) {
-				$(this).on('wheel.disableScroll', function (e) {
+		$(function() {
+			$('form').on('focus', 'input[type=number]', function(e) {
+				$(this).on('wheel.disableScroll', function(e) {
 					e.preventDefault()
 				})
 			})
-			$(function () {
+			$(function() {
 				pageName = $("li.active > a > span")[0].innerHTML
-				pageTitle = "<?php echo $deviceName; ?> "+ " | "+ pageName
+				pageTitle = "<?php echo $deviceName; ?> " + " | " + pageName
 				console.log(pageTitle)
 				$(document).prop('title', pageTitle);
 			})
 		})
 	</script>
 	<script>
-		$(function () {
-			$('form').on('focus', 'input[type=number]', function (e) {
-				$(this).on('wheel.disableScroll', function (e) {
+		$(function() {
+			$('form').on('focus', 'input[type=number]', function(e) {
+				$(this).on('wheel.disableScroll', function(e) {
 					e.preventDefault()
 				})
 			})
-			$(function () {
+			$(function() {
 				pageName = $("li.active > a > span")[0].innerHTML
-				pageTitle = "<?php echo $deviceName; ?> "+ " | "+ pageName
+				pageTitle = "<?php echo $deviceName; ?> " + " | " + pageName
 				console.log(pageTitle)
 				$(document).prop('title', pageTitle);
 			})
@@ -126,4 +126,4 @@ $deviceName = getDeviceDetails()->devicename;
 			</nav>
 		</header>
 		<!-- Main Sidebar Container -->
-		<?php include "layout/sidebar.php";?>
+		<?php include "layout/sidebar.php"; ?>
