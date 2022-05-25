@@ -1,0 +1,7 @@
+checking_cron
+didetect
+sqlite_analog
+sqlite_digital
+sqlite_modbus_serial
+sqlite_modbus_tcp
+sqlite_text
