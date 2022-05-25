@@ -1,0 +1,16 @@
+{
+    "trailigComma": "es5",
+    "tabWidth": 4,
+    "semi": false,
+    "singleQuote": true,
+    "htmlWhitespaceSensitivity": "css",
+    "arrowParens": "avoid",
+    "overrides": [
+        {
+            "files": "*.php",
+            "options": {
+                "parser": "html"
+            }
+        }
+    ]
+}

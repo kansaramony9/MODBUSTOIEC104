@@ -1,0 +1,189 @@
+#include<stdio.h>
+#include<stdlib.h>
+#include<sys/ioctl.h>
+#include<unistd.h>
+/**
+ * @brief inserts text to log file for given program no:- 
+ *	1: sqlite modbus serial
+ *	2: sqlite modbus tcp
+ *	3: sqlite digital input
+ *	4: sqlite analog input
+ *	5: iec104 multi server
+ * -1: log.txt 
+ * @param text string to be logged
+ * @param no program no to which string to be stored 
+ * @return function 
+ */
+void insertToLog(char *text,int no){
+
+	char command[500] = {0};
+
+	switch (no)
+	{
+	case 1: //sqlite modbus serial
+		sprintf(command,"echo `date`' : %s' >> sqlite_modbus_serial_log.txt",text);
+		break;
+
+	case 2: //sqlite modbus tcp
+		sprintf(command,"echo `date`' : %s' >> sqlite_modbus_tcp_log.txt",text);
+		break;
+
+	case 3: //sqlite digital input
+		sprintf(command,"echo `date`' : %s' >> sqlite_digital_log.txt",text);
+		break;
+
+	case 4: //sqlite analog input
+		sprintf(command,"echo `date`' : %s' >> sqlite_analog_log.txt",text);
+		break;
+
+	case 5: //iec104 multi server
+		sprintf(command,"echo `date`' : %s' >> multi_server_log.txt",text);
+		break;
+	
+	default:
+		sprintf(command,"echo `date`' : %s' >> log.txt",text);
+		break;
+	}
+	system(command);
+}
+int main()
+{
+	FILE *fp, *fsql;
+	int response,mid,mapDeviceCount = 0,tcpDeviceCount = 0,serialDeviceCount = 0, analogInMappedCount = 0, digitalInMappedCount = 0;
+	char command[100];
+
+	fsql=popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as map_count from map'","r");
+	fscanf(fsql,"%d",&mapDeviceCount);
+	printf(" Total mapped devices = %d \n",mapDeviceCount);
+	pclose(fsql);
+
+	fp= popen("pidof multi_server","r");
+	fscanf(fp,"%d",&response);
+	pclose(fp);
+	printf("pid=%d\n",response);
+	if(response > 2)
+	{
+		printf("its running..\n");
+		fp=popen("cat /home/root/runnning.txt","r");
+		fscanf(fp,"%d",&mid);
+		pclose(fp);
+		printf("mid=%d\n",mid);
+		if(mid == 0 || mapDeviceCount == 0)
+		{
+			insertToLog("Killing process since no device is available or running.txt is 0.",5);
+			sprintf(command,"kill -9 %d",response);
+			system(command);
+			system("killall multi_server");
+			sleep(2);
+			if(mapDeviceCount > 0){
+				system("echo `date`''");
+				system("/home/root/multi_server &");
+				insertToLog("Process is killed.So starting again.",5);
+			}
+		}
+		else   /* Set running status to 0 every minute for multi_server iec104 */
+		{
+			system("echo \"0\" > /home/root/runnning.txt");
+		}
+	} 
+	else if(mapDeviceCount > 0)
+	{
+		insertToLog("Program is stopped ! So starting again.",5);
+		system("/home/root/multi_server &");
+	}
+	response=0;
+	/////////////////////////////////////////////////
+	fsql=popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as serial_device from modbus_str where connection_type = 1'","r");
+	fscanf(fsql,"%d",&serialDeviceCount);
+	printf(" Total serial devices = %d \n",serialDeviceCount);
+	pclose(fsql);
+
+	fp= popen("pidof sqlite_modbus_serial","r");
+	fscanf(fp,"%d",&response);
+	pclose(fp);
+	printf("pid=%d\n",response);
+	if(response > 2)
+	{
+		if(serialDeviceCount == 0){
+			system("killall sqlite_modbus_serial");
+		}else{
+			printf("its running..\n");	
+		}
+	} 
+	else if(serialDeviceCount > 0) //if modbus_tcp is not running and devices are present then run again
+	{
+		system("/home/root/sqlite_modbus_serial &");
+	}
+	response=0;
+	////////////////////////////////////////////////
+	fsql=popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as tcp_device from modbus_str where connection_type = 2'","r");
+	fscanf(fsql,"%d",&tcpDeviceCount);
+	printf(" Total tcp devices = %d \n",tcpDeviceCount);
+	pclose(fsql);
+
+	fp= popen("pidof sqlite_modbus_tcp","r");
+	fscanf(fp,"%d",&response);
+	pclose(fp);
+	printf("pid=%d\n",response);
+	if(response > 2)
+	{
+		if(tcpDeviceCount == 0){
+			system("killall sqlite_modbus_tcp");
+		}else{
+			printf("its running..\n");	
+		}
+	} 
+	else if(tcpDeviceCount > 0) //if modbus_tcp is not running and devices are present then run again
+	{
+		system("/home/root/sqlite_modbus_tcp &");
+	}
+	response=0;
+	//////////////////////////////////////////
+	fsql=popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) FROM card WHERE map!=0 AND rowid <= 2;'","r");
+	fscanf(fsql,"%d",&analogInMappedCount);
+	printf(" \n Total analog input mapped devices = %d \n",analogInMappedCount);
+	pclose(fsql);
+
+	fp= popen("pidof sqlite_analog","r");
+	fscanf(fp,"%d",&response);
+	pclose(fp);
+	printf("pid=%d\n",response);
+	if(response > 2)
+	{
+		if(analogInMappedCount == 0){
+			system("killall sqlite_analog");
+		}else{
+			printf("its running..\n");	
+		}
+	} 
+	else if(analogInMappedCount > 0) //if modbus_tcp is not running and devices are present then run again
+	{
+		system("/home/root/sqlite_analog &");
+	}
+	response=0;
+	//////////////////////////////////////////
+	fsql=popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) FROM card WHERE map!=0 AND rowid >= 3;'","r");
+	fscanf(fsql,"%d",&digitalInMappedCount);
+	printf(" \n Total digital input mapped devices = %d \n",digitalInMappedCount);
+	pclose(fsql);
+
+	fp= popen("pidof sqlite_digital","r");
+	fscanf(fp,"%d",&response);
+	pclose(fp);
+	printf("pid=%d\n",response);
+	if(response > 2)
+	{
+		if(digitalInMappedCount == 0){
+			system("killall sqlite_digital");
+		}else{
+			printf("its running..\n");	
+		}
+	} 
+	else if(digitalInMappedCount > 0) //if modbus_tcp is not running and devices are present then run again
+	{
+		system("/home/root/sqlite_digital &");
+	}
+	response=0;
+}
+
+

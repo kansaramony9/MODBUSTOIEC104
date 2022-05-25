@@ -1,0 +1,5 @@
+#*/1 * * * * /home/root/checking_cron > /dev/null
+#*/1 * * * * /home/root/rtuforallimx6_New_Board_104 > /www/pages/rtu/programlog.txt
+*/1 * * * * /home/root/checking_cron
+@reboot /home/root/defaultrun
+
