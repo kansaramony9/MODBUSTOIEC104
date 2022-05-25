@@ -1,6 +1,9 @@
 <?php
+
+
 require_once 'db_connection.php';
 session_start();
+
 //logout
 if (isset($_GET['logout'])) {
     $lgo = $_GET['logout'];
