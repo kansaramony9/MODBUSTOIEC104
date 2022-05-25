@@ -1,3 +1,0 @@
-export ARCH=arm
-export PATH=~/gcc-linaro/bin/:/home/cisco/.vscode-server/bin/ccbaa2d27e38e5afa3e5c21c1c7bef4657064247/bin:/home/cisco/.local/bin:/home/cisco/.vscode-server/bin/ccbaa2d27e38e5afa3e5c21c1c7bef4657064247/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
-export CROSS_COMPILE=arm-linux-gnueabihf-
