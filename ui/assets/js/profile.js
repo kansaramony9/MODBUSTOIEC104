@@ -116,9 +116,9 @@ function onDataFormatChange(dataFormat, formId) {
             llimitVal < 0 ? 0 : llimitVal
         )
     } else {
-        $(`#${formId} input[name=${llimitNameAttr}]`).attr({
-            min: -100000,
-        })
+        // $(`#${formId} input[name=${llimitNameAttr}]`).attr({
+        //     min: -100000,
+        // })
         $(`#${formId} input[name=${llimitNameAttr}]`).val(-100000)
     }
 }
@@ -160,6 +160,7 @@ function getModbusDeviceInfo(rwid) {
             console.log(result)
 
             //assigning values to input elements for modbus edit modal for rwid
+            $('#eclientId').val(result['client_id'])
             $('#esadd').val(result['sid'])
             $('#edesc').val(result['description'])
             $('#eftype').val(result['fun'])

@@ -106,6 +106,7 @@ class profileController
     {
 
         $rowid = $_POST['rowid'];
+        $client_id = $_POST['client_id'];
         $sadd = $_POST['esadd'];
         $point = $_POST['epoint'];
         $ftype = $_POST['eftype'];
@@ -180,13 +181,13 @@ class profileController
         $crcDec = hexdec($switch);
         $hexArray = decToHex($startadd);
         $deviceDetails = array(
-            "rowid" => $rowid, "sid" => $sadd, "sid_hex" => $xsadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
+            "rowid" => $rowid, "client_id" => $client_id, "sid" => $sadd, "sid_hex" => $xsadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
             "points" => $point, "len" => $totalReg, "description" => $desc, "lower_limit" => $llimit, "upper_limit" => $ulimit, "crc" => $crcDec, "crc_H" => $crcHexArr[1], "crc_L" => $crcHexArr[0],
             "connection_type" => $connection_type
         );
 
         $status = $this->pModel->modbus_str->updateDevice($deviceDetails);
-
+  
 
         // if ($status === "success") {
         //     $this->mdbus_DeviceList = $this->pModel->modbus_str->getAllModbusDevice();
@@ -228,6 +229,7 @@ class profileController
     public function addModbusDevice()
     {
 
+        $client_id = $_POST['client_id'];
         $sadd = $_POST['sadd'];
         $desc = $_POST['desc'];
         $ftype = $_POST['ftype'];
@@ -307,7 +309,7 @@ class profileController
 
 
         $deviceDetails = array(
-            "sid" => $sadd, "sid_hex" => $xsadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
+            "client_id" => $client_id, "sid" => $sadd, "sid_hex" => $xsadd, "fun" => $ftype, "data_format" => $dtype, "sadd" => $startadd_row, "sadd_H" => $hexArray[0], "sadd_L" => $hexArray[1],
             "points" => $point, "len" => $totalReg, "description" => $desc, "lower_limit" => $llimit, "upper_limit" => $ulimit, "crc" => $crcDec, "crc_H" => $crcHex[1], "crc_L" => $crcHex[0],
             "connection_type" => $connection_type
         );

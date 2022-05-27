@@ -21,12 +21,19 @@
 						</tr>
 						<tr>
 							<td>2.</td>
+							<td>Client Id <span class="required">*</span></td>
+							<td>
+								<input type="text" name="client_id" id="clientId" maxlength="20" class="slider form-control" required>
+							</td>
+						</tr>
+						<tr>
+							<td>3.</td>
 							<td>Description<span class="required">*</span></td>
 							<td><input type="text" name="desc" id="desc" maxlength="20" class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
-							<td>3.</td>
+							<td>4.</td>
 							<td>Function Type<span class="required">*</span></td>
 							<td>
 								<select class="form-control select2" id="ftype" name="ftype" onchange="onFunctionTypeChange('ftype','dtype','llimit','ulimit')" required>
@@ -44,7 +51,7 @@
 							</td>
 						</tr>
 						<tr>
-							<td>4.</td>
+							<td>5.</td>
 							<td>Data Format<span class="required">*</span></td>
 							<td>
 								<select class="form-control select2" id="dtype" name="dtype" onchange="onDataFormatChange(this.value,'addModbusModalForm')" required>
@@ -65,31 +72,31 @@
 						</tr>
 
 						<tr>
-							<td>5.</td>
+							<td>6.</td>
 							<td>Start Address<span class="required">*</span></td>
 							<td><input type="number" name="startadd" id="startadd" min="1" max="65535" class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
-							<td>6.</td>
+							<td>7.</td>
 							<td>No. of Points<span class="required">*</span></td>
 							<td><input type="number" name="point" id="point" min="0" max="50" class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
-							<td>7.</td>
+							<td>8.</td>
 							<td>value lower limit<span class="required">*</span></td>
 							<td><input type="number" id="llimit" name="llimit" class="slider form-control" value="-100000" required>
 							</td>
 						</tr>
 						<tr>
-							<td>8.</td>
+							<td>9.</td>
 							<td>value upper limit<span class="required">*</span></td>
 							<td><input type="number" id="ulimit" name="ulimit" class="slider form-control" value="100000" required>
 							</td>
 						</tr>
 						<tr>
-							<td>9.</td>
+							<td>10.</td>
 							<td>Select<span class="required">*</span></td>
 							<td>
 								<select class="form-control select2" name="connection_type" id="connection_type" onchange="onConnectionTypeChange(this.value,'modbusDeviceAddModal')" required>
@@ -108,7 +115,7 @@
 						</tr>
 
 						<tr id="modbusTcpIPField">
-							<td>10.</td>
+							<td>11.</td>
 							<td>IP Settings<span class="required">*</span></td>
 							<td>
 								<div id="ipPortFieldDivGroup">
@@ -169,11 +176,18 @@
 						</tr>
 						<tr>
 							<td>2.</td>
+							<td>Client Id <span class="required">*</span></td>
+							<td>
+								<input type="text" name="client_id" id="eclientId" maxlength="20" class="slider form-control" required>
+							</td>
+						</tr>
+						<tr>
+							<td>3.</td>
 							<td>Description<span class="required">*</span></td>
 							<td><input type="text" name="edesc" maxlength="20" class="slider form-control" id="edesc" required></td>
 						</tr>
 						<tr>
-							<td>3.</td>
+							<td>4.</td>
 							<td>Function Type<span class="required">*</span></td>
 							<td>
 								<select class="form-control select2" name="eftype" id="eftype" onchange="onFunctionTypeChange('eftype','edtype','ellimit','eulimit')" required>
@@ -191,7 +205,7 @@
 							</td>
 						</tr>
 						<tr>
-							<td>4.</td>
+							<td>5.</td>
 							<td>Data Format<span class="required">*</span></td>
 							<td>
 								<select class="form-control select2" name="edtype" id="edtype" required onchange="onDataFormatChange(this.value,'editModbusModalForm')">
@@ -210,30 +224,30 @@
 						</tr>
 
 						<tr>
-							<td>5.</td>
+							<td>6.</td>
 							<td>Start Address<span class="required">*</span></td>
 							<td><input type="number" name="estartadd" min="1" max="65535" id="estartadd" class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
-							<td>6.</td>
+							<td>7.</td>
 							<td>No. of Points<span class="required">*</span></td>
 							<td><input type="number" name="epoint" min="0" max="50" id="epoint" class="slider form-control" required></td>
 						</tr>
 						<tr>
-							<td>7.</td>
+							<td>8.</td>
 							<td>value lower limit<span class="required">*</span></td>
 							<td><input type="number" name="ellimit" id="ellimit" class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
-							<td>8.</td>
+							<td>9.</td>
 							<td>value upper limit<span class="required">*</span></td>
 							<td><input type="number" name="eulimit" id="eulimit" class="slider form-control" required>
 							</td>
 						</tr>
 						<tr>
-							<td>9.</td>
+							<td>10.</td>
 							<td>Select<span class="required">*</span></td>
 							<td>
 								<select class="form-control select2" name="connection_type" id="econnection_type" onchange="onConnectionTypeChange(this.value,'modbusDeviceEditModal')" required>
@@ -252,7 +266,7 @@
 						</tr>
 
 						<tr id="modbusTcpIPField">
-							<td>10.</td>
+							<td>11.</td>
 							<td>IP Settings<span class="required">*</span></td>
 							<td>
 								<div id="ipPortFieldDivGroup">

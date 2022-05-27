@@ -3,6 +3,7 @@
 
 $th1 = "<tr>
 <th>Row id</th>
+<th>Client id</th>
 <th>Slave Address</th>
 <th>Function Type</th>
 <th>Description</th>
@@ -55,6 +56,7 @@ foreach ($deviceList as $rowid => $r4) {
     // $r9 = $re6->fetchArray(SQLITE3_ASSOC);
 
     $tr1 .= '<td>' . $rowid . '</td>
+<td>' . $r4['client_id'] . '</td>
 <td>' . $r4['sid'] . '</td>
 <td>' . $functionTypeList[$r4['fun']] . '</td>
 <td>' . $r4['description'] . '</td>
