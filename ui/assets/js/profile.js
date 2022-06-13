@@ -112,14 +112,16 @@ function onDataFormatChange(dataFormat, formId) {
     if (+dataFormat === 3 || +dataFormat === 5) {
         $(`#${formId} input[name=${llimitNameAttr}]`).attr('min', 0)
 
-        $(`#${formId} input[name=${llimitNameAttr}]`).val(
-            llimitVal < 0 ? 0 : llimitVal
+        $(`#${formId} input[name=${llimitNameAttr}]`).attr('value',
+            0
         )
     } else {
         // $(`#${formId} input[name=${llimitNameAttr}]`).attr({
         //     min: -100000,
         // })
-        $(`#${formId} input[name=${llimitNameAttr}]`).val(-100000)
+        $(`#${formId} input[name=${llimitNameAttr}]`).removeAttr('min')
+        $(`#${formId} input[name=${llimitNameAttr}]`).attr('value',
+        -100000)
     }
 }
 function onConnectionTypeChange(connectionType, modalId) {
@@ -337,14 +339,36 @@ function getaidiDetails(ai) {
         success: function (jsonData) {
             //assigning values to input elements for modbus edit modal for rwid
 
+            console.log(jsonData)
             $('#echannel').val(jsonData['channel'])
             $('#etype').val(jsonData['type'])
             $('#edescription').val(jsonData['description'])
+            $('#eaidillimit').val(jsonData['lower_limit'])
+            $('#eaidiulimit').val(jsonData['upper_limit'])
             $('#erowid').val(jsonData['rowid'])
         },
     })
 }
 
+//retrieves gpio of digital input
+function getGPIODetails(ai, formId) {
+    //ajax call to get gpio no given digital input
+    $.ajax({
+        dataType: 'json',
+        type: 'post',
+        data: {
+            getaidiDetails: ai,
+        }, //
+        success: function (jsonData) {
+            //assigning values to input elements for modbus edit modal for rwid
+
+            console.log(jsonData)
+            $('#egpiochannel').val(jsonData['channel'])
+            $('#egpiono').val(jsonData['gpio_no'])
+            $(`#${formId} #erowid`).val(jsonData['rowid'])
+        },
+    })
+}
 $(function () {
     // disabling page reload onform submit and updates aidi
     $('#editaidiModalForm').on('submit', function (event) {
@@ -363,6 +387,35 @@ $(function () {
             type: 'post',
             data: formValues, //$("#editModbusModalForm").serialize(), //form serialize will send all the data to the server side in json formate, so there is no need to send data seperately.
             success: function (data) {
+                if (data === 'fail') {
+                    alert('Could not update modbus device.')
+                } else {
+                    refreshTable('editaidiModal', 'aidiTable', 'example2', data)
+                }
+            },
+        })
+    })
+
+     //gpio update form on submit event
+     $('#editGPIOModalForm').on('submit', function (event) {
+        event.preventDefault()
+
+        var formValues = $('#editGPIOModalForm').serializeArray()
+
+        //to differentiate ajax call for php
+        formValues.push({
+            name: 'ajaxAIDICall',
+            value: 'editgpio',
+        })
+
+        console.log(event.target.id)
+        $.ajax({
+            //dataType: "json", /* enable this to get json */
+            type: 'post',
+            data: formValues, //$("#editModbusModalForm").serialize(), //form serialize will send all the data to the server side in json formate, so there is no need to send data seperately.
+            success: function (data) {
+                $(`#${event.target.id}`).closest('.modal').modal('hide')
+
                 if (data === 'fail') {
                     alert('Could not update modbus device.')
                 } else {
