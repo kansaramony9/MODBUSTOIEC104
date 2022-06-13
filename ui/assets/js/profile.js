@@ -24,8 +24,36 @@ $('#modbusDeviceAddModal, #addMapModal, #editMapModal').on(
     'hidden.bs.modal',
     function (data) {
         $(this).find('form')[0].reset() // finds form element from modal and resets
+        const formId = $(this).find('form').prop('id')
+        console.log(formId)
+
+        //deletes all ip ports row from modbus form added after modal close
+        if (
+            formId.toLowerCase().includes('modbus') &&
+            $(`#${formId} #ipPortFieldDivGroup > div`).length > 0
+        ) {
+            // $(`#${formId} #ipPortFieldDivGroup`).empty()
+            removeAllIPPortElements(formId)
+        }
+        $('#' + formId)
+            .find('input:checkbox')
+            .bootstrapToggle('off')
     }
 )
+
+// on modbus add/edit modal open
+$('#modbusDeviceAddModal').on('show.bs.modal', function (data) {
+    const formId = $(this).find('form').prop('id') //gets form id of modal
+    console.log(formId)
+    console.log($(`#${formId} #ipPortFieldDivGroup > div`).length)
+    if (
+        formId.toLowerCase().includes('modbus') &&
+        $(`#${formId} #ipPortFieldDivGroup > div`).length <= 0
+    ) {
+        appendIPPortElement(formId)
+        $(`#${formId} #modbusTcpIPField`).hide()
+    }
+})
 
 $('window').on('load', function () {
     $('#doubleTypeRow').hide() //disabling Double-point selection on first page load for"Add Map"
@@ -116,20 +144,25 @@ function onDataFormatChange(dataFormat, formId) {
             llimitVal < 0 ? 0 : llimitVal
         )
     } else {
-        $(`#${formId} input[name=${llimitNameAttr}]`).attr({
-            min: -100000,
-        })
+        $(`#${formId} input[name=${llimitNameAttr}]`).removeAttr('min')
+        // $(`#${formId} input[name=${llimitNameAttr}]`).attr({
+        //     min: -100000,
+        // })
         $(`#${formId} input[name=${llimitNameAttr}]`).val(-100000)
     }
 }
 function onConnectionTypeChange(connectionType, modalId) {
     // const ftype_name = $("#ftype").val();
     // const dtype_name = $("#dtype").val();
-    const formId = $(this).closest('form').prop('id')
+    const formId = modalId.toLowerCase().includes('add')
+        ? 'addModbusModalForm'
+        : 'editModbusModalForm'
 
-    console.log('12')
+    console.log(formId)
     //hides if selected connection type is modbus serial
     if (+connectionType === 1) {
+        // $(`#${formId} #ipPortFieldDivGroup`).empty() //removes all ip&port fields from modbus add/edit form
+        removeAllIPPortElements(formId)
         $(`#${modalId} #modbusTcpIPField`).hide()
         $(`#${modalId} #modbusTcpPortField`).hide()
         $(`#${modalId} #modbusTcpIPField input`).val('')
@@ -141,12 +174,21 @@ function onConnectionTypeChange(connectionType, modalId) {
         $(`#${modalId} #modbusTcpPortField`).show()
         $(`#${modalId} #modbusTcpIPField input`).attr('required', true)
         $(`#${modalId} #modbusTcpPortField input`).attr('required', true)
+
+        if (
+            formId.toLowerCase().includes('modbus') &&
+            $(`#${formId} #ipPortFieldDivGroup > div`).length <= 0
+        ) {
+            appendIPPortElement(formId)
+        }
     }
 }
 
 //retrieves modbus device info
 function getModbusDeviceInfo(rwid) {
     $('#rowid').val(rwid)
+    const formId = 'editModbusModalForm'
+    removeAllIPPortElements(formId)
 
     //ajax call to get modbus device info for particular id
     $.ajax({
@@ -157,7 +199,15 @@ function getModbusDeviceInfo(rwid) {
             getDeviceDetails: rwid,
         }, //
         success: function (result) {
-            console.log(result)
+            // console.log(result)
+
+            if (+result['connection_type'] == 2) {
+                result['ipPortList'].forEach(ipPort => {
+                    const ipPortId = appendIPPortElement(formId)
+                    $(`#${formId} #ip${ipPortId}`).val(ipPort['ip'])
+                    $(`#${formId} #port${ipPortId}`).val(ipPort['port'])
+                })
+            }
 
             //assigning values to input elements for modbus edit modal for rwid
             $('#esadd').val(result['sid'])
@@ -172,11 +222,6 @@ function getModbusDeviceInfo(rwid) {
                 .val(result['connection_type'])
                 .trigger('change')
 
-            if (+result['connection_type'] == 2) {
-                $('#eip').val(result['ip'])
-                $('#eport').val(result['port'])
-            }
-
             //onFunctionTypeChange('eftype', 'edtype', 'ellimit', 'eulimit')
         },
     })
@@ -188,13 +233,26 @@ $(function () {
         event.preventDefault()
 
         var formValues = $(this).serializeArray()
+        const formId = $(this).prop('id')
 
         //to differentiate ajax call for php
         formValues.push({
             name: 'ajaxModbusCall',
             value: 'edit',
         })
-        // console.log(formValues)
+
+        //adding ipPort List count if present
+        if (
+            $(`#${formId} #ipPortFieldDivGroup > div`).length &&
+            $(`#${formId} #ipPortFieldDivGroup > div`).length > 0
+        ) {
+            formValues.push({
+                name: 'totalIPs',
+                value: $(`#${formId} #ipPortFieldDivGroup > div`).length,
+            })
+        }
+
+        console.log(formValues)
 
         //ajax call to update modbus device info.(since url is not defined it is handled on the same php)
         $.ajax({
@@ -236,11 +294,27 @@ $(function () {
         //retrieves form value
         var formValues = $(this).serializeArray()
 
+        const formId = $(this).prop('id')
+
+        console.log(formId)
+        console.log($(`#${formId} #ipPortFieldDivGroup > div`).length)
+        //adding ipPort List count if present
+        if (
+            $(`#${formId} #ipPortFieldDivGroup > div`).length &&
+            $(`#${formId} #ipPortFieldDivGroup > div`).length > 0
+        ) {
+            formValues.push({
+                name: 'totalIPs',
+                value: $(`#${formId} #ipPortFieldDivGroup > div`).length,
+            })
+        }
         //to differentiate ajax call for php
         formValues.push({
             name: 'ajaxModbusCall',
             value: 'add',
         })
+
+        console.log(formValues)
 
         //ajax call to add modbus device
         $.ajax({
@@ -336,10 +410,33 @@ function getaidiDetails(ai) {
         success: function (jsonData) {
             //assigning values to input elements for modbus edit modal for rwid
 
+            console.log(jsonData)
             $('#echannel').val(jsonData['channel'])
             $('#etype').val(jsonData['type'])
             $('#edescription').val(jsonData['description'])
+            $('#eaidillimit').val(jsonData['lower_limit'])
+            $('#eaidiulimit').val(jsonData['upper_limit'])
             $('#erowid').val(jsonData['rowid'])
+        },
+    })
+}
+
+//retrieves gpio of digital input
+function getGPIODetails(ai, formId) {
+    //ajax call to get gpio no given digital input
+    $.ajax({
+        dataType: 'json',
+        type: 'post',
+        data: {
+            getaidiDetails: ai,
+        }, //
+        success: function (jsonData) {
+            //assigning values to input elements for modbus edit modal for rwid
+
+            console.log(jsonData)
+            $('#egpiochannel').val(jsonData['channel'])
+            $('#egpiono').val(jsonData['gpio_no'])
+            $(`#${formId} #erowid`).val(jsonData['rowid'])
         },
     })
 }
@@ -362,6 +459,35 @@ $(function () {
             type: 'post',
             data: formValues, //$("#editModbusModalForm").serialize(), //form serialize will send all the data to the server side in json formate, so there is no need to send data seperately.
             success: function (data) {
+                if (data === 'fail') {
+                    alert('Could not update modbus device.')
+                } else {
+                    refreshTable('editaidiModal', 'aidiTable', 'example2', data)
+                }
+            },
+        })
+    })
+
+    //gpio update form on submit event
+    $('#editGPIOModalForm').on('submit', function (event) {
+        event.preventDefault()
+
+        var formValues = $('#editGPIOModalForm').serializeArray()
+
+        //to differentiate ajax call for php
+        formValues.push({
+            name: 'ajaxAIDICall',
+            value: 'editgpio',
+        })
+
+        console.log(event.target.id)
+        $.ajax({
+            //dataType: "json", /* enable this to get json */
+            type: 'post',
+            data: formValues, //$("#editModbusModalForm").serialize(), //form serialize will send all the data to the server side in json formate, so there is no need to send data seperately.
+            success: function (data) {
+                $(`#${event.target.id}`).closest('.modal').modal('hide')
+
                 if (data === 'fail') {
                     alert('Could not update modbus device.')
                 } else {
@@ -401,7 +527,7 @@ function getUnmappedDeviceList(updateListFunction) {
             getUnmappedList: '1',
         },
         success: function (result) {
-            // console.log(result)
+            console.log(result)
             result = JSON.parse(result) //converting to array
             updateListFunction(result)
         },
@@ -620,6 +746,7 @@ function getMapDetails(mapid) {
             $('#eperiodic').val(ip1['periodic_level'])
             $('#epercentage').val(ip1['percentage'])
             $('#eshort').val(ip1['short_time'])
+            $('#eobjEventLog').bootstrapToggle(ip1['event_log'] ? 'on' : 'off')
             $('#elong').val(ip1['long_time'])
             update104SlaveTypesList(
                 stypee,
@@ -718,8 +845,37 @@ function deleteMapping(mapid, device) {
     })
 }
 
-function getSlaveType(typee, slaveDeviceID, slaveTypeInputID, slaveTypeRowID) {
+/**
+ *
+ * @param {*} tableId datatable tableId
+ * @param {*} columnId
+ * @param {*} rowid
+ * @returns
+ */
+
+function getModbusPointsByRowId(tableId, columnId, rowid) {
+    let points = false
+    $(`#${tableId}`)
+        .DataTable()
+        .rows()
+        .every(function (rowIdx, tableLoop, rowLoop) {
+            const d = this.data()
+            if (rowid === d[columnId]) {
+                points = +d[6]
+            }
+        })
+    return points
+}
+function getSlaveType(
+    typee,
+    slaveDeviceID,
+    slaveTypeInputID,
+    slaveTypeRowID,
+    pointsID
+) {
     selectedDevice = $(slaveDeviceID).val()
+    console.log('Slave type changed')
+
     if (
         selectedDevice.includes('DI-') &&
         (typee === '4' || typee === '5' || typee === '6')
@@ -733,6 +889,29 @@ function getSlaveType(typee, slaveDeviceID, slaveTypeInputID, slaveTypeRowID) {
             }
         })
         $(slaveTypeRowID).show()
+    } else if (
+        !selectedDevice.includes('DI-') &&
+        !selectedDevice.includes('AI-') &&
+        +typee < 7
+    ) {
+        const selectedRowId = $(slaveDeviceID).val()
+        const modbusPoints = getModbusPointsByRowId(
+            'example1',
+            0,
+            selectedRowId
+        )
+        const maxPointsAllowed =
+            typee === '4' || typee === '5' || typee === '6'
+                ? Math.floor($(pointsID).attr('max') / 2)
+                : modbusPoints
+
+        // console.log('Modbus double point')
+        // console.log(modbusPoints)
+        // console.log(selectedRowId)
+        // console.log(maxPointsAllowed)
+
+        $(pointsID).val(maxPointsAllowed)
+        $(pointsID).attr('max', maxPointsAllowed)
     } else {
         $(slaveTypeInputID).prop('required', false)
         $(slaveTypeInputID).val('')
@@ -756,7 +935,12 @@ $(function () {
             //adding updated unmapped list
             result.forEach(function (value, index, array) {
                 const opttxt = value
-                const optVal = value.split('-')[0]
+                const optVal =
+                    value.toLowerCase().includes('ai') ||
+                    value.toLowerCase().includes('di')
+                        ? value
+                        : value.split('-')[0]
+                // const optVal = value.split('-')[0] //original here option value will contain only 'AI' or 'DI' instead of 'AI-1' or 'DI-2'
                 newOption = new Option(opttxt, optVal, false, false) //creates new option 1st arg= value for option, 2nd arg v= value to show on dropdown to user
                 $('#objslavedevice').append(newOption)
             })
@@ -838,6 +1022,7 @@ $(function () {
     $('#addMapModalForm').on('submit', function (event) {
         event.preventDefault()
 
+        let eventLogKeyPresent = false
         var formValues = $('#addMapModalForm').serializeArray()
 
         //to differentiate ajax call for php
@@ -845,7 +1030,30 @@ $(function () {
             name: 'ajaxMapCall',
             value: 'add',
         })
+        console.log(
+            $('#addMapModalForm input[name="event_log"]').prop('checked')
+        )
 
+        for (const key in formValues) {
+            if (formValues[key].name.includes('event_log')) {
+                formValues[key].value = formValues[key].value === 'on' ? 1 : 0
+                eventLogKeyPresent = true
+            }
+        }
+
+        //for submitting without changing event log switch
+        if (!eventLogKeyPresent) {
+            formValues.push({
+                name: 'event_log',
+                value: $('#addMapModalForm input[name="event_log"]').prop(
+                    'checked'
+                )
+                    ? 1
+                    : 0,
+            })
+        }
+
+        console.log(formValues)
         $.ajax({
             type: 'post',
             data: formValues,
@@ -872,6 +1080,7 @@ $(function () {
     $('#editMapModalForm').on('submit', function (event) {
         event.preventDefault()
 
+        let eventLogKeyPresent = false
         var formValues = $('#editMapModalForm').serializeArray()
 
         //to differentiate ajax call for php
@@ -880,6 +1089,25 @@ $(function () {
             value: 'edit',
         })
 
+        for (const key in formValues) {
+            if (formValues[key].name.includes('event_log')) {
+                formValues[key].value = formValues[key].value === 'on' ? 1 : 0
+                eventLogKeyPresent = true
+            }
+        }
+
+        //for submitting without changing event log switch
+        if (!eventLogKeyPresent) {
+            formValues.push({
+                name: 'event_log',
+                value: $('#addMapModalForm input[name="event_log"]').prop(
+                    'checked'
+                )
+                    ? 1
+                    : 0,
+            })
+        }
+        console.log(formValues)
         $.ajax({
             //dataType: "json", /* enable this to get json */
             type: 'post',
