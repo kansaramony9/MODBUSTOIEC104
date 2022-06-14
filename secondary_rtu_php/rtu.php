@@ -1,5 +1,27 @@
 <?php
 
+/* Primary Server sending data to Secondary Server to keep data sync */
+
+
+if ($_SERVER["REQUEST_METHOD"] == "GET")                                                                                                                                                                   
+{
+	$uri = str_replace("&","'&'",$_SERVER[REQUEST_URI]);
+	shell_exec("curl -m 10 http://172.16.17.55:81".$uri);
+	//shell_exec("echo `date`':curl -m 10 http://172.16.17.55:81".$uri."' > /www/pages/get.txt");
+		
+}else{
+	$content = trim(file_get_contents("php://input"));                                                                                                                                                      
+                                                                                                                                                                                                            
+    	//Attempt to decode the incoming RAW post data from JSON.                                                                                                                                               
+	$d = json_decode($content, true);
+
+	shell_exec("curl -X POST -H \"Content-Type: application/json\" -d '".json_encode($d)."' http://172.16.17.55:81/rtu.php");
+	//shell_exec("echo `date`':curl -X POST -H \"Content-Type: application/json\" -d \'".json_encode($d)."\' http://172.16.17.55:81/rtu.php' > /www/pages/post.txt");
+
+
+}
+/* Sending finished */
+
 //shell_exec("echo `date`': File called. method = ".$_SERVER["REQUEST_METHOD"]." , url = ".$_SERVER[REQUEST_URI]." , request params = ".print_r($_REQUEST,true)."' >> /www/pages/test.txt");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST")                                                                                                                                                                   
@@ -59,14 +81,17 @@ $rowid = count($mappingDetails) > 10 ? $mappingDetails[count($mappingDetails) - 
 $mapid = count($mappingDetails) > 10 ? $mappingDetails[$mapIdIndex] : -1; //fetching mapid from array
 $objAddr = $mappingDetails[$objAddIndex];
 
-switch ($id) {
-	case 1: //avtar
+	switch ($id) {
+		case 1: //avtar
 			shell_exec("echo -n '".print_r($_GET,true)."' > avtar.txt");
+
+			$p1 = $p1 * 0.007;
+			$p2 = $p2 * 0.007;
 
 			$dataStr = "$p1,$p2";
 			$urlStr = "'p0=$p1'&'p1=$p2'&'p2=0'&'p3=0";
 			$ssid = 15;
-			$rtud = 1;
+			$rtuid = 1;
 			// shell_exec("echo -n '$p1|$p2|' > /www/pages/iec104/data_text/".$objAddr.".txt");
 			// shell_exec("echo -n \"0\" > /www/pages/iec104/data_text/nt".$rowid.".txt");
 			exec("echo -n 2 >/home/root/dip.txt");
@@ -76,11 +101,14 @@ switch ($id) {
 
 	case 2: //yantra
 			shell_exec("echo -n '".print_r($_GET,true)."' > yantra.txt");
+			$p1 = $p1 * 0.012;
+			$p2 = $p2 * 0.012;
+
 			$dataStr = "$p1,$p2";
 			$urlStr = "'p0=$p1'&'p1=$p2'&'p2=0'&'p3=0";
 
 			$ssid = 17;
-			$rtud = 1;
+			$rtuid = 1;
 			// shell_exec("echo -n '$p1,$p2,' > /www/pages/iec104/data_text/".$objAddr.".txt");
 			// shell_exec("echo -n \"0\" > /www/pages/iec104/data_text/nt".$rowid.".txt");
 			exec("echo -n 2 >/home/root/dip1.txt");
@@ -91,11 +119,12 @@ switch ($id) {
 	case 4: //hpcl
 		// echo "\nhpcl";
 			shell_exec("echo -n '".print_r($_GET,true)."' > hpcl.txt");
-
+			$p1=$p1/1000;
+			$p2=$p2/1000;
 			$dataStr = "$p1,$p2";
 			$urlStr = "'p0=$p1'&'p1=$p2'&'p2=0'&'p3=0";
 			$ssid = 16;
-			$rtud = 1;
+			$rtuid = 1;
 			// shell_exec("echo -n '$p1,$p2,' > /www/pages/iec104/data_text/".$objAddr.".txt");
 			// shell_exec("echo -n \"0\" > /www/pages/iec104/data_text/nt".$rowid.".txt");
 			exec("echo -n 2 >/home/root/dip2.txt");
@@ -117,10 +146,15 @@ switch ($id) {
 			break;
 
 	case 7: //green
+			$p1=$p1/1000;
+			$p2=$p2/1000;	
+			$p3=$p3/1000;	
+			$p4=$p4/1000;
 			shell_exec("echo -n '".print_r($_GET,true)."' > green.txt");
 					
-			$dataStr = "'$p1,$p2,$p4,$p3";
+			$dataStr = "$p1,$p2,$p4,$p3";
 			$urlStr = "'p0=$p1'&'p1=$p2'&'p2=$p3'&'p3=$p4";
+			$ssid = 9;
 			$rtuid = 1;
 
 			// shell_exec("echo -n '$p1,$p2,$p4,$p3,' > /www/pages/iec104/data_text/".$objAddr.".txt");
@@ -145,6 +179,13 @@ switch ($id) {
 			
 			break;
 	case "DR00035": //arvind
+			shell_exec("echo -n '".print_r($_GET,true)."' > arvind.txt");
+
+			$p1=0 - $p1/1000;
+			$p2=0 - $p2/1000;	
+			$p1 = round($p1,4);
+			$p2 = round($p2,4);
+
 			$dataStr = "$p1,$p2";
 			$urlStr = "'p0=$p1'&'p1=$p2'&'p2=0'&'p3=0";
 			$ssid = 13;
@@ -240,7 +281,7 @@ switch ($id) {
 			break;
 }
 
-//shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=$ssid'&'rtuid=$rtuid'&$urlStr");
+shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=$ssid'&'rtuid=$rtuid'&$urlStr");
 shell_exec("echo -n '$dataStr' > /www/pages/iec104/data_text/id".$rowid.".txt"); //
 shell_exec("echo -n \"0\" > /www/pages/iec104/data_text/nt".$mapid.".txt");
 

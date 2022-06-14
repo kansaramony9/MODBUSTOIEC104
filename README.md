@@ -5,13 +5,20 @@ Modbus to IEC104 Converter
 ### IP Configuration and file path
 
 - **Primary Server**
-IP:172.16.17.55
-Gateway:172.16.17.2
+Access IP : 103.83.104.22
+local IP : 172.16.17.55
+Gateway : 172.16.17.2
+lighttpd Port : 81
+iec104 port : 2408
 File Path : primary_rtu_php\
 
 - **Secondary Server**
-IP:172.16.17.56
-Gateway:172.16.17.1 
+Access IP : 103.83.105.196
+local IP: 172.16.17.56
+Gateway: 172.16.17.1 
+lighttpd Port : 81
+iec104 slave port : 2408
+iec104 webpage 
 File Path : secondary_rtu_php\
 
 

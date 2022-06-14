@@ -1,27 +1,5 @@
 <?php
 
-/* Primary Server sending data to Secondary Server to keep data sync */
-
-
-if ($_SERVER["REQUEST_METHOD"] == "GET")                                                                                                                                                                   
-{
-	$uri = str_replace("&","'&'",$_SERVER[REQUEST_URI]);
-	shell_exec("curl -m 10 http://172.16.17.56".$uri);
-	//shell_exec("echo `date`':curl -m 10 http://172.16.17.56".$uri."' > /www/pages/get.txt");
-		
-}else{
-	$content = trim(file_get_contents("php://input"));                                                                                                                                                      
-                                                                                                                                                                                                            
-    	//Attempt to decode the incoming RAW post data from JSON.                                                                                                                                               
-	$d = json_decode($content, true);
-
-	shell_exec("curl -X POST -H \"Content-Type: application/json\" -d '".json_encode($d)."' http://172.16.17.56/rtu.php");
-	//shell_exec("echo `date`':curl -X POST -H \"Content-Type: application/json\" -d \'".json_encode($d)."\' http://172.16.17.56/rtu.php' > /www/pages/post.txt");
-
-
-}
-/* Sending finished */
-
 //check if request method is POST
 if ($_SERVER["REQUEST_METHOD"] == "POST") 
 {

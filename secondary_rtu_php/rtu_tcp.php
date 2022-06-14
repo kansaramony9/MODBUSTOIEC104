@@ -1,5 +1,27 @@
 <?php
 
+/* Primary Server sending data to Secondary Server to keep data sync */
+
+
+if ($_SERVER["REQUEST_METHOD"] == "GET")                                                                                                                                                                   
+{
+	$uri = str_replace("&","'&'",$_SERVER[REQUEST_URI]);
+	shell_exec("curl -m 10 http://172.16.17.55:81".$uri);
+	//shell_exec("echo `date`':curl -m 10 http://172.16.17.55:81".$uri."' > /www/pages/get.txt");
+		
+}else{
+	$content = trim(file_get_contents("php://input"));                                                                                                                                                      
+                                                                                                                                                                                                            
+    	//Attempt to decode the incoming RAW post data from JSON.                                                                                                                                               
+	$d = json_decode($content, true);
+
+	shell_exec("curl -X POST -H \"Content-Type: application/json\" -d '".json_encode($d)."' http://172.16.17.55:81/rtu_tcp.php");
+	//shell_exec("echo `date`':curl -X POST -H \"Content-Type: application/json\" -d \'".json_encode($d)."\' http://172.16.17.55:81/rtu.php' > /www/pages/post.txt");
+
+
+}
+/* Sending finished */
+
 //check if request method is POST
 if ($_SERVER["REQUEST_METHOD"] == "POST") 
 {
@@ -61,8 +83,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
         #exec("echo -n 1 > /home/root/update16.txt");                                    
         echo done;      
 
-        // shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=34'&'rtuid=1'&'p0=$para1'&'p1=$para2'&'p2=$para4'&'p3=$para3");
-        // shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=34'&'rtuid=2'&'p0=$para7'&'p1=$para8'&'p2=$para10'&'p3=$para9");
+        shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=34'&'rtuid=1'&'p0=$para1'&'p1=$para2'&'p2=$para4'&'p3=$para3");
+        shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=34'&'rtuid=2'&'p0=$para7'&'p1=$para8'&'p2=$para10'&'p3=$para9");
 
         shell_exec("echo -n '$dataStr' > /www/pages/iec104/data_text/id".$rowid.".txt"); //
         shell_exec("echo -n \"0\" > /www/pages/iec104/data_text/nt".$mapid.".txt");
