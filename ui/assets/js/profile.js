@@ -658,35 +658,35 @@ function changeMapModalInputProperties(
     let stype = +slaveType
     doubleTypeOptionLength = $('#' + doubleTypeInputID + ' > option').length
     deviceSplit = deviceName.split('-')
-    $('#' + slaveTypeSelectId + ' option').each(function () {
-        // console.log("inside objslavetype option eachh.......................");
-        id = +$(this).val() //converting eg ('5') string  to number (5).
+    // $('#' + slaveTypeSelectId + ' option').each(function () {
+    //     // console.log("inside objslavetype option eachh.......................");
+    //     id = +$(this).val() //converting eg ('5') string  to number (5).
 
-        if (
-            deviceName.includes('DI') &&
-            ((deviceName.includes('-') &&
-                doubleTypeOptionLength == 1 &&
-                id > 3) ||
-                id > 6) //if there ane no di left then hide double point datatype also
-        ) {
-            $(this).hide()
-        } else if (deviceSplit[0] === 'AI' && id < 7) {
-            $(this).hide()
-        } else {
-            if (
-                deviceName.includes('DI-') &&
-                (slaveType === 4 || slaveType === 5 || slaveType === 6)
-            ) {
-                if (id === slaveType) {
-                    $(this).show()
-                } else {
-                    $(this).hide()
-                }
-            } else {
-                $(this).show()
-            }
-        }
-    })
+    //     if (
+    //         deviceName.includes('DI') &&
+    //         ((deviceName.includes('-') &&
+    //             doubleTypeOptionLength == 1 &&
+    //             id > 3) ||
+    //             id > 6) //if there ane no di left then hide double point datatype also
+    //     ) {
+    //         $(this).hide()
+    //     } else if (deviceSplit[0] === 'AI' && id < 7) {
+    //         $(this).hide()
+    //     } else {
+    //         if (
+    //             deviceName.includes('DI-') &&
+    //             (slaveType === 4 || slaveType === 5 || slaveType === 6)
+    //         ) {
+    //             if (id === slaveType) {
+    //                 $(this).show()
+    //             } else {
+    //                 $(this).hide()
+    //             }
+    //         } else {
+    //             $(this).show()
+    //         }
+    //     }
+    // })
     //$('#' + slaveTypeSelectId).val('')
     if (deviceName.includes('DI') || (stype > 0 && stype < 7)) {
         $('#' + lowerID).prop('readonly', true)
@@ -876,47 +876,52 @@ function getSlaveType(
     selectedDevice = $(slaveDeviceID).val()
     console.log('Slave type changed')
 
-    if (
-        selectedDevice.includes('DI-') &&
-        (typee === '4' || typee === '5' || typee === '6')
-    ) {
-        $(slaveTypeInputID).prop('required', true)
-        $(slaveTypeInputID + ' option').each(function () {
-            if ($(this).val() === selectedDevice) {
-                $(this).hide()
-            } else {
-                $(this).show()
-            }
-        })
-        $(slaveTypeRowID).show()
-    } else if (
-        !selectedDevice.includes('DI-') &&
-        !selectedDevice.includes('AI-') &&
-        +typee < 7
-    ) {
-        const selectedRowId = $(slaveDeviceID).val()
-        const modbusPoints = getModbusPointsByRowId(
-            'example1',
-            0,
-            selectedRowId
-        )
-        const maxPointsAllowed =
-            typee === '4' || typee === '5' || typee === '6'
-                ? Math.floor($(pointsID).attr('max') / 2)
-                : modbusPoints
+    $(slaveTypeInputID + ' option').each(function () {
+        
+        $(this).show()
+        
+    })
+    // if (
+    //     selectedDevice.includes('DI-') &&
+    //     (typee === '4' || typee === '5' || typee === '6')
+    // ) {
+    //     $(slaveTypeInputID).prop('required', true)
+    //     $(slaveTypeInputID + ' option').each(function () {
+    //         if ($(this).val() === selectedDevice) {
+    //             $(this).hide()
+    //         } else {
+    //             $(this).show()
+    //         }
+    //     })
+    //     $(slaveTypeRowID).show()
+    // } else if (
+    //     !selectedDevice.includes('DI-') &&
+    //     !selectedDevice.includes('AI-') &&
+    //     +typee < 7
+    // ) {
+    //     const selectedRowId = $(slaveDeviceID).val()
+    //     const modbusPoints = getModbusPointsByRowId(
+    //         'example1',
+    //         0,
+    //         selectedRowId
+    //     )
+    //     const maxPointsAllowed =
+    //         typee === '4' || typee === '5' || typee === '6'
+    //             ? Math.floor($(pointsID).attr('max') / 2)
+    //             : modbusPoints
 
-        // console.log('Modbus double point')
-        // console.log(modbusPoints)
-        // console.log(selectedRowId)
-        // console.log(maxPointsAllowed)
+    //     // console.log('Modbus double point')
+    //     // console.log(modbusPoints)
+    //     // console.log(selectedRowId)
+    //     // console.log(maxPointsAllowed)
 
-        $(pointsID).val(maxPointsAllowed)
-        $(pointsID).attr('max', maxPointsAllowed)
-    } else {
-        $(slaveTypeInputID).prop('required', false)
-        $(slaveTypeInputID).val('')
-        $(slaveTypeRowID).hide()
-    }
+    //     $(pointsID).val(maxPointsAllowed)
+    //     $(pointsID).attr('max', maxPointsAllowed)
+    // } else {
+    //     $(slaveTypeInputID).prop('required', false)
+    //     $(slaveTypeInputID).val('')
+    //     $(slaveTypeRowID).hide()
+    // }
 }
 
 $(function () {
@@ -986,7 +991,7 @@ $(function () {
         $('#objslavetype').val('')
         var add_deviceName = this.value
         var stype = ''
-
+        console.log('slave type cchanged')
         // if (add_deviceName.includes('DI') || (stype > 0 && stype < 7)) {
         //     $('#objlower').val('0')
         //     $('#objupper').val('0')
