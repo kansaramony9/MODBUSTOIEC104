@@ -12,7 +12,11 @@ Features:-
 1. Analog Values
 2. Converted Holding Register points to IEC104 Double point (Used datatype from Modbus side is Unsigned Int32 and Unsigned Int 16) and single point status values (Used datatype from Modbus side is Unsigned Int32 and Unsigned Int 16).
 
-IEC104 Software
+### Reference Documents for IOCL Project
+
+Check 'docs' directory for details containing modbus address and iec104 address as well as screenshot for analog and double point values given by IOCL SCADA.
+
+### IEC104 Software
 
 =>Language & Software Used:-
 a. PHP-CGI :- Works as a back-end
