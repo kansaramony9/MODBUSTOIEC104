@@ -239,15 +239,68 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 					//printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
 				}
 				printf("\r\nvalue got::%d\r\n", u2.short_data_unsigned);
-				if (a == 0)
+				//for converting unsigned int 16 to double point status
+				if (asdu >= 4 && asdu <= 6)
 				{
-					sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt", u2.short_data_unsigned, rowidd);
-					system(command);
+					//if unsigned int 16 value is 2 means Double point status is OFF
+					if (u2.short_data_unsigned == 2)
+					{
+						if (a == 0)
+						{
+							sprintf(command, "echo -n \"0,1\" > /www/pages/iec104/data_text/id%d.txt", rowidd);
+							printf(" Command : %s \n", command);
+							system(command);
+						}
+						else
+						{
+							sprintf(command, "echo -n \",0,1\" >> /www/pages/iec104/data_text/id%d.txt", rowidd);
+							printf(" Command : %s \n", command);
+							system(command);
+						}
+					}
+					else if (u2.short_data_unsigned == 4) //if unsigned int16 value is 4 means Double point status is ON
+					{
+						if (a == 0)
+						{
+							sprintf(command, "echo -n \"1,0\" > /www/pages/iec104/data_text/id%d.txt", rowidd);
+							printf(" Command : %s \n", command);
+							system(command);
+						}
+						else
+						{
+							sprintf(command, "echo -n \",1,0\" >> /www/pages/iec104/data_text/id%d.txt", rowidd);
+							printf(" Command : %s \n", command);
+							system(command);
+						}
+					}
+					else //if unsigned int16 value is other than 4 or 2 then considering Double point status is fault (i.e. 0 0)
+					{
+						if (a == 0)
+						{
+							sprintf(command, "echo -n \"0,0\" > /www/pages/iec104/data_text/id%d.txt", rowidd);
+							printf(" Command : %s \n", command);
+							system(command);
+						}
+						else
+						{
+							sprintf(command, "echo -n \",0,0\" >> /www/pages/iec104/data_text/id%d.txt", rowidd);
+							printf(" Command : %s \n", command);
+							system(command);
+						}
+					}
 				}
 				else
 				{
-					sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt", u2.short_data_unsigned, rowidd);
-					system(command);
+					if (a == 0)
+					{
+						sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt", u2.short_data_unsigned, rowidd);
+						system(command);
+					}
+					else
+					{
+						sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt", u2.short_data_unsigned, rowidd);
+						system(command);
+					}
 				}
 			}
 
@@ -297,49 +350,46 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 						if (a == 0)
 						{
 							sprintf(command, "echo -n \"0,1\" > /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n",command);
+							printf(" Command : %s \n", command);
 							system(command);
 						}
 						else
 						{
 							sprintf(command, "echo -n \",0,1\" >> /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n",command);
+							printf(" Command : %s \n", command);
 							system(command);
 						}
-
 					}
 					else if (u2.big_data_unsigned == 4) //if unsigned int32 value is 4 means Double point status is ON
 					{
 						if (a == 0)
 						{
 							sprintf(command, "echo -n \"1,0\" > /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n",command);
+							printf(" Command : %s \n", command);
 							system(command);
 						}
 						else
 						{
 							sprintf(command, "echo -n \",1,0\" >> /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n",command);
+							printf(" Command : %s \n", command);
 							system(command);
-						}					
+						}
 					}
-					else  //if unsigned int32 value is other than 4 or 2 then considering Double point status is fault (i.e. 0 0)
+					else //if unsigned int32 value is other than 4 or 2 then considering Double point status is fault (i.e. 0 0)
 					{
 						if (a == 0)
 						{
 							sprintf(command, "echo -n \"0,0\" > /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n",command);
+							printf(" Command : %s \n", command);
 							system(command);
 						}
 						else
 						{
 							sprintf(command, "echo -n \",0,0\" >> /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n",command);
+							printf(" Command : %s \n", command);
 							system(command);
-						}					
+						}
 					}
-
-					
 				}
 				//for converting unsigned int 32 to single point status
 				else if (asdu >= 1 && asdu <= 3)
@@ -350,33 +400,31 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 						if (a == 0)
 						{
 							sprintf(command, "echo -n \"0\" > /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n",command);
+							printf(" Command : %s \n", command);
 							system(command);
 						}
 						else
 						{
 							sprintf(command, "echo -n \",0\" >> /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n",command);
+							printf(" Command : %s \n", command);
 							system(command);
 						}
-
 					}
 					else if (u2.big_data_unsigned == 1) //if unsigned int32 value is 1 means single  point status is ON
 					{
 						if (a == 0)
 						{
 							sprintf(command, "echo -n \"1\" > /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n",command);
+							printf(" Command : %s \n", command);
 							system(command);
 						}
 						else
 						{
 							sprintf(command, "echo -n \",1\" >> /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n",command);
+							printf(" Command : %s \n", command);
 							system(command);
-						}					
+						}
 					}
-					
 				}
 				else //for normal unsigned value
 				{

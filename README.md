@@ -1,6 +1,16 @@
 # MODBUSTOIEC104
 
-Modbus to IEC104 Converter
+Modbus to IEC104 Converter IOCL
+
+### IP Details
+
+Device IP : 103.83.105.251
+DevicePage IP : 103.83.105.251:81\iec104\index.php
+
+
+Features:-
+1. Analog Values
+2. Converted Holding Register points to IEC104 Double point (Used datatype from Modbus side is Unsigned Int32 and Unsigned Int 16) and single point status values (Used datatype from Modbus side is Unsigned Int32 and Unsigned Int 16).
 
 IEC104 Software
 
