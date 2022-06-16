@@ -112,16 +112,13 @@ function onDataFormatChange(dataFormat, formId) {
     if (+dataFormat === 3 || +dataFormat === 5) {
         $(`#${formId} input[name=${llimitNameAttr}]`).attr('min', 0)
 
-        $(`#${formId} input[name=${llimitNameAttr}]`).attr('value',
-            0
-        )
+        $(`#${formId} input[name=${llimitNameAttr}]`).attr('value', 0)
     } else {
         // $(`#${formId} input[name=${llimitNameAttr}]`).attr({
         //     min: -100000,
         // })
         $(`#${formId} input[name=${llimitNameAttr}]`).removeAttr('min')
-        $(`#${formId} input[name=${llimitNameAttr}]`).attr('value',
-        -100000)
+        $(`#${formId} input[name=${llimitNameAttr}]`).attr('value', -100000)
     }
 }
 function onConnectionTypeChange(connectionType, modalId) {
@@ -396,8 +393,8 @@ $(function () {
         })
     })
 
-     //gpio update form on submit event
-     $('#editGPIOModalForm').on('submit', function (event) {
+    //gpio update form on submit event
+    $('#editGPIOModalForm').on('submit', function (event) {
         event.preventDefault()
 
         var formValues = $('#editGPIOModalForm').serializeArray()

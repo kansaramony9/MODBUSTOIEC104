@@ -81,7 +81,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
         shell_exec("echo -n '$para1|$para2|$para3|$para4|$para7|$para8|$para9|$para10|$para5|$para6' > /home/root/gpcl.txt");
         #exec("echo -n 1 > /home/root/dip16.txt");                                       
         #exec("echo -n 1 > /home/root/update16.txt");                                    
-        echo done;      
+        echo "done";      
 
         shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=34'&'rtuid=1'&'p0=$para1'&'p1=$para2'&'p2=$para4'&'p3=$para3");
         shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=34'&'rtuid=2'&'p0=$para7'&'p1=$para8'&'p2=$para10'&'p3=$para9");
@@ -119,5 +119,3 @@ function getMappingDetails($id)
 	}
 
 }
-
-?>
