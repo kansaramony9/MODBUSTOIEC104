@@ -113,11 +113,13 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 	unsigned char ntcommand[300] = {0};
 	unsigned char writebuf[10] = {0};
 	unsigned char readbuf[255] = {0};
+	unsigned char filedatabuf[300] = {0};
 	unsigned char bin_buf[150] = {0};
+	unsigned char temp[50] = {0};
 
 	int c = 0;
 	int start = 0, repeat = 0, a = 0, z = 0;
-	int bin_i, bin_j, bin_f;
+	int bin_i, bin_j, bin_f, filedatact = 0;
 	// printf("%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d\n",sid1,fty1,hadd,ladd,poit1,poit2,crc11,crc12,frm1,rowidd,llimit,ulimit,map);
 	writebuf[0] = 0x01;
 	writebuf[1] = 0x00;
@@ -177,6 +179,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 		switch (frm1)
 		{
 		case 1: //Binary
+			printf("\nBinary\n");
 			repeat = readbuf[8];
 			bin_j = 0;
 			for (a = 0; a < repeat; a++)
@@ -184,28 +187,41 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				bin_f = readbuf[start];
 				for (bin_i = 0, bin_j = bin_j; bin_i <= 7; bin_i++, bin_j++)
 				{
-					sprintf(&bin_buf[bin_j], "%d", (bin_f >> bin_i) & 1);
+					// sprintf(&bin_buf[bin_j], "%d", (bin_f >> bin_i) & 1);
+					if (bin_j == 0)
+					{
+						sprintf(&filedatabuf[filedatact], "%d", (bin_f >> bin_i) & 1);
+					}
+					else
+					{
+						sprintf(&filedatabuf[filedatact], ",%d", (bin_f >> bin_i) & 1);
+						filedatact++;
+					}
+					filedatact++;
 				}
 				start++;
-				printf("buf2=%s and total reg %d\n", bin_buf, writebuf[11]);
+				// printf("buf2=%s and total reg %d\n", filedatabuf, writebuf[11]);
 			}
-			for (a = 0; a < writebuf[11]; a++)
-			{
-				if (a == 0)
-				{
-					sprintf(command, "echo -n \"%c\" > /www/pages/iec104/data_text/id%d.txt", bin_buf[a], rowidd);
-					system(command);
-				}
-				else
-				{
-					sprintf(command, "echo -n \",%c\" >> /www/pages/iec104/data_text/id%d.txt", bin_buf[a], rowidd);
-					system(command);
-				}
-			}
-			memset(bin_buf, 0, sizeof(bin_buf));
+			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, rowidd);
+			system(command);
+			// for (a = 0; a < writebuf[11]; a++)
+			// {
+			// 	if (a == 0)
+			// 	{
 
+			// 		sprintf(command, "echo -n \"%c\" > /www/pages/iec104/data_text/id%d.txt", bin_buf[a], rowidd);
+			// 		system(command);
+			// 	}
+			// 	else
+			// 	{
+			// 		sprintf(command, "echo -n \",%c\" >> /www/pages/iec104/data_text/id%d.txt", bin_buf[a], rowidd);
+			// 		system(command);
+			// 	}
+			// }
+			// memset(bin_buf, 0, sizeof(bin_buf));
 			break;
 		case 2: //Signed Int16
+			printf("\n Signed Int 16\n");
 			repeat = readbuf[8] / 2;
 			for (a = 0; a < repeat; a++)
 			{
@@ -217,19 +233,27 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				printf("\r\nvalue got::%d\r\n", u2.short_data_signed);
 				if (a == 0)
 				{
-					sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt", u2.short_data_signed, rowidd);
-					system(command);
+					sprintf(temp, "%d", u2.short_data_signed); //appending first value to string
+															   // sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt", u2.short_data_signed, rowidd);
+															   // system(command);
 				}
 				else
 				{
-					sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt", u2.short_data_signed, rowidd);
-					system(command);
+					sprintf(temp, ",%d", u2.short_data_signed); //appending new values to original string
+																// sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt", u2.short_data_signed, rowidd);
+																// system(command);
 				}
+				strcat(filedatabuf, temp);
+
+				//storing generated value separated by comma value to file
 			}
+			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, rowidd);
+			system(command);
 			// sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
 			// system(command);
 			break;
 		case 3: //Unsigned Int16
+			printf("\n Unsigned Int 16\n");
 			repeat = readbuf[8] / 2;
 			for (a = 0; a < repeat; a++)
 			{
@@ -241,18 +265,23 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				printf("\r\nvalue got::%d\r\n", u2.short_data_unsigned);
 				if (a == 0)
 				{
-					sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt", u2.short_data_unsigned, rowidd);
-					system(command);
+					sprintf(temp, "%d", u2.short_data_unsigned); //appending first value to string
+																 // sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt", u2.short_data_unsigned, rowidd);
+																 // system(command);
 				}
 				else
 				{
-					sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt", u2.short_data_unsigned, rowidd);
-					system(command);
+					sprintf(temp, ",%d", u2.short_data_unsigned); //appending new values to original string
+																  // sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt", u2.short_data_unsigned, rowidd);
+																  // system(command);
 				}
+				strcat(filedatabuf, temp);
 			}
-
+			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, rowidd);
+			system(command);
 			break;
 		case 4: //Signed Int32
+			printf("\n Signed Int 32\n");
 			repeat = readbuf[8] / 4;
 			for (a = 0; a < repeat; a++)
 			{
@@ -263,44 +292,58 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 				//	printf("a:%d\n", a);
 				printf("\r\nvalue got::%d\r\n", u2.big_data_signed);
+
 				if (a == 0)
 				{
-					sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt", u2.big_data_signed, rowidd);
-					system(command);
+					sprintf(temp, "%d", u2.big_data_signed); //appending first value to string
+															 // sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt", u2.big_data_signed, rowidd);
+															 // system(command);
 				}
 				else
 				{
-					sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt", u2.big_data_signed, rowidd);
-					system(command);
-				}
-			}
+					sprintf(temp, ",%d", u2.big_data_signed); //appending new values to original string
 
+					// sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt", u2.big_data_signed, rowidd);
+					// system(command);
+				}
+				strcat(filedatabuf, temp);
+			}
+			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, rowidd);
+			system(command);
 			break;
 		case 5: //Unsigned Int32
+			printf("\n Unsigned Int 32\n");
+
 			repeat = readbuf[8] / 4;
 			for (a = 0; a < repeat; a++)
 			{
 				for (z = 3; z >= 0; z--, start++)
 				{
-					u.c[z] = readbuf[start];
+					u2.c[z] = readbuf[start];
 					//printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
 				}
 				//	printf("a:%d\n", a);
 				printf("\r\nvalue got::%d\r\n", u2.big_data_unsigned);
 				if (a == 0)
 				{
-					sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt", u2.big_data_unsigned, rowidd);
-					system(command);
+					sprintf(temp, "%d", u2.big_data_unsigned); //appending first value to string
+															   // sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt", u2.big_data_unsigned, rowidd);
+															   // system(command);
 				}
 				else
 				{
-					sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt", u2.big_data_unsigned, rowidd);
-					system(command);
+					sprintf(temp, ",%d", u2.big_data_unsigned); //appending new values to original string
+																// sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt", u2.big_data_unsigned, rowidd);
+																// system(command);
 				}
+				strcat(filedatabuf, temp);
 			}
-
+			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, rowidd);
+			system(command);
 			break;
 		case 6: //Float
+			printf("\n Float\n");
+
 			repeat = readbuf[8] / 4;
 			for (a = 0; a < repeat; a++)
 			{
@@ -313,18 +356,24 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				printf("\r\nvalue got::%f\r\n", u.f);
 				if (a == 0)
 				{
-					sprintf(command, "echo -n \"%.3f\" > /www/pages/iec104/data_text/id%d.txt", u.f, rowidd);
-					system(command);
+					sprintf(temp, "%.3f", u.f); //appending first value to string
+												// sprintf(command, "echo -n \"%.3f\" > /www/pages/iec104/data_text/id%d.txt", u.f, rowidd);
+												// system(command);
 				}
 				else
 				{
-					sprintf(command, "echo -n \",%.3f\" >> /www/pages/iec104/data_text/id%d.txt", u.f, rowidd);
-					system(command);
+					sprintf(temp, ",%.3f", u.f); //appending new values to original string
+												 // sprintf(command, "echo -n \",%.3f\" >> /www/pages/iec104/data_text/id%d.txt", u.f, rowidd);
+												 // system(command);
 				}
+				strcat(filedatabuf, temp);
 			}
-
+			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, rowidd);
+			system(command);
 			break;
 		case 7: //Float Inverse
+			printf("\n Float Inverse\n");
+
 			repeat = readbuf[8] / 4;
 			printf("case 7\n");
 			for (a = 0; a < repeat; a++)
@@ -341,16 +390,23 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				printf("\r\nvalue got::%f\r\n", u.f);
 				if (a == 0)
 				{
-					sprintf(command, "echo -n \"%.3f\" > /www/pages/iec104/data_text/id%d.txt", u.f, rowidd);
-					system(command);
+
+					sprintf(temp, "%.3f", u.f); //appending first value to string
+
+					// sprintf(command, "echo -n \"%.3f\" > /www/pages/iec104/data_text/id%d.txt", u.f, rowidd);
+					// system(command);
 				}
 				else
 				{
-					sprintf(command, "echo -n \",%.3f\" >> /www/pages/iec104/data_text/id%d.txt", u.f, rowidd);
-					system(command);
-				}
-			}
+					sprintf(temp, ",%.3f", u.f); //appending new values to original string
 
+					// sprintf(command, "echo -n \",%.3f\" >> /www/pages/iec104/data_text/id%d.txt", u.f, rowidd);
+					// system(command);
+				}
+				strcat(filedatabuf, temp);
+			}
+			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, rowidd);
+			system(command);
 			// sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
 			// system(command);
 			break;
@@ -404,7 +460,7 @@ int main(int argc, char *argv[])
 	char ip[20] = {0}, logg[100];
 	FILE *fp;
 	// char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_tcp.ip,m_tcp.port,m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 2\';";
-	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 2\';";
+	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 2 and m_str.rowid != 48\';";
 
 	printf("\ncommand %s ", command);
 	modStrCount = getModbusStrCount();
@@ -478,7 +534,7 @@ int getModbusStrCount()
 {
 	FILE *fsql;
 	int count = 0;
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2 \';", "r");
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2 and m_str.rowid != 48\';", "r");
 	fscanf(fsql, "%d", &count);
 	fclose(fsql);
 	return count;

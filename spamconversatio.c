@@ -7,13 +7,13 @@ short signed int scaledValue, scaledValue1;
 int main(int argc, char *argv[])
 {
 	FILE *fp, *fp1;
-	int asdu = 0, point = 0, objAdd = 0, rowIdd = 0;
+	int asdu = 0, point = 0, objAdd = 0, rowIdd = 0, iec104FileDataCtr = 0;
 	// float ymin,ymax,xmin,xmax;
 	float y, x;
 	float slope, b_yintercept, value, fvalue;
 	char buf[200], command[300];
 	char convdata[250] = {0};
-	unsigned char temp[80], data[500], temp1[50], fileName[20] = {0}, channelName[5] = {0};
+	unsigned char temp[80], data[500], temp1[50], fileName[20] = {0}, iec104FileDataBuf[500] = {0}, channelName[5] = {0};
 
 	// sprintf(command,"sqlite3 /www/pages/iec104/db/iec104 \'select object_address,lower_limit,upper_limit,slave_type,points from map where mapid=%s\'",argv[2]);
 	// printf("%s\n",command);
@@ -78,20 +78,27 @@ int main(int argc, char *argv[])
 				{
 					if (k == 0)
 					{
+						sprintf(temp1, "%hd", scaledValue);
 
-						sprintf(command, "echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt", scaledValue, objAdd);
-						system(command);
+						// sprintf(command, "echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt", scaledValue, objAdd);
+						// system(command);
 					}
 					else
 					{
-						sprintf(command, "echo -n \",%hd\" >> /www/pages/iec104/data_text/%d.txt", scaledValue, objAdd);
-						system(command);
+						sprintf(temp1, ",%hd", scaledValue);
+
+						// sprintf(command, "echo -n \",%hd\" >> /www/pages/iec104/data_text/%d.txt", scaledValue, objAdd);
+						// system(command);
 					}
+					strcat(iec104FileDataBuf, temp1);
 				}
 				j = -1;
 				k++;
 			}
 		}
+		sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d.txt", iec104FileDataBuf, objAdd);
+		printf("command=%s\n", command);
+		system(command);
 	}
 	else if (asdu >= 7 && asdu <= 9) //MEASURED SCALED
 	{
@@ -126,19 +133,27 @@ int main(int argc, char *argv[])
 				{
 					if (k == 0)
 					{
-						sprintf(command, "echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt", scaledValue, objAdd);
-						system(command);
+						sprintf(temp1, "%hd", scaledValue);
+
+						// sprintf(command, "echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt", scaledValue, objAdd);
+						// system(command);
 					}
 					else
 					{
-						sprintf(command, "echo -n \",%hd\" >> /www/pages/iec104/data_text/%d.txt", scaledValue, objAdd);
-						system(command);
+						sprintf(temp1, ",%hd", scaledValue);
+
+						// sprintf(command, "echo -n \",%hd\" >> /www/pages/iec104/data_text/%d.txt", scaledValue, objAdd);
+						// system(command);
 					}
+					strcat(iec104FileDataBuf, temp1);
 				}
 				j = -1;
 				k++;
 			}
 		}
+		sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d.txt", iec104FileDataBuf, objAdd);
+		printf("command=%s\n", command);
+		system(command);
 	}
 	else if (asdu >= 10 && asdu <= 12) ///FLOAT
 	{
@@ -175,23 +190,23 @@ int main(int argc, char *argv[])
 					if (k == 0)
 					{
 						sprintf(temp1, "%f", fvalue);
-						sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", fvalue, objAdd);
-						system(command);
+						// sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", fvalue, objAdd);
+						// system(command);
 					}
 					else
 					{
 						sprintf(temp1, ",%f", fvalue);
-						sprintf(command, "echo -n \",%f\" >> /www/pages/iec104/data_text/%d.txt", fvalue, objAdd);
-						system(command);
+						// sprintf(command, "echo -n \",%f\" >> /www/pages/iec104/data_text/%d.txt", fvalue, objAdd);
+						// system(command);
 					}
-					strcat(convdata, temp1);
+					strcat(iec104FileDataBuf, temp1);
 				}
 				j = -1;
 				k++;
 			}
 		}
 
-		sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d.txt", convdata, objAdd);
+		sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d.txt", iec104FileDataBuf, objAdd);
 		printf("command=%s\n", command);
 		system(command);
 	}
@@ -219,23 +234,31 @@ int main(int argc, char *argv[])
 				{
 					if (k == 0)
 					{
-						sprintf(command, "echo -n \"%c\" > /www/pages/iec104/data_text/%d.txt", temp[0], objAdd);
+						sprintf(&iec104FileDataBuf[iec104FileDataCtr], "%c", temp[0]);
+
+						// sprintf(command, "echo -n \"%c\" > /www/pages/iec104/data_text/%d.txt", temp[0], objAdd);
 						system(command);
 					}
 					else
 					{
-						sprintf(command, "echo -n \",%c\" >> /www/pages/iec104/data_text/%d.txt", temp[0], objAdd);
-						system(command);
+						sprintf(&iec104FileDataBuf[iec104FileDataCtr], ",%c", temp[0]);
+						iec104FileDataCtr++;
+						// sprintf(command, "echo -n \",%c\" >> /www/pages/iec104/data_text/%d.txt", temp[0], objAdd);
+						// system(command);
 					}
+					iec104FileDataCtr++;
 				}
 				j = -1;
 				k++;
 			}
 		}
+		printf("\n final converted value = %s\n", iec104FileDataBuf);
+		sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d.txt", iec104FileDataBuf, objAdd);
+		system(command);
 	}
 	else if (asdu >= 4 && asdu <= 6) //DOUBLE POINT
 	{
-		printf("\nDouble Point");
+		printf("\nDouble Point \n");
 		sprintf(command, "/www/pages/iec104/data_text/%s", fileName);
 		fp1 = fopen(command, "r");
 		while (fgets(data, sizeof(data), fp1) != 0)
@@ -287,16 +310,21 @@ int main(int argc, char *argv[])
 					{
 						if (k == 0)
 						{
-							sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/%d.txt", dvalue, objAdd);
-							//printf("command=%s\n",command);
-							system(command);
+							sprintf(&iec104FileDataBuf[iec104FileDataCtr], "%d", dvalue);
+							// sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/%d.txt", dvalue, objAdd);
+							// //printf("command=%s\n",command);
+							// system(command);
 						}
 						else
 						{
-							sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/%d.txt", dvalue, objAdd);
-							//printf("command=%s\n",command);
-							system(command);
+							sprintf(&iec104FileDataBuf[iec104FileDataCtr], ",%d", dvalue);
+							iec104FileDataCtr++;
+							// sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/%d.txt", dvalue, objAdd);
+							// //printf("command=%s\n",command);
+							// system(command);
 						}
+						iec104FileDataCtr++;
+						// printf("\n dvalue = %d and iec104FileDataBuf[%d] = %s", dvalue, iec104FileDataCtr, iec104FileDataBuf);
 					}
 					k++;
 				}
@@ -304,6 +332,12 @@ int main(int argc, char *argv[])
 				tvalue++;
 			}
 		}
+		printf("\n final converted value = %s\n", iec104FileDataBuf);
+		sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d.txt", iec104FileDataBuf, objAdd);
+		system(command);
+
+		// //printf("command=%s\n",command);
+		// system(command);
 	}
 	memset(data, 0, sizeof(data));
 }
