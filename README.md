@@ -1,16 +1,11 @@
 # MODBUSTOIEC104
 
-Modbus to IEC104 Converter IOCL
-
-### IP Details
-
-Device IP : 103.83.105.251
-DevicePage IP : 103.83.105.251:81\iec104\index.php
-
+Modbus to IEC104 Converter Bitta
 
 Features:-
+
 1. Analog Values
-2. Converted Holding Register points to IEC104 Double point (Used datatype from Modbus side is Unsigned Int32 and Unsigned Int 16) and single point status values (Used datatype from Modbus side is Unsigned Int32 and Unsigned Int 16).
+2. Converted Holding Register points to IEC104 Double point status values, used datatype from Modbus side is Unsigned Int 16).
 
 ### Reference Documents for IOCL Project
 
@@ -32,7 +27,7 @@ d. SQLITE 3 as database
 => Run below command to create iec104 sqlite database:-
 $ cd /www/pages/iec104 && sqlite3 db/iec104 '.read db/schema.sql'
 
-============================ 
+============================
 "
 
 <html><body>
