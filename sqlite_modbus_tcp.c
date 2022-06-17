@@ -117,7 +117,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 
 	int c = 0;
 	int start = 0, repeat = 0, a = 0, z = 0;
-	int bin_i, bin_j, bin_f;
+	int bin_i, bin_j = 0, bin_f;
 	// printf("%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d\n",sid1,fty1,hadd,ladd,poit1,poit2,crc11,crc12,frm1,rowidd,llimit,ulimit,map);
 	writebuf[0] = 0x01;
 	writebuf[1] = 0x00;
@@ -189,7 +189,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				start++;
 				printf("buf2=%s\n", bin_buf);
 			}
-			for (a = 0; a < writebuf[5]; a++)
+			for (a = 0; a < writebuf[11]; a++)
 			{
 				if (a == 0)
 				{
@@ -212,6 +212,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				for (z = 1; z >= 0; z--, start++)
 				{
 					u2.c[z] = readbuf[start];
+
 					//printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
 				}
 				printf("\r\nvalue got::%d\r\n", u2.short_data_signed);
@@ -236,57 +237,32 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				for (z = 1; z >= 0; z--, start++)
 				{
 					u2.c[z] = readbuf[start];
+					bin_f = readbuf[start];
+					for (bin_i = 0, bin_j = bin_j; bin_i <= 7; bin_i++, bin_j++)
+					{
+						sprintf(&bin_buf[bin_j], "%d", (bin_f >> bin_i) & 1);
+					}
 					//printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
 				}
-				printf("\r\nvalue got::%d\r\n", u2.short_data_unsigned);
+
+				printf("\r\nvalue got::%d and %s\r\n", u2.short_data_unsigned, bin_buf);
 				//for converting unsigned int 16 to double point status
 				if (asdu >= 4 && asdu <= 6)
 				{
 					//if unsigned int 16 value is 2 means Double point status is OFF
-					if (u2.short_data_unsigned == 0)
+
+					// for address 1147 and 1145 converting to binary and comparing first bit
+					if ((hadd == 4 && ladd == 122 && bin_buf[0] == 0) || (hadd == 4 && ladd == 120 && bin_buf[5] == 0))
 					{
-						if (a == 0)
-						{
-							sprintf(command, "echo -n \"0,1\" > /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n", command);
-							system(command);
-						}
-						else
-						{
-							sprintf(command, "echo -n \",0,1\" >> /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n", command);
-							system(command);
-						}
+						sprintf(command, "echo -n \"0,1\" > /www/pages/iec104/data_text/id%d.txt", rowidd);
+						printf(" Command : %s \n", command);
+						system(command);
 					}
-					else if (u2.short_data_unsigned == 1) //if unsigned int16 value is 4 means Double point status is ON
+					else
 					{
-						if (a == 0)
-						{
-							sprintf(command, "echo -n \"1,0\" > /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n", command);
-							system(command);
-						}
-						else
-						{
-							sprintf(command, "echo -n \",1,0\" >> /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n", command);
-							system(command);
-						}
-					}
-					else //if unsigned int16 value is other than 4 or 2 then considering Double point status is fault (i.e. 0 0)
-					{
-						if (a == 0)
-						{
-							sprintf(command, "echo -n \"0,0\" > /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n", command);
-							system(command);
-						}
-						else
-						{
-							sprintf(command, "echo -n \",0,0\" >> /www/pages/iec104/data_text/id%d.txt", rowidd);
-							printf(" Command : %s \n", command);
-							system(command);
-						}
+						sprintf(command, "echo -n \"1,0\" > /www/pages/iec104/data_text/id%d.txt", rowidd);
+						printf(" Command : %s \n", command);
+						system(command);
 					}
 				}
 				else
