@@ -16,6 +16,7 @@
 #include <netdb.h>
 #include <sys/ioctl.h>
 #include <arpa/inet.h>
+#include <pthread.h>
 #define MAX 80
 #define PORT 502
 #define SA struct sockaddr
@@ -39,11 +40,35 @@ struct sockaddr_in serv_addr, cli;
 struct timeval tv;
 fd_set fdset;
 
+struct tcpData
+{
+	int sid1;
+	int fty1;
+	int hadd;
+	int ladd;
+	int poit1;
+	int poit2;
+	int frm1;
+	int rowidd;
+	int map;
+	char ip[20];
+	int port;
+	int objAdd;
+	int asdu;
+	int point;
+	float b_yintercept;
+	float slope;
+};
+
 int getModbusStrCount();
 
-int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
-		  int frm1, int rowidd, int map, char ip[], int port, int objAdd, int asdu, int point, float b_yintercept, float slope)
+void *mread(void *args)
+// int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
+// 		  int frm1, int rowidd, int map, char ip[], int port, int objAdd, int asdu, int point, float b_yintercept, float slope)
 {
+	struct tcpData *tcpData;
+
+	tcpData = (struct tcpData *)args;
 	unsigned char sqlcommand[300] = {0};
 	// char ip[40];
 	// int port;
@@ -60,19 +85,20 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 	// printf("ip=%s port= %d \n",ip,port);
 	// printf("checking flushing or not..\n");
 	printf("\n* MREAD *\n");
-	printf("\nConnecting to %s:%d \n", ip, port);
+	printf("\nConnecting to %s:%d \n", tcpData->ip, tcpData->port);
 
 	if ((sockfd = socket(AF_INET, SOCK_STREAM, 0)) < 0)
 	{
 		printf("\n Socket creation error \n");
-		return -1;
+		// return -1;
+		pthread_exit(-1)
 	}
 
 	serv_addr.sin_family = AF_INET;
-	serv_addr.sin_port = htons(port);
+	serv_addr.sin_port = htons(tcpData->port);
 
 	// Convert IPv4 and IPv6 addresses from text to binary form
-	if (inet_pton(AF_INET, ip, &serv_addr.sin_addr) <= 0)
+	if (inet_pton(AF_INET, tcpData->ip, &serv_addr.sin_addr) <= 0)
 	{
 		printf("\nInvalid address/ Address not supported \n");
 		return -1;
@@ -105,7 +131,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 
 		if (so_error == 0)
 		{
-			printf("%s:%d is open", ip, port);
+			printf("%s:%d is open", tcpData->ip, tcpData->port);
 		}
 	}
 
@@ -130,12 +156,12 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 	writebuf[3] = 0x00;
 	writebuf[4] = 0x00;
 	writebuf[5] = 0x06;
-	writebuf[6] = sid1;
-	writebuf[7] = fty1;
-	writebuf[8] = hadd;
-	writebuf[9] = ladd;
-	writebuf[10] = poit1;
-	writebuf[11] = poit2;
+	writebuf[6] = tcpData->sid1;
+	writebuf[7] = tcpData->fty1;
+	writebuf[8] = tcpData->hadd;
+	writebuf[9] = tcpData->ladd;
+	writebuf[10] = tcpData->poit1;
+	writebuf[11] = tcpData->poit2;
 	printf("arr=%x\n", writebuf[0]);
 	printf("arr=%x\n", writebuf[1]);
 	printf("arr=%x\n", writebuf[2]);
@@ -178,8 +204,8 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 	if (readbuf[6] == writebuf[6] && readbuf[7] == writebuf[7])
 	{
 		start = 9;
-		printf("frm1=%d\n", frm1);
-		switch (frm1)
+		printf("frm1=%d\n", tcpData->frm1);
+		switch (tcpData->frm1)
 		{
 		case 1: //Binary
 			repeat = readbuf[8];
@@ -204,7 +230,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				start++;
 				// printf("buf2=%s and total reg %d\n", filedatabuf, writebuf[11]);
 			}
-			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, rowidd);
+			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, tcpData->rowidd);
 			system(command);
 			// for (a = 0; a < writebuf[11]; a++)
 			// {
@@ -248,7 +274,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 
 				//storing generated value separated by comma value to file
 			}
-			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, rowidd);
+			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, tcpData->rowidd);
 			system(command);
 			// sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
 			// system(command);
@@ -277,7 +303,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 				strcat(filedatabuf, temp);
 			}
-			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, rowidd);
+			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, tcpData->rowidd);
 			system(command);
 			break;
 		case 4: //Signed Int32
@@ -307,7 +333,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 				strcat(filedatabuf, temp);
 			}
-			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, rowidd);
+			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, tcpData->rowidd);
 			system(command);
 			break;
 		case 5: //Unsigned Int32
@@ -335,7 +361,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 				strcat(filedatabuf, temp);
 			}
-			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, rowidd);
+			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, tcpData->rowidd);
 			system(command);
 			break;
 		case 6: //Float
@@ -363,7 +389,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 				strcat(filedatabuf, temp);
 			}
-			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, rowidd);
+			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, tcpData->rowidd);
 			system(command);
 			break;
 		case 7: //Float Inverse
@@ -398,7 +424,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 				strcat(filedatabuf, temp);
 			}
-			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, rowidd);
+			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, tcpData->rowidd);
 			system(command);
 			// sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
 			// system(command);
@@ -409,15 +435,15 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 		}
 
 		//if mapping available then only do spam
-		if (map != 0)
+		if (tcpData->map != 0)
 		// if (map != 0 && frm1 != 1)
 		{
 			printf("Sending Spanconversation\n ");
-			sprintf(command, "/home/root/spamconversatio %d %d %d %d %f %f &", rowidd, objAdd, asdu, point, b_yintercept, slope);
+			sprintf(command, "/home/root/spamconversatio %d %d %d %d %f %f &", tcpData->rowidd, tcpData->objAdd, tcpData->asdu, tcpData->point, tcpData->b_yintercept, tcpData->slope);
 			system(command);
 
 			printf("MREAD if after switch \n ");
-			sprintf(ntcommand, "echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt", map);
+			sprintf(ntcommand, "echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt", tcpData->map);
 			// sprintf(ntcommand,"echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt",rowidd);
 			system(ntcommand);
 		}
@@ -431,10 +457,10 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 		// system(command);
 		printf("\nMREAD else\n ");
 
-		if (map != 0)
+		if ((tcpData->map) != 0)
 		{
 
-			sprintf(ntcommand, "echo -n \"1\" > /www/pages/iec104/data_text/nt%d.txt", map);
+			sprintf(ntcommand, "echo -n \"1\" > /www/pages/iec104/data_text/nt%d.txt", tcpData->map);
 			// sprintf(ntcommand,"echo -n \"1\" > /www/pages/iec104/data_text/nt%d.txt",rowidd); //original
 			system(ntcommand);
 			memset(ntcommand, 0, sizeof(ntcommand));
@@ -446,6 +472,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 	memset(ntcommand, 0, sizeof(ntcommand));
 	return 0;
 }
+
 int main(int argc, char *argv[])
 {
 	float slope, b_yintercept;
@@ -453,15 +480,19 @@ int main(int argc, char *argv[])
 	char data[150] = {0};
 	char ip[20] = {0}, logg[100];
 	FILE *fp;
+	struct tcpData tcpData;
+
 	// char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_tcp.ip,m_tcp.port,m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 2\';";
-	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 2 and m_str.rowid = 48;\'";
+	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 2 and (m_str.rowid = 48 or m_str.rowid = 48);\'";
 
 	printf("\ncommand %s ", command);
 	modStrCount = getModbusStrCount();
 	printf("\nTotalModbus TCP Str = %d\n", modStrCount);
 	char modbusStr[modStrCount][100];
-	fp = popen(command, "r");
+	pthread_t thread1[modStrCount];
+	int thread1[modStrCount];
 
+	fp = popen(command, "r");
 	while (fgets(modbusStr[i], sizeof(modbusStr[i]), fp) != 0)
 	{
 
@@ -488,11 +519,29 @@ int main(int argc, char *argv[])
 
 			if (rowid == prevRowId && mReadFunStatus == -1)
 			{
-				mReadFunStatus = mread(sid, ftype, str1, str2, (int)0, pt1, frm, rowid, map, ip, port, objAdd, asdu, point, b_yintercept, slope);
+				// mReadFunStatus = mread(sid, ftype, str1, str2, (int)0, pt1, frm, rowid, map, ip, port, objAdd, asdu, point, b_yintercept, slope);
 			}
 			else if (rowid != prevRowId)
 			{
-				mReadFunStatus = mread(sid, ftype, str1, str2, (int)0, pt1, frm, rowid, map, ip, port, objAdd, asdu, point, b_yintercept, slope);
+				tcpData.sid1 = sid;
+				tcpData.fty1 = ftype;
+				tcpData.hadd = str1;
+				tcpData.ladd = str2;
+				tcpData.poit1 = 0;
+				tcpData.poit2 = pt1;
+				tcpData.frm1 = frm;
+				tcpData.rowidd = rowid;
+				tcpData.map = map;
+				strcpy(tcpData.ip, ip);
+				tcpData.port = port;
+				tcpData.objAdd = objAdd;
+				tcpData.asdu = asdu;
+				tcpData.point = point;
+				tcpData.b_yintercept = b_yintercept;
+				tcpData.slope = slope;
+				pthread_create(&thread1[i], NULL, mread, &tcpData);
+
+				// mReadFunStatus = mread(sid, ftype, str1, str2, (int)0, pt1, frm, rowid, map, ip, port, objAdd, asdu, point, b_yintercept, slope);
 			}
 
 			prevRowId = rowid;
@@ -528,7 +577,7 @@ int getModbusStrCount()
 {
 	FILE *fsql;
 	int count = 0;
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2 and m_str.rowid = 48\';", "r");
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2 and (m_str.rowid = 48 or m_str.rowid = 48)\';", "r");
 	fscanf(fsql, "%d", &count);
 	fclose(fsql);
 	return count;
