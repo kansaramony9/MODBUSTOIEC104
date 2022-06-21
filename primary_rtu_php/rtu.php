@@ -1,6 +1,6 @@
 <?php
 
-//shell_exec("echo `date`': File called. method = ".$_SERVER["REQUEST_METHOD"]." , url = ".$_SERVER[REQUEST_URI]." , request params = ".print_r($_REQUEST,true)."' >> /www/pages/test.txt");
+//shell_exec("echo `date`': File called. method = ".$_SERVER["REQUEST_METHOD"]." , url = ".$_SERVER[REQUEST_URI]." , request params = ".print_r($d,true)."' >> /www/pages/test.txt");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 	//Receive Json Data                                                                                                                                                                                        
@@ -28,7 +28,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 	$p10 =  $d["AMB"];
 
 
-	shell_exec("echo `date`:'$id,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10' >> /www/pages/log.txt");
+	// shell_exec("echo `date`:'$id,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10' >> /www/pages/log.txt");
 } else {
 	$id = $_GET["id"];
 	$p0 = $_GET["p0"];
@@ -41,7 +41,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 	$p7 = $_GET["p7"];
 	$p8 = $_GET["p8"];
 	$p9 = $_GET["p9"];
-	shell_exec("echo `date`:'$id,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9' >> /www/pages/log.txt");
+	// shell_exec("echo `date`:'$id,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9' >> /www/pages/log.txt");
 }
 
 $locationId = [];
@@ -53,7 +53,7 @@ $urlStr2 = "";
 $rtuid2 = "";
 
 $mappingDetails = getMappingDetails($id);
-shell_exec("echo `date`:'" . print_r($mappingDetails, true) . "' >> /www/pages/log.txt");
+// shell_exec("echo `date`:'" . print_r($mappingDetails, true) . "' >> /www/pages/log.txt");
 $rowid = count($mappingDetails) > 10 ? $mappingDetails[count($mappingDetails) - 2] : -1; //fetching rowid from array
 $mapid = count($mappingDetails) > 10 ? $mappingDetails[$mapIdIndex] : -1; //fetching mapid from array
 $objAddr = $mappingDetails[$objAddIndex];
@@ -78,7 +78,7 @@ switch ($id) {
 		break;
 
 	case "DR1501DD02": //Assan
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > aasan.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > aasan.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -101,7 +101,7 @@ switch ($id) {
 		break;
 
 	case "DR1501DD05": //Ravi Techno    
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > ravi.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > ravi.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -119,7 +119,7 @@ switch ($id) {
 		echo "\ndone";
 		break;
 	case "4": //Essar
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > essar.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > essar.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -140,7 +140,7 @@ switch ($id) {
 		break;
 
 	case "DR1501DD06": //Makson Vetified
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > makson.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > makson.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -159,7 +159,7 @@ switch ($id) {
 		echo "done";
 		break;
 	case "DR1501DD07": // Spento Papers 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > spento.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > spento.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -178,7 +178,7 @@ switch ($id) {
 
 		break;
 	case "DR1501DD08": //vareyen solar      
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > vareyn.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > vareyn.txt");
 
 
 		$p1 = $p1 / 1000;
@@ -199,7 +199,7 @@ switch ($id) {
 		echo "done";
 		break;
 	case "DR1501DD10": //sega grenito   
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > sega.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > sega.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -219,7 +219,7 @@ switch ($id) {
 		echo "done";
 		break;
 	case "DR1501DD11": //Abellon Jamnagar
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > abellon.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > abellon.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -240,7 +240,7 @@ switch ($id) {
 		break;
 	case "DR1501DD12": //Icon Granito    
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > icon.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > icon.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -261,7 +261,7 @@ switch ($id) {
 		break;
 	case "DR1505RTU01": //taxus    
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > taxus.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > taxus.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -282,7 +282,7 @@ switch ($id) {
 		break;
 	case "DR1505RTU02": //DPT New    
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > dptnew.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > dptnew.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -315,7 +315,7 @@ switch ($id) {
 		break;
 	case "DR1505RTU04": //Visual    
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > visual.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > visual.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -349,7 +349,7 @@ switch ($id) {
 
 	case "DR1505RTU05": //excel    
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > excel.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > excel.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -372,7 +372,7 @@ switch ($id) {
 		break;
 	case "DR1505RTU07": //Rolex    
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > rolex.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > rolex.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -395,7 +395,7 @@ switch ($id) {
 		break;
 	case "DR1505RTU08": //sunrise    
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > sunrise.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > sunrise.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -418,7 +418,7 @@ switch ($id) {
 		break;
 	case "DR1505RTU15": //Ravikiran    
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > ravikiran.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > ravikiran.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -442,7 +442,7 @@ switch ($id) {
 
 	case "DR1505RTU10": //trivedi    
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > trivedi.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > trivedi.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -470,7 +470,7 @@ switch ($id) {
 		break;
 	case "DR1505RTU11": // Millenium Granito
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > millenium_granito.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > millenium_granito.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -496,7 +496,7 @@ switch ($id) {
 
 	case "DR1505RTU17": // antique
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > antique.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > antique.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -521,7 +521,7 @@ switch ($id) {
 		break;
 	case "DR1503025": // Ganeshwani
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > ganeshwani.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > ganeshwani.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -550,7 +550,7 @@ switch ($id) {
 		break;
 	case "DR1505RTU09": // Edicon
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > edicon.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > edicon.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -576,7 +576,7 @@ switch ($id) {
 
 	case "DR1503031": // sunkon
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > sunkon.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > sunkon.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -608,7 +608,7 @@ switch ($id) {
 		break;
 	case "DR1503027": // monosteel
 
-		shell_exec("echo -n '" . print_r($_POST, true) . "' > monosteel.txt");
+		shell_exec("echo -n '" . print_r($d, true) . "' > monosteel.txt");
 
 		$p1 = $p1 / 1000;
 		$p2 = $p2 / 1000;
@@ -668,7 +668,7 @@ function getMappingDetails($id)
 {
 	$output = shell_exec("sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.*,m_str.rowid,m_str.client_id as rowid FROM map INNER JOIN modbus_str AS m_str ON map.mapid = m_str.map WHERE m_str.client_id = '" . $id . "'\"");
 	// $output = shell_exec("sqlite3 /www/pages/iec104/db/iec104 \"Select * from map where description = '".$description."'\"");
-	shell_exec("echo `date`:'" . $output . "' >> /www/pages/log.txt");
+	// shell_exec("echo `date`:'" . $output . "' >> /www/pages/log.txt");
 	// echo $output."\n";
 	// print_r(explode("\n",$output));
 

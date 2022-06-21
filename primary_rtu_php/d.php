@@ -20,24 +20,33 @@ $urlStr2 = "";
 $rtuid2 = "";
 
 $mappingDetails = getMappingDetails($id);
-shell_exec("echo `date`:'" . print_r($mappingDetails, true) . "' >> /www/pages/log.txt");
+// shell_exec("echo `date`:'" . print_r($mappingDetails, true) . "' >> /www/pages/log.txt");
 $rowid = count($mappingDetails) > 10 ? $mappingDetails[count($mappingDetails) - 2] : -1; //fetching rowid from array
 $mapid = count($mappingDetails) > 10 ? $mappingDetails[$mapIdIndex] : -1; //fetching mapid from array
 $objAddr = $mappingDetails[$objAddIndex];
 
-if ($id == 1) {
+if ($id == 11) {
+    shell_exec("echo -n '" . print_r($_GET, true) . "' > solar_semi.txt");
+
     $p1 = round($p1, 2);
     $p2 = round($p2, 2);
     $p3 = round($p3, 2);
     $p4 = round($p4, 2);
-    shell_exec("echo -n '$p1|$p2|$p3|$p4' > /home/root/data.txt");
+    // shell_exec("echo -n '$p1|$p2|$p3|$p4' > data.txt");
+
+    $dataStr = "$p1,$p2,$p3,$p4";
+    shell_exec("echo -n '$dataStr' >> solar_semi.txt");
     exec("echo -n 1 >/home/root/dip1.txt");
     exec("echo -n 1 >/home/root/update.txt");
+    shell_exec("echo -n '$dataStr' > /www/pages/iec104/data_text/id" . $rowid . ".txt");
+    shell_exec("echo -n \"0\" > /www/pages/iec104/data_text/nt" . $mapid . ".txt");
+
     echo "done";
+    exit;
 }
 
 switch ($id) {
-    case 2: //dindayal Port Kandla
+    case 2: //sumilon polyster
         shell_exec("echo -n '" . print_r($_GET, true) . "' > data1.txt");
 
         $p0 = $p0 / 100000;
@@ -109,6 +118,7 @@ shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=$ssid
 if (strlen($urlStr2) > 1) {
     shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=$ssid'&'rtuid=$rtuid2'&$urlStr2");
 }
+shell_exec("echo -n '$dataStr' >> solar_semi.txt ");
 shell_exec("echo -n '$dataStr' > /www/pages/iec104/data_text/id" . $rowid . ".txt"); //
 shell_exec("echo -n \"0\" > /www/pages/iec104/data_text/nt" . $mapid . ".txt");
 
@@ -119,7 +129,7 @@ function getMappingDetails($id)
 {
     $output = shell_exec("sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.*,m_str.rowid,m_str.client_id as rowid FROM map INNER JOIN modbus_str AS m_str ON map.mapid = m_str.map WHERE m_str.client_id = '" . $id . "'\"");
     // $output = shell_exec("sqlite3 /www/pages/iec104/db/iec104 \"Select * from map where description = '".$description."'\"");
-    shell_exec("echo `date`:'" . $output . "' >> /www/pages/log.txt");
+    // shell_exec("echo `date`:'" . $output . "' >> /www/pages/log.txt");
     // echo $output."\n";
     // print_r(explode("\n",$output));
 

@@ -17,7 +17,7 @@ if ($id == 66) { //simba
     $rtuid2 = "";
 
     $mappingDetails = getMappingDetails($id);
-    shell_exec("echo `date`:'" . print_r($mappingDetails, true) . "' >> /www/pages/log.txt");
+    // shell_exec("echo `date`:'" . print_r($mappingDetails, true) . "' >> /www/pages/log.txt");
     $rowid = count($mappingDetails) > 10 ? $mappingDetails[count($mappingDetails) - 2] : -1; //fetching rowid from array
     $mapid = count($mappingDetails) > 10 ? $mappingDetails[$mapIdIndex] : -1; //fetching mapid from array
     $objAddr = $mappingDetails[$objAddIndex];
@@ -50,7 +50,7 @@ function getMappingDetails($id)
 {
     $output = shell_exec("sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.*,m_str.rowid,m_str.client_id as rowid FROM map INNER JOIN modbus_str AS m_str ON map.mapid = m_str.map WHERE m_str.client_id = '" . $id . "'\"");
     // $output = shell_exec("sqlite3 /www/pages/iec104/db/iec104 \"Select * from map where description = '".$description."'\"");
-    shell_exec("echo `date`:'" . $output . "' >> /www/pages/log.txt");
+    // shell_exec("echo `date`:'" . $output . "' >> /www/pages/log.txt");
     // echo $output."\n";
     // print_r(explode("\n",$output));
 
