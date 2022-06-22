@@ -1,5 +1,7 @@
 <?php
 
+include_once "commonFunctions.php";
+
 //shell_exec("echo `date`': File called. method = ".$_SERVER["REQUEST_METHOD"]." , url = ".$_SERVER[REQUEST_URI]." , request params = ".print_r($d,true)."' >> /www/pages/test.txt");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -52,11 +54,19 @@ $mapIdIndex = 1;
 $urlStr2 = "";
 $rtuid2 = "";
 
+/* Analog Mapping */
 $mappingDetails = getMappingDetails($id);
 // shell_exec("echo `date`:'" . print_r($mappingDetails, true) . "' >> /www/pages/log.txt");
 $rowid = count($mappingDetails) > 10 ? $mappingDetails[count($mappingDetails) - 2] : -1; //fetching rowid from array
 $mapid = count($mappingDetails) > 10 ? $mappingDetails[$mapIdIndex] : -1; //fetching mapid from array
 $objAddr = $mappingDetails[$objAddIndex];
+
+/*Digital Mapping for given client Id */
+$digitalMappingDetails = getDigitalInputMappingDetails($id);
+$digitalRowId = count($digitalMappingDetails) > 10 ? $digitalMappingDetails[count($digitalMappingDetails) - 2] : -1; //fetching rowid from array
+$digitalMapId = count($digitalMappingDetails) > 10 ? $digitalMappingDetails[$mapIdIndex] : -1; //fetching mapid from array
+$digitalObjAddr = $digitalMappingDetails[$objAddIndex];
+
 
 switch ($id) {
 	case 8: //dindayal Port Kandla
@@ -652,34 +662,18 @@ switch ($id) {
 		break;
 }
 
+/* sending data to leenode server */
 shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=$ssid'&'rtuid=$rtuid'&$urlStr");
 
 //for sending data for 2nd rtu id for same ss if present
 if (strlen($urlStr2) > 1) {
 	shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=$ssid'&'rtuid=$rtuid2'&$urlStr2");
 }
+
+/* Updating Analog modbus data and nt flag of iec104 for given client id*/
 shell_exec("echo -n '$dataStr' > /www/pages/iec104/data_text/id" . $rowid . ".txt"); //
 shell_exec("echo -n \"0\" > /www/pages/iec104/data_text/nt" . $mapid . ".txt");
 
-/**
- * Returns mapping details for given rowid
- */
-function getMappingDetails($id)
-{
-	$output = shell_exec("sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.*,m_str.rowid,m_str.client_id as rowid FROM map INNER JOIN modbus_str AS m_str ON map.mapid = m_str.map WHERE m_str.client_id = '" . $id . "'\"");
-	// $output = shell_exec("sqlite3 /www/pages/iec104/db/iec104 \"Select * from map where description = '".$description."'\"");
-	// shell_exec("echo `date`:'" . $output . "' >> /www/pages/log.txt");
-	// echo $output."\n";
-	// print_r(explode("\n",$output));
-
-	$lines = explode("\n", $output);
-	$mappedDevice = [];
-	foreach ($lines as $line) {
-		$colArr = explode("|", trim($line));
-		if (count($colArr) > 10) {
-
-			return $colArr;
-		}
-		return [];
-	}
-}
+/* Updating Digital modbus data and nt flag of iec104 for given client id*/
+shell_exec("echo -n '1' > /www/pages/iec104/data_text/id" . $digitalRowId . ".txt");
+// shell_exec("echo -n \"0\" > /www/pages/iec104/data_text/nt" . $digitalMapId . ".txt");
