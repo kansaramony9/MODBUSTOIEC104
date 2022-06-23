@@ -1263,6 +1263,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 				else
 				{
 					printf("\nIn interrogation, nt%d.txt file doesn't exist or is empty.", mapid);
+					fclose(fintero);
 				}
 
 				memset(command1, 0, sizeof(command1));
@@ -1279,6 +1280,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 						if (fintero == NULL)
 						{
 							printf("\nIn interrogation,single point with out time tag data not fetched from %d.txt", objadd);
+							fclose(fintero);
 						}
 						else
 						{
@@ -1344,6 +1346,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 						{
 							// printf("data not fetched from map point = %d",objadd);
 							printf("\nIn interrogation, single point with cp56time time tag data not fetched from %d.txt", objadd);
+							fclose(fintero);
 						}
 						else
 						{
@@ -1414,6 +1417,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 						{
 							// printf("data not fetched from map point = %d",objadd);
 							printf("\nIn periodic, single point with cp24time time tag data not fetched from %d.txt", objadd);
+							fclose(fintero);
 						}
 						else
 						{
@@ -1483,6 +1487,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 						{
 							// printf("data not fetched from map point = %d",objadd);
 							printf("\nIn interrogation, double point without time tag data not fetched from %d.txt", objadd);
+							fclose(fintero);
 						}
 						else
 						{
@@ -1553,6 +1558,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 						{
 							// printf("data not fetched from map point = %d",objadd);
 							printf("\nIn interrogation, double point with cp56time time tag data not fetched from %d.txt", objadd);
+							fclose(fintero);
 						}
 						else
 						{
@@ -1622,6 +1628,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 						{
 							// printf("data not fetched from map point = %d",objadd);
 							printf("\nIn periodic, double point with cp24time time tag data not fetched from %d.txt", objadd);
+							fclose(fintero);
 						}
 						else
 						{
@@ -1690,6 +1697,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 						if (fintero == NULL)
 						{
 							printf("\nIn interrogation,measured scale point with out time tag data not fetched from %d.txt", objadd);
+							fclose(fintero);
 						}
 						else
 						{
@@ -1754,6 +1762,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 						if (fintero == NULL)
 						{
 							printf("\nIn interrogation,measured Mesasurd value scaled with cp56time time tag data not fetched from %d.txt", objadd);
+							fclose(fintero);
 						}
 						else
 						{
@@ -1819,6 +1828,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 						if (fintero == NULL)
 						{
 							printf("\nIn interrogation,measured Mesasurd value scaled with cp24time time tag data not fetched from %d.txt", objadd);
+							fclose(fintero);
 						}
 						else
 						{
@@ -1883,6 +1893,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 						if (fintero == NULL)
 						{
 							printf("\nIn interrogation,measured Mesasurd short(float) point without time tag data not fetched from %d.txt", objadd);
+							fclose(fintero);
 						}
 						else
 						{
@@ -1959,6 +1970,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 						if (fintero == NULL)
 						{
 							printf("\nIn interrogation,measured Mesasurd short(float) point with cp56time time tag data not fetched from %d.txt", objadd);
+							fclose(fintero);
 						}
 						else
 						{
@@ -2024,6 +2036,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 						if (fintero == NULL)
 						{
 							printf("\nIn interrogation,measured Mesasurd short(float) point with cp24time time tag data not fetched from %d.txt", objadd);
+							fclose(fintero);
 						}
 						else
 						{
@@ -2087,6 +2100,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 						if (fintero == NULL)
 						{
 							printf("\nIn interrogation,measured Mesasurd normalized point without time tag data not fetched from %d.txt", objadd);
+							fclose(fintero);
 						}
 						else
 						{
@@ -2152,6 +2166,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 						if (fintero == NULL)
 						{
 							printf("\nIn interrogation,measured Mesasurd normalized point with cp56time time tag data not fetched from %d.txt", objadd);
+							fclose(fintero);
 						}
 						else
 						{
@@ -2762,6 +2777,7 @@ int spontaneousData(int ret)
 					if (flocal == NULL)
 					{
 						printf("In spontaneous, for asdu 1/2/3 data not fetched for %d.txt\n", newadd);
+						fclose(flocal);
 					}
 					else
 					{
@@ -2785,6 +2801,7 @@ int spontaneousData(int ret)
 							while (fgets(olddata, sizeof(olddata), flocal) != 0)
 							{
 							}
+							fclose(flocal);
 							//adding new data to old data file for reference for next data [spontaneous]
 							sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt", data1, addr);
 							system(command);
@@ -2835,6 +2852,7 @@ int spontaneousData(int ret)
 									soldvalue = 0;
 								}
 							}
+							printf("\nIn spontaneous, single point for loop finished!");
 						}
 						else
 						{
@@ -2963,6 +2981,7 @@ int spontaneousData(int ret)
 					if (flocal == NULL)
 					{
 						printf("In spontaneous, for asdu 7/8/9 data not fetched for %d.txt\n", newadd);
+						fclose(flocal);
 					}
 					else
 					{
@@ -3096,6 +3115,7 @@ int spontaneousData(int ret)
 					if (flocal == NULL)
 					{
 						printf("In spontaneous, for asdu 10/11/12 data not fetched for %d.txt\n", newadd);
+						fclose(flocal);
 					}
 					else
 					{
@@ -3242,6 +3262,7 @@ int spontaneousData(int ret)
 					if (flocal == NULL)
 					{
 						printf("In spontaneous, for asdu 13/14/15 data not fetched for %d.txt\n", newadd);
+						fclose(flocal);
 					}
 					else
 					{
