@@ -62,7 +62,7 @@ function setNTFlag($rowid,$mapid,$objAddr)
 {
     $ntVal = 1;
     try{
-        $objAddrFilePath = "/www/pages/iec104/data_text/$objAddr.txt";
+        $objAddrFilePath = "/www/pages/iec104/data_text/id$rowid.txt";
 
         $ntVal = isFileLatest($objAddrFilePath) ? 0 : 1 ;
     }catch(Exception $e){

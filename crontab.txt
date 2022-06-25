@@ -1,4 +1,6 @@
 */1 * * * * /home/root/checking_cron
+*/1 * * * * /home/root/filataxcall
+*/1 * * * * /www/pages/filataxlinode.sh
 */1 * * * * /usr/bin/php-cgi /www/pages/reset_nt.php
 @reboot /home/root/defaultrun
 
