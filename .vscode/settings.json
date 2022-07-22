@@ -1,3 +1,8 @@
 {
-    "editor.formatOnSave": true
+    "editor.formatOnSave": true,
+    "files.associations": {
+        "*.blade.php": "blade",
+        "string.h": "c",
+        "unistd.h": "c"
+    }
 }

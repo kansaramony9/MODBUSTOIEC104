@@ -519,7 +519,7 @@ int main(int argc, char *argv[])
 			slope = 0;
 			// ip={0};
 			// memset(ip,0,sizeof(ip));
-		}
+				}
 
 		printf("Main while loop\n");
 		sleep(1);

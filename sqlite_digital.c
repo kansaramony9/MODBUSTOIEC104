@@ -167,19 +167,19 @@ int getDoublePointValue(int gpiovalue1, int gpiovalue2)
 {
 
 	//here value received is inverse of actual value. i.e. if led ON then gpio value is 0 and if led OFF then gpio value is 1
-	if (!gpiovalue1 == 0 && !gpiovalue2 == 0) // 0 INTERMEDIATE
+	if (gpiovalue1 == 0 && gpiovalue2 == 0) // 0 INTERMEDIATE
 	{
 		return 0;
 	}
-	else if (!gpiovalue1 == 0 && !gpiovalue2 == 1) // 1 ON
-	{
-		return 2;
-	}
-	else if (!gpiovalue1 == 1 && !gpiovalue2 == 0) // 2 OFF
+	else if (gpiovalue1 == 0 && gpiovalue2 == 1) // 1 OFF
 	{
 		return 1;
 	}
-	else if (!gpiovalue1 == 1 && !gpiovalue2 == 1) // 3 INTERMEDIATE
+	else if (gpiovalue1 == 1 && gpiovalue2 == 0) // 2 ON
+	{
+		return 2;
+	}
+	else if (gpiovalue1 == 1 && gpiovalue2 == 1) // 3 INTERMEDIATE
 	{
 		return 3;
 	}

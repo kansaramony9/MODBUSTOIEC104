@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <unistd.h>
 int i, j, k;
 int lenght, dvalue, p1, p2, tvalue;
 short signed int scaledValue, scaledValue1;
@@ -209,6 +210,8 @@ int main(int argc, char *argv[])
 		sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d.txt", iec104FileDataBuf, objAdd);
 		printf("command=%s\n", command);
 		system(command);
+
+		printf("\n============= spam finished =========================\n");
 	}
 	else if (asdu >= 1 && asdu <= 3) //SINGLE POINT
 	{
@@ -339,5 +342,13 @@ int main(int argc, char *argv[])
 		// //printf("command=%s\n",command);
 		// system(command);
 	}
+	memset(buf, 0, sizeof(buf));
+	memset(command, 0, sizeof(command));
+	memset(convdata, 0, sizeof(convdata));
+	memset(temp, 0, sizeof(temp));
 	memset(data, 0, sizeof(data));
+	memset(temp1, 0, sizeof(temp1));
+	memset(fileName, 0, sizeof(fileName));
+	memset(iec104FileDataBuf, 0, sizeof(iec104FileDataBuf));
+	memset(channelName, 0, sizeof(channelName));
 }
