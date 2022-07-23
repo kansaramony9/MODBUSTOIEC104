@@ -457,7 +457,7 @@ int main(int argc, char *argv[])
 	float slope, b_yintercept;
 	int sid = 0, ftype = 0, str1 = 0, str2 = 0, pt1 = 0, pt2 = 0, frm = 0, rowid = -1, map = 0, ab = 0, count = 0, port = 0, objAdd = 0, asdu = 0, point = 0, modStrCount = 0, i = 0, mReadFunStatus, prevRowId = -1;
 	char data[150] = {0};
-	char ip[20] = {0}, logg[100];
+	char ip[20] = {0}, logg[100], command1[300] = {0};
 	FILE *fp;
 	// char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_tcp.ip,m_tcp.port,m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 2\';";
 	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 2 and m_str.rowid != 48\';";
@@ -482,8 +482,10 @@ int main(int argc, char *argv[])
 		prevRowId = -1;
 		rowid = 0;
 		i = 0;
+
 		while (i != modStrCount)
 		{
+			// memset(command, 0, sizeof(command));
 
 			printf("===================\n\n Str %d = %s ", i + 1, modbusStr[i]);
 			// _str.rowid,m_str.sid,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.crc_H,m_str.crc_L,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope
@@ -492,23 +494,31 @@ int main(int argc, char *argv[])
 			sscanf(modbusStr[i], "%d|%x|%x|%x|%x|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &str1, &str2, &pt1, &frm, &map, ip, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
 			// printf("%d|%x|%x|%x|%x|%d|%d|%d|%d|%d|%d|%f|%f|%d|%s", rowid , sid, ftype, str1,str2, pt1, frm,map,objAdd,asdu,point,b_yintercept,slope,port,ip);
 
-			if (rowid == prevRowId && mReadFunStatus == -1)
-			{
-				mReadFunStatus = mread(sid, ftype, str1, str2, (int)0, pt1, frm, rowid, map, ip, port, objAdd, asdu, point, b_yintercept, slope);
-			}
-			else if (rowid != prevRowId)
-			{
-				mReadFunStatus = mread(sid, ftype, str1, str2, (int)0, pt1, frm, rowid, map, ip, port, objAdd, asdu, point, b_yintercept, slope);
-			}
+			printf("Sending for reading tcp server \n ");
+			sprintf(command1, "/home/root/readTCPServer %d %d %d %d %d %d %d %d %d %d %d %d %f %f %d \"%s\" &", sid, ftype, str1, str2, 0, pt1, frm, rowid, map, objAdd, asdu, point, b_yintercept, slope, port, ip);
 
-			prevRowId = rowid;
+			printf("Command %s \n", command1);
+			system(command1);
 
-			if (mReadFunStatus == -1)
-			{
-				close(sockfd);
-				//exit(0);
-			}
-			printf("\nmReadFunStatus : %d", mReadFunStatus);
+			/* created different program for reading tcp as separate thread */
+
+			// if (rowid == prevRowId && mReadFunStatus == -1)
+			// {
+			// 	mReadFunStatus = mread(sid, ftype, str1, str2, (int)0, pt1, frm, rowid, map, ip, port, objAdd, asdu, point, b_yintercept, slope);
+			// }
+			// else if (rowid != prevRowId)
+			// {
+			// 	mReadFunStatus = mread(sid, ftype, str1, str2, (int)0, pt1, frm, rowid, map, ip, port, objAdd, asdu, point, b_yintercept, slope);
+			// }
+
+			// prevRowId = rowid;
+
+			// if (mReadFunStatus == -1)
+			// {
+			// 	close(sockfd);
+			// 	//exit(0);
+			// }
+			// printf("\nmReadFunStatus : %d", mReadFunStatus);
 
 			ab++;
 			i++;
@@ -519,7 +529,8 @@ int main(int argc, char *argv[])
 			slope = 0;
 			// ip={0};
 			// memset(ip,0,sizeof(ip));
-				}
+			usleep(500000);
+		}
 
 		printf("Main while loop\n");
 		sleep(1);

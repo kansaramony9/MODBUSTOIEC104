@@ -2809,49 +2809,53 @@ int spontaneousData(int ret)
 							// printf("oldvalue=%s\n",olddata);
 							printf("In spontaneous, single point old values = %s \n", olddata);
 
-							for (i = 0, j = 0; data1[i] != '\0'; i++, j++)
+							if (strlen(data1) == strlen(olddata))
 							{
-								temp[j] = data1[i];			//new value
-								oldValTemp[j] = olddata[i]; //old value
 
-								if (temp[j] == ',')
+								for (i = 0, j = 0; data1[i] != '\0'; i++, j++)
 								{
-									//getting new data from buffer
-									temp[j] = '\0';
-									sscanf(temp, "%hd", &svalue);
+									temp[j] = data1[i];			//new value
+									oldValTemp[j] = olddata[i]; //old value
 
-									//getting old data from buffer
-									oldValTemp[j] = '\0';
-									sscanf(oldValTemp, "%hd", &soldvalue);
+									if (temp[j] == ',')
+									{
+										//getting new data from buffer
+										temp[j] = '\0';
+										sscanf(temp, "%hd", &svalue);
 
-									//printf("temp=%s\n",temp);
-									// sscanf(temp,"%hd",&single1);
-									// sprintf(command,"/www/pages/iec104/data_text/%d.txt",newadd);
-									// flocal=fopen(command,"r");
-									// fscanf(flocal,"%hd",&single);
-									// fclose(flocal);
-									if (soldvalue != svalue)
-									{
-										printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", soldvalue, svalue);
-										newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
-										io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, newadd, svalue, IEC60870_QUALITY_GOOD, &newTime);
-										CS101_ASDU_addInformationObject(newAsdu, io);
-										InformationObject_destroy(io);
-										CS104_Slave_enqueueASDU(slave, newAsdu);
-										CS101_ASDU_destroy(newAsdu);
+										//getting old data from buffer
+										oldValTemp[j] = '\0';
+										sscanf(oldValTemp, "%hd", &soldvalue);
+
+										//printf("temp=%s\n",temp);
+										// sscanf(temp,"%hd",&single1);
+										// sprintf(command,"/www/pages/iec104/data_text/%d.txt",newadd);
+										// flocal=fopen(command,"r");
+										// fscanf(flocal,"%hd",&single);
+										// fclose(flocal);
+										if (soldvalue != svalue)
+										{
+											printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", soldvalue, svalue);
+											newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+											io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, newadd, svalue, IEC60870_QUALITY_GOOD, &newTime);
+											CS101_ASDU_addInformationObject(newAsdu, io);
+											InformationObject_destroy(io);
+											CS104_Slave_enqueueASDU(slave, newAsdu);
+											CS101_ASDU_destroy(newAsdu);
+										}
+										else
+										{
+											sprintf(command, "echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt", svalue, newadd);
+											//	  printf("command=%s\n",command);
+											//  system(command);
+										}
+										newadd++;
+										j = -1;
+										svalue = 0;
+										soldvalue = 0;
 									}
-									else
-									{
-										sprintf(command, "echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt", svalue, newadd);
-										//	  printf("command=%s\n",command);
-										//  system(command);
-									}
-									newadd++;
-									j = -1;
-									svalue = 0;
-									soldvalue = 0;
 								}
-							}
+							} //end of if old value string and new value string comparison condition
 							printf("\nIn spontaneous, single point for loop finished!");
 						}
 						else
@@ -2910,54 +2914,57 @@ int spontaneousData(int ret)
 							// printf("oldvalue=%s\n",olddata);
 							printf("In spontaneous, double point old values = %s \n", olddata);
 
-							for (i = 0, j = 0; data1[i] != '\0'; i++, j++)
+							if (strlen(data1) == strlen(olddata))
 							{
-								temp[j] = data1[i];			//new value
-								oldValTemp[j] = olddata[i]; //old value
-
-								if (temp[j] == ',')
+								for (i = 0, j = 0; data1[i] != '\0'; i++, j++)
 								{
+									temp[j] = data1[i];			//new value
+									oldValTemp[j] = olddata[i]; //old value
 
-									//getting new data from buffer
-									temp[j] = '\0';
-									sscanf(temp, "%hd", &dvalue);
-
-									//getting old data from buffer
-									oldValTemp[j] = '\0';
-									sscanf(oldValTemp, "%hd", &doldValue);
-
-									// sscanf(temp,"%hd",&single1);
-									// sprintf(command,"/www/pages/iec104/data_text/%d.txt",newadd);
-									// flocal=fopen(command,"r");
-									// fscanf(flocal,"%hd",&single);
-									// fclose(flocal);
-									if (doldValue != dvalue)
+									if (temp[j] == ',')
 									{
-										// printf("\n===========value changed..\n");
-										printf("In spontaneous, double point VALUE CHANGED. Old Value = %hd , new value = %d\n", soldvalue, svalue);
 
-										// sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/%d.txt",single1,newadd);
-										//printf("command=%s\n",command);
-										//  system(command);
-										newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
-										io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, newadd, dvalue, IEC60870_QUALITY_GOOD, &newTime);
-										CS101_ASDU_addInformationObject(newAsdu, io);
-										InformationObject_destroy(io);
-										CS104_Slave_enqueueASDU(slave, newAsdu);
-										CS101_ASDU_destroy(newAsdu);
+										//getting new data from buffer
+										temp[j] = '\0';
+										sscanf(temp, "%hd", &dvalue);
+
+										//getting old data from buffer
+										oldValTemp[j] = '\0';
+										sscanf(oldValTemp, "%hd", &doldValue);
+
+										// sscanf(temp,"%hd",&single1);
+										// sprintf(command,"/www/pages/iec104/data_text/%d.txt",newadd);
+										// flocal=fopen(command,"r");
+										// fscanf(flocal,"%hd",&single);
+										// fclose(flocal);
+										if (doldValue != dvalue)
+										{
+											// printf("\n===========value changed..\n");
+											printf("In spontaneous, double point VALUE CHANGED. Old Value = %hd , new value = %d\n", soldvalue, svalue);
+
+											// sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/%d.txt",single1,newadd);
+											//printf("command=%s\n",command);
+											//  system(command);
+											newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+											io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, newadd, dvalue, IEC60870_QUALITY_GOOD, &newTime);
+											CS101_ASDU_addInformationObject(newAsdu, io);
+											InformationObject_destroy(io);
+											CS104_Slave_enqueueASDU(slave, newAsdu);
+											CS101_ASDU_destroy(newAsdu);
+										}
+										else
+										{
+											sprintf(command, "echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt", dvalue, newadd);
+											//  printf("command=%s\n",command);
+											//  system(command);
+										}
+										newadd++;
+										j = -1;
+										dvalue = 0;
+										doldValue = 0;
 									}
-									else
-									{
-										sprintf(command, "echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt", dvalue, newadd);
-										//  printf("command=%s\n",command);
-										//  system(command);
-									}
-									newadd++;
-									j = -1;
-									dvalue = 0;
-									doldValue = 0;
 								}
-							}
+							} //end of if comparison of old and new value string comparison condition
 						}
 						else
 						{
@@ -3153,89 +3160,93 @@ int spontaneousData(int ret)
 							// printf("oldvalue=%s\n",olddata);
 							printf("In spontaneous,  measured value float old values = %s \n", olddata);
 
-							// printf(" data[%d]=%c\n",lenght,data1[lenght-1]);
-							for (i = 0, j = 0; data1[i] != '\0'; i++, j++)
+							if (strlen(data1) == strlen(olddata))
 							{
-								temp[j] = data1[i];			//new value
-								oldValTemp[j] = olddata[i]; //old value
 
-								//printf("temp[]=%c\n",temp[j]);
-								if (temp[j] == ',')
+								// printf(" data[%d]=%c\n",lenght,data1[lenght-1]);
+								for (i = 0, j = 0; data1[i] != '\0'; i++, j++)
 								{
-									//getting new data from buffer
-									temp[j] = '\0';
-									sscanf(temp, "%f", &value);
+									temp[j] = data1[i];			//new value
+									oldValTemp[j] = olddata[i]; //old value
 
-									//getting old data from buffer
-									oldValTemp[j] = '\0';
-									sscanf(oldValTemp, "%f", &foldvalue);
-									//  printf("value= %f\n",value);
-
-									//   fscanf(flocal,"%f",&fvalue);
-									//   fclose(flocal);
-
-									ftvalue1 = foldvalue + ((foldvalue * pr) / 100); //high
-									ftvalue = foldvalue - ((foldvalue * pr) / 100);	 //low
-
-									// printf("old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n",foldvalue,value,ftvalue,ftvalue1);
-									// usleep(1000);
-									if (value > 0.0f)
+									//printf("temp[]=%c\n",temp[j]);
+									if (temp[j] == ',')
 									{
+										//getting new data from buffer
+										temp[j] = '\0';
+										sscanf(temp, "%f", &value);
 
-										if ((value > ftvalue1) || (value < ftvalue))
+										//getting old data from buffer
+										oldValTemp[j] = '\0';
+										sscanf(oldValTemp, "%f", &foldvalue);
+										//  printf("value= %f\n",value);
+
+										//   fscanf(flocal,"%f",&fvalue);
+										//   fclose(flocal);
+
+										ftvalue1 = foldvalue + ((foldvalue * pr) / 100); //high
+										ftvalue = foldvalue - ((foldvalue * pr) / 100);	 //low
+
+										// printf("old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n",foldvalue,value,ftvalue,ftvalue1);
+										// usleep(1000);
+										if (value > 0.0f)
 										{
-											printf("In spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 
-											sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
-											//	  printf("command=%s\n",command);
-											//   system(command);
-											newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
-											io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, newadd, value, IEC60870_QUALITY_GOOD, &newTime);
-											CS101_ASDU_addInformationObject(newAsdu, io);
-											InformationObject_destroy(io);
-											CS104_Slave_enqueueASDU(slave, newAsdu);
-											CS101_ASDU_destroy(newAsdu);
+											if ((value > ftvalue1) || (value < ftvalue))
+											{
+												printf("In spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
+
+												sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
+												//	  printf("command=%s\n",command);
+												//   system(command);
+												newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+												io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, newadd, value, IEC60870_QUALITY_GOOD, &newTime);
+												CS101_ASDU_addInformationObject(newAsdu, io);
+												InformationObject_destroy(io);
+												CS104_Slave_enqueueASDU(slave, newAsdu);
+												CS101_ASDU_destroy(newAsdu);
+											}
+											else
+											{
+
+												sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
+												//  printf("command=%s\n",command);
+												//   system(command);
+											}
 										}
-										else
+										else if (value <= 0.0f)
 										{
 
-											sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
-											//  printf("command=%s\n",command);
-											//   system(command);
+											if ((value < ftvalue1) || (value > ftvalue))
+											{
+												printf("In spontaneous, measured value float VALUE CHANGED where value <= 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
+
+												sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
+												//	  printf("command=%s\n",command);
+												//   system(command);
+												newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+												io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, newadd, value, IEC60870_QUALITY_GOOD, &newTime);
+												CS101_ASDU_addInformationObject(newAsdu, io);
+												InformationObject_destroy(io);
+												CS104_Slave_enqueueASDU(slave, newAsdu);
+												CS101_ASDU_destroy(newAsdu);
+											}
+											else
+											{
+												sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
+												//  printf("command=%s\n",command);
+												//   system(command);
+											}
 										}
+
+										newadd++;
+										j = -1;
+										value = 0;
+										foldvalue = 0;
 									}
-									else if (value <= 0.0f)
-									{
-
-										if ((value < ftvalue1) || (value > ftvalue))
-										{
-											printf("In spontaneous, measured value float VALUE CHANGED where value <= 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
-
-											sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
-											//	  printf("command=%s\n",command);
-											//   system(command);
-											newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
-											io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, newadd, value, IEC60870_QUALITY_GOOD, &newTime);
-											CS101_ASDU_addInformationObject(newAsdu, io);
-											InformationObject_destroy(io);
-											CS104_Slave_enqueueASDU(slave, newAsdu);
-											CS101_ASDU_destroy(newAsdu);
-										}
-										else
-										{
-											sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
-											//  printf("command=%s\n",command);
-											//   system(command);
-										}
-									}
-
-									newadd++;
-									j = -1;
-									value = 0;
-									foldvalue = 0;
 								}
-							}
-						} // if old value file pointer is  null
+							} // if old and new  value string comparison condition are same ends here
+						}	  // if old value file pointer is  null
 						else
 						{
 							// printf("old data is null for file %d_old_data.txt\n",newadd);
