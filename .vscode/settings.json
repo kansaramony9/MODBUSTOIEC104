@@ -3,6 +3,7 @@
     "files.associations": {
         "*.blade.php": "blade",
         "string.h": "c",
-        "unistd.h": "c"
+        "unistd.h": "c",
+        "stdlib.h": "c"
     }
 }
