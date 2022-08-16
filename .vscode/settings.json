@@ -4,6 +4,14 @@
         "*.blade.php": "blade",
         "string.h": "c",
         "unistd.h": "c",
-        "stdlib.h": "c"
-    }
+        "stdlib.h": "c",
+        "signal.h": "c",
+        "stdio.h": "c",
+        "time.h": "c",
+        "type_traits": "c"
+    },
+   "C_Cpp.default.browse.path": ["${workspaceFolder}/../../"],
+    "editor.showUnused": true,
+    
+
 }

@@ -43,7 +43,8 @@ void setModbusDataUSingIPC(unsigned char readbuf[], int dtype);
 void *modbusTCP(void *arg);
 int getModbusStrCount();
 int getStrCountByIP(char *ip);
-void printResponseByte(unsigned char readBuf[]);
+void printResponseByte(unsigned char *buf);
+
 int main()
 {
     FILE *fp;
@@ -69,7 +70,7 @@ int main()
 
     i = 0;
     printf("Starting creating thread.\n");
-    while (i < 1)
+    while (i < 2)
     {
         /*
             -> Passing an int:
@@ -96,7 +97,7 @@ int main()
     i = 0;
 
     printf("Now waiting for every thread to stop.\n");
-    while (i < 1)
+    while (i < 2)
     {
         void *retval;
         pthread_join(thread_id_list[i++], &retval);
@@ -137,8 +138,8 @@ void *modbusTCP(void *arg)
     printf("\n*Inside modbus TCP*\n ");
     char data[100], ip[20] = {0};
     float slope, b_yintercept;
-    int sid = 0, ftype = 0, hadd = 0, ladd = 0, pointsLowerByte = 0, pointsHigherByte = 0, dtype = 0, rowid = -1, map = 0, ab = 0, count = 0, port = 0, objAdd = 0, asdu = 0, point = 0, modStrCount = 0, i = 0, mReadFunStatus, prevRowId = -1, tcpReadRes;
-    int sockfd, tempRowid;
+    int sid = 0, ftype = 0, hadd = 0, ladd = 0, pointsLowerByte = 0, pointsHigherByte = 0, dtype = 0, rowid = -1, map = 0, ab = 0, count = 0, port = 0, objAdd = 0, asdu = 0, point = 0, modStrCount = 0, i = 0, mReadFunStatus, prevRowId = -1, tcpWriteResp = 0, tcpReadRes;
+    int sockfd, tempRowid, connectState;
     char command[300] = {0}, tempIP[20] = {0}, tcpStrCount;
     FILE *fp;
 
@@ -193,117 +194,161 @@ void *modbusTCP(void *arg)
 
     printf("\nConnecting to %s:%d \n", ip, port);
 
-    if ((sockfd = socket(AF_INET, SOCK_STREAM, 0)) < 0)
-    {
-        printf("\n Socket creation error \n");
-        // return -1;
-        pthread_exit(NULL);
-    }
+    // serv_addr.sin_family = AF_INET;
+    // serv_addr.sin_port = htons(port);
 
-    serv_addr.sin_family = AF_INET;
-    serv_addr.sin_port = htons(port);
+    // // Convert IPv4 and IPv6 addresses from text to binary form
+    // if (inet_pton(AF_INET, ip, &serv_addr.sin_addr) <= 0)
+    // {
+    //     printf("\nInvalid address/ Address not supported \n");
+    //     pthread_exit(NULL);
+    //     // return -1;
+    // }
 
-    // Convert IPv4 and IPv6 addresses from text to binary form
-    if (inet_pton(AF_INET, ip, &serv_addr.sin_addr) <= 0)
-    {
-        printf("\nInvalid address/ Address not supported \n");
-        pthread_exit(NULL);
-        // return -1;
-    }
-
-    fcntl(sockfd, F_SETFL, O_NONBLOCK);
+    // fcntl(sockfd, F_SETFL, O_NONBLOCK);
     int j = 0;
-    do
-    {
-        connect(sockfd, (struct sockaddr *)&serv_addr, sizeof(serv_addr));
-
-        FD_ZERO(&fdset);
-        FD_SET(sockfd, &fdset);
-        tv.tv_sec = 2;
-        tv.tv_usec = 0;
-
-        if (select(sockfd + 1, NULL, &fdset, NULL, &tv) == 1)
-        {
-
-            socketLen = sizeof so_error;
-
-            getsockopt(sockfd, SOL_SOCKET, SO_ERROR, &so_error, &socketLen);
-
-            if (so_error == -1)
-            {
-                printf("%s:%d is open so trying again for %d times \n", ip, port, j++);
-                close(sockfd);
-            }
-        }
-
-    } while (so_error == -1);
-
-    usleep(100000);
+    // do
+    // {
+    // errno = 0;
+    int temp11;
     while (1)
     {
 
-        i = 0;
+        // printf("ConnectState %d \n", connectState);
 
-        while (i != tcpStrCount)
+        // FD_ZERO(&fdset);
+        // FD_SET(sockfd, &fdset);
+        // tv.tv_sec = 2;
+        // tv.tv_usec = 0;
+        if ((sockfd = socket(AF_INET, SOCK_STREAM, 0)) < 0)
         {
-            printf("tcpStr[%d] = %s", i, tcpStr[i]);
-            sscanf(tcpStr[i], "%d|%x|%x|%x|%x|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &hadd, &ladd, &pointsLowerByte, &dtype, &map, tempIP, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
-            printf("%d|%x|%x|%x|%x|%d|%d|%d|%d|%d|%d|%f|%f|%d|%s\n", rowid, sid, ftype, hadd, ladd, pointsLowerByte, dtype, map, objAdd, asdu, point, b_yintercept, slope, port, ip);
-            perror("Error printed by perror");
-            printf("%s\n", strerror(errno));
-            writebuf[0] = 0x01;
-            writebuf[1] = 0x00;
-            writebuf[2] = 0x00;
-            writebuf[3] = 0x00;
-            writebuf[4] = 0x00;
-            writebuf[5] = 0x06;
-            writebuf[6] = sid;
-            writebuf[7] = ftype;
-            writebuf[8] = hadd;
-            writebuf[9] = ladd;
-            writebuf[10] = pointsHigherByte;
-            writebuf[11] = pointsLowerByte;
-
-            write(sockfd, writebuf, 12);
-
-            // sleep(1);
-            usleep(300000);
-            tcpReadRes = read(sockfd, readbuf, 249);
-
-            printf("buf=%x\n", readbuf[0]);
-            printf("buf=%x\n", readbuf[1]);
-            printf("buf=%x\n", readbuf[2]);
-            printf("buf=%x\n", readbuf[3]);
-            printf("buf=%x\n", readbuf[4]);
-            printf("buf=%x\n", readbuf[5]);
-            printf("buf=%x\n", readbuf[6]);
-            printf("buf=%x\n", readbuf[7]);
-            printf("buf=%x\n", readbuf[8]);
-            printf("buf=%x\n", readbuf[9]);
-            printf("buf=%x\n", readbuf[10]);
-            printf("buf=%x\n", readbuf[11]);
-            printf("buf=%x\n", readbuf[12]);
-            printf("buf=%x\n", readbuf[13]);
-            printf("buf=%x\n", readbuf[14]);
-            printf("buf=%x\n", readbuf[15]);
-            printf("buf=%x\n", readbuf[16]);
-            printf("buf=%x\n", readbuf[17]);
-            printf("buf=%x\n", readbuf[18]);
-            // printResponseByte(readbuf);
-            //comparing only slave id([6]) and function code[7], BUT NOT NO. OF DATABYTES
-            if (readbuf[6] == writebuf[6] && readbuf[7] == writebuf[7])
-            {
-                //setModbusDataUSingIPC(readbuf, dtype);
-            }
-            i++;
-            usleep(50000);
-            memset(readbuf, 0, sizeof(readbuf));
-            memset(writebuf, 0, sizeof(writebuf));
+            printf("\n Socket creation error \n");
+            // return -1;
+            pthread_exit(NULL);
         }
-        sleep(1);
+
+        do
+        {
+            serv_addr.sin_family = AF_INET;
+            serv_addr.sin_port = htons(port);
+
+            // Convert IPv4 and IPv6 addresses from text to binary form
+            if (inet_pton(AF_INET, ip, &serv_addr.sin_addr) <= 0)
+            {
+                printf("\nInvalid address / Address not supported \n");
+                pthread_exit(NULL);
+                // return -1;
+            }
+
+            fcntl(sockfd, F_SETFL, O_NONBLOCK);
+
+            connectState = connect(sockfd, (struct sockaddr *)&serv_addr, sizeof(serv_addr));
+
+            if (select(sockfd + 1, NULL, &fdset, NULL, &tv) == 1)
+            {
+
+                socketLen = sizeof so_error;
+
+                getsockopt(sockfd, SOL_SOCKET, SO_ERROR, &so_error, &socketLen);
+                temp11 = so_error;
+                printf("%s:%d is open so trying again for %d times . Socket error %d \n", ip, port, j++, so_error);
+                // if (so_error != 0)
+                // {
+                //     printf("%s:%d is open so trying again for %d times . Socket error %d \n", ip, port, j++, so_error);
+                //     // close(sockfd);
+                //     continue;
+                // }
+            }
+
+            printf("%s:%d is disconnected. State %d \n", ip, port, connectState);
+            sleep(1);
+
+        } while (connectState == -1);
+        printf("%s:%d is connected!. State %d \n", ip, port, connectState);
+
+        // getsockopt(sockfd, SOL_SOCKET, SO_ERROR, &so_error, &socketLen);
+
+        // printf("Temp %d\n", so_error);
+        // perror("Error while connecting  : ");
+        // printf("%s %d\n", strerror(errno), so_error);
+
+        while (1)
+        {
+
+            i = 0;
+
+            while (i != tcpStrCount)
+            {
+                printf("tcpStr[%d] = %s", i, tcpStr[i]);
+                sscanf(tcpStr[i], "%d|%x|%x|%x|%x|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &hadd, &ladd, &pointsLowerByte, &dtype, &map, tempIP, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
+                printf("%d|%x|%x|%x|%x|%d|%d|%d|%d|%d|%d|%f|%f|%d|%s\n", rowid, sid, ftype, hadd, ladd, pointsLowerByte, dtype, map, objAdd, asdu, point, b_yintercept, slope, port, ip);
+                // perror("Error printed by perror");
+                // printf("%s\n", strerror(errno));
+                writebuf[0] = 0x01;
+                writebuf[1] = 0x00;
+                writebuf[2] = 0x00;
+                writebuf[3] = 0x00;
+                writebuf[4] = 0x00;
+                writebuf[5] = 0x06;
+                writebuf[6] = sid;
+                writebuf[7] = ftype;
+                writebuf[8] = hadd;
+                writebuf[9] = ladd;
+                writebuf[10] = pointsHigherByte;
+                writebuf[11] = pointsLowerByte;
+
+                // getsockopt(sockfd, SOL_SOCKET, SO_ERROR, &so_error, &socketLen);
+                // printf("Socket Error :: %d\n", so_error);
+
+                tcpWriteResp = write(sockfd, writebuf, 12);
+                errno = 0;
+                perror("Error printed by request : ");
+                printf("%s\n", strerror(errno));
+
+                // sleep(1);
+                usleep(300000);
+                tcpReadRes = read(sockfd, readbuf, 249);
+
+                if (tcpReadRes == 0)
+                {
+                    // printf("Breaking from main send/receive while loop.\n");
+
+                    //reconnect with tcp so breaking loop
+                    break;
+                }
+                printf("Write Respone %d , Read Response %d\n", tcpWriteResp, tcpReadRes);
+
+                errno = 0;
+                perror("Error printed by response : ");
+                printf("%s\n", strerror(errno));
+
+                //comparing only slave id([6]) and function code[7], BUT NOT NO. OF DATABYTES
+                if (readbuf[6] == writebuf[6] && readbuf[7] == writebuf[7])
+                {
+                    // setModbusDataUSingIPC(readbuf, dtype);
+                }
+                i++;
+
+                usleep(50000); //delay between strings
+                memset(readbuf, 0, sizeof(readbuf));
+                memset(writebuf, 0, sizeof(writebuf));
+            }
+            if (tcpReadRes == 0 || tcpWriteResp == 0)
+            {
+                //reconnect with tcp so breaking loop
+                printf("%s:%d disconnected. So breaking from outer send/receive while loop.\n", ip, port);
+                close(sockfd);
+
+                break;
+            }
+            sleep(1); //delay after sending all requests
+        }
     }
-    printf("\nExiting from thread (%s)\n", ip);
+    // } while (so_error == -1);
     close(sockfd);
+
+    usleep(100000);
+    printf("\nExiting from thread (%s)\n", ip);
     pthread_exit(NULL);
 }
 
@@ -316,6 +361,27 @@ void setModbusDataUSingIPC(unsigned char readbuf[], int dtype)
     union int_dataType_union u2;
     union float_dataType_union u;
 
+    // printf("Inside setModbusDataUSingIPC");
+    // printf("buf=%x\n", readbuf[0]);
+    // printf("buf=%x\n", readbuf[1]);
+    // printf("buf=%x\n", readbuf[2]);
+    // printf("buf=%x\n", readbuf[3]);
+    // printf("buf=%x\n", readbuf[4]);
+    // printf("buf=%x\n", readbuf[5]);
+    // printf("buf=%x\n", readbuf[6]);
+    // printf("buf=%x\n", readbuf[7]);
+    // printf("buf=%x\n", readbuf[8]);
+    // printf("buf=%x\n", readbuf[9]);
+    // printf("buf=%x\n", readbuf[10]);
+    // printf("buf=%x\n", readbuf[11]);
+    // printf("buf=%x\n", readbuf[12]);
+    // printf("buf=%x\n", readbuf[13]);
+    // printf("buf=%x\n", readbuf[14]);
+    // printf("buf=%x\n", readbuf[15]);
+    // printf("buf=%x\n", readbuf[16]);
+    // printf("buf=%x\n", readbuf[17]);
+    // printf("buf=%x\n", readbuf[18]);
+    // return;
     switch (dtype)
     {
     case 1: //Binary
@@ -460,7 +526,7 @@ void setModbusDataUSingIPC(unsigned char readbuf[], int dtype)
 
         break;
     case 6: //Float
-        printf("\n Float\n");
+        printf("\n Float Inverse\n");
 
         repeat = readbuf[8] / 4;
         for (a = 0; a < repeat; a++)
@@ -531,12 +597,13 @@ void setModbusDataUSingIPC(unsigned char readbuf[], int dtype)
         break;
     }
 }
-void printResponseByte(unsigned char readBuf[])
+void printResponseByte(unsigned char *buf)
 {
     printf("\nReceived Byte");
-    for (int i = 0; readBuf[i] != '\0'; i++)
+    for (int i = 0; *buf != '\0'; i++)
     {
-        printf("%x", readBuf[i]);
+        printf("%x", *buf);
+        buf++;
     }
     printf("\n");
 }

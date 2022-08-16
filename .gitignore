@@ -18,5 +18,11 @@ multi_server
 spamconversatio
 sqlite_digital
 sqlite_text
+multi_thread_modbus
+multi_server_shm
+arrayIpcRead
+arrayIpcWrite
+test
+test.c
 defaultrun
 settings.json
