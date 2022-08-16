@@ -626,7 +626,7 @@ static void connectionEventHandler(void *parameter, IMasterConnection con, CS104
    printf("addr=%s \n",addr);*/
 }
 
-int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime)
+int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, char iec104StrList[][100], int totalStr)
 {
 	printf("\n * SPONTANEOUS * \n");
 	FILE *fmain, *flocal;
@@ -639,8 +639,8 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime)
 	float value, fvalue, fcvalue, ftvalue, ftvalue1, foldvalue;
 	uint16_t points, asduadd;
 	float pr;
-	char buf[200], command[200], data1[2000], olddata[2000];
-	char temp[80], oldValTemp[80];
+	// char buf[200], command[200], data1[2000], olddata[2000];
+	// char temp[80], oldValTemp[80];
 	struct sCP56Time2a newTime;
 	InformationObject io;
 	CS101_ASDU newAsdu;
@@ -668,58 +668,96 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime)
 	printf("spontaneous time : %02i %02i %02i %02i %02i %02i %02i \n", newTime.encodedValue[0], newTime.encodedValue[1], newTime.encodedValue[2], newTime.encodedValue[3], newTime.encodedValue[4], newTime.encodedValue[5], newTime.encodedValue[6]);
 	system("echo \"1\" > /home/root/runnning.txt");
 
-	fmain = fopen("/www/pages/iec104/data_text/perofchange.txt", "r");
-	if (fmain == NULL)
-	{
-		printf("In spontaneous, no data available in 'perofchange.txt' \n");
-	}
-	else
-	{
+	// fmain = fopen("/www/pages/iec104/data_text/perofchange.txt", "r");
+	// if (fmain == NULL)
+	// {
+	// 	printf("In spontaneous, no data available in 'perofchange.txt' \n");
+	// }
+	// else
+	// {
 
-		while (fgets(buf, sizeof(buf), fmain) != 0)
+	// 	while (fgets(buf, sizeof(buf), fmain) != 0)
+	i = 0;
+	while (i < totalStr)
+	{
+		printf("In spontaneous, Str %d = %s\n", ++modStrCount, iec104StrList[i]);
+		// usleep(750);
+		sscanf(iec104StrList[i], "%hhu|%f|%hu|%d|%hu|%hhu", &mapid, &pr, &asduadd, &objAddr, &points, &event_log);
+		tempAddr = objAddr;
+		// printf("newadd=%d\n",newadd);
+		if (asduadd == 1 || asduadd == 2 || asduadd == 3)
 		{
-			printf("In spontaneous, Str %d = %s\n", ++modStrCount, buf);
-			// usleep(750);
-			sscanf(buf, "%hhu|%f|%hu|%d|%hu|%hhu", &mapid, &pr, &asduadd, &objAddr, &points, &event_log);
-			tempAddr = objAddr;
-			// printf("newadd=%d\n",newadd);
-			if (asduadd == 1 || asduadd == 2 || asduadd == 3)
+			if (firstTime || event_log == 1 || Activeconnection >= 1)
 			{
-				if (firstTime || event_log == 1 || Activeconnection >= 1)
+				shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
+				shmPtr = shmat(shmid, NULL, 0);
+
+				for (i = 0; i < points; i++)
 				{
-					shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
-					shmPtr = shmat(shmid, NULL, 0);
-
-					for (i = 0; i < points; i++)
+					if (!firstTime)
 					{
-						if (!firstTime)
+						if ((oldDataPtr + oldDataPtrCtr)->short_data_signed != *((signed short int *)shmPtr + i))
 						{
-							if ((oldDataPtr + oldDataPtrCtr)->short_data_signed != *((signed short int *)shmPtr + i))
-							{
-								printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((signed short int *)shmPtr + i));
-								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
-								io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, tempAddr, *((signed short int *)shmPtr + i), IEC60870_QUALITY_GOOD, &newTime);
-								CS101_ASDU_addInformationObject(newAsdu, io);
-								InformationObject_destroy(io);
-								CS104_Slave_enqueueASDU(slave, newAsdu);
-								CS101_ASDU_destroy(newAsdu);
-							}
-							else
-							{
-							}
+							printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((signed short int *)shmPtr + i));
+							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+							io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, tempAddr, *((signed short int *)shmPtr + i), IEC60870_QUALITY_GOOD, &newTime);
+							CS101_ASDU_addInformationObject(newAsdu, io);
+							InformationObject_destroy(io);
+							CS104_Slave_enqueueASDU(slave, newAsdu);
+							CS101_ASDU_destroy(newAsdu);
 						}
-						(oldDataPtr + oldDataPtrCtr)->short_data_signed = *((signed short int *)shmPtr + i);
-						// printf("old data = %d, new data %d", (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((signed short int *)shmPtr + i));
-
-						tempAddr++;
-						oldDataPtrCtr++; //incrementing olddataptr;
+						else
+						{
+						}
 					}
+					(oldDataPtr + oldDataPtrCtr)->short_data_signed = *((signed short int *)shmPtr + i);
+					// printf("old data = %d, new data %d", (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((signed short int *)shmPtr + i));
+
+					tempAddr++;
+					oldDataPtrCtr++; //incrementing olddataptr;
+				}
+			}
+			shmdt(shmPtr);
+		}
+		else if (asduadd == 4 || asduadd == 5 || asduadd == 6)
+		{
+			if (firstTime || event_log == 1 || Activeconnection >= 1)
+			{
+				shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
+				shmPtr = shmat(shmid, NULL, 0);
+
+				for (i = 0; i < points; i++)
+				{
+					if (!firstTime)
+					{
+						if ((oldDataPtr + oldDataPtrCtr)->short_data_signed != *((signed short int *)shmPtr + i))
+						{
+							printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((signed short int *)shmPtr + i));
+							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+							io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, tempAddr, *((signed short int *)shmPtr + i), IEC60870_QUALITY_GOOD, &newTime);
+							CS101_ASDU_addInformationObject(newAsdu, io);
+							InformationObject_destroy(io);
+							CS104_Slave_enqueueASDU(slave, newAsdu);
+							CS101_ASDU_destroy(newAsdu);
+						}
+						else
+						{
+						}
+					}
+					(oldDataPtr + oldDataPtrCtr)->short_data_signed = *((signed short int *)shmPtr + i);
+					// printf("old data = %d, new data %d", (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((signed short int *)shmPtr + i));
+
+					tempAddr++;
+					oldDataPtrCtr++;
 				}
 				shmdt(shmPtr);
 			}
-			else if (asduadd == 4 || asduadd == 5 || asduadd == 6)
+		}
+		else if (asduadd == 7 || asduadd == 8 || asduadd == 9)
+		{
+			if (firstTime || event_log == 1 || Activeconnection >= 1)
 			{
-				if (firstTime || event_log == 1 || Activeconnection >= 1)
+				if (event_log == 1 || Activeconnection >= 1)
 				{
 					shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
 					shmPtr = shmat(shmid, NULL, 0);
@@ -728,18 +766,46 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime)
 					{
 						if (!firstTime)
 						{
-							if ((oldDataPtr + oldDataPtrCtr)->short_data_signed != *((signed short int *)shmPtr + i))
+							soldvalue = (oldDataPtr + oldDataPtrCtr)->short_data_signed;
+							svalue = *((signed short int *)shmPtr + i);
+
+							tvalue1 = soldvalue + ((soldvalue * pr) / 100); //high
+							tvalue = soldvalue - ((soldvalue * pr) / 100);	//low
+
+							if (svalue > 0)
 							{
-								printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((signed short int *)shmPtr + i));
-								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
-								io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, tempAddr, *((signed short int *)shmPtr + i), IEC60870_QUALITY_GOOD, &newTime);
-								CS101_ASDU_addInformationObject(newAsdu, io);
-								InformationObject_destroy(io);
-								CS104_Slave_enqueueASDU(slave, newAsdu);
-								CS101_ASDU_destroy(newAsdu);
+								if ((svalue > tvalue1) || (svalue < tvalue)) ///stripping down the queue
+								{
+									printf("In spontaneous, measured value scaled VALUE CHANGED where value <= 0.0f. old value = %d, new value = %d ,spam oldvalue low=%d spam oldvalue high= %d\n", soldvalue, svalue, tvalue, tvalue1);
+
+									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+									io = (InformationObject)MeasuredValueScaledWithCP56Time2a_create(NULL, tempAddr, svalue, IEC60870_QUALITY_GOOD, &newTime);
+									CS101_ASDU_addInformationObject(newAsdu, io);
+									InformationObject_destroy(io);
+									CS104_Slave_enqueueASDU(slave, newAsdu);
+									CS101_ASDU_destroy(newAsdu);
+								}
+								else
+								{
+								}
 							}
-							else
+							else if (value <= 0)
 							{
+
+								if ((svalue < tvalue1) || (svalue > tvalue)) ///stripping down the queue
+								{
+									printf("In spontaneous, measured value scaled VALUE CHANGED where value <= 0.0f. old value = %d, new value = %d ,spam oldvalue low=%d spam oldvalue high= %d\n", soldvalue, svalue, tvalue, tvalue1);
+
+									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+									io = (InformationObject)MeasuredValueScaledWithCP56Time2a_create(NULL, tempAddr, svalue, IEC60870_QUALITY_GOOD, &newTime);
+									CS101_ASDU_addInformationObject(newAsdu, io);
+									InformationObject_destroy(io);
+									CS104_Slave_enqueueASDU(slave, newAsdu);
+									CS101_ASDU_destroy(newAsdu);
+								}
+								else
+								{
+								}
 							}
 						}
 						(oldDataPtr + oldDataPtrCtr)->short_data_signed = *((signed short int *)shmPtr + i);
@@ -751,208 +817,152 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime)
 					shmdt(shmPtr);
 				}
 			}
-			else if (asduadd == 7 || asduadd == 8 || asduadd == 9)
-			{
-				if (firstTime || event_log == 1 || Activeconnection >= 1)
-				{
-					if (event_log == 1 || Activeconnection >= 1)
-					{
-						shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
-						shmPtr = shmat(shmid, NULL, 0);
-
-						for (i = 0; i < points; i++)
-						{
-							if (!firstTime)
-							{
-								soldvalue = (oldDataPtr + oldDataPtrCtr)->short_data_signed;
-								svalue = *((signed short int *)shmPtr + i);
-
-								tvalue1 = soldvalue + ((soldvalue * pr) / 100); //high
-								tvalue = soldvalue - ((soldvalue * pr) / 100);	//low
-
-								if (svalue > 0)
-								{
-									if ((svalue > tvalue1) || (svalue < tvalue)) ///stripping down the queue
-									{
-										printf("In spontaneous, measured value scaled VALUE CHANGED where value <= 0.0f. old value = %d, new value = %d ,spam oldvalue low=%d spam oldvalue high= %d\n", soldvalue, svalue, tvalue, tvalue1);
-
-										newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
-										io = (InformationObject)MeasuredValueScaledWithCP56Time2a_create(NULL, tempAddr, svalue, IEC60870_QUALITY_GOOD, &newTime);
-										CS101_ASDU_addInformationObject(newAsdu, io);
-										InformationObject_destroy(io);
-										CS104_Slave_enqueueASDU(slave, newAsdu);
-										CS101_ASDU_destroy(newAsdu);
-									}
-									else
-									{
-									}
-								}
-								else if (value <= 0)
-								{
-
-									if ((svalue < tvalue1) || (svalue > tvalue)) ///stripping down the queue
-									{
-										printf("In spontaneous, measured value scaled VALUE CHANGED where value <= 0.0f. old value = %d, new value = %d ,spam oldvalue low=%d spam oldvalue high= %d\n", soldvalue, svalue, tvalue, tvalue1);
-
-										newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
-										io = (InformationObject)MeasuredValueScaledWithCP56Time2a_create(NULL, tempAddr, svalue, IEC60870_QUALITY_GOOD, &newTime);
-										CS101_ASDU_addInformationObject(newAsdu, io);
-										InformationObject_destroy(io);
-										CS104_Slave_enqueueASDU(slave, newAsdu);
-										CS101_ASDU_destroy(newAsdu);
-									}
-									else
-									{
-									}
-								}
-							}
-							(oldDataPtr + oldDataPtrCtr)->short_data_signed = *((signed short int *)shmPtr + i);
-							// printf("old data = %d, new data %d", (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((signed short int *)shmPtr + i));
-
-							tempAddr++;
-							oldDataPtrCtr++;
-						}
-						shmdt(shmPtr);
-					}
-				}
-			}
-			else if (asduadd == 10 || asduadd == 11 || asduadd == 12)
-			{
-				if (firstTime || event_log == 1 || Activeconnection >= 1)
-				{
-
-					shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
-					shmPtr = shmat(shmid, NULL, 0);
-
-					for (i = 0; i < points; i++)
-					{
-
-						if (!firstTime)
-						{
-							foldvalue = (oldDataPtr + oldDataPtrCtr)->f;
-							value = *((float *)shmPtr + i);
-							ftvalue1 = foldvalue + ((foldvalue * pr) / 100); //high
-							ftvalue = foldvalue - ((foldvalue * pr) / 100);	 //low
-							if (value > 0.0f)
-							{
-
-								if ((value > ftvalue1) || (value < ftvalue))
-								{
-									printf("In spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
-
-									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
-									io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, tempAddr, value, IEC60870_QUALITY_GOOD, &newTime);
-									CS101_ASDU_addInformationObject(newAsdu, io);
-									InformationObject_destroy(io);
-									CS104_Slave_enqueueASDU(slave, newAsdu);
-									CS101_ASDU_destroy(newAsdu);
-								}
-								else
-								{
-								}
-							}
-							else if (value <= 0.0f)
-							{
-
-								if ((value < ftvalue1) || (value > ftvalue))
-								{
-									printf("In spontaneous, measured value float VALUE CHANGED where value <= 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
-
-									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
-									io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, tempAddr, value, IEC60870_QUALITY_GOOD, &newTime);
-									CS101_ASDU_addInformationObject(newAsdu, io);
-									InformationObject_destroy(io);
-									CS104_Slave_enqueueASDU(slave, newAsdu);
-									CS101_ASDU_destroy(newAsdu);
-								}
-								else
-								{
-								}
-							}
-						}
-						(oldDataPtr + oldDataPtrCtr)->f = *((float *)shmPtr + i);
-						// printf("old data = %f, new data %f", (oldDataPtr + oldDataPtrCtr)->f, *((float *)shmPtr + i));
-
-						tempAddr++;
-						oldDataPtrCtr++;
-					}
-					shmdt(shmPtr);
-				}
-			}
-			else if (asduadd == 13 || asduadd == 14 || asduadd == 15)
-			{
-
-				if (firstTime || event_log == 1 || Activeconnection >= 1)
-				{
-					shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
-					shmPtr = shmat(shmid, NULL, 0);
-
-					for (i = 0; i < points; i++)
-					{
-						if (!firstTime)
-						{
-							foldvalue = (oldDataPtr + oldDataPtrCtr)->f;
-							value = *((float *)shmPtr + i);
-							ftvalue1 = foldvalue + ((foldvalue * pr) / 100); //high
-							ftvalue = foldvalue - ((foldvalue * pr) / 100);	 //low
-
-							if (value > 0.0f)
-							{
-
-								if ((value > ftvalue1) || (value < ftvalue))
-								{
-									printf("In spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
-
-									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
-									io = (InformationObject)MeasuredValueNormalizedWithCP56Time2a_create(NULL, tempAddr, value, IEC60870_QUALITY_GOOD, &newTime);
-									CS101_ASDU_addInformationObject(newAsdu, io);
-									InformationObject_destroy(io);
-									CS104_Slave_enqueueASDU(slave, newAsdu);
-									CS101_ASDU_destroy(newAsdu);
-								}
-								else
-								{
-								}
-							}
-							else if (value <= 0.0f)
-							{
-
-								if ((value < ftvalue1) || (value > ftvalue))
-								{
-									printf("In spontaneous, measured value float VALUE CHANGED where value <= 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
-
-									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
-									io = (InformationObject)MeasuredValueNormalizedWithCP56Time2a_create(NULL, tempAddr, value, IEC60870_QUALITY_GOOD, &newTime);
-									CS101_ASDU_addInformationObject(newAsdu, io);
-									InformationObject_destroy(io);
-									CS104_Slave_enqueueASDU(slave, newAsdu);
-									CS101_ASDU_destroy(newAsdu);
-								}
-								else
-								{
-								}
-							}
-						}
-						(oldDataPtr + oldDataPtrCtr)->f = *((float *)shmPtr + i);
-						// printf("old data = %f, new data %f", (oldDataPtr + oldDataPtrCtr)->f, *((float *)shmPtr + i));
-						tempAddr++;
-						oldDataPtrCtr++;
-					}
-					shmdt(shmPtr);
-				}
-			}
-			else if (asduadd == 16 || asduadd == 17 || asduadd == 18)
-			{
-			}
-			memset(command, 0, sizeof(command));
-			memset(buf, 0, sizeof(buf));
-			memset(data1, 0, sizeof(data1));
-			memset(olddata, 0, sizeof(olddata));
 		}
-	}
+		else if (asduadd == 10 || asduadd == 11 || asduadd == 12)
+		{
+			if (firstTime || event_log == 1 || Activeconnection >= 1)
+			{
 
-	fclose(fmain);
+				shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
+				shmPtr = shmat(shmid, NULL, 0);
+
+				for (i = 0; i < points; i++)
+				{
+
+					if (!firstTime)
+					{
+						foldvalue = (oldDataPtr + oldDataPtrCtr)->f;
+						value = *((float *)shmPtr + i);
+						ftvalue1 = foldvalue + ((foldvalue * pr) / 100); //high
+						ftvalue = foldvalue - ((foldvalue * pr) / 100);	 //low
+						if (value > 0.0f)
+						{
+
+							if ((value > ftvalue1) || (value < ftvalue))
+							{
+								printf("In spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
+
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+								io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, tempAddr, value, IEC60870_QUALITY_GOOD, &newTime);
+								CS101_ASDU_addInformationObject(newAsdu, io);
+								InformationObject_destroy(io);
+								CS104_Slave_enqueueASDU(slave, newAsdu);
+								CS101_ASDU_destroy(newAsdu);
+							}
+							else
+							{
+							}
+						}
+						else if (value <= 0.0f)
+						{
+
+							if ((value < ftvalue1) || (value > ftvalue))
+							{
+								printf("In spontaneous, measured value float VALUE CHANGED where value <= 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
+
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+								io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, tempAddr, value, IEC60870_QUALITY_GOOD, &newTime);
+								CS101_ASDU_addInformationObject(newAsdu, io);
+								InformationObject_destroy(io);
+								CS104_Slave_enqueueASDU(slave, newAsdu);
+								CS101_ASDU_destroy(newAsdu);
+							}
+							else
+							{
+							}
+						}
+					}
+					(oldDataPtr + oldDataPtrCtr)->f = *((float *)shmPtr + i);
+					// printf("old data = %f, new data %f", (oldDataPtr + oldDataPtrCtr)->f, *((float *)shmPtr + i));
+
+					tempAddr++;
+					oldDataPtrCtr++;
+				}
+				shmdt(shmPtr);
+			}
+		}
+		else if (asduadd == 13 || asduadd == 14 || asduadd == 15)
+		{
+
+			if (firstTime || event_log == 1 || Activeconnection >= 1)
+			{
+				shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
+				shmPtr = shmat(shmid, NULL, 0);
+
+				for (i = 0; i < points; i++)
+				{
+					if (!firstTime)
+					{
+						foldvalue = (oldDataPtr + oldDataPtrCtr)->f;
+						value = *((float *)shmPtr + i);
+						ftvalue1 = foldvalue + ((foldvalue * pr) / 100); //high
+						ftvalue = foldvalue - ((foldvalue * pr) / 100);	 //low
+
+						if (value > 0.0f)
+						{
+
+							if ((value > ftvalue1) || (value < ftvalue))
+							{
+								printf("In spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
+
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+								io = (InformationObject)MeasuredValueNormalizedWithCP56Time2a_create(NULL, tempAddr, value, IEC60870_QUALITY_GOOD, &newTime);
+								CS101_ASDU_addInformationObject(newAsdu, io);
+								InformationObject_destroy(io);
+								CS104_Slave_enqueueASDU(slave, newAsdu);
+								CS101_ASDU_destroy(newAsdu);
+							}
+							else
+							{
+							}
+						}
+						else if (value <= 0.0f)
+						{
+
+							if ((value < ftvalue1) || (value > ftvalue))
+							{
+								printf("In spontaneous, measured value float VALUE CHANGED where value <= 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
+
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+								io = (InformationObject)MeasuredValueNormalizedWithCP56Time2a_create(NULL, tempAddr, value, IEC60870_QUALITY_GOOD, &newTime);
+								CS101_ASDU_addInformationObject(newAsdu, io);
+								InformationObject_destroy(io);
+								CS104_Slave_enqueueASDU(slave, newAsdu);
+								CS101_ASDU_destroy(newAsdu);
+							}
+							else
+							{
+							}
+						}
+					}
+					(oldDataPtr + oldDataPtrCtr)->f = *((float *)shmPtr + i);
+					// printf("old data = %f, new data %f", (oldDataPtr + oldDataPtrCtr)->f, *((float *)shmPtr + i));
+					tempAddr++;
+					oldDataPtrCtr++;
+				}
+				shmdt(shmPtr);
+			}
+		}
+		else if (asduadd == 16 || asduadd == 17 || asduadd == 18)
+		{
+		}
+		i++;
+	}
+	// }
+
+	// fclose(fmain);
 	return (0);
+}
+int getTotalIEC104Str()
+{
+
+	FILE *fsql;
+	int count = 0;
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) FROM map\';", "r");
+	fscanf(fsql, "%d", &count);
+	fclose(fsql);
+	printf("Total 104 string : %d \n", count);
+	return count;
 }
 
 int getTotal104Tags()
@@ -965,13 +975,12 @@ int getTotal104Tags()
 	printf("Total 104 tags : %d \n", count);
 	return count;
 }
-
 int main(int argc, char **argv)
 {
 	FILE *fnew;
 	int openConnections = 0;
 	int PORT;
-	int ret;
+	int ret, i = 0;
 	char ip1[20] = {0}, ip2[20] = {0}, ip3[20] = {0}, ip4[20] = {0};
 	char port1[7], surpress_time[6], excute_timeout[6], command_type[2], t0[5], t1[5], t2[5], t3[5], k1[5], w[5], asdu1[4], tout[7];
 	fnew = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,port,stime,outtime,ctype,t0,t1,t2,t3,k,w,asdu,ctime,srno from iecConfig\'", "r");
@@ -983,7 +992,21 @@ int main(int argc, char **argv)
 	setSHMIdList();
 	int totalTags = getTotal104Tags();
 	union dataType_union oldValArr[totalTags];
-	spontaneousData(0, oldValArr, true); /* Initializing oldata array with new value */
+
+	/* Getting IEC104 Mapping details */
+	int totalStr = getTotalIEC104Str();
+	char iec104StrList[totalStr][100];
+	i = 0;
+	FILE *fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select mapid,percentage,slave_type,object_address,points,event_log FROM map\';", "r");
+	while (i < totalStr)
+	{
+		fgets(iec104StrList[i], sizeof(iec104StrList[i]), fsql);
+		// printf("IEC104 Str %d = %s\n", i, iec104StrList[i]);
+		i++;
+	}
+	pclose(fsql);
+
+	spontaneousData(0, oldValArr, true, iec104StrList, totalStr); /* Initializing oldata array with new value */
 
 	/* Add Ctrl-C handler */
 	signal(SIGINT, sigint_handler);
@@ -1062,7 +1085,7 @@ int main(int argc, char **argv)
 			Activeconnection = openConnections;
 		}
 		Thread_sleep(2500);
-		ret = spontaneousData(ret, oldValArr, false); // spontaneous data calculation
+		ret = spontaneousData(ret, oldValArr, false, iec104StrList, totalStr); // spontaneous data calculation
 		printf("ret=%d\n", ret);
 		// sleep(1);
 	}

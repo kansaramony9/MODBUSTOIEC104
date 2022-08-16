@@ -3,7 +3,8 @@ require_once 'controller/init.php';
 include_once 'controller/trafficMonitorController.php';
 
 $trafficMonitorController = new TrafficMonitorController();
-
+//print_r($trafficMonitorController->getDataFromSharedMemory());
+//exit;
 /* Modbus Master Configuration Ajax calls */
 if (isset($_POST) && !empty($_POST['ajaxTrafficMonitor'])) {
 
@@ -13,10 +14,9 @@ if (isset($_POST) && !empty($_POST['ajaxTrafficMonitor'])) {
         $result = json_encode($trafficMonitorController->getAllMappingDetails()); //returns modbus and iec104 array
     }
     //ajax call to get data for specific row id
-    else if (strtolower($_POST['ajaxTrafficMonitor']) === "getmodbusdata") // you can write the variable name same as input name idas input in form element.
+    else if (strtolower($_POST['ajaxTrafficMonitor']) === "updatedata") // you can write the variable name same as input name idas input in form element.
     {
-
-        $result = $trafficMonitorController->getDataFromTxt();
+	$result = json_encode($trafficMonitorController->getDataFromSharedMemory());
         echo $result;
         exit();
     } else if (strtolower($_POST['ajaxTrafficMonitor']) === "getdatatomonitor") // you can write the variable name same as input name idas input in form element.

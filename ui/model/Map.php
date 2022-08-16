@@ -35,7 +35,7 @@ class Map
     public function getAllListByRowid()
     {
         $mappingList = array();
-        $q7 = "select * from map";
+        $q7 = "select * from map ORDER BY device";
         $re8 = $this->db->query($q7);
         while ($r5 = $re8->fetchArray(SQLITE3_ASSOC)) {
             $mappingList[$r5['device']] = $r5;

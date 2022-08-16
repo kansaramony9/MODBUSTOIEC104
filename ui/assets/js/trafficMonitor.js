@@ -60,7 +60,7 @@ function setDatatableProperty(id, dataset) {
 }
 
 //ajax call to get data from text file and updates to table at specific interval
-function updateTable(tableID, colID, sqlData = null) {
+function updateTableUsingTxt(tableID, colID, sqlData = null) {
     var table = $('#' + tableID).DataTable()
     //table.destroy();
     // $(table.column(2).nodes()).fadeIn("fast");
@@ -180,6 +180,36 @@ function updateTable(tableID, colID, sqlData = null) {
     //$(table.column(2).nodes()).fadeOut('fast')
 }
 
+function getTableUsingSharedMem() {
+    console.log('Inside getDataFromSharedMemory()')
+    $.ajax({
+        dataType: 'json',
+        type: 'post',
+        // url: "editrow.php?rwid=" + rwid,  /* data is received from the page itself see $_POST condition in php */
+        data: {
+            ajaxTrafficMonitor: 'updateData',
+        }, //
+        success: function (result) {
+            console.log(result)
+            updateTable(result['ModbusData'], 'modbusMappingTable')
+            updateTable(result['IEC104Data'], 'iec104MapppingTable')
+        },
+    })
+}
+
+function updateTable(tableData, tableId) {
+    console.log('Updating ' + tableId)
+    const table = $('#' + tableId).DataTable()
+
+    resultArrayIndex = 0
+    table.rows().every(function () {
+        let data = this.data()
+
+        data[2] = tableData[resultArrayIndex++]
+
+        this.data(data)
+    })
+}
 $(function () {
     // setDatatableProperty("modbusMappingTable", []);
     // setDatatableProperty("iec104MapppingTable", []);
@@ -200,12 +230,19 @@ $(function () {
                 initializeTable('modbusMappingTable', data['Modbus_Table'])
                 initializeTable('iec104MapppingTable', data['IEC104_Table'])
 
+                // setInterval(() => {
+                //     updateTableUsingTxt('modbusMappingTable', 0)
+                // }, 5000)
+                // setInterval(() => {
+                //     updateTableUsingTxt(
+                //         'iec104MapppingTable',
+                //         0,
+                //         data['IEC104_Table']
+                //     )
+                // }, 5000)
                 setInterval(() => {
-                    updateTable('modbusMappingTable', 0)
-                }, 5000)
-                setInterval(() => {
-                    updateTable('iec104MapppingTable', 0, data['IEC104_Table'])
-                }, 5000)
+                    getTableUsingSharedMem()
+                }, 3000)
             }
         },
     })

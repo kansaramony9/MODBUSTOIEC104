@@ -8,10 +8,14 @@
         "signal.h": "c",
         "stdio.h": "c",
         "time.h": "c",
-        "type_traits": "c"
+        "type_traits": "c",
+        "shm.h": "c"
     },
    "C_Cpp.default.browse.path": ["${workspaceFolder}/../../"],
-    "editor.showUnused": true,
+   "workbench.colorCustomizations": {
+    "editorUnnecessaryCode.border": "#ff0000",
+    "editorUnnecessaryCode.opacity": "#000f"
+}
     
 
 }
