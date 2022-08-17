@@ -323,14 +323,12 @@ static bool clockSyncHandler(void *parameter, IMasterConnection connection, CS10
 static bool interrogationHandler(void *parameter, IMasterConnection connection, CS101_ASDU asdu, uint8_t qoi)
 {
 	printf("\n * INTERROGATION HANDLER * \n");
-	FILE *fintero, *fintero1;
 	float value;
 	signed short int svalue;
-	char buf[600], temp[50], command1[150], data[250], rowid[15] = {0};
 	unsigned int bitStringVal = 0, bitStringOldVal = 0;
 
 	short unsigned int i = 0, j = 0, k = 0, modStrCount = 0;
-	int mapid = 0, masdu = 0, objadd = 0, points = 0, grp = 0, dvalue = 0, period, msvalue, msOldValue;
+	int mapid = 0, masdu = 0, objadd = 0, points = 0, grp = 0, dvalue = 0, period, msvalue, msOldValue, rowid = 0;
 	InformationObject io;
 	CS101_ASDU newAsdu;
 	struct sCP56Time2a newTime;
@@ -367,44 +365,40 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 		newTime1.encodedValue[1] = newTime.encodedValue[1];
 		newTime1.encodedValue[2] = newTime.encodedValue[2];
 
-		fintero1 = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
-		if (fintero1 == NULL)
+		// fintero1 = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
+		// if (fintero1 == NULL)
+		// {
+		// 	printf("data fetching is not done..\n");
+		// 	fclose(fintero1);
+		// 	//pclose(fintero1);
+		// }
+		// else
+		// {
+		i = 0;
+		while (*((char *)parameter + (i * 50)) != '\0')
 		{
-			printf("data fetching is not done..\n");
-			fclose(fintero1);
-			//pclose(fintero1);
-		}
-		else
-		{
-			while (fgets(data, sizeof(data), fintero1) != 0)
+
+			io = 0;
+			// printf("data_interrogationHandler %d = ", ++modStrCount);
+			printf("i = %d , interrogation str = %s", i, (char *)parameter + (i * 50));
+			sscanf((char *)parameter + (i * 50), "%d|%d|%d|%d|%d|%d|%d", &mapid, &masdu, &objadd, &points, &grp, &period, &rowid);
+			printf("%d|%d|%d|%d|%d|%d|%d\n", mapid, masdu, objadd, points, grp, period, rowid);
+
+			grp = grp + 20;
+			k = 0;
+
+			if (qoi == 20)
 			{
-
-				io = 0;
-				printf("data_interrogationHandler %d = ", ++modStrCount);
-				sscanf(data, "%d|%d|%d|%d|%d|%d|%s", &mapid, &masdu, &objadd, &points, &grp, &period, rowid);
-				printf("%d|%d|%d|%d|%d|%d|%s\n", mapid, masdu, objadd, points, grp, period, rowid);
-
-				grp = grp + 20;
-				k = 0;
-
-				memset(command1, 0, sizeof(command1));
-				// printf("passes the interrro\n");
-
-				if (qoi == 20)
-				{
-					grp = 20;
-				}
-				newAsdu = readValueFromSharedMemory(masdu, objadd, points, mapid, grp);
-				IMasterConnection_sendASDU(connection, newAsdu);
-				CS101_ASDU_destroy(newAsdu);
-
-				memset(buf, 0, sizeof(buf));
-				memset(command1, 0, sizeof(command1));
-				memset(temp, 0, sizeof(temp));
-				memset(data, 0, sizeof(data));
+				grp = 20;
 			}
+			newAsdu = readValueFromSharedMemory(masdu, objadd, points, mapid, grp);
+			IMasterConnection_sendASDU(connection, newAsdu);
+			CS101_ASDU_destroy(newAsdu);
+
+			i++;
 		}
-		fclose(fintero1);
+		// }
+		// fclose(fintero1);
 		IMasterConnection_sendACT_TERM(connection, asdu);
 	}
 	else
@@ -626,7 +620,7 @@ static void connectionEventHandler(void *parameter, IMasterConnection con, CS104
    printf("addr=%s \n",addr);*/
 }
 
-int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, char iec104StrList[][100], int totalStr)
+int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, char iec104StrList[][50], int totalStr)
 {
 	printf("\n * SPONTANEOUS * \n");
 	FILE *fmain, *flocal;
@@ -975,6 +969,17 @@ int getTotal104Tags()
 	printf("Total 104 tags : %d \n", count);
 	return count;
 }
+
+void print1(void *ptr)
+{
+	printf("\nInside print1\n");
+	// printf("%s\n", *((char *)ptr));
+	// for (int i = 0; *((char *)ptr + (i * 50)) != '\0'; i++)
+	for (int i = 0; *((char *)ptr + (i * 50)) != '\0'; i++)
+	{
+		printf("\ni= %d \t val = %s\n", i, (char *)ptr + (i * 50));
+	}
+}
 int main(int argc, char **argv)
 {
 	FILE *fnew;
@@ -995,18 +1000,30 @@ int main(int argc, char **argv)
 
 	/* Getting IEC104 Mapping details */
 	int totalStr = getTotalIEC104Str();
-	char iec104StrList[totalStr][100];
+	char percOfChangeList[totalStr][50], interStrList[totalStr + 1][50];
 	i = 0;
 	FILE *fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select mapid,percentage,slave_type,object_address,points,event_log FROM map\';", "r");
 	while (i < totalStr)
 	{
-		fgets(iec104StrList[i], sizeof(iec104StrList[i]), fsql);
-		// printf("IEC104 Str %d = %s\n", i, iec104StrList[i]);
+		fgets(percOfChangeList[i], sizeof(percOfChangeList[i]), fsql);
+		// printf("IEC104 Str %d = %s\n", i, percOfChangeList[i]);
 		i++;
 	}
 	pclose(fsql);
 
-	spontaneousData(0, oldValArr, true, iec104StrList, totalStr); /* Initializing oldata array with new value */
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select mapid,slave_type,object_address,points,group_id,periodic_level,device from map\';", "r");
+	i = 0;
+	while (i < totalStr)
+	{
+		fgets(interStrList[i], sizeof(interStrList[i]), fsql);
+		// printf("IEC104 Str %d = %s\n", i, interStrList[i]);
+		i++;
+	}
+	pclose(fsql);
+	strcpy(interStrList[i], "\0");
+	// print1((void *)interStrList);
+	// return 0;
+	spontaneousData(0, oldValArr, true, percOfChangeList, totalStr); /* Initializing oldata array with new value */
 
 	/* Add Ctrl-C handler */
 	signal(SIGINT, sigint_handler);
@@ -1035,7 +1052,7 @@ int main(int argc, char **argv)
 	CS104_Slave_setClockSyncHandler(slave, clockSyncHandler, NULL);
 
 	/* set the callback handler for the interrogation command */
-	CS104_Slave_setInterrogationHandler(slave, interrogationHandler, NULL);
+	CS104_Slave_setInterrogationHandler(slave, interrogationHandler, (void *)interStrList);
 
 	/* set handler for other message types */
 	CS104_Slave_setASDUHandler(slave, asduHandler, NULL);
@@ -1085,7 +1102,7 @@ int main(int argc, char **argv)
 			Activeconnection = openConnections;
 		}
 		Thread_sleep(2500);
-		ret = spontaneousData(ret, oldValArr, false, iec104StrList, totalStr); // spontaneous data calculation
+		ret = spontaneousData(ret, oldValArr, false, percOfChangeList, totalStr); // spontaneous data calculation
 		printf("ret=%d\n", ret);
 		// sleep(1);
 	}

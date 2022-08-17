@@ -42,40 +42,52 @@ int main(int argc, char const *argv[])
     totalIEC104StrCount = getIEC104StrCount();
     totalModbusStrCount = getModbusStrCount();
 
-    fp = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.len,m_str.data_format,map.object_address,map.points,map.slave_type FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map ORDER BY m_str.rowid \';", "r");
+    fp = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.map,m_str.points,m_str.data_format,map.object_address,map.points,map.slave_type FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map ORDER BY m_str.rowid \';", "r");
     while (i < totalModbusStrCount)
     {
         fgets(res, sizeof(res), fp);
         // printf("\n\nStr %d : %s", i, res);
-        sscanf(res, "%d|%d|%d|%d|%d|%d", &rowid, &modbusPoints, &dtype, &objAdd, &iec104Points, &asdu);
+        sscanf(res, "%d|%d|%d|%d|%d|%d|%d", &rowid, &map, &modbusPoints, &dtype, &objAdd, &iec104Points, &asdu);
 
         /* Modbus Data Print */
         printf("%d=", rowid);
         printShareMemData(MODBUS_SHMEM_START_ADDR + rowid, modbusPoints, dtype);
-        printf("=%d=", objAdd);
+
         /* IEC104 Data Print */
-        if (asdu >= 1 && asdu <= 3) //SINGLE POINT
+        if (map != 0)
         {
-            printShareMemData(objAdd, iec104Points, TYPE_SIGN_INT16);
+            printf("=%d=", objAdd);
+
+            if (asdu >= 1 && asdu <= 3) //SINGLE POINT
+            {
+                printShareMemData(objAdd, iec104Points, TYPE_SIGN_INT16);
+            }
+            else if (asdu >= 4 && asdu <= 6) //DOUBLE POINT
+            {
+                printShareMemData(objAdd, iec104Points, TYPE_SIGN_INT16);
+            }
+            else if (asdu >= 7 && asdu <= 9) //MEASURED SCALED
+            {
+                printShareMemData(objAdd, iec104Points, TYPE_SIGN_INT16);
+            }
+            else if (asdu >= 10 && asdu <= 12) ///FLOAT
+            {
+                printShareMemData(objAdd, iec104Points, TYPE_FLOAT);
+            }
+            else if (asdu >= 13 && asdu <= 15) //MEASURED NORMALIZED POINT
+            {
+                printShareMemData(objAdd, iec104Points, TYPE_FLOAT);
+            }
         }
-        else if (asdu >= 4 && asdu <= 6) //DOUBLE POINT
-        {
-            printShareMemData(objAdd, iec104Points, TYPE_SIGN_INT16);
-        }
-        else if (asdu >= 7 && asdu <= 9) //MEASURED SCALED
-        {
-            printShareMemData(objAdd, iec104Points, TYPE_SIGN_INT16);
-        }
-        else if (asdu >= 10 && asdu <= 12) ///FLOAT
-        {
-            printShareMemData(objAdd, iec104Points, TYPE_FLOAT);
-        }
-        else if (asdu >= 13 && asdu <= 15) //MEASURED NORMALIZED POINT
-        {
-            printShareMemData(objAdd, iec104Points, TYPE_FLOAT);
-        }
-        printf("\n");
+        printf("=\n");
         i++;
+        rowid = 0;
+        map = 0;
+        modbusPoints = 0;
+        dtype = 0;
+        objAdd = 0;
+        iec104Points = 0;
+        asdu = 0;
     }
     pclose(fp);
 

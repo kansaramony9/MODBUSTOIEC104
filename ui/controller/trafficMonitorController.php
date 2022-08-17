@@ -51,10 +51,10 @@ class TrafficMonitorController
 		//echo $output."<br/>";
             $outputArr = explode("\n",$output);
 		
-            $modArr = [];
-            $iec104Arr = [];
-	    $modStr = "";
-	    $iec104Str = "";
+            // $modArr = [];
+            // $iec104Arr = [];
+            $modStr = "";
+            $iec104Str = "";
 	
             foreach ($outputArr as $line) {
                 if(empty($line)){
@@ -63,11 +63,11 @@ class TrafficMonitorController
 
                 $lnArr = explode("=",trim($line));
                 //print_r($lnArr );
-        	$modStr = $modStr.",".trim($lnArr[1]);
+        	    $modStr = $modStr.",".trim($lnArr[1]);
 
-		if(!empty($lnArr[3])){
-			$iec104Str = $iec104Str .",".trim($lnArr[3]);
-		}
+                if(array_key_exists(3,$lnArr)){
+                    $iec104Str = $iec104Str .",".trim($lnArr[3]);
+                }
 		//echo "Modbus Str = ".$modStr."<br/>";
 		//echo "IEC104 Str = ".$iec104Str."<br/>";
                // array_merge($modArr,explode(",",trim($lnArr[1])));
@@ -78,7 +78,8 @@ class TrafficMonitorController
 		//echo "=======================<br/>";
                 // $finalOutput[trim($lnArr[0])] = [ explode(trim($lnArr[1]) ];
                 // $finalOutput[trim($lnArr[2])] = [ trim($lnArr[3]) ];
-            }
+            } // end of foreach
+
             $modStr = ltrim($modStr,",");
             $iec104Str = ltrim($iec104Str,",");
 
