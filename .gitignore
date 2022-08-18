@@ -26,3 +26,4 @@ test
 test.c
 defaultrun
 settings.json
+*copy.c
