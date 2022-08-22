@@ -19,6 +19,8 @@ static CS104_Slave slave;
 int SHM_IDLIST[100];
 int NT_FLAG_SHM_IDLIST[100];
 
+typedef struct sMasterConnection *MasterConnection;
+
 union dataType_union
 {
 	unsigned char c[4];
@@ -27,7 +29,7 @@ union dataType_union
 	signed int big_data_signed;
 	unsigned int big_data_unsigned;
 	float f;
-	unsigned char bit : 1;
+	unsigned char uc;
 };
 
 #define NT_SHMEM_START_ADDR 80000
@@ -153,27 +155,28 @@ CS101_ASDU readValueFromSharedMemory(int asdu, int objAddr, int points, int map,
 		switch (asdu)
 		{
 		case 1: //single point with out time tag
-			io = (InformationObject)SinglePointInformation_create(NULL, tmpAddr, *((signed short int *)ptr + i), qualityDesc);
+			io = (InformationObject)SinglePointInformation_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc);
 			break;
 
 		case 2: //single point with cp56time time tag
-			io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, tmpAddr, *((signed short int *)ptr + i), qualityDesc, &newTime);
+			io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc, &newTime);
 			break;
 
 		case 3: //single point with cp24time time tag
-			io = (InformationObject)SinglePointWithCP24Time2a_create(NULL, tmpAddr, *((signed short int *)ptr + i), qualityDesc, &newTime1);
+			io = (InformationObject)SinglePointWithCP24Time2a_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc, &newTime1);
 			break;
 
 		case 4: //double point with out time tag
-			io = (InformationObject)DoublePointInformation_create(NULL, tmpAddr, *((signed short int *)ptr + i), qualityDesc);
+			printf("\n In interrogation, double point with out time tag addr = %d , value = %d", tmpAddr, *((unsigned char *)ptr + i));
+			io = (InformationObject)DoublePointInformation_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc);
 			break;
 
 		case 5: //double point with cp56time time tag
-			io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, tmpAddr, *((signed short int *)ptr + i), qualityDesc, &newTime);
+			io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc, &newTime);
 			break;
 
 		case 6: //double point with cp24time time tag
-			io = (InformationObject)DoublePointWithCP24Time2a_create(NULL, tmpAddr, *((signed short int *)ptr + i), qualityDesc, &newTime1);
+			io = (InformationObject)DoublePointWithCP24Time2a_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc, &newTime1);
 			break;
 
 		case 7: //Mesasurd scaled point with out time tag
@@ -597,24 +600,26 @@ static bool connectionRequestHandler(void *parameter, const char *ipAddress)
 static void connectionEventHandler(void *parameter, IMasterConnection con, CS104_PeerConnectionEvent event)
 {
 
-	//  MasterConnection con1 = (MasterConnection) con->object;
-	//  IMasterConnection_getPeerAddress(con,addr,iplenght);
+	char ip[50] = {0};
+	// MasterConnection mc = (MasterConnection)con->object;
+	IMasterConnection_getPeerAddress(con, ip, 50);
 	// printf("addr=%s \n",addr);
+
 	if (event == CS104_CON_EVENT_CONNECTION_OPENED)
 	{
-		printf("Connection opened (%p)\n", con);
+		printf("Connection opened (%s)\n", ip);
 	}
 	else if (event == CS104_CON_EVENT_CONNECTION_CLOSED)
 	{
-		printf("Connection closed (%p)\n", con);
+		printf("Connection closed (%s)\n", ip);
 	}
 	else if (event == CS104_CON_EVENT_ACTIVATED)
 	{
-		printf("Connection activated (%p)\n", con);
+		printf("Connection activated (%s)\n", ip);
 	}
 	else if (event == CS104_CON_EVENT_DEACTIVATED)
 	{
-		printf("Connection deactivated (%p)\n", con);
+		printf("Connection deactivated (%s)\n", ip);
 	}
 	/*IMasterConnection_getPeerAddress(con,addr,iplenght);
    printf("addr=%s \n",addr);*/
@@ -671,30 +676,34 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 	// {
 
 	// 	while (fgets(buf, sizeof(buf), fmain) != 0)
-	i = 0;
-	while (i < totalStr)
+	j = 0;
+	printf("\n In spontaneous total strings : %d", totalStr);
+	while (j < totalStr)
 	{
-		printf("In spontaneous, Str %d = %s\n", ++modStrCount, iec104StrList[i]);
+		printf("In spontaneous, Str %d = %s\n", ++modStrCount, iec104StrList[j]);
 		// usleep(750);
-		sscanf(iec104StrList[i], "%hhu|%f|%hu|%d|%hu|%hhu", &mapid, &pr, &asduadd, &objAddr, &points, &event_log);
+		sscanf(iec104StrList[j], "%hhu|%f|%hu|%d|%hu|%hhu", &mapid, &pr, &asduadd, &objAddr, &points, &event_log);
 		tempAddr = objAddr;
+
 		// printf("newadd=%d\n",newadd);
-		if (asduadd == 1 || asduadd == 2 || asduadd == 3)
+		if (asduadd == 1 || asduadd == 2 || asduadd == 3) /* Single Point */
 		{
+			printf("\n In spontaneous, ASDU - 1/2/3 \n");
+
 			if (firstTime || event_log == 1 || Activeconnection >= 1)
 			{
-				shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
+				shmid = shmget(objAddr, sizeof(unsigned char) * 5, 0666 | IPC_EXCL);
 				shmPtr = shmat(shmid, NULL, 0);
 
 				for (i = 0; i < points; i++)
 				{
 					if (!firstTime)
 					{
-						if ((oldDataPtr + oldDataPtrCtr)->short_data_signed != *((signed short int *)shmPtr + i))
+						if ((oldDataPtr + oldDataPtrCtr)->uc != *((unsigned char *)shmPtr + i))
 						{
-							printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((signed short int *)shmPtr + i));
+							printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->uc, *((unsigned char *)shmPtr + i));
 							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
-							io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, tempAddr, *((signed short int *)shmPtr + i), IEC60870_QUALITY_GOOD, &newTime);
+							io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, tempAddr, *((unsigned char *)shmPtr + i), IEC60870_QUALITY_GOOD, &newTime);
 							CS101_ASDU_addInformationObject(newAsdu, io);
 							InformationObject_destroy(io);
 							CS104_Slave_enqueueASDU(slave, newAsdu);
@@ -704,8 +713,8 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 						{
 						}
 					}
-					(oldDataPtr + oldDataPtrCtr)->short_data_signed = *((signed short int *)shmPtr + i);
-					// printf("old data = %d, new data %d", (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((signed short int *)shmPtr + i));
+					(oldDataPtr + oldDataPtrCtr)->uc = *((unsigned char *)shmPtr + i);
+					printf("addr = %d ,old data = %d, new data %d\n", tempAddr, (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((unsigned char *)shmPtr + i));
 
 					tempAddr++;
 					oldDataPtrCtr++; //incrementing olddataptr;
@@ -717,18 +726,18 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 		{
 			if (firstTime || event_log == 1 || Activeconnection >= 1)
 			{
-				shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
+				shmid = shmget(objAddr, sizeof(unsigned char) * 5, 0666 | IPC_EXCL);
 				shmPtr = shmat(shmid, NULL, 0);
 
 				for (i = 0; i < points; i++)
 				{
 					if (!firstTime)
 					{
-						if ((oldDataPtr + oldDataPtrCtr)->short_data_signed != *((signed short int *)shmPtr + i))
+						if ((oldDataPtr + oldDataPtrCtr)->uc != *((unsigned char *)shmPtr + i))
 						{
-							printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((signed short int *)shmPtr + i));
+							printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->uc, *((unsigned char *)shmPtr + i));
 							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
-							io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, tempAddr, *((signed short int *)shmPtr + i), IEC60870_QUALITY_GOOD, &newTime);
+							io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, tempAddr, *((unsigned char *)shmPtr + i), IEC60870_QUALITY_GOOD, &newTime);
 							CS101_ASDU_addInformationObject(newAsdu, io);
 							InformationObject_destroy(io);
 							CS104_Slave_enqueueASDU(slave, newAsdu);
@@ -738,8 +747,8 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 						{
 						}
 					}
-					(oldDataPtr + oldDataPtrCtr)->short_data_signed = *((signed short int *)shmPtr + i);
-					// printf("old data = %d, new data %d", (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((signed short int *)shmPtr + i));
+					(oldDataPtr + oldDataPtrCtr)->uc = *((unsigned char *)shmPtr + i);
+					printf("addr = %d, old data = %d, new data %d", tempAddr, (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((signed short int *)shmPtr + i));
 
 					tempAddr++;
 					oldDataPtrCtr++;
@@ -814,6 +823,7 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 		}
 		else if (asduadd == 10 || asduadd == 11 || asduadd == 12)
 		{
+			printf("\n In spontaneous, ASDU - 10/11/12 \n");
 			if (firstTime || event_log == 1 || Activeconnection >= 1)
 			{
 
@@ -867,7 +877,7 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 						}
 					}
 					(oldDataPtr + oldDataPtrCtr)->f = *((float *)shmPtr + i);
-					// printf("old data = %f, new data %f", (oldDataPtr + oldDataPtrCtr)->f, *((float *)shmPtr + i));
+					printf("\n addr = %d, old data = %f, new data %f", tempAddr, (oldDataPtr + oldDataPtrCtr)->f, *((float *)shmPtr + i));
 
 					tempAddr++;
 					oldDataPtrCtr++;
@@ -940,7 +950,7 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 		else if (asduadd == 16 || asduadd == 17 || asduadd == 18)
 		{
 		}
-		i++;
+		j++;
 	}
 	// }
 
@@ -1024,6 +1034,8 @@ int main(int argc, char **argv)
 	// print1((void *)interStrList);
 	// return 0;
 	spontaneousData(0, oldValArr, true, percOfChangeList, totalStr); /* Initializing oldata array with new value */
+
+	Lib60870_enableDebugOutput(1);
 
 	/* Add Ctrl-C handler */
 	signal(SIGINT, sigint_handler);

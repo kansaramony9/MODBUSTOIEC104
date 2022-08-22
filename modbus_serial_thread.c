@@ -38,7 +38,7 @@ union modbus_dataType_union
     signed int big_data_signed;
     unsigned int big_data_unsigned;
     float f;
-    unsigned char bit : 1;
+    unsigned char uc;
 };
 union float_dataType_union
 {
@@ -557,7 +557,7 @@ void modbusSerial(char *arg)
 void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMId, int iec104DataShMId, int ntFlagShMId, int map, int asdu, int b_yintercept, int slope)
 {
     int start = 3, repeat = 0, a = 0, z = 0;
-    int bin_i, bin_j, bin_f, filedatact = 0;
+    int bin_i, bin_j, bin_f, dbCnt = 0;
     unsigned char temp[50] = {0};
     union modbus_dataType_union u2;
 
@@ -596,7 +596,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             for (bin_i = 0, bin_j = bin_j; bin_i <= 7; bin_i++, bin_j++)
             {
                 // sprintf(&bin_buf[bin_j], "%d", (bin_f >> bin_i) & 1);
-                u2.short_data_signed = (bin_f >> bin_i) & 1;
+                u2.uc = (bin_f >> bin_i) & 1;
 
                 /* Writing modbus value to modbus shared memory*/
                 updateValueToShareMemory(modbusDataShMId, &u2, a, dtype);
@@ -612,22 +612,23 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
                             p2 = (bin_f >> bin_i) & 1;
                             if (p1 == 0 && p2 == 0)
                             {
-                                u2.short_data_signed = 0;
+                                u2.uc = 0;
                             }
                             else if (p1 == 0 && p2 == 1)
                             {
-                                u2.short_data_signed = 1;
+                                u2.uc = 1;
                             }
                             else if (p1 == 1 && p2 == 0)
                             {
-                                u2.short_data_signed = 2;
+                                u2.uc = 2;
                             }
                             else if (p1 == 1 && p2 == 1)
                             {
-                                u2.short_data_signed = 3;
+                                u2.uc = 3;
                             }
 
-                            spanConversation(iec104DataShMId, &u2, bin_j - 1, asdu, b_yintercept, slope, dtype);
+                            spanConversation(iec104DataShMId, &u2, dbCnt, asdu, b_yintercept, slope, dtype);
+                            dbCnt++;
                             continue;
                         }
                         p1 = (bin_f >> bin_i) & 1;
@@ -638,8 +639,6 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
                         spanConversation(iec104DataShMId, &u2, bin_j, asdu, b_yintercept, slope, dtype);
                     }
                 }
-
-                filedatact++;
             }
             start++;
         }
@@ -799,7 +798,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
     {
         printf("\n Updating nt flag to 1.");
         u2.short_data_signed = 0;
-        updateValueToShareMemory(ntFlagShMId, &u2, 0, TYPE_SIGN_INT16);
+        updateValueToShareMemory(ntFlagShMId, &u2, 0, TYPE_BINARY);
     }
 }
 
@@ -953,7 +952,7 @@ int updateValueToShareMemory(int shmid, union modbus_dataType_union *val, int po
     switch (dtype)
     {
     case TYPE_BINARY: //Binary
-        *((unsigned char *)ptr + position) = val->bit;
+        *((unsigned char *)ptr + position) = val->uc;
         // return (unsigned char *)shmat(shmid, NULL, 0);
         break;
     case TYPE_SIGN_INT16: //Signed Int16
@@ -1000,11 +999,11 @@ void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusDat
     union modbus_dataType_union iec104Data;
     if (asdu >= 1 && asdu <= 3) //SINGLE POINT
     {
-        updateValueToShareMemory(iec104DataShMId, mdbusData, position, TYPE_SIGN_INT16);
+        updateValueToShareMemory(iec104DataShMId, mdbusData, position, TYPE_BINARY);
     }
     else if (asdu >= 4 && asdu <= 6) //DOUBLE POINT
     {
-        updateValueToShareMemory(iec104DataShMId, mdbusData, position, TYPE_SIGN_INT16);
+        updateValueToShareMemory(iec104DataShMId, mdbusData, position, TYPE_BINARY);
     }
     else if (asdu >= 7 && asdu <= 9) //MEASURED SCALED
     {

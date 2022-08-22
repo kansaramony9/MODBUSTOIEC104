@@ -27,3 +27,4 @@ test.c
 defaultrun
 settings.json
 *copy.c
+modbus_tcp_thread

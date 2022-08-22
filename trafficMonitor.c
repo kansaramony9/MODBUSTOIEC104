@@ -2,6 +2,7 @@
 #include <sys/ipc.h>
 #include <sys/shm.h>
 #include <stdio.h>
+#include <stdint.h>
 
 #define MODBUS_SHMEM_START_ADDR 70000 /* Modbus start address */
 #define NT_SHMEM_START_ADDR 80000     /* NT flag start address */
@@ -60,11 +61,11 @@ int main(int argc, char const *argv[])
 
             if (asdu >= 1 && asdu <= 3) //SINGLE POINT
             {
-                printShareMemData(objAdd, iec104Points, TYPE_SIGN_INT16);
+                printShareMemData(objAdd, iec104Points, TYPE_BINARY);
             }
             else if (asdu >= 4 && asdu <= 6) //DOUBLE POINT
             {
-                printShareMemData(objAdd, iec104Points, TYPE_SIGN_INT16);
+                printShareMemData(objAdd, iec104Points, TYPE_BINARY);
             }
             else if (asdu >= 7 && asdu <= 9) //MEASURED SCALED
             {
@@ -115,6 +116,7 @@ int getIEC104StrCount()
 
 int printShareMemData(int key, int len, int dtype)
 {
+    // printf("INside printShareMemData\n");
     void *ptr;
     int i = 0, shmid;
 
@@ -122,18 +124,19 @@ int printShareMemData(int key, int len, int dtype)
     {
     case TYPE_BINARY: //Binary
         // printf("\nTYPE_BINARY");
-        shmid = shmget(key, sizeof(signed short int) * len, 0666 | IPC_EXCL);
+        shmid = shmget(key, sizeof(uint_fast8_t) * len, 0666 | IPC_EXCL);
         ptr = shmat(shmid, NULL, 0);
 
         for (i = 0; i < len; i++)
         {
+            // printf(" i = %d", i);
             if (i == 0)
             {
-                printf("%d", *((short int *)ptr + i));
+                printf("%d", *((uint_fast8_t *)ptr + i));
             }
             else
             {
-                printf(",%d", *((short int *)ptr + i));
+                printf(",%d", *((uint_fast8_t *)ptr + i));
                 /* code */
             }
         }
