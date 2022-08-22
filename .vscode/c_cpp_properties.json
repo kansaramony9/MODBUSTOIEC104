@@ -3,7 +3,12 @@
         {
             "name": "Linux",
             "includePath": [
-                "${workspaceFolder}/**"
+                "${workspaceFolder}/**",
+                "/home/cisco/iec104_c/lib60870/lib60870-C/config",
+                "/home/cisco/iec104_c/lib60870/lib60870-C/src/inc/api",
+                "/home/cisco/iec104_c/lib60870/lib60870-C/src/hal/inc",
+                "/home/cisco/iec104_c/lib60870/lib60870-C/src/inc/internal",
+                "/home/cisco/iec104_c/lib60870/lib60870-C/src/common/inc"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/gcc",

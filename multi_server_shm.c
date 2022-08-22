@@ -338,7 +338,6 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 	struct sCP24Time2a newTime1;
 
 	printf("In interrogation, received interrogation for group %i\n", qoi);
-
 	if (qoi >= 20 && qoi <= 36)
 	{
 		// printf("\n Inside if (qoi>=20 && qoi <=36) \n");
@@ -1004,6 +1003,8 @@ int main(int argc, char **argv)
 	printf("port =%s,surpress_time=%s excute_timeout=%s command_type=%s t0=%s,t1=%s,t2=%s,t3=%s,k=%s,w=%s,asdu1=%s,tout=%s  \n", port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout);
 	PORT = atoi(port1);
 
+	Lib60870_enableDebugOutput(true);
+
 	setSHMIdList();
 	int totalTags = getTotal104Tags();
 	union dataType_union oldValArr[totalTags];
@@ -1034,8 +1035,6 @@ int main(int argc, char **argv)
 	// print1((void *)interStrList);
 	// return 0;
 	spontaneousData(0, oldValArr, true, percOfChangeList, totalStr); /* Initializing oldata array with new value */
-
-	Lib60870_enableDebugOutput(1);
 
 	/* Add Ctrl-C handler */
 	signal(SIGINT, sigint_handler);

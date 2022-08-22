@@ -4,7 +4,7 @@
 #include <string.h>
 #include <signal.h>
 #include <unistd.h>
-#include "iec60870_slave.h"
+
 #include "cs104_slave.h"
 #include "hal_thread.h"
 #include "hal_time.h"
@@ -2692,25 +2692,25 @@ static bool connectionRequestHandler(void *parameter, const char *ipAddress)
 }
 static void connectionEventHandler(void *parameter, IMasterConnection con, CS104_PeerConnectionEvent event)
 {
-
+	char ip[50] = {0};
 	//  MasterConnection con1 = (MasterConnection) con->object;
-	//  IMasterConnection_getPeerAddress(con,addr,iplenght);
+	IMasterConnection_getPeerAddress(con, ip, 50);
 	// printf("addr=%s \n",addr);
 	if (event == CS104_CON_EVENT_CONNECTION_OPENED)
 	{
-		printf("Connection opened (%p)\n", con);
+		printf("Connection opened (%s)\n", ip);
 	}
 	else if (event == CS104_CON_EVENT_CONNECTION_CLOSED)
 	{
-		printf("Connection closed (%p)\n", con);
+		printf("Connection closed (%s)\n", ip);
 	}
 	else if (event == CS104_CON_EVENT_ACTIVATED)
 	{
-		printf("Connection activated (%p)\n", con);
+		printf("Connection activated (%s)\n", ip);
 	}
 	else if (event == CS104_CON_EVENT_DEACTIVATED)
 	{
-		printf("Connection deactivated (%p)\n", con);
+		printf("Connection deactivated (%s)\n", ip);
 	}
 	/*IMasterConnection_getPeerAddress(con,addr,iplenght);
    printf("addr=%s \n",addr);*/
@@ -3428,6 +3428,7 @@ int main(int argc, char **argv)
 	/* Add Ctrl-C handler */
 	signal(SIGINT, sigint_handler);
 
+	Lib60870_enableDebugOutput(1);
 	/* create a new slave/server instance with default connection parameters and
      * default message queue size */
 	slave = CS104_Slave_create(100, 100);
