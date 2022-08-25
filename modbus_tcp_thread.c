@@ -59,7 +59,7 @@ enum modbusDataTypeIndex
 #pragma endregion
 
 #pragma region function declarations
-void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMId, int iec104DataShMId, int ntFlagShMId, int map, int asdu, int b_yintercept, int slope);
+void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMId, int iec104DataShMId, int ntFlagShMId, int map, int asdu, float b_yintercept, float slope);
 void *modbusTCP(void *arg);
 int getModbusStrCount();
 int getStrCountByIP(char *ip);
@@ -67,7 +67,7 @@ void printResponseByte(unsigned char *buf);
 int createModbusShareMemAddress(int rowid, int len, int dtype);
 int createIEC104ShareMemAddress(int addr, int len, int dtype);
 int createNTFlagShareMemAddress(int map);
-void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusData, int position, int asdu, int b_yintercept, int slope, int dtype);
+void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusData, int position, int asdu, float b_yintercept, float slope, int dtype);
 int resetNTFlagList(int *idListPtr, int len);
 int updateValueToShareMemory(int shmid, union modbus_dataType_union *val, int position, int dtype);
 #pragma endregion
@@ -414,7 +414,7 @@ void *modbusTCP(void *arg)
     pthread_exit(NULL);
 }
 
-void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMId, int iec104DataShMId, int ntFlagShMId, int map, int asdu, int b_yintercept, int slope)
+void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMId, int iec104DataShMId, int ntFlagShMId, int map, int asdu, float b_yintercept, float slope)
 {
     int start = 9, repeat = 0, a = 0, z = 0;
     int bin_i, bin_j, bin_f, dbCnt = 0;
@@ -952,7 +952,7 @@ int updateValueToShareMemory(int shmid, union modbus_dataType_union *val, int po
     shmdt(ptr);
 }
 
-void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusData, int position, int asdu, int b_yintercept, int slope, int dtype)
+void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusData, int position, int asdu, float b_yintercept, float slope, int dtype)
 {
     union modbus_dataType_union iec104Data;
     if (asdu >= 1 && asdu <= 3) //SINGLE POINT
@@ -965,17 +965,18 @@ void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusDat
     }
     else if (asdu >= 7 && asdu <= 9) //MEASURED SCALED
     {
-        iec104Data.short_data_signed = (slope * iec104Data.short_data_signed) + b_yintercept;
-        updateValueToShareMemory(iec104DataShMId, mdbusData, position, TYPE_SIGN_INT16);
+        iec104Data.big_data_signed = (slope * mdbusData->big_data_signed) + b_yintercept;
+        updateValueToShareMemory(iec104DataShMId, &iec104Data, position, TYPE_SIGN_INT16);
     }
     else if (asdu >= 10 && asdu <= 12) ///FLOAT
     {
-        iec104Data.f = (slope * iec104Data.f) + b_yintercept;
-        updateValueToShareMemory(iec104DataShMId, mdbusData, position, TYPE_FLOAT);
+        iec104Data.f = (slope * mdbusData->f) + b_yintercept;
+        printf("\nIn spanconversation, original : %f , span value : %f , slope : %f , b_yintercept : %f\n", mdbusData->f, iec104Data.f, slope, b_yintercept);
+        updateValueToShareMemory(iec104DataShMId, &iec104Data, position, TYPE_FLOAT);
     }
     else if (asdu >= 13 && asdu <= 15) //MEASURED NORMALIZED POINT
     {
-        iec104Data.short_data_signed = (slope * iec104Data.f) + b_yintercept;
-        updateValueToShareMemory(iec104DataShMId, mdbusData, position, TYPE_FLOAT);
+        iec104Data.f = (slope * mdbusData->f) + b_yintercept;
+        updateValueToShareMemory(iec104DataShMId, &iec104Data, position, TYPE_FLOAT);
     }
 }

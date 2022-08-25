@@ -123,7 +123,16 @@ CS101_ASDU readValueFromSharedMemory(int asdu, int objAddr, int points, int map,
 	newTime1.encodedValue[1] = newTime.encodedValue[1];
 	newTime1.encodedValue[2] = newTime.encodedValue[2];
 
-	shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
+	// shmid = shmget(objAddr, sizeof(signed short int) , 0666 | IPC_EXCL);
+	if (asdu >= 1 && asdu <= 6)
+	{
+		shmid = shmget(objAddr, sizeof(unsigned char) * points, 0666 | IPC_EXCL);
+	}
+	else
+	{
+		shmid = shmget(objAddr, 4 * points, 0666 | IPC_EXCL);
+	}
+
 	ptr = shmat(shmid, NULL, 0);
 	if (ptr == (void *)-1)
 	{
@@ -139,6 +148,7 @@ CS101_ASDU readValueFromSharedMemory(int asdu, int objAddr, int points, int map,
 		 * @brief  For periodic, cot value will be 1 which is equivalent to using enum  CS101_COT_PERIODIC flag
 		 * For interrogation, cot will be from 20 (CS101_COT_INTERROGATED_BY_STATION) to 36 (CS101_COT_INTERROGATED_BY_GROUP_16)
 		 */
+
 	newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, 1, false, false);
 
 	if (ntValue == 0)
@@ -393,9 +403,14 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 			{
 				grp = 20;
 			}
-			newAsdu = readValueFromSharedMemory(masdu, objadd, points, mapid, grp);
-			IMasterConnection_sendASDU(connection, newAsdu);
-			CS101_ASDU_destroy(newAsdu);
+			printf("\nGroup Interrogation :: %d, Interrogation Request :: %d", grp, qoi);
+
+			if (qoi == grp || qoi == 20)
+			{
+				newAsdu = readValueFromSharedMemory(masdu, objadd, points, mapid, grp);
+				IMasterConnection_sendASDU(connection, newAsdu);
+				CS101_ASDU_destroy(newAsdu);
+			}
 
 			i++;
 		}
@@ -691,7 +706,7 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 
 			if (firstTime || event_log == 1 || Activeconnection >= 1)
 			{
-				shmid = shmget(objAddr, sizeof(unsigned char) * 5, 0666 | IPC_EXCL);
+				shmid = shmget(objAddr, sizeof(unsigned char) * points, 0666 | IPC_EXCL);
 				shmPtr = shmat(shmid, NULL, 0);
 
 				for (i = 0; i < points; i++)
@@ -713,7 +728,7 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 						}
 					}
 					(oldDataPtr + oldDataPtrCtr)->uc = *((unsigned char *)shmPtr + i);
-					printf("addr = %d ,old data = %d, new data %d\n", tempAddr, (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((unsigned char *)shmPtr + i));
+					printf("addr = %d ,old data = %d, new data %d\n", tempAddr, (oldDataPtr + oldDataPtrCtr)->uc, *((unsigned char *)shmPtr + i));
 
 					tempAddr++;
 					oldDataPtrCtr++; //incrementing olddataptr;
@@ -725,7 +740,7 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 		{
 			if (firstTime || event_log == 1 || Activeconnection >= 1)
 			{
-				shmid = shmget(objAddr, sizeof(unsigned char) * 5, 0666 | IPC_EXCL);
+				shmid = shmget(objAddr, sizeof(unsigned char) * points, 0666 | IPC_EXCL);
 				shmPtr = shmat(shmid, NULL, 0);
 
 				for (i = 0; i < points; i++)
@@ -747,7 +762,7 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 						}
 					}
 					(oldDataPtr + oldDataPtrCtr)->uc = *((unsigned char *)shmPtr + i);
-					printf("addr = %d, old data = %d, new data %d", tempAddr, (oldDataPtr + oldDataPtrCtr)->short_data_signed, *((signed short int *)shmPtr + i));
+					printf("addr = %d, old data = %d, new data %d\n", tempAddr, (oldDataPtr + oldDataPtrCtr)->uc, *((signed short int *)shmPtr + i));
 
 					tempAddr++;
 					oldDataPtrCtr++;
@@ -761,7 +776,7 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 			{
 				if (event_log == 1 || Activeconnection >= 1)
 				{
-					shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
+					shmid = shmget(objAddr, sizeof(signed short int) * points, 0666 | IPC_EXCL);
 					shmPtr = shmat(shmid, NULL, 0);
 
 					for (i = 0; i < points; i++)
@@ -826,7 +841,7 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 			if (firstTime || event_log == 1 || Activeconnection >= 1)
 			{
 
-				shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
+				shmid = shmget(objAddr, sizeof(signed short int) * points, 0666 | IPC_EXCL);
 				shmPtr = shmat(shmid, NULL, 0);
 
 				for (i = 0; i < points; i++)
@@ -876,7 +891,7 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 						}
 					}
 					(oldDataPtr + oldDataPtrCtr)->f = *((float *)shmPtr + i);
-					printf("\n addr = %d, old data = %f, new data %f", tempAddr, (oldDataPtr + oldDataPtrCtr)->f, *((float *)shmPtr + i));
+					printf("\n addr = %d, old data = %f, new data %f\n", tempAddr, (oldDataPtr + oldDataPtrCtr)->f, *((float *)shmPtr + i));
 
 					tempAddr++;
 					oldDataPtrCtr++;
@@ -889,7 +904,7 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 
 			if (firstTime || event_log == 1 || Activeconnection >= 1)
 			{
-				shmid = shmget(objAddr, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
+				shmid = shmget(objAddr, sizeof(signed short int) * points, 0666 | IPC_EXCL);
 				shmPtr = shmat(shmid, NULL, 0);
 
 				for (i = 0; i < points; i++)
