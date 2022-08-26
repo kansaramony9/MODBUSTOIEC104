@@ -147,8 +147,8 @@ CS101_ASDU readValueFromSharedMemory(int asdu, int objAddr, int points, int map,
 	/**
 		 * @brief  For periodic, cot value will be 1 which is equivalent to using enum  CS101_COT_PERIODIC flag
 		 * For interrogation, cot will be from 20 (CS101_COT_INTERROGATED_BY_STATION) to 36 (CS101_COT_INTERROGATED_BY_GROUP_16)
+		 * 2nd argument is 'isSequence' boolean flag ASDU contains a sequence of consecutive information object address (if true) or one or more independent information object address(if false) 
 		 */
-
 	newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, 1, false, false);
 
 	if (ntValue == 0)
@@ -1127,7 +1127,8 @@ int main(int argc, char **argv)
 			printf("Connected clients: %i\n", openConnections);
 			Activeconnection = openConnections;
 		}
-		Thread_sleep(2500);
+		Thread_sleep(1000);
+		// Thread_sleep(2500);
 		ret = spontaneousData(ret, oldValArr, false, percOfChangeList, totalStr); // spontaneous data calculation
 		printf("ret=%d\n", ret);
 		// sleep(1);
