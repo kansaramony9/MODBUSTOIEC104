@@ -193,7 +193,7 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
     if ($status === "success") {
         $iec104SlaveMappingListView = $profileController->renderiec104SlaveMappingList();
         echo $iec104SlaveMappingListView;
-    } else {
+    } else {                                           
         echo $status;
     }
     $_POST = array();
@@ -307,4 +307,5 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
 include 'scrollupp.php';
 ?>
 <script src="assets/js/addFormElement.js"></script>
+<script src="assets/js/addMappingElement.js"></script>
 <script src="assets/js/profile.js"></script>

@@ -397,8 +397,8 @@ class profileController
         $group = $_POST['objgroup'];
         $periodic = $_POST['objperiodic'];
         $percentage = $_POST['objpercentage'];
-        $short = $_POST['objshort'];
-        $long = $_POST['objlong'];
+        // $short = $_POST['objshort'];
+        // $long = $_POST['objlong'];
         $event_log = $_POST['event_log'];
         $currentTime = date("Y-m-d H:i:s");
         $mapid = end($this->iec104_mappedList) ? end($this->iec104_mappedList)["mapid"] : 0;
@@ -442,7 +442,7 @@ class profileController
 
         $mapDetails = array(
             "mapid" => $mapid, "device" => $device, "description" => $desc, "device" => $device, "slave_type" => $type, "address_type" => $add, "object_address" => $obj,
-            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
+            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, /*"short_time" => $short, "long_time" => $long,*/ "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
         );
 
         $status = $this->pModel->map->addMappingDetails($mapDetails);
@@ -469,8 +469,8 @@ class profileController
         $group = $_POST['egroup'];
         $periodic = $_POST['eperiodic'];
         $percentage = $_POST['epercentage'];
-        $short = $_POST['eshort'];
-        $long = $_POST['elong'];
+        // $short = $_POST['eshort'];
+        // $long = $_POST['elong'];
         $event_log = $_POST['event_log'];
         $currentTime = date("Y-m-d H:i:s");
 
@@ -506,7 +506,7 @@ class profileController
         [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
         $mapDetails = array(
             "mapid" => $mapid, "device" => $device, "description" => $description, "device" => $device, "slave_type" => $type, "address_type" => $add, "object_address" => $obj,
-            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, "short_time" => $short, "long_time" => $long, "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
+            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, /*"short_time" => $short, "long_time" => $long,*/ "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
         );
 
         $status = $this->pModel->map->updateMappingDetails($mapDetails);

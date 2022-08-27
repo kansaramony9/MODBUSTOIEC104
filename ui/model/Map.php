@@ -91,7 +91,7 @@ class Map
     public function updateMappingDetails($details)
     {
         $q1 = "Update map set `device`='" . $details['device'] . "',`description`='" . $details['description'] . "',`slave_type`='" . $details['slave_type'] . "',
-        `address_type`='" . $details['address_type'] . "',`object_address`='" . $details['object_address'] . "',`points`='" . $details['points'] . "',`lower_limit`='" . $details['lower_limit'] . "',`upper_limit`='" . $details['upper_limit'] . "',`group_id`='" . $details['group_id'] . "',`periodic_level`='" . $details['periodic_level'] . "',`percentage`='" . $details['percentage'] . "',`short_time`='" . $details['short_time'] . "',`long_time`='" . $details['long_time'] . "',`updateon`='" . $details['updateon'] . "',`b_yintercept`='" . $details['b_yintercept'] . "',`slope`='" . $details['slope'] . "',`event_log`='" . $details['event_log'] . "' where mapid='" . $details['mapid'] . "' ";
+        `address_type`='" . $details['address_type'] . "',`object_address`='" . $details['object_address'] . "',`points`='" . $details['points'] . "',`lower_limit`='" . $details['lower_limit'] . "',`upper_limit`='" . $details['upper_limit'] . "',`group_id`='" . $details['group_id'] . "',`periodic_level`='" . $details['periodic_level'] . "',`percentage`='" . $details['percentage'] . "',`updateon`='" . $details['updateon'] . "',`b_yintercept`='" . $details['b_yintercept'] . "',`slope`='" . $details['slope'] . "',`event_log`='" . $details['event_log'] . "' where mapid='" . $details['mapid'] . "' ";
 
         $re1 = $this->db->exec($q1);
         if (!$re1) {
@@ -120,8 +120,8 @@ class Map
     public function addMappingDetails($details)
     {
         $q1 = "Insert into map (`mapid`,`device`,`description`,`slave_type`,`address_type`,`object_address`,`points`,`lower_limit`,`upper_limit`,
-        `group_id`,`periodic_level`,`percentage`,`short_time`,`long_time`,`updateon`,`b_yintercept`,`slope`,`event_log`) values ('" . $details['mapid'] . "','" . $details['device'] . "','" . $details['description'] . "','" . $details['slave_type'] . "','" . $details['address_type'] . "','" . $details['object_address'] . "','" . $details['points'] . "','" . $details['lower_limit'] . "','" . $details['upper_limit'] . "',
-            '" . $details['group_id'] . "','" . $details['periodic_level'] . "','" . $details['percentage'] . "','" . $details['short_time'] . "','" . $details['long_time'] . "','" . $details['updateon'] . "','" . $details['b_yintercept'] . "','" . $details['slope'] . "','" . $details['event_log'] . "')";
+        `group_id`,`periodic_level`,`percentage`,`updateon`,`b_yintercept`,`slope`,`event_log`) values ('" . $details['mapid'] . "','" . $details['device'] . "','" . $details['description'] . "','" . $details['slave_type'] . "','" . $details['address_type'] . "','" . $details['object_address'] . "','" . $details['points'] . "','" . $details['lower_limit'] . "','" . $details['upper_limit'] . "',
+            '" . $details['group_id'] . "','" . $details['periodic_level'] . "','" . $details['percentage'] . "','" . $details['updateon'] . "','" . $details['b_yintercept'] . "','" . $details['slope'] . "','" . $details['event_log'] . "')";
 
         $re1 = $this->db->exec($q1);
         if (!$re1) {

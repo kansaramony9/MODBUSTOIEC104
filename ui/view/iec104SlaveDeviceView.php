@@ -1,6 +1,6 @@
 <?php
 $th2 = "<tr><th>srno</th><th>Device</th><th>Map Id</th><th>Description</th><th>ASDU Type</th><th>Object Address</th><th>No of Point</th><th>Value Lower Limit</th><th>Value Upper Limit</th>
- <th>Group</th><th>Percentage of Change</th><th>Periodic Interval</th><th>Event Log Status</th><th>Short Pulse Time(ms)</th><th>Long Pulse Time(ms)</th><th>Action</th></tr>";
+ <th>Group</th><th>Percentage of Change</th><th>Periodic Interval</th><th>Event Log Status</th><th>Action</th></tr>";
 
 $tr2 = "<tr>";
 $r = 1;
@@ -29,8 +29,7 @@ foreach ($iec104MappedDeviceList as $mapid => $r7) {
 			<td>" . $r7['percentage'] . "</td>
 			<td>" . $periodicListArray[(int) $r7['periodic_level']] . "</td>
 			<td>" . $eventLogStatus . "</td>
-			<td>" . $r7['short_time'] . "</td>
-			<td>" . $r7['long_time'] . "</td>
+			
 			<td>
 				<a  title='Edit' data-toggle='modal' data-target='#editMapModal' data-keyboard='false'  style='cursor: pointer;' onclick='getMapDetails(\"" . $r7['mapid'] . "\")' >
 					<i class='fa fa-edit'>

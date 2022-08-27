@@ -386,7 +386,7 @@
 
 <!--------------------------Add map-------------------------------------->
 <div class="modal fade" id="addMapModal">
-	<div class="modal-dialog">
+	<div class="modal-dialog modal-lg modal-dialog-centered">
 		<div class="modal-content" style="width:150%;">
 			<div class="modal-header">
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -444,6 +444,12 @@
 							<!--<td>1.</td>-->
 							<td>Description</td>
 							<td><input type="text" id="objslavedesc" name="objslavedesc" class="slider form-control" maxlength="20" required></td>
+						</tr>
+						<tr id="bitMaskingRow">
+							<td>Bit Masking</td>
+							<td><input type="checkbox" id="bitMasking" name="bitMasking" checked data-toggle="toggle"
+									data-on="Enabled" data-off="Disabled" data-onstyle="success" data-offstyle="danger" data-width="100">
+							</td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
@@ -503,22 +509,33 @@
 							<!--<td>1.</td>-->
 							<td>Address Type</td>
 							<td>
-								<select class="form-control select2" name="objslaveaddtype" id="objslaveaddtype">
-									<option value="0">Structured</option>
-									<option value="1">Unstructured</option>
+								<select class="form-control select2" name="objslaveaddtype" id="objslaveaddtype" required>
+									<option value="">Select</option>
+									<option value="1">Structured</option>
+									<option value="0">Unstructured</option>
 								</select>
 							</td>
 						</tr>
-						<tr>
+						<tr id="structuredBlockAddr">
+
 							<!--<td>1.</td>-->
 							<td>Object Address</td>
 							<td><input type="number" name="objadd" id="objadd" min="0" max="65535" class="slider form-control" required></td>
 						</tr>
-						<tr>
+						<tr id="structuredBlockPonts" >
 							<!--<td>1.</td>-->
 							<td>No. of Points</td>
-							<td><input type="number" name="objpoint" id="objpoint" min="0" max="50" value="0" class="slider form-control" required></td>
+							<td><input type="number" name="objpoint" id="objpoint" min="0" max="16" value="0" class="slider form-control" required></td>
 						</tr>
+						<tr id="unstructuredBlock" style="display: none;" >
+							<td>Unstructured</td>
+
+							<!-- Modbus-IEC104 Mapping rows -->
+							<!-- <div id="modbusIEC104AddrMapDiv">
+							</div>
+							<button id="addModbusIEC104AddrBtn" class="btn btn-primary">Add Row</button> -->
+						</tr>
+						
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Value Lower Limit</td>
@@ -566,8 +583,7 @@
 
 							</td>
 						</tr>
-						<tr>
-							<!--<td>1.</td>-->
+						<!-- <tr>
 							<td>Short pulse time(ms)</td>
 							<td>
 								<input type="number" name="objshort" id="objshort" value="3000" class="slider form-control" readonly>
@@ -575,14 +591,12 @@
 							</td>
 						</tr>
 						<tr>
-							<!--<td>1.</td>-->
 							<td>Long pulse time(ms)</td>
 							<td>
 								<input type="number" name="objlong" id="objlong" value="5000" class="slider form-control" readonly>
 
 							</td>
-						</tr>
-						<!--<td>1.</td>-->
+						</tr> -->
 						<tr>
 							<td>Spontaneous Event Log</td>
 							<td>
@@ -605,7 +619,7 @@
 
 <!----------------------edit map---------------------------->
 <div class="modal fade" id="editMapModal">
-	<div class="modal-dialog">
+	<div class="modal-dialog modal-xl">
 		<div class="modal-content" style="width:150%;">
 			<div class="modal-header">
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -640,7 +654,12 @@
 							<td>Description</td>
 							<td><input type="text" name="eslavedesc" id="eslavedesc" maxlength="20" class="slider form-control" required></td>
 						</tr>
-
+						<tr id="bitMaskingRow">
+							<td>Bit Masking</td>
+							<td><input type="checkbox" id="bitMasking" name="bitMasking" checked data-toggle="toggle"
+									data-on="Enabled" data-off="Disabled" data-onstyle="success" data-offstyle="danger" data-width="100">
+							</td>
+						</tr>
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Select Slave type <span class="required">*</span></td>
@@ -706,20 +725,29 @@
 							<td>Address Type</td>
 							<td>
 								<select class="form-control select2" name="eslaveadd" id="eslaveadd">
-									<option value="0">Structured</option>
-									<option value="1">Unstructured</option>
+									<option value="">Select</option>
+									<option value="1">Structured</option>
+									<option value="0">Unstructured</option>
 								</select>
 							</td>
 						</tr>
-						<tr>
+						<tr id="structuredBlockAddr">
 							<!--<td>1.</td>-->
 							<td>Object Address</td>
 							<td><input type="number" name="eobjectadd" id="eobjectadd" min="0" max="65535" class="slider form-control" required></td>
 						</tr>
-						<tr>
+						<tr id="structuredBlockPonts">
 							<!--<td>1.</td>-->
 							<td>No. of Points</td>
-							<td><input type="number" name="enopoints" min="0" max="50" id="enopoints" class="slider form-control" required></td>
+							<td><input type="number" name="enopoints" min="0" max="20" id="enopoints" class="slider form-control" required></td>
+						</tr>
+						<tr id="unstructuredBlock" style="display: none;">
+							<td>Unstructured</td>
+
+							<!-- Modbus-IEC104 Mapping rows -->
+							<!-- <div id="modbusIEC104AddrMapDiv">
+							</div>
+							<button id="addModbusIEC104AddrBtn" class="btn btn-primary">Add Row</button> -->
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
@@ -773,24 +801,20 @@
 
 							</td>
 						</tr>
-						<tr>
-							<!--<td>1.</td>-->
+						<!-- <tr>
 							<td>Short pulse time(ms)</td>
 							<td>
-								<!-- <div id="eshort"></div> -->
 								<input type="number" name="eshort" id="eshort" value="3000" class="slider form-control" required>
 
 							</td>
 						</tr>
 						<tr>
-							<!--<td>1.</td>-->
 							<td>Long pulse time(ms)</td>
 							<td>
-								<!-- <div id="elong"></div> -->
 								<input type="number" name="elong" id="elong" value="5000" class="slider form-control" required>
 
 							</td>
-						</tr>
+						</tr> -->
 						<tr>
 							<td>Spontaneous Event Log</td>
 							<td>
