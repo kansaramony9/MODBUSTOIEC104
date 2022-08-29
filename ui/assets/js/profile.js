@@ -206,7 +206,7 @@ function getModbusDeviceInfo(rwid) {
             getDeviceDetails: rwid,
         }, //
         success: function (result) {
-            // console.log(result)
+            console.log(result)
 
             if (+result['connection_type'] == 2) {
                 result['ipPortList'].forEach(ipPort => {
@@ -242,7 +242,7 @@ $(function () {
         var formValues = $(this).serializeArray()
         const formId = $(this).prop('id')
 
-        //to differentiate ajax call for php
+        //to differentiate ajax call for phpmo
         formValues.push({
             name: 'ajaxModbusCall',
             value: 'edit',
@@ -509,6 +509,31 @@ $(function () {
 
 /* Map Section starts */
 
+function getSelected104SlaveDevice(formId) {
+    const slaveTypeSelectId = formId.includes('add')
+        ? 'objslavedevice'
+        : 'eslavedevice'
+
+    return $(`#${slaveTypeSelectId}`).val()
+}
+function getSelected104SlaveType(formId) {
+    const slaveTypeSelectId = formId.includes('add')
+        ? 'objslavetype'
+        : 'eslavetype'
+
+    return $(`#${slaveTypeSelectId}`).val()
+}
+
+function getSelectedAddressType(formId) {
+    const addressTypeSelectId = formId.includes('add')
+        ? 'objslaveaddtype'
+        : 'eslaveadd'
+
+    return $(`#${addressTypeSelectId}`).val()
+}
+function isBitMaskingEnabled(formId) {
+    $(`#${formId} #bitMasking`).closest('div').hasClass('off') ? false : true
+}
 function updateSecondDIDropdown(formId, result, deviceName = '') {
     const doubleTypeInputID = formId.includes('add')
         ? 'objdoubleType'
@@ -552,8 +577,13 @@ function update104SlaveTypesList(slaveType, deviceName, formId) {
     if (!deviceName.includes('DI')) {
         console.log(`deviceName :: ${deviceName}`)
         if (!deviceName.includes('AI')) {
-            modbusData = getModbusPointsByRowId('example1', 0, deviceName)
+            modbusData = getModbusPointsByRowId(
+                'example1',
+                0,
+                deviceName.split('-')[0]
+            )
 
+            console.log(modbusData)
             //if Read Holding / Input Register
             if (modbusData[2].toLowerCase().includes('register')) {
                 deviceName = 'AI'
@@ -763,15 +793,18 @@ function changeMapModalInputProperties(
     const objectAddressId = formId.includes('add') ? 'objadd' : 'eobjectadd'
     const pointsDivId = 'structuredBlockPonts'
     const unstructuredBlockDivId = 'unstructuredBlock'
+    const modbusAddrBlockDivId = 'modbusBlockAddr'
     const pointsId = formId.includes('add') ? 'objpoint' : 'enopoints'
     const lowerID = formId.includes('add') ? 'objlower' : 'elower'
     const upperID = formId.includes('add') ? 'objupper' : 'eupper'
     const groupSelectId = formId.includes('add') ? 'objgroup' : 'egroup'
     const percID = formId.includes('add') ? 'objpercentage' : 'epercentage'
 
-    $(`#${addressTypeSelectId}`).closest('tr').show()
-    /* Setting Default 'Structured' Address Type */
-    $(`#${addressTypeSelectId}`).val(1).trigger('change')
+    /* Setting bitmasking disabled default*/
+    $(`#${formId} #${bitMaskingId}`).bootstrapToggle('off')
+
+    /* Modbus address block hiding Default */
+    $(`#${formId} #${modbusAddrBlockDivId}`).hide()
 
     if (deviceName.includes('DI') || (stype > 0 && stype < 7)) {
         $('#' + lowerID).prop('readonly', true)
@@ -830,9 +863,6 @@ function changeMapModalInputProperties(
             console.log(modbusData)
             //show bitmasking row for modbus registers
             $(`#${formId} #${bitMaskingRowId}`).show()
-
-            /* Setting bitmasking disabled */
-            $(`#${formId} #${bitMaskingId}`).bootstrapToggle('off')
         } else {
             console.log('coil data')
             console.log(modbusData)
@@ -840,6 +870,9 @@ function changeMapModalInputProperties(
             /* Coil Status (01) / Input Status (02) */
         }
     }
+    $(`#${addressTypeSelectId}`).closest('tr').show()
+    /* Setting Default 'Structured' Address Type */
+    $(`#${addressTypeSelectId}`).val(1).trigger('change')
 }
 
 function changeMapModalInputProperties1(
@@ -1106,7 +1139,6 @@ $(function () {
                 $('#objslavedevice').append(newOption)
             })
             updateSecondDIDropdown('objdoubleType', result)
-            $('#doubleTypeRow').hide()
         })
     })
 
@@ -1152,21 +1184,27 @@ $(function () {
             ? 'objslaveaddtype'
             : 'eslaveadd'
         const groupSelectId = formId.includes('add') ? 'objgroup' : 'egroup'
+        const addressDivId = 'structuredBlockAddr'
+        const modbusAddrBlockDivId = 'modbusBlockAddr'
+        const deviceName = getSelected104SlaveType(formId)
 
         console.log(val)
 
         if (val === 'on') {
-            deviceName = 'DI'
             /* If Bit masking is enabled then show only single and double point tags */
             showIEC104ObjectTypes('', deviceName, formId)
+
+            /* Setting Single Point without time tag Type */
             $(`#${slaveTypeSelectId}`).val('1').trigger('change')
             $(`#${addressTypeId}`).val(0).trigger('change')
             $(`#${addressTypeId}`).closest('tr').hide()
-            $(`#${formId} #${groupSelectId}`).val(2).trigger('change')
-        } else {
-            deviceName = 'AI'
-            /* If Bit masking is disable then hide single and double point tags */
 
+            /* Setting Group Interrogation to '2'*/
+            $(`#${formId} #${groupSelectId}`).val(2).trigger('change')
+            // $(`#${formId} #${addressDivId}`).show() //showing address field
+            $(`#${formId} #${modbusAddrBlockDivId}`).show() //showing modbus field
+        } else {
+            /* If Bit masking is disable then hide single and double point tags */
             showIEC104ObjectTypes('', deviceName, formId)
             /* Setting Measured Float Value without time tag Type */
             $(`#${formId} #${slaveTypeSelectId}`).val(10).trigger('change')
@@ -1175,11 +1213,16 @@ $(function () {
 
             /* Setting Group Interrogation to '3'*/
             $(`#${groupSelectId}`).val(3).trigger('change')
+            $(`#${formId} #${modbusAddrBlockDivId}`).hide() //hiding modbus field
         }
 
         console.log('Address type : ' + $(`#${addressTypeId}`).val())
     })
 
+    /**
+     * Address Type On Change Event
+     * Show/Hide Structured/Unstructed address & points input field
+     */
     $('#objslaveaddtype,#eslaveadd').on('change', function () {
         const formId = $(this).closest('form').attr('id')
         const addressTypeVal = this.value
@@ -1194,15 +1237,19 @@ $(function () {
         const modbusPoints = $(`#${pointsId}`).data('modbus-points')
         const slaveType = $(`#${slaveTypeSelectId}`).val()
 
+        /* For 'Structured' Address type, show object address & no. of points field. Hide 'Unstructured' block*/
         if (addressTypeVal == 1) {
             $(`#${formId} #${addressDivId}`).show()
             $(`#${formId} #${pointsDivId}`).show()
             $(`#${formId} #${unstructuredBlockDivId}`).hide()
         } else {
+            /* For 'Unstructured' Address type show modbus address type. Hide object address and no. of points*/
             $(`#${formId} #${addressDivId}`).hide()
             $(`#${formId} #${pointsDivId}`).hide()
             $(`#${formId} #${unstructuredBlockDivId}`).show()
         }
+
+        setAllowedIEC104Points(formId)
     })
     // disabling page reload onform submit and add mapping details
     $('#addMapModalForm').on('submit', function (event) {

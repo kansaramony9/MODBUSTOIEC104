@@ -306,6 +306,6 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
 <?php
 include 'scrollupp.php';
 ?>
-<script src="assets/js/addFormElement.js"></script>
 <script src="assets/js/addMappingElement.js"></script>
+<script src="assets/js/addFormElement.js"></script>
 <script src="assets/js/profile.js"></script>
