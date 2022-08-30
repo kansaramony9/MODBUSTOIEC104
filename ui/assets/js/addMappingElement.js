@@ -1,5 +1,7 @@
 let MAX_ALLOWED_IEC104_POINTS = 16
-const MAX_MAPPING_ROWS = 10
+var ROWS_PER_COLUMN = 10
+const MAX_MAPPING_COLUMNS = 5
+
 function showStructuredBlock(formId) {
     $(`#${formId} #structuredBlockAddr`).show()
     $(`#${formId} #structuredBlockPonts`).show()
@@ -34,26 +36,38 @@ $(function () {
         e.preventDefault()
         console.log('addipport  element clicked')
         const formId = $(this).closest('form').prop('id')
-
+        console.log(formId)
         appendMappingAddressElement(formId)
     })
 
     $('form #modbusIEC104AddrMapDiv').on('click', '.deleteBtn', function (e) {
         e.preventDefault()
         console.log('deleteing')
-        const id = $(this).prop('id')
+        const deletedRowId = $(this)
+            .closest('div[data-row-id]')
+            .data('row-id') /* Getting Row id to delete*/
         const formId = $(this).closest('form').prop('id')
         const slaveType = getSelected104SlaveType(formId)
-        $(`#${formId} #modbusIEC104AddrMapDiv #addrMapRow_${id}`).remove()
+        const prevColId = $(this).closest('div[data-col-id]').data('col-id')
+
+        console.log(
+            $(`#${formId} #modbusIEC104AddrMapDiv #addrMapRow_${deletedRowId}`)
+        )
+        /* Deleting Row */
+        $(
+            `#${formId} #modbusIEC104AddrMapDiv #addrMapCol_${prevColId} #addrMapRow_${deletedRowId}`
+        ).remove()
+
+        /* Getting total row length */
         const totalMappingRows = $(
-            `#${formId} #modbusIEC104AddrMapDiv > div`
+            `#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`
         ).length
 
         console.log(totalMappingRows)
 
         if (totalMappingRows < 1) {
             appendMappingAddressElement(formId)
-        } else if (totalMappingRows < 2) {
+        } else if (deletedRowId < MAX_ALLOWED_IEC104_POINTS) {
             // $(`#${formId} #addModbusIEC104AddrBtn`).show()
             // $(`#${formId} div[id^=addrMapRow_2] input[id="modbus_p0_2"]`).attr({
             //     id: 'modbus_p0_1',
@@ -65,65 +79,95 @@ $(function () {
             // })
             // $(`#${formId} div[id^=addrMapRow_2]`).attr({
             //     id: 'addrMapRow_1',
-            //     'data-id': '1',
+            //     'data-row-id': '1',
             // })
-        }
 
-        console.log('-----------------')
-        console.log($(`#${formId} #modbusIEC104AddrMapDiv`).children())
-        $(`#${formId} #modbusIEC104AddrMapDiv`)
-            .children()
-            .each((index, ele) => {
-                // console.log(ele)
-                console.log($(ele).find('span'))
+            console.log('-----------------')
+            console.log($(`#${formId} #modbusIEC104AddrMapDiv`).children())
+            console.log(
+                $(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`)
+            )
 
-                /* Updating modbus point 1 row index*/
-                $(ele)
-                    .find('span')
-                    .text(index + 1)
-                console.log($(ele).find('span'))
+            $(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`).each(
+                (index, ele) => {
+                    const currentRowId = $(ele).data('row-id')
+                    const currentColId = $(ele)
+                        .closest('div[data-col-id]')
+                        .data('col-id')
+                    // const currentColId = Math.ceil(currentRowId/ROWS_PER_COLUMN)
+                    const newRowId = index + 1
+                    const newColId = Math.ceil(newRowId / ROWS_PER_COLUMN)
+                    if (currentRowId < deletedRowId) {
+                        return
+                    }
+                    // console.log(ele)
+                    // console.log($(ele).find('span'))
 
-                $(ele)
-                    .find(':input:eq(0)')
-                    .attr({
-                        id: 'modbus_p0_' + (index + 1),
-                        name: 'modbus_p0_' + (index + 1),
+                    /* Updating modbus point 1 row index*/
+                    $(ele).find('span').text(newRowId)
+                    console.log($(ele).find('span'))
+
+                    $(ele)
+                        .find(':input:eq(0)')
+                        .attr({
+                            id: 'modbus_p0_' + newRowId,
+                            name: 'modbus_p0_' + newRowId,
+                        })
+
+                    /* For Double Point */
+                    if (slaveType >= 4 && slaveType <= 6) {
+                        $(ele)
+                            .find(':input:eq(1)')
+                            .attr({
+                                id: 'modbus_p1_' + newRowId,
+                                name: 'modbus_p1_' + newRowId,
+                            })
+
+                        $(ele)
+                            .find(':input:eq(2)')
+                            .attr({
+                                id: 'iec104_' + newRowId,
+                                name: 'iec104_' + newRowId,
+                            })
+                    } else {
+                        $(ele)
+                            .find(':input:eq(1)')
+                            .attr({
+                                id: 'iec104_' + newRowId,
+                                name: 'iec104_' + newRowId,
+                            })
+                    }
+                    $(ele).attr({
+                        id: 'addrMapRow_' + newRowId,
+                        'data-row-id': newRowId,
                     })
 
-                /* For Double Point */
-                if (slaveType >= 4 && slaveType <= 6) {
-                    $(ele)
-                        .find(':input:eq(1)')
-                        .attr({
-                            id: 'modbus_p1_' + (index + 1),
-                            name: 'modbus_p1_' + (index + 1),
-                        })
+                    if (currentColId === newColId) {
+                        return
+                    }
 
-                    $(ele)
-                        .find(':input:eq(2)')
-                        .attr({
-                            id: 'iec104_' + (index + 1),
-                            name: 'iec104_' + (index + 1),
-                        })
-                } else {
-                    $(ele)
-                        .find(':input:eq(1)')
-                        .attr({
-                            id: 'iec104_' + (index + 1),
-                            name: 'iec104_' + (index + 1),
-                        })
+                    /* Adding updated row to new column id */
+                    $(
+                        `#${formId} #modbusIEC104AddrMapDiv #addrMapCol_${newColId}`
+                    ).append(ele)
+
+                    /* Deleting updated row from previous column */
+                    $(
+                        `#${formId} #modbusIEC104AddrMapDiv #addrMapCol_${currentColId} #addrMapRow_${currentRowId}`
+                    ).remove()
+
+                    // $(ele).find(':input:eq(0)')
+                    // $(ele).find('nth').attr({
+                    //         id: 'modbus_p0_'+index,
+                    //         name: 'modbus_p0_1'+index,
+                    //     })
                 }
-                $(ele).attr({
-                    id: 'addrMapRow_' + (index + 1),
-                    'data-id': index + 1,
-                })
-                // $(ele).find(':input:eq(0)')
-                // $(ele).find('nth').attr({
-                //         id: 'modbus_p0_'+index,
-                //         name: 'modbus_p0_1'+index,
-                //     })
-            })
-        console.log('-----------------')
+            ) //end of each
+
+            // /* Deleting column */
+            // if(totalMappingRows )
+            console.log('-----------------')
+        }
     })
 })
 
@@ -135,14 +179,14 @@ $(function () {
 function appendMappingAddressElement(formId) {
     const slaveType = getSelected104SlaveType(formId)
     const bitMaskingAvail = isBitMaskingEnabled(formId)
-
-    let totalRows = $(`#${formId} #modbusIEC104AddrMapDiv > div`).length
-        ? +$(`#${formId} #modbusIEC104AddrMapDiv > div:last-child`).data('id')
+    let colId = 1
+    let totalRows = $(`#${formId} #modbusIEC104AddrMapDiv  div[data-row-id]`)
+        .length
+        ? +$(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`).length
         : 0
 
     let htmlEle = ''
 
-    MAX_MAPPING_ROWS
     // let totalRows = $(`#${formId} #modbusIEC104AddrMapDiv > div:last-child`).data(
     //     'id'
     // )
@@ -154,9 +198,9 @@ function appendMappingAddressElement(formId) {
     totalRows++
 
     if (slaveType >= 1 && slaveType <= 3) {
-        htmlEle = getSinglePointHTMLEle(totalRows)
+        htmlEle = getSinglePointHTMLEle(totalRows, formId)
     } else if (slaveType >= 4 && slaveType <= 6) {
-        htmlEle = getDoublePointHTMLEle(totalRows)
+        htmlEle = getDoublePointHTMLEle(totalRows, formId)
     } else {
         htmlEle = getAnalogHTMLEle(totalRows)
     }
@@ -166,18 +210,29 @@ function appendMappingAddressElement(formId) {
     //     'flex-direction': 'column-reverse',
     // })
 
-    $(`#${formId} #modbusIEC104AddrMapDiv`)
-        .$(`#${formId} #modbusIEC104AddrMapDiv`)
-        .append(getColumnDivHTMLElements())
-    $(`#${formId} #modbusIEC104AddrMapDiv`)
-        .$(`#${formId} #modbusIEC104AddrMapDiv`)
-        .append(htmlEle)
+    colId = Math.ceil(totalRows / ROWS_PER_COLUMN)
+
+    console.log(isMappingColumnPresent(formId, colId))
+    /* Creating column for dividing rows in equal part if col is not created*/
+    if (
+        !isMappingColumnPresent(formId, colId) &&
+        totalRows % ROWS_PER_COLUMN == 1
+    ) {
+        $(`#${formId} #modbusIEC104AddrMapDiv`).append(
+            getColumnDivHTMLElements(colId)
+        )
+    }
+
+    $(`#${formId} #modbusIEC104AddrMapDiv #addrMapCol_${colId}`).append(htmlEle)
 
     console.log('Total Rows after inserting : ' + totalRows)
+    console.log($(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`))
+
     if (totalRows >= MAX_ALLOWED_IEC104_POINTS) {
         console.log('MAX LIMIT REACHED! Hiding ADD Button.')
         $(`#${formId} #addModbusIEC104AddrBtn`).hide()
     }
+
     return totalRows
 }
 
@@ -212,8 +267,14 @@ function setAllowedIEC104Points(formId) {
                 : iec104Points
     }
 
+    /* Dividing rows insertion into equal parts to be shown within each column */
+    ROWS_PER_COLUMN = Math.floor(
+        MAX_ALLOWED_IEC104_POINTS / MAX_MAPPING_COLUMNS
+    )
+
     console.log('MAX_ALLOWED_IEC104_POINTS = ' + MAX_ALLOWED_IEC104_POINTS)
     $(`#${pointsId}`).prop('max', MAX_ALLOWED_IEC104_POINTS)
+    $(`#${pointsId}`).val(MAX_ALLOWED_IEC104_POINTS)
 }
 function getModbusRemainingPointsCount(formId, rowid) {
     const pointsId = formId.includes('add') ? 'objpoint' : 'enopoints'
@@ -369,7 +430,7 @@ function getIEC104MaxPointsForSelectedType(formId) {
 }
 
 function getAnalogHTMLEle(id) {
-    const htmlEle = `<div id="addrMapRow_${id}" class="form-group" style="display:flex;align-items: center;" data-id="${id}">
+    const htmlEle = `<div id="addrMapRow_${id}" class="form-group" style="display:flex;align-items: center;" data-row-id="${id}">
     <div style="padding-right: 10px;">
         <span>${id}</span>
     </div>
@@ -385,13 +446,13 @@ function getAnalogHTMLEle(id) {
     </div>`
     return htmlEle
 }
-function getSinglePointHTMLEle(id) {
+function getSinglePointHTMLEle(id, formId) {
     const bitMaskingAvail = isBitMaskingEnabled(formId)
 
     const max = bitMaskingAvail
         ? 15
         : 65535 /* If Bit Masking is enabled then maximum available bit length is 16 (0-15) since Modbus Address has 2-byte values*/
-    const htmlEle = `<div id="addrMapRow_${id}" class="form-group" style="display:flex;align-items: center;" data-id="${id}">
+    const htmlEle = `<div id="addrMapRow_${id}" class="form-group" style="display:flex;align-items: center;" data-row-id="${id}">
     <div style="padding-right: 10px;">
         <span>${id}</span>
     </div>
@@ -407,13 +468,13 @@ function getSinglePointHTMLEle(id) {
     </div>`
     return htmlEle
 }
-function getDoublePointHTMLEle(id) {
+function getDoublePointHTMLEle(id, formId) {
     const bitMaskingAvail = isBitMaskingEnabled(formId)
 
     const max = bitMaskingAvail
         ? 15
         : 65535 /* If Bit Masking is enabled then maximum available bit length is 16 (0-15) since Modbus Address has 2-byte values*/
-    const htmlEle = `<div id="addrMapRow_${id}" class="form-group" style="display:flex;align-items: center;" data-id="${id}">
+    const htmlEle = `<div id="addrMapRow_${id}" class="form-group" style="display:flex;align-items: center;" data-row-id="${id}">
     <div style="padding-right: 10px;">
         <span>${id}</span>
     </div>
@@ -433,6 +494,11 @@ function getDoublePointHTMLEle(id) {
     return htmlEle
 }
 function getColumnDivHTMLElements(id) {
-    const htmlEle = `<div id="col_${id}" style="display: inline-flex;flex-direction: column;padding: 0px 10px;border-right-style: solid;border-right-width: 2px;"> </div>`
+    const htmlEle = `<div id="addrMapCol_${id}" data-col-id="${id}" style="display: inline-flex;flex-direction: column;padding: 0px 10px;border-right-style: solid;border-right-width: 2px;"> </div>`
     return htmlEle
+}
+function isMappingColumnPresent(formId, colId) {
+    return $(`#${formId} #modbusIEC104AddrMapDiv #addrMapCol_${colId}`).length
+        ? true
+        : false
 }

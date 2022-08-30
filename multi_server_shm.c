@@ -679,7 +679,7 @@ int spontaneousData(int ret, union dataType_union *oldDataPtr, bool firstTime, c
 	}
 
 	printf("spontaneous time : %02i %02i %02i %02i %02i %02i %02i \n", newTime.encodedValue[0], newTime.encodedValue[1], newTime.encodedValue[2], newTime.encodedValue[3], newTime.encodedValue[4], newTime.encodedValue[5], newTime.encodedValue[6]);
-	system("echo \"1\" > /home/root/runnning.txt");
+	// system("echo \"1\" > /home/root/runnning.txt");
 
 	// fmain = fopen("/www/pages/iec104/data_text/perofchange.txt", "r");
 	// if (fmain == NULL)
@@ -1020,7 +1020,7 @@ int main(int argc, char **argv)
 
 	Lib60870_enableDebugOutput(true);
 
-	setSHMIdList();
+	// setSHMIdList();
 	int totalTags = getTotal104Tags();
 	union dataType_union oldValArr[totalTags];
 

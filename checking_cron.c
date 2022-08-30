@@ -50,7 +50,7 @@ void insertToLog(char *text, int no)
 int main()
 {
 	FILE *fp, *fsql;
-	int response, mid, mapDeviceCount = 0, tcpDeviceCount = 0, serialDeviceCount = 0, analogInMappedCount = 0, digitalInMappedCount = 0;
+	int response = 0, mid, mapDeviceCount = 0, tcpDeviceCount = 0, serialDeviceCount = 0, analogInMappedCount = 0, digitalInMappedCount = 0;
 	char command[100];
 
 	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as map_count from map'", "r");
@@ -65,28 +65,28 @@ int main()
 	if (response > 2)
 	{
 		printf("its running..\n");
-		fp = popen("cat /home/root/runnning.txt", "r");
-		fscanf(fp, "%d", &mid);
-		pclose(fp);
-		printf("mid=%d\n", mid);
-		if (mid == 0 || mapDeviceCount == 0)
-		{
-			insertToLog("Killing process since no device is available or running.txt is 0.", 5);
-			sprintf(command, "kill -9 %d", response);
-			system(command);
-			system("killall multi_server_shm");
-			sleep(2);
-			if (mapDeviceCount > 0)
-			{
-				system("echo `date`''");
-				system("/home/root/multi_server_shm &");
-				insertToLog("Process is killed.So starting again.", 5);
-			}
-		}
-		else /* Set running status to 0 every minute for multi_server_shm iec104 */
-		{
-			system("echo \"0\" > /home/root/runnning.txt");
-		}
+		// fp = popen("cat /home/root/runnning.txt", "r");
+		// fscanf(fp, "%d", &mid);
+		// pclose(fp);
+		// printf("mid=%d\n", mid);
+		// if (mid == 0 || mapDeviceCount == 0)
+		// {
+		// 	insertToLog("Killing process since no device is available or running.txt is 0.", 5);
+		// 	sprintf(command, "kill -9 %d", response);
+		// 	system(command);
+		// 	system("killall multi_server_shm");
+		// 	sleep(2);
+		// 	if (mapDeviceCount > 0)
+		// 	{
+		// 		system("echo `date`''");
+		// 		system("/home/root/multi_server_shm &");
+		// 		insertToLog("Process is killed.So starting again.", 5);
+		// 	}
+		// }
+		// else /* Set running status to 0 every minute for multi_server_shm iec104 */
+		// {
+		// 	system("echo \"0\" > /home/root/runnning.txt");
+		// }
 	}
 	else if (mapDeviceCount > 0)
 	{

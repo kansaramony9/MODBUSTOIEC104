@@ -508,7 +508,7 @@ $(function () {
 /* AIDI Device Section ends */
 
 /* Map Section starts */
-
+let MODBUS_MAPPED_DATA = null
 function getSelected104SlaveDevice(formId) {
     const slaveTypeSelectId = formId.includes('add')
         ? 'objslavedevice'
@@ -516,6 +516,7 @@ function getSelected104SlaveDevice(formId) {
 
     return $(`#${slaveTypeSelectId}`).val()
 }
+
 function getSelected104SlaveType(formId) {
     const slaveTypeSelectId = formId.includes('add')
         ? 'objslavetype'
@@ -531,9 +532,15 @@ function getSelectedAddressType(formId) {
 
     return $(`#${addressTypeSelectId}`).val()
 }
+
 function isBitMaskingEnabled(formId) {
-    $(`#${formId} #bitMasking`).closest('div').hasClass('off') ? false : true
+    console.log($(`#${formId} #bitMasking`))
+    console.log($(`#${formId} #bitMasking`).closest('div'))
+    return $(`#${formId} #bitMasking`).closest('div').hasClass('off')
+        ? false
+        : true
 }
+
 function updateSecondDIDropdown(formId, result, deviceName = '') {
     const doubleTypeInputID = formId.includes('add')
         ? 'objdoubleType'
@@ -563,34 +570,81 @@ function getUnmappedDeviceList(updateListFunction) {
             getUnmappedList: '1',
         },
         success: function (result) {
-            console.log(result)
+            // console.log(result)
             result = JSON.parse(result) //converting to array
             updateListFunction(result)
         },
     })
 }
 
+function getRowIdMappedList(rowid, callback = null) {
+    $.ajax({
+        type: 'post',
+        data: {
+            getUnmappedList: 'rowid',
+        },
+        success: function (result) {
+            // console.log(result)
+            result = JSON.parse(result) //converting to array
+            if (callback) {
+                callback(result)
+            }
+        },
+    })
+}
+
+function getLastObjectAddressInserted(callback = null) {
+    $.ajax({
+        type: 'post',
+        data: {
+            getLastInsertModbusAddress: '1',
+        },
+        success: function (result) {
+            // console.log(result)
+            result
+            if (callback) {
+                callback(result)
+            }
+        },
+    })
+}
 function update104SlaveTypesList(slaveType, deviceName, formId) {
     const pointsId = formId.includes('add') ? 'objpoint' : 'enopoints'
     let modbusData = null
+    console.log(
+        `update104SlaveTypesList(), Device Changed, device name :: ${deviceName}`
+    )
     /* If Modbus or Analog Input */
     if (!deviceName.includes('DI')) {
-        console.log(`deviceName :: ${deviceName}`)
         if (!deviceName.includes('AI')) {
-            modbusData = getModbusPointsByRowId(
-                'example1',
-                0,
-                deviceName.split('-')[0]
-            )
+            getRowIdMappedList(deviceName, result => {
+                if (result) {
+                    MODBUS_MAPPED_DATA = result
+                }
 
-            console.log(modbusData)
-            //if Read Holding / Input Register
-            if (modbusData[2].toLowerCase().includes('register')) {
-                deviceName = 'AI'
-            } //if Read Coil / Discrete Input
-            else {
-                deviceName = 'DI'
-            }
+                modbusData = getModbusPointsByRowId(
+                    'example1',
+                    0,
+                    deviceName.split('-')[0]
+                )
+
+                //if Read Holding / Input Register
+                if (modbusData[2].toLowerCase().includes('register')) {
+                    deviceName = 'AI'
+                } //if Read Coil / Discrete Input
+                else {
+                    deviceName = 'DI'
+                }
+
+                showIEC104ObjectTypes(slaveType, deviceName, formId)
+                changeMapModalInputProperties(
+                    slaveType,
+                    deviceName,
+                    formId,
+                    modbusData
+                )
+                return
+            })
         } else {
             $('#' + pointID).prop('readonly', true)
             $('#' + pointID).val('1')
@@ -605,6 +659,9 @@ function update104SlaveTypesList(slaveType, deviceName, formId) {
             updateSecondDIDropdown(formId, result, deviceName)
         })
     }
+    console.log(
+        `update104SlaveTypesList() , Slave Type : ${slaveType} , Device Name : ${deviceName}, formId : ${formId}`
+    )
 
     showIEC104ObjectTypes(slaveType, deviceName, formId)
     changeMapModalInputProperties(slaveType, deviceName, formId, modbusData)
@@ -731,6 +788,7 @@ function showIEC104ObjectTypes(slaveType, deviceName, formId) {
         : 'eslavetype'
     doubleTypeOptionLength = $('#' + doubleTypeInputID + ' > option').length
     deviceSplit = deviceName.split('-')
+    console.log(`showIEC104ObjectTypes(), deviceSplit[0] : ${deviceSplit[0]}`)
     $('#' + slaveTypeSelectId + ' option').each(function () {
         // console.log("inside objslavetype option eachh.......................");
         id = +$(this).val() //converting eg ('5') string  to number (5).
@@ -756,6 +814,7 @@ function showIEC104ObjectTypes(slaveType, deviceName, formId) {
                     $(this).hide()
                 }
             } else {
+                console.log(`All 777`)
                 $(this).show()
             }
         }
@@ -954,6 +1013,7 @@ function changeMapModalInputProperties1(
 }
 
 function getMapDetails(mapid) {
+    clearAllMappings('editMapModalForm')
     $('#mapid').val(mapid)
     $('#edoubleTypeRow').hide()
     periodicIntervalList = ['No Periodic', 'Periodic 1']
@@ -1065,6 +1125,11 @@ function getSlaveType(
     slaveTypeRowID,
     pointsID
 ) {
+    const formId = pointsID.toLowerCase().includes('obj')
+        ? 'addMapModalForm'
+        : 'editMapModalForm'
+    clearAllMappings(formId)
+
     return
     selectedDevice = $(slaveDeviceID).val()
     console.log('Slave type changed')
@@ -1118,10 +1183,18 @@ $(function () {
 
     //update Add map dropdown list showing unmapped devices,AI/DI, modbus
     $('#addMapButton').on('click', function () {
+        clearAllMappings('addMapModalForm')
+        $(`#addMapModalForm #addModbusIEC104AddrBtn`).show()
+        $(`#addMapModalForm #unstructuredBlock`).hide()
+
+        getLastObjectAddressInserted(addr => {
+            console.log(`Last inserted Object Address : ${addr}`)
+            $(`#addMapModalForm #objadd`).val(addr)
+        })
+
         getUnmappedDeviceList(result => {
             console.log(result)
             $('#objslavedevice').empty() //clearing previous device list
-            $('#objadd')
 
             selectOption = new Option('Select', '', true, false)
             $('#objslavedevice').append(selectOption)
@@ -1130,10 +1203,11 @@ $(function () {
             result.forEach(function (value, index, array) {
                 const opttxt = value
                 const optVal =
-                    value.toLowerCase().includes('ai') ||
-                    value.toLowerCase().includes('di')
+                    value.toLowerCase().includes('ai-') ||
+                    value.toLowerCase().includes('di-')
                         ? value
                         : value.split('-')[0]
+                console.log(value.split('-')[0])
                 // const optVal = value.split('-')[0] //original here option value will contain only 'AI' or 'DI' instead of 'AI-1' or 'DI-2'
                 newOption = new Option(opttxt, optVal, false, false) //creates new option 1st arg= value for option, 2nd arg v= value to show on dropdown to user
                 $('#objslavedevice').append(newOption)
@@ -1149,8 +1223,9 @@ $(function () {
         var stype = ''
         const formId = $(this).closest('form').attr('id')
 
+        console.log('objslavedevice on change')
+        clearAllMappings(formId)
         update104SlaveTypesList(stype, add_deviceName, formId)
-
         /* Old Code */
         // update104SlaveTypesList1(
         //     '',
@@ -1186,13 +1261,30 @@ $(function () {
         const groupSelectId = formId.includes('add') ? 'objgroup' : 'egroup'
         const addressDivId = 'structuredBlockAddr'
         const modbusAddrBlockDivId = 'modbusBlockAddr'
-        const deviceName = getSelected104SlaveType(formId)
+        const deviceName = getSelected104SlaveDevice(formId)
+        let modbusData = null
+
+        /**
+         *Skipping if by change bitMasking change event occurs
+         *and selected device is of type Analog Input, Digital Input
+         *or Coil Status
+         */
+        if (
+            !deviceName ||
+            deviceName.includes('AI-') ||
+            deviceName.includes('DI-') ||
+            getModbusPointsByRowId('example1', 0, deviceName)[2]
+                .toLowerCase()
+                .includes('coil')
+        ) {
+            return
+        }
 
         console.log(val)
-
+        clearAllMappings(formId)
         if (val === 'on') {
             /* If Bit masking is enabled then show only single and double point tags */
-            showIEC104ObjectTypes('', deviceName, formId)
+            showIEC104ObjectTypes('', 'DI', formId)
 
             /* Setting Single Point without time tag Type */
             $(`#${slaveTypeSelectId}`).val('1').trigger('change')
@@ -1205,7 +1297,7 @@ $(function () {
             $(`#${formId} #${modbusAddrBlockDivId}`).show() //showing modbus field
         } else {
             /* If Bit masking is disable then hide single and double point tags */
-            showIEC104ObjectTypes('', deviceName, formId)
+            showIEC104ObjectTypes('', 'AI', formId)
             /* Setting Measured Float Value without time tag Type */
             $(`#${formId} #${slaveTypeSelectId}`).val(10).trigger('change')
             $(`#${addressTypeId}`).val(1).trigger('change')
@@ -1237,6 +1329,8 @@ $(function () {
         const modbusPoints = $(`#${pointsId}`).data('modbus-points')
         const slaveType = $(`#${slaveTypeSelectId}`).val()
 
+        clearAllMappings(formId)
+        $(`#${formId} #addModbusIEC104AddrBtn`).show()
         /* For 'Structured' Address type, show object address & no. of points field. Hide 'Unstructured' block*/
         if (addressTypeVal == 1) {
             $(`#${formId} #${addressDivId}`).show()

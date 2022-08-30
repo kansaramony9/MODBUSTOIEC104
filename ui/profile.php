@@ -148,6 +148,36 @@ if (isset($_POST) && !empty($_POST['getUnmappedList'])) {
 }
 /* Get Unmapped Device List ends */
 
+/* Get last inserted object address */
+if (isset($_POST) && !empty($_POST['getLastInsertModbusAddress'])) {
+
+    $t = $_POST['getLastInsertModbusAddress'];
+    $lastObjectAddr = $profileController->pModel->modbus_iec104_map->getLastInsertModbusAddress(); //returns array of unmapped devices(); //returns array of unmapped devices
+    echo $lastObjectAddr;
+    $_POST = array();
+    exit(); //to avoid sending garbage
+}
+
+/* Get Mapping listing by rowid */
+if (isset($_POST) && !empty($_POST['getModbusAddrMapList'])) {
+
+    $modbusAddr = $_POST['getModbusAddrMapList'];
+    $unmappedList = $profileController->pModel->modbus_iec104_map->getModbusMappingByRowId($modbusAddr); //returns array of unmapped devices(); //returns array of unmapped devices
+    echo json_encode($unmappedList);
+    $_POST = array();
+    exit(); //to avoid sending garbage
+}
+
+/* Get Mapping listing by modbus address */
+if (isset($_POST) && !empty($_POST['getModbusAddrMapList'])) {
+
+    $modbusAddr = $_POST['getModbusAddrMapList'];
+    $unmappedList = $profileController->pModel->modbus_iec104_map->getBitMaskingRowsByModbusAddr($modbusAddr); //returns array of unmapped devices(); //returns array of unmapped devices
+    echo json_encode($unmappedList);
+    $_POST = array();
+    exit(); //to avoid sending garbage
+}
+
 /* Get Mapping Details */
 if (isset($_POST) && !empty($_POST['getMappingDetails'])) {
 

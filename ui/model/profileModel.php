@@ -3,6 +3,7 @@ include_once "model/Modbus_str.php";
 include_once "model/Card.php";
 include_once "model/Map.php";
 include_once "model/Modbusconfig_tcp.php";
+include_once "model/Modbus_iec104_map.php";
 
 require_once 'controller/db_connection.php';
 
@@ -13,6 +14,7 @@ class profileModel
     public $modbus_str;
     public $card;
     public $map;
+    public $modbus_iec104_map;
     public $modbusconfig_tcp;
 
     public function __construct()

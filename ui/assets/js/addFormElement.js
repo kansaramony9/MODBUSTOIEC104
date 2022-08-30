@@ -34,14 +34,17 @@ $(function () {
             } else if (totalIPPortRows < 2) {
                 $(`#${formId} #addIPPortBtn`).show()
                 $(`#${formId} div[id^=ipPortRow_2] input[id="ip2"]`).attr({
-                    id:"ip1",
-                    name:"ip1"
+                    id: 'ip1',
+                    name: 'ip1',
                 })
                 $(`#${formId} div[id^=ipPortRow_2] input[id="port2"]`).attr({
-                    id:"port1",
-                    name:"port1"
+                    id: 'port1',
+                    name: 'port1',
                 })
-                $(`#${formId} div[id^=ipPortRow_2]`).attr({id:"ipPortRow_1", 'data-id': '1',})
+                $(`#${formId} div[id^=ipPortRow_2]`).attr({
+                    id: 'ipPortRow_1',
+                    'data-id': '1',
+                })
             }
         }
     })
