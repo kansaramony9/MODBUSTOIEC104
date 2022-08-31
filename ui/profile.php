@@ -149,11 +149,13 @@ if (isset($_POST) && !empty($_POST['getUnmappedList'])) {
 /* Get Unmapped Device List ends */
 
 /* Get last inserted object address */
-if (isset($_POST) && !empty($_POST['getLastInsertModbusAddress'])) {
+if (isset($_POST) && !empty($_POST['getObjectAddressList'])) {
 
-    $t = $_POST['getLastInsertModbusAddress'];
-    $lastObjectAddr = $profileController->pModel->modbus_iec104_map->getLastInsertModbusAddress(); //returns array of unmapped devices(); //returns array of unmapped devices
-    echo $lastObjectAddr;
+    
+    $t = $_POST['getObjectAddressList'];
+
+    $list = $profileController->pModel->modbus_iec104_map->getObjectAddressList(); //returns array of unmapped devices(); //returns array of unmapped devices
+    echo trim($list);
     $_POST = array();
     exit(); //to avoid sending garbage
 }

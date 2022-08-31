@@ -23,6 +23,7 @@ class profileModel
         $this->card = new Card();
         $this->map = new Map();
         $this->modbusconfig_tcp = new Modbusconfig_tcp();
+        $this->modbus_iec104_map = new Modbus_iec104_map();
         $this->db = new MyDB_IEC104();
     }
 

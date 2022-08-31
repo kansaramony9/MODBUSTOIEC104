@@ -35,7 +35,7 @@ class Modbus_iec104_map
     public function getModbusMappingByRowId($rowId)
     {
         $mappingList = array();
-        $q7 = "SELECT * FROM modbus_iec104_map WHERE rowid = '$rowId'";
+        $q7 = "SELECT * FROM modbus_iec104_map WHERE rowid = '$rowId' ORDER BY modbus_addr,bit_no";
         $re8 = $this->db->query($q7);
         while ($r5 = $re8->fetchArray(SQLITE3_ASSOC)) {
             $mappingList[] = $r5;
@@ -51,6 +51,23 @@ class Modbus_iec104_map
         while ($r5 = $re8->fetchArray(SQLITE3_ASSOC)) {
             $lastObjectAddr = $r5['object_address'];
         }
+        return $lastObjectAddr;
+    }
+
+    public function getObjectAddressList()
+    {
+       
+        $lastObjectAddr = [];
+        $q7 = "SELECT object_address FROM modbus_iec104_map ORDER BY object_address";
+        $re8 = $this->db->query($q7);
+        while ($r5 = $re8->fetchArray(SQLITE3_ASSOC)) {
+            $lastObjectAddr[] = $r5['object_address'];
+        }
+        if(count($lastObjectAddr) < 1){
+            
+            return "false";
+        }
+        
         return $lastObjectAddr;
     }
 
