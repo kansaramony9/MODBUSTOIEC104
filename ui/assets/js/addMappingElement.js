@@ -43,13 +43,12 @@ $(function () {
     $('form #modbusIEC104AddrMapDiv').on('click', '.deleteBtn', function (e) {
         e.preventDefault()
         console.log('deleteing')
-        const deletedRowId = $(this)
-            .closest('div[data-row-id]')
-            .data('row-id') /* Getting Row id to delete*/
+        const deletedRowId = $(this).data('id') /* Getting Row id to delete*/
         const formId = $(this).closest('form').prop('id')
         const slaveType = getSelected104SlaveType(formId)
         const prevColId = $(this).closest('div[data-col-id]').data('col-id')
 
+        console.log(deletedRowId)
         console.log(
             $(`#${formId} #modbusIEC104AddrMapDiv #addrMapRow_${deletedRowId}`)
         )
@@ -63,6 +62,10 @@ $(function () {
             `#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`
         ).length
 
+        if (totalMappingRows < MAX_ALLOWED_IEC104_POINTS) {
+            console.log('Showing ADD Button.')
+            $(`#${formId} #addModbusIEC104AddrBtn`).show()
+        }
         console.log(totalMappingRows)
 
         if (totalMappingRows < 1) {
@@ -97,6 +100,7 @@ $(function () {
                     // const currentColId = Math.ceil(currentRowId/ROWS_PER_COLUMN)
                     const newRowId = index + 1
                     const newColId = Math.ceil(newRowId / ROWS_PER_COLUMN)
+
                     if (currentRowId < deletedRowId) {
                         return
                     }
@@ -142,19 +146,24 @@ $(function () {
                         'data-row-id': newRowId,
                     })
 
+                    $(ele).find('.deleteBtn').attr({
+                        id: newRowId,
+                        'data-id': newRowId,
+                    })
+
                     if (currentColId === newColId) {
                         return
                     }
-
-                    /* Adding updated row to new column id */
-                    $(
-                        `#${formId} #modbusIEC104AddrMapDiv #addrMapCol_${newColId}`
-                    ).append(ele)
 
                     /* Deleting updated row from previous column */
                     $(
                         `#${formId} #modbusIEC104AddrMapDiv #addrMapCol_${currentColId} #addrMapRow_${currentRowId}`
                     ).remove()
+
+                    /* Adding updated row to new column id */
+                    $(
+                        `#${formId} #modbusIEC104AddrMapDiv #addrMapCol_${newColId}`
+                    ).append(ele)
 
                     // $(ele).find(':input:eq(0)')
                     // $(ele).find('nth').attr({
@@ -219,18 +228,33 @@ function appendMappingAddressElement(formId) {
 
     if (slaveType >= 1 && slaveType <= 3) {
         modbusPoint1 = getNextAddress(formId, 0)
-        iec104Address = getNextAddress(formId, 2)
-        htmlEle = getSinglePointHTMLEle(totalRows, formId)
+        iec104Address = getNextAddress(formId, 1)
+        htmlEle = getSinglePointHTMLEle(
+            modbusPoint1,
+            iec104Address,
+            totalRows,
+            formId
+        )
     } else if (slaveType >= 4 && slaveType <= 6) {
         modbusPoint1 = getNextAddress(formId, 0)
         modbusPoint2 = getNextAddress(formId, 1)
         iec104Address = getNextAddress(formId, 2)
-        htmlEle = getDoublePointHTMLEle(modbusAddress, totalRows, formId)
+        htmlEle = getDoublePointHTMLEle(
+            modbusPoint1,
+            modbusPoint2,
+            iec104Address,
+            totalRows,
+            formId
+        )
     } else {
         modbusPoint1 = getNextAddress(formId, 0)
-        modbusPoint2 = getNextAddress(formId, 1)
-        iec104Address = getNextAddress(formId, 2)
-        htmlEle = getAnalogHTMLEle(modbusAddress, iec104Address, totalRows)
+        iec104Address = getNextAddress(formId, 1)
+        htmlEle = getAnalogHTMLEle(
+            modbusPoint1,
+            iec104Address,
+            totalRows,
+            formId
+        )
     }
 
     // console.log(htmlEle)
@@ -517,55 +541,122 @@ function getIEC104MaxPointsForSelectedType(formId) {
  * @param {*} checkValue input value to be checked
  * @returns
  */
-function getNextAddress(formId, point, check = false, checkValue = null) {
+function getNextAddress(
+    formId,
+    point,
+    checkRowId = null,
+    check = false,
+    checkValue = null
+) {
     const bitMaskingAvail = isBitMaskingEnabled(formId)
     const slaveType = getSelected104SlaveType(formId)
     const slaveDevice = getSelected104SlaveDevice(formId)
-    let addedList = null,
-        mapppedList = null,
-        unmappedList = null,
-        modbusData = null,
-        res = null
+    const objectAddressId = formId.includes('add') ? 'objadd' : 'eobjectadd'
+
+    let lastObjectAddress = +$(`#${objectAddressId}`).data('object-address')
+    let addedList = [],
+        mapppedList = [],
+        unmappedList = [],
+        modbusData = [],
+        res = []
+
     if (slaveDevice.includes('AI-') || slaveDevice.includes('DI-')) {
         return false
     }
+    let totalRows = $(`#${formId} #modbusIEC104AddrMapDiv  div[data-row-id]`)
+        .length
+        ? $(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`).length
+        : 0
 
     modbusData = getModbusPointsByRowId('example1', 0, slaveDevice)
 
-    $(`#${formId} div[data-row-id]:input:eq(${point})`).each((val, ele) => {
-        const inputVal = $(ele).val()
-        addedList.push(inputVal)
-    })
+    console.log($(`#${formId} div[data-row-id]`).find(`:input:eq(${point})`))
 
-    let totalRows = $(`#${formId} #modbusIEC104AddrMapDiv  div[data-row-id]`)
-        .length
-        ? +$(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`).length
-        : 0
+    if (totalRows != 0) {
+        if (slaveType >= 4 && slaveType <= 6) {
+            $(`#${formId} div[data-row-id]`)
+                .find(`:input`)
+                .each((index, ele) => {
+                    /* If checking rowid is given then get added value except current row */
+                    if (check && checkRowId - 1 === index) {
+                        return
+                    }
+                    const p0 = $(ele).find(':input:eq(0)').val()
+                    const p1 = $(ele).find(':input:eq(1)').val()
+
+                    addedList.push(p0, p1)
+                })
+        } else {
+            $(`#${formId} div[data-row-id]`)
+                .find(`:input:eq(${point})`)
+                .each((index, ele) => {
+                    /* If checking rowid is given then get added value except current row */
+                    if (check && checkRowId - 1 === index) {
+                        return
+                    }
+                    const inputVal = +$(ele).val()
+                    addedList.push(inputVal)
+                })
+        }
+    }
+
     const isRegister = modbusData[2].toLowerCase().includes('register')
         ? true
         : false
     /* IEC104 Address checking*/
-    if (point == 2) {
-        mapppedList = OBJECT_ADDRESS_LIST
+    /**
+     * 1st Condition is to check if selected ASDU Type is Double point then total 3 input (2 modbus point + 1 iec104 )
+     * 2nd condition is for other asdu type where there are only 2 points (1 modbus & 1 iec104 address)
+     */
+    if ((slaveType >= 4 && slaveType <= 6 && point === 2) || point === 1) {
+        /* If no mapping found then return modbus starting address */
+        if (OBJECT_ADDRESS_LIST != null) {
+            mapppedList = OBJECT_ADDRESS_LIST
+        }
 
-        unmappedList.push(mapppedList[mapppedList.length - 1] + 1)
+        if (check) {
+            lastObjectAddress = checkValue
+        } else if (addedList.length != 0) {
+            lastObjectAddress = +$(`#${formId} #modbusIEC104AddrMapDiv`)
+                .find(`#iec104_${totalRows}`)
+                .val()
+        }
+        // unmappedList = sortAscending(
+        //     diffArray(range(lastObjectAddress, 65535), mapppedList)
+        // )
+        for (let index = lastObjectAddress; index < 65535; index++) {
+            if (!mapppedList.includes(index) && !addedList.includes(index)) {
+                return index
+            } else {
+                console.error('Object Address is already used')
+            }
+        }
+
+        // unmappedList = sortAscending(
+        //     diffArray(range(lastObjectAddress, 65535), mapppedList)
+        // )
     } else {
         /* Modbus Address checking */
-        const inputModbusAddr = $(`#${formId} #modbusAddress`).val()
+        const inputModbusAddr = +$(`#${formId} #modbusAddress`).val()
 
         /* BitMasking point checking*/
         if (bitMaskingAvail) {
-            /* Filtering Modbus json object by selected address and getting mapped bit points */
-            mapppedList = sortAscending(
-                getKeyByValue(
-                    MODBUS_MAPPED_DATA.filter(
-                        obj => inputModbusAddr === +modbusData[0]
-                    ),
-                    'bit_no'
+            /* If no mapping found then return bit 0 */
+            if (MODBUS_MAPPED_DATA != null) {
+                /* Filtering Modbus json object by selected address and getting mapped bit points */
+
+                mapppedList = sortAscending(
+                    getKeyByValue(
+                        MODBUS_MAPPED_DATA.filter(
+                            obj => inputModbusAddr == modbusData[0]
+                        ),
+                        'bit_no'
+                    )
                 )
-            ) /* Getting mapped bit no */
+            }
 
             /* Getting unmappped list of bits */
+
             unmappedList = sortAscending(
                 diffArray(
                     Array.from({ length: 16 }).map((_, index) => index),
@@ -579,12 +670,16 @@ function getNextAddress(formId, point, check = false, checkValue = null) {
             // /* returning  lowest bit no to be added */
             // return res[0]
         } else {
-            /* Filtering Modbus json object by selected address and getting mapped unique modbus address points */
-            mapppedList = sortAscending([
-                ...new Set(MODBUS_MAPPED_DATA.map(x => x.object_addr)),
-            ])
+            /* If no mapping found then return modbus starting address */
+            if (MODBUS_MAPPED_DATA != null) {
+                /* Filtering Modbus json object by selected address and getting mapped unique modbus address points */
+                mapppedList = sortAscending([
+                    ...new Set(MODBUS_MAPPED_DATA.map(x => x.modbus_addr)),
+                ])
+            }
 
-            /* Getting unmappped list of bits by generating address range between modbus start address and start address + points i.e. last address*/
+            /* Getting unmappped list of address by generating address range between modbus start address and start address + points i.e. last address*/
+
             unmappedList = sortAscending(
                 diffArray(
                     range(+modbusData[5], +modbusData[5] + +modbusData[6]),
@@ -594,42 +689,41 @@ function getNextAddress(formId, point, check = false, checkValue = null) {
         }
     }
 
-    if (check && !mapppedList.includes(checkValue)) {
-        return true
-    } else {
-        alert('Already mapped value')
-    }
-
-    if (check && !addedList.includes(checkValue)) {
-        return true
-    } else {
-        alert('Already added value')
+    if (check) {
+        if (
+            !mapppedList.includes(checkValue) &&
+            !addedList.includes(checkValue)
+        ) {
+            return checkValue
+        } else {
+            console.error('Already mapped or added value')
+        }
     }
 
     /* Getting  bits  array remaining to be added */
     res = sortAscending(diffArray(unmappedList, addedList))
 
-    /* returning  lowest bit no to be added */
+    /* returning first value from array to be added */
     return res[0]
 }
-function getAnalogHTMLEle(id) {
+function getAnalogHTMLEle(modbusPoint1Addr, iec104Address, id, formId) {
     const htmlEle = `<div id="addrMapRow_${id}" class="form-group" style="display:flex;align-items: center;" data-row-id="${id}">
     <div style="padding-right: 10px;">
         <span>${id}</span>
     </div>
     <div style="padding-right: 10px;">
-        <input type="number" id="modbus_p0_${id}" name="modbus_p0_${id}" min="0" max="65535" class="slider form-control" placeholder="Enter Modbus Address" required>
+        <input type="number" id="modbus_p0_${id}" name="modbus_p0_${id}" min="0" max="65535" value="${modbusPoint1Addr}" class="slider form-control" placeholder="Enter Modbus Address" required>
     </div> 
     <div style="padding-right: 10px;">
-        <input type="number" id="iec104_${id}" name="iec104_${id}" min="0" max="65535" class="slider form-control" placeholder="Enter IEC104 Address" required>
+        <input type="number" id="iec104_${id}" name="iec104_${id}" min="0" max="65535" value="${iec104Address}"  class="slider form-control" placeholder="Enter IEC104 Address" required>
     </div>
     <div>
-        <button id="${id}" class="btn btn-danger deleteBtn"><i class="glyphicon glyphicon-trash"></i></button>
+        <button id="deleteBtn_${id}" data-id="${id}" class="btn btn-danger deleteBtn"><i class="glyphicon glyphicon-trash"></i></button>
     </div>
     </div>`
     return htmlEle
 }
-function getSinglePointHTMLEle(id, formId) {
+function getSinglePointHTMLEle(modbusPoint1Addr, iec104Address, id, formId) {
     const bitMaskingAvail = isBitMaskingEnabled(formId)
 
     const max = bitMaskingAvail
@@ -640,18 +734,24 @@ function getSinglePointHTMLEle(id, formId) {
         <span>${id}</span>
     </div>
     <div style="padding-right: 10px;">
-        <input type="number" id="modbus_p0_${id}" name="modbus_p0_${id}" min="0" max="${max}" class="slider form-control" placeholder="Enter Modbus Address" required>
+        <input type="number" id="modbus_p0_${id}" name="modbus_p0_${id}" min="0" max="${max}" value="${modbusPoint1Addr}" class="slider form-control" placeholder="Enter Modbus Address" required>
     </div> 
     <div style="padding-right: 10px;">
-        <input type="number" id="iec104_${id}" name="iec104_${id}" min="0" max="65535" class="slider form-control" placeholder="Enter IEC104 Address" required>
+        <input type="number" id="iec104_${id}" name="iec104_${id}" min="0" max="65535" value="${iec104Address}" class="slider form-control" placeholder="Enter IEC104 Address" required>
     </div>
     <div>
-        <button id="${id}" class="btn btn-danger deleteBtn"><i class="glyphicon glyphicon-trash"></i></button>
+        <button id="deleteBtn_${id}" data-id="${id}" class="btn btn-danger deleteBtn"><i class="glyphicon glyphicon-trash"></i></button>
     </div>
     </div>`
     return htmlEle
 }
-function getDoublePointHTMLEle(id, formId) {
+function getDoublePointHTMLEle(
+    modbusPoint1Addr,
+    modbusPoint2Addr,
+    iec104Address,
+    id,
+    formId
+) {
     const bitMaskingAvail = isBitMaskingEnabled(formId)
 
     const max = bitMaskingAvail
@@ -662,16 +762,16 @@ function getDoublePointHTMLEle(id, formId) {
         <span>${id}</span>
     </div>
     <div style="padding-right: 10px;">
-        <input type="number" id="modbus_p0_${id}" name="modbus_p0_${id}" min="0" max="${max}" class="slider form-control" placeholder="Enter Modbus Address" required>
+        <input type="number" id="modbus_p0_${id}" name="modbus_p0_${id}" min="0" max="${max}" value="${modbusPoint1Addr}" class="slider form-control" placeholder="Enter Modbus Address" required>
     </div> 
     <div style="padding-right: 10px;">
-        <input type="number" id="modbus_p1_${id}" name="modbus_p1_${id}" min="0" max="${max}" class="slider form-control" placeholder="Enter Modbus Address" required>
+        <input type="number" id="modbus_p1_${id}" name="modbus_p1_${id}" min="0" max="${max}" value="${modbusPoint2Addr}" class="slider form-control" placeholder="Enter Modbus Address" required>
     </div> 
     <div style="padding-right: 10px;">
-        <input type="number" id="iec104_${id}" name="iec104_${id}" min="0" max="65535" class="slider form-control" placeholder="Enter IEC104 Address" required>
+        <input type="number" id="iec104_${id}" name="iec104_${id}" min="0" max="65535" value="${iec104Address}" class="slider form-control" placeholder="Enter IEC104 Address" required>
     </div>
     <div>
-        <button id="${id}" class="btn btn-danger deleteBtn"><i class="glyphicon glyphicon-trash"></i></button>
+        <button id="deleteBtn_${id}" data-id="${id}" class="btn btn-danger deleteBtn"><i class="glyphicon glyphicon-trash"></i></button>
     </div>
     </div>`
     return htmlEle

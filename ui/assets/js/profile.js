@@ -1134,9 +1134,13 @@ function getSlaveType(
     const formId = pointsID.toLowerCase().includes('obj')
         ? 'addMapModalForm'
         : 'editMapModalForm'
-    clearAllMappings(formId)
+    const addressTypeSelectId = formId.includes('add')
+        ? 'objslaveaddtype'
+        : 'eslaveadd'
+    const addressTypeId = clearAllMappings(formId)
 
-    setAllowedIEC104Points(formId)
+    $(`#${addressTypeSelectId}`).val(0).trigger('change')
+    // setAllowedIEC104Points(formId)
     return
     selectedDevice = $(slaveDeviceID).val()
     console.log('Slave type changed')
@@ -1184,6 +1188,42 @@ function getSlaveType(
     }
 }
 
+function validateUnstructuredAddress() {
+    const formId = $(this).closest('form').prop('id')
+    const id = $(this).prop('id')
+    const rowid = $(this).closest('div[data-row-id]').data('row-id')
+    const slaveType = getSelected104SlaveType(formId)
+
+    let addr = +$(this).val()
+    let point = 0
+
+    /* Modbus Point 1 (Double Point 0/ Other ASDUs) */
+    if (id.includes('p0')) {
+        point = 0
+    } else if (id.includes('p1')) {
+        /* Modbus Point 2 (Double Point 1) */
+        point = 1
+    } else if (id.includes('iec104')) {
+        /* Modbus Address */
+        if (slaveType >= 4 && slaveType <= 6) {
+            point = 2
+        } else {
+            point = 1
+        }
+    } else {
+        console.err('Wrong input detected')
+        return
+    }
+    console.log('Address changed for point ' + point)
+
+    let res = getNextAddress(formId, point, rowid, true, addr)
+    if (res === addr) {
+        return
+    }
+
+    console.log(`Input value changed from ${addr} to ${res}`)
+    $(this).val(res)
+}
 $(function () {
     $('#doubleTypeRow').hide() //disabling Double-point selection on first page load for"Add Map"
     $('#edoubleTypeRow').hide() //disabling Double-point selection on first page load for"edit Map"
@@ -1195,8 +1235,15 @@ $(function () {
         $(`#addMapModalForm #unstructuredBlock`).hide()
 
         getObjectAddressList(addrList => {
-            OBJECT_ADDRESS_LIST = addrList
+            if (addrList.length == 0) {
+                OBJECT_ADDRESS_LIST = null
+            }
 
+            /**
+             *Changing object address input value and data attribute
+             *with last object address inserted incrementing by 1.
+             *If not found then default object address will be 3000
+             */
             $(`#addMapModalForm #objadd`).val(
                 addrList.length ? addrList[addrList.length - 1] + 1 : 3000
             )
@@ -1426,30 +1473,20 @@ $(function () {
         })
     })
 
-    $('form #modbusIEC104AddrMapDiv input').on('blur', function (e) {
-        const formId = $(this).closest('form').prop('id')
-        const id = $(this).prop('id')
-        let value = $(this).val()
-        let point = 0
-        if (id.includes('p0')) {
-            point = 0
-        } else if (id.includes('p1')) {
-            point = 1
-        } else if (id.includes('iec104')) {
-            point = 2
-        } else {
-            console.err('Wrong input detected')
-            return
-        }
+    /**
+     *   Unstructured address input on change event.
+     * On change event for modbus point 1(All ASDU /Double Point 0 ) input
+     * On change event for modbus point 2(Double Point 1) input
+     * On change event for iec104 object address input
+     * */
 
-        let res = getNextAddress(formId, point, true, value)
-        if (res === true) {
-            return
-        }
+    $(document).on(
+        'focusout',
+        'form #modbusIEC104AddrMapDiv div[data-row-id] input',
+        validateUnstructuredAddress
+    )
+    // $('form #modbusIEC104AddrMapDiv div[data-row-id] input').on('focusout',validateUnstructuredAddress)
 
-        console.log(`Input value changed from ${value} to ${res}`)
-        $(this).val(res)
-    })
     // disabling page reload onform submit and updates mapping details
     $('#editMapModalForm').on('submit', function (event) {
         event.preventDefault()
