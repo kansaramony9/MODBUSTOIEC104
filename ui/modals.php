@@ -548,6 +548,12 @@
 								</select>
 							</td>
 						</tr>
+						<tr id="modbusBlockAddr">
+							<!--<td>1.</td>-->
+							<td>Modbus BitMasking Address</td>
+							<td><input type="number" name="modbusAddress" id="modbusAddress" min="0" max="65535"
+									class="slider form-control" required></td>
+						</tr>
 						<tr id="structuredBlockAddr">
 
 							<!--<td>1.</td>-->
@@ -561,19 +567,14 @@
 							<td><input type="number" name="objpoint" id="objpoint" min="0" max="16" value="0"
 									class="slider form-control" required></td>
 						</tr>
-						<tr id="modbusBlockAddr">
-							<!--<td>1.</td>-->
-							<td>Modbus BitMasking Address</td>
-							<td><input type="number" name="modbusAddress" id="modbusAddress" min="0" max="65535"
-									class="slider form-control" required></td>
-						</tr>
+						
 						<tr id="unstructuredBlock" style="display: none;">
 						
 							<td colspan="2" style="border-width: 2px; border-color: blue;">
+								<button id="addModbusIEC104AddrBtn" class="btn btn-primary" >Add Row</button>
 								<!-- Modbus-IEC104 Mapping rows -->
-								<div id="modbusIEC104AddrMapDiv">
+								<div id="modbusIEC104AddrMapDiv" style="padding: 10px;">
 								</div>
-								<button id="addModbusIEC104AddrBtn" class="btn btn-primary">Add Row</button>
 							</td>
 						</tr>
 
@@ -783,6 +784,12 @@
 								</select>
 							</td>
 						</tr>
+						<tr id="modbusBlockAddr">
+							<!--<td>1.</td>-->
+							<td>Modbus BitMasking Address</td>
+							<td><input type="number" name="modbusAddress" id="modbusAddress" min="0" max="65535"
+									class="slider form-control" required></td>
+						</tr>
 						<tr id="structuredBlockAddr">
 							<!--<td>1.</td>-->
 							<td>Object Address</td>
@@ -795,12 +802,7 @@
 							<td><input type="number" name="enopoints" min="0" max="20" id="enopoints"
 									class="slider form-control" required></td>
 						</tr>
-						<tr id="modbusBlockAddr">
-							<!--<td>1.</td>-->
-							<td>Modbus BitMasking Address</td>
-							<td><input type="number" name="modbusAddress" id="modbusAddress" min="0" max="65535"
-									class="slider form-control" required></td>
-						</tr>
+						
 						<tr id="unstructuredBlock" style="display: none;">
 
 

@@ -85,12 +85,29 @@ $(function () {
             //     'data-row-id': '1',
             // })
 
-            console.log('-----------------')
-            console.log($(`#${formId} #modbusIEC104AddrMapDiv`).children())
+            // console.log($(`#${formId} #modbusIEC104AddrMapDiv`).children())
+
+            console.log('---------------------------------')
+            console.log(
+                $(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`)
+            )
+            let ttt = 0
+            $(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`).each(
+                (index, ele) => {
+                    console.log(
+                        `${$(ele).attr('data-row-id')} === ${$(ele).data(
+                            'row-id'
+                        )} `
+                    )
+                    ttt++
+                }
+            )
+            console.log(ttt)
             console.log(
                 $(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`)
             )
 
+            console.log('---------------------------------')
             $(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`).each(
                 (index, ele) => {
                     const currentRowId = $(ele).data('row-id')
@@ -237,7 +254,7 @@ function appendMappingAddressElement(formId) {
         )
     } else if (slaveType >= 4 && slaveType <= 6) {
         modbusPoint1 = getNextAddress(formId, 0)
-        modbusPoint2 = getNextAddress(formId, 1)
+        modbusPoint2 = getNextAddress(formId, 1, modbusPoint1)
         iec104Address = getNextAddress(formId, 2)
         htmlEle = getDoublePointHTMLEle(
             modbusPoint1,
@@ -266,7 +283,7 @@ function appendMappingAddressElement(formId) {
     /* Creating column for dividing rows in equal part if col is not created*/
     if (
         !isMappingColumnPresent(formId, colId) &&
-        totalRows % ROWS_PER_COLUMN == 1
+        (totalRows % ROWS_PER_COLUMN == 1 || ROWS_PER_COLUMN == 1)
     ) {
         $(`#${formId} #modbusIEC104AddrMapDiv`).append(
             getColumnDivHTMLElements(colId)
@@ -319,9 +336,7 @@ function setAllowedIEC104Points(formId) {
     }
 
     /* Dividing rows insertion into equal parts to be shown within each column */
-    ROWS_PER_COLUMN = Math.floor(
-        MAX_ALLOWED_IEC104_POINTS / MAX_MAPPING_COLUMNS
-    )
+    ROWS_PER_COLUMN = Math.ceil(MAX_ALLOWED_IEC104_POINTS / MAX_MAPPING_COLUMNS)
 
     console.log('MAX_ALLOWED_IEC104_POINTS = ' + MAX_ALLOWED_IEC104_POINTS)
     $(`#${pointsId}`).prop('max', MAX_ALLOWED_IEC104_POINTS)
@@ -341,8 +356,8 @@ function getModbusLastAddressAndRemainingPoints(formId, rowid) {
     let modbusStartAddress = +rowidData[5]
     const availableModbusPoints = +rowidData[6]
 
-    returnModbusAddress = rowidData[5]
-    returnRemainingPoints = rowidData[6]
+    returnModbusAddress = +rowidData[5]
+    returnRemainingPoints = bitMaskingEnabled ? 16 : +rowidData[6]
 
     if (MODBUS_MAPPED_DATA != null) {
         /* Iterating every modbus address for given row id and searching for its mapping */
@@ -351,20 +366,22 @@ function getModbusLastAddressAndRemainingPoints(formId, rowid) {
             index <= modbusStartAddress + availableModbusPoints;
             index++
         ) {
+            /* Get no. of points mapped for a given modbus address. For Single/Double Point returns no. of bit mapped and for others ASDUs returns 1 for given modbus address */
             mappedPoints = MODBUS_MAPPED_DATA.filter(obj => {
                 return obj.modbus_addr == index
             }).length
 
             /* If Bit Masking is enabled for Holding Register and mapped points for current address is less than 16 (total data bits, as each modbus address comprised of 2-byte data)*/
             if (bitMaskingEnabled && mappedPoints != 16) {
-                returnModbusAddress =
-                    index /* modbus address that still has bits to be mapped */
-                returnRemainingPoints =
-                    16 - mappedPoints /* bits remaining after mapping*/
+                /* modbus address that still has bits to be mapped */
+                returnModbusAddress = index
+                /* bits remaining after mapping*/
+                returnRemainingPoints = 16 - mappedPoints
                 break
             } else if (mappedPoints == 0) {
                 /* For Coil Status / Holding Register if current address has no mapping */
                 returnModbusAddress = index
+
                 returnRemainingPoints =
                     availableModbusPoints -
                     MODBUS_MAPPED_DATA.filter(obj => {
@@ -544,6 +561,7 @@ function getIEC104MaxPointsForSelectedType(formId) {
 function getNextAddress(
     formId,
     point,
+    doublePoint0Val = null,
     checkRowId = null,
     check = false,
     checkValue = null
@@ -552,6 +570,7 @@ function getNextAddress(
     const slaveType = getSelected104SlaveType(formId)
     const slaveDevice = getSelected104SlaveDevice(formId)
     const objectAddressId = formId.includes('add') ? 'objadd' : 'eobjectadd'
+    const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
 
     let lastObjectAddress = +$(`#${objectAddressId}`).data('object-address')
     let addedList = [],
@@ -572,26 +591,58 @@ function getNextAddress(
 
     console.log($(`#${formId} div[data-row-id]`).find(`:input:eq(${point})`))
 
-    if (totalRows != 0) {
-        if (slaveType >= 4 && slaveType <= 6) {
-            $(`#${formId} div[data-row-id]`)
-                .find(`:input`)
-                .each((index, ele) => {
-                    /* If checking rowid is given then get added value except current row */
-                    if (check && checkRowId - 1 === index) {
-                        return
-                    }
-                    const p0 = $(ele).find(':input:eq(0)').val()
-                    const p1 = $(ele).find(':input:eq(1)').val()
+    if (doublePoint0Val != null) {
+        addedList.push(doublePoint0Val)
+    }
 
-                    addedList.push(p0, p1)
-                })
+    if (totalRows != 0) {
+        if (isDoublePoint && point != 2) {
+            $(`#${formId} div[data-row-id]`).each((index, ele) => {
+                const pt1Val = +$(ele).find(':input:eq(0)').val()
+                const pt2Val = +$(ele).find(':input:eq(1)').val()
+                const currentRowId = +$(ele).data('row-id')
+
+                if (check && checkRowId === currentRowId) {
+                    return
+                }
+                // /**
+                //  * If point is 1 or checking is enabled and
+                //  * current iteration row id and row id are same and
+                //  * checking input is double point 0 then skip it and add double point 1 input value
+                //  **/
+
+                // if (check && checkRowId === currentRowId && point === 0) {
+                //     addedList.push(pt1Val)
+                //     return
+                // }
+
+                // /**
+                //  * If checking is enabled and
+                //  * current iteration row id and row id are same and
+                //  * checking input is double point 1 then skip it and add double point 0 input value
+                //  **/
+                // if (check && checkRowId === currentRowId && point === 1) {
+                //     addedList.push(pt2Val)
+                //     return
+                // }
+
+                addedList.push(pt1Val)
+                addedList.push(pt2Val)
+
+                // console.log($(ele).find(':input:eq(1)'))
+                // const p0 =
+                // const p1 = $(ele).find(':input:eq(1)').val()
+            })
         } else {
             $(`#${formId} div[data-row-id]`)
                 .find(`:input:eq(${point})`)
                 .each((index, ele) => {
+                    const currentRowId = +$(ele)
+                        .closest('div[data-row-id]')
+                        .data('row-id')
+
                     /* If checking rowid is given then get added value except current row */
-                    if (check && checkRowId - 1 === index) {
+                    if (check && checkRowId === currentRowId) {
                         return
                     }
                     const inputVal = +$(ele).val()
@@ -599,6 +650,7 @@ function getNextAddress(
                 })
         }
     }
+    addedList = sortAscending([...new Set(addedList)])
 
     const isRegister = modbusData[2].toLowerCase().includes('register')
         ? true
@@ -608,7 +660,7 @@ function getNextAddress(
      * 1st Condition is to check if selected ASDU Type is Double point then total 3 input (2 modbus point + 1 iec104 )
      * 2nd condition is for other asdu type where there are only 2 points (1 modbus & 1 iec104 address)
      */
-    if ((slaveType >= 4 && slaveType <= 6 && point === 2) || point === 1) {
+    if ((isDoublePoint && point === 2) || (!isDoublePoint && point === 1)) {
         /* If no mapping found then return modbus starting address */
         if (OBJECT_ADDRESS_LIST != null) {
             mapppedList = OBJECT_ADDRESS_LIST
@@ -641,6 +693,8 @@ function getNextAddress(
 
         /* BitMasking point checking*/
         if (bitMaskingAvail) {
+            /* For checking of double point Value 1 adding double point 0 value */
+
             /* If no mapping found then return bit 0 */
             if (MODBUS_MAPPED_DATA != null) {
                 /* Filtering Modbus json object by selected address and getting mapped bit points */

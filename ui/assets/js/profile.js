@@ -523,7 +523,7 @@ function getSelected104SlaveType(formId) {
         ? 'objslavetype'
         : 'eslavetype'
 
-    return $(`#${slaveTypeSelectId}`).val()
+    return +$(`#${slaveTypeSelectId}`).val()
 }
 
 function getSelectedAddressType(formId) {
@@ -1140,7 +1140,7 @@ function getSlaveType(
     const addressTypeId = clearAllMappings(formId)
 
     $(`#${addressTypeSelectId}`).val(0).trigger('change')
-    // setAllowedIEC104Points(formId)
+    setAllowedIEC104Points(formId)
     return
     selectedDevice = $(slaveDeviceID).val()
     console.log('Slave type changed')
@@ -1193,6 +1193,7 @@ function validateUnstructuredAddress() {
     const id = $(this).prop('id')
     const rowid = $(this).closest('div[data-row-id]').data('row-id')
     const slaveType = getSelected104SlaveType(formId)
+    let doublePointVal = null
 
     let addr = +$(this).val()
     let point = 0
@@ -1200,9 +1201,17 @@ function validateUnstructuredAddress() {
     /* Modbus Point 1 (Double Point 0/ Other ASDUs) */
     if (id.includes('p0')) {
         point = 0
+        doublePointVal = +$(this)
+            .closest('div[data-row-id]')
+            .find(':input:eq(1)')
+            .val()
     } else if (id.includes('p1')) {
         /* Modbus Point 2 (Double Point 1) */
         point = 1
+        doublePointVal = +$(this)
+            .closest('div[data-row-id]')
+            .find(':input:eq(0)')
+            .val()
     } else if (id.includes('iec104')) {
         /* Modbus Address */
         if (slaveType >= 4 && slaveType <= 6) {
@@ -1216,13 +1225,14 @@ function validateUnstructuredAddress() {
     }
     console.log('Address changed for point ' + point)
 
-    let res = getNextAddress(formId, point, rowid, true, addr)
+    let res = getNextAddress(formId, point, doublePointVal, rowid, true, addr)
     if (res === addr) {
         return
     }
 
     console.log(`Input value changed from ${addr} to ${res}`)
     $(this).val(res)
+    $(this).focus()
 }
 $(function () {
     $('#doubleTypeRow').hide() //disabling Double-point selection on first page load for"Add Map"
@@ -1479,12 +1489,20 @@ $(function () {
      * On change event for modbus point 2(Double Point 1) input
      * On change event for iec104 object address input
      * */
-
     $(document).on(
         'focusout',
         'form #modbusIEC104AddrMapDiv div[data-row-id] input',
         validateUnstructuredAddress
     )
+
+    $('form #modbusAddress').on('focusout', () => {
+        const formId = $(this).closest('form').prop('id')
+
+        clearAllMappings(formId)
+        setAllowedIEC104Points(formId)
+        appendMappingAddressElement(formId)
+    })
+
     // $('form #modbusIEC104AddrMapDiv div[data-row-id] input').on('focusout',validateUnstructuredAddress)
 
     // disabling page reload onform submit and updates mapping details
