@@ -99,4 +99,126 @@ class profileModel
         $status = $this->map->deleteMappingByMapId($mapid);
         return $status;
     }
+
+    public function getUnstructuredInsertMappingString($points,$rowid,$bitMasking,$modbusStartAddr,$asduTypeNo,$mapid){
+        $insertValueStr = "";
+        $modbusBitList = [];
+        $modbusAddrList = [];
+        $objectAddrList = [];
+        $modbusPoint1 = null;
+        $modbusPoint2 = null;
+        $objectAddr = null;
+        $insertModbusAddr = null;
+        for ($i=1; $i <= $points; $i++) { 
+            
+            /* Getting Modbus Address of given index*/
+            $insertModbusAddr = $_POST["modbus_p0_$i"];
+            $objectAddr = $_POST["iec104_$i"];
+
+            $modbusBitList[] =  $modbusPoint1;
+            $objectAddr[] =  $objectAddr;
+
+            if($bitMasking == 1){
+                /* For BitMasking modbus address will be same */
+                $insertModbusAddr = $modbusStartAddr; 
+                /* For BitMasking Getting bit no */
+                $modbusPoint1 = $_POST["modbus_p0_$i"];
+            }else{
+                /* for other asdu types than Single/Double Point inserting modbus address*/
+                $modbusAddrList[] = $insertModbusAddr;
+            }
+
+            $insertValueStr.="(null,'$rowid','$insertModbusAddr','$modbusPoint1','$mapid','$objectAddr') ,";
+
+            /* asdu type is double point */
+
+            if( $asduTypeNo >= 4 && $asduTypeNo <= 6 ){
+                $i++;
+                $modbusPoint2 = $_POST["modbus_p0_$i"];
+                $modbusBitList[] =  $modbusPoint2;
+                $insertValueStr.="(null,'$rowid','$insertModbusAddr','$modbusPoint2','$mapid','$objectAddr')";
+            }
+           
+        
+            $modbusPoint1 = null;
+            $modbusPoint2 = null;
+            $objectAddr = null;
+            $insertModbusAddr = null;
+            $objectAddr = null;
+        }
+
+        if($bitMasking == 1){
+            
+            if( $this->modbus_iec104_map->checkBitMasking($rowid,$modbusStartAddr,$modbusBitList)){
+                return false;
+            }
+        }
+        else{
+            if($this->modbus_iec104_map->checkModbusAddress($rowid,$modbusAddrList)){
+                return false;
+            }
+        }
+
+        if($this->modbus_iec104_map->checkObjectAddress($objectAddrList)){
+            return false;
+        }
+
+        return rtrim($insertValueStr,",");
+    }
+
+    public function getStructuredInsertMappingString($points,$rowid,$bitMasking,$bitStartNo,$modbusStartAddr,$asduTypeNo,$mapid){
+        $modbusBitList = [];
+        $modbusAddrList = [];
+        $objectAddrList = [];
+        $modbusPoint1 = null;
+        $modbusPoint2 = null;
+        $objectAddr = null;
+        $insertModbusAddr = null;
+        $insertValueStr = "";
+
+        if($bitMasking == 1){
+            // $modbusBitList = $this->modbus_iec104_map->getUnmappedBitList($rowid,$modbusStartAddr);
+            $modbusBitList = range($bitStartNo, $bitStartNo + $points);
+
+        }else{
+            // $modbusAddrList = $this->modbus_iec104_map->getUnmappedModbusAddr($rowid);
+
+            $modbusAddrList = range($modbusStartAddr,$modbusStartAddr + $points);
+        }
+
+
+        $objectAddrList = range($objectAddr,$objectAddr + $points);
+
+
+        if(($bitMasking == 1 && count($modbusBitList) == 0) || count($modbusAddrList) == 0  || $this->modbus_iec104_map->checkObjectAddress($objectAddrList))
+        for ($i = 1 ; $i <= $points; $i++) { 
+
+            if($bitMasking == 1){
+                /* For BitMasking modbus address will be same */
+                $insertModbusAddr = $modbusStartAddr; 
+                $modbusPoint1 = $modbusBitList[$i];
+            }else{
+                /* for other asdu types than Single/Double Point inserting modbus address*/
+                $insertModbusAddr = $modbusAddrList[$i];
+            }
+
+            $objectAddr = $objectAddrList[$i];
+            $insertValueStr.="(null,'$rowid','$insertModbusAddr','$modbusPoint1','$mapid','$objectAddr') ,";
+
+            
+            /* asdu type is double point */
+            if( $asduTypeNo >= 4 && $asduTypeNo <= 6 ){
+                $i++;
+                $modbusPoint2 = $modbusBitList[$i];
+                $insertValueStr.="(null,'$rowid','$insertModbusAddr','$modbusPoint2','$mapid','$objectAddr')";
+            }
+           
+            $modbusPoint1 = null;
+            $modbusPoint2 = null;
+            $objectAddr = null;
+            $insertModbusAddr = null;
+        }
+        return rtrim($insertValueStr,",");
+    }
+    
 }

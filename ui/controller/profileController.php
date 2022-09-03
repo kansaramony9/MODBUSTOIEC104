@@ -388,7 +388,7 @@ class profileController
         $desc = $_POST['objslavedesc'];
         $type = $_POST['objslavetype'];
         $secondDIInput = $_POST['objdoubleType'];
-        $add = $_POST['objslaveaddtype'];
+        $address_type = $_POST['objslaveaddtype'];
 
         $obj = $_POST['objadd'];
         $point = $_POST['objpoint'];
@@ -406,6 +406,7 @@ class profileController
 
         $deviceSplit = explode("-", $device);
 
+        
 
         //checks for object address available or not
         if ($this->pModel->map->isAddressAvailable($obj)) {
@@ -441,7 +442,7 @@ class profileController
         [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
 
         $mapDetails = array(
-            "mapid" => $mapid, "device" => $device, "description" => $desc, "device" => $device, "slave_type" => $type, "address_type" => $add, "object_address" => $obj,
+            "mapid" => $mapid, "device" => $device, "description" => $desc, "device" => $device, "slave_type" => $type, "address_type" => $address_type, "object_address" => $obj,
             "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, /*"short_time" => $short, "long_time" => $long,*/ "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
         );
 
@@ -461,7 +462,7 @@ class profileController
         $type = $_POST['eslavetype'];
         $secondDIInput = $_POST['edoubleType'];
 
-        $add = $_POST['eslaveadd'];
+        $address_type = $_POST['eslaveadd'];
         $obj = $_POST['eobjectadd'];
         $point = $_POST['enopoints'];
         $lower = $_POST['elower'];
@@ -475,6 +476,8 @@ class profileController
         $currentTime = date("Y-m-d H:i:s");
 
         $deviceSplit = explode("-", $device);
+
+
 
         //checks for object address available or not
         if ($this->pModel->map->isAddressAvailable($obj, $mapid)) {
@@ -505,7 +508,7 @@ class profileController
         // [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $mdbusDevice["lower_limit"], $mdbusDevice["upper_limit"]);
         [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
         $mapDetails = array(
-            "mapid" => $mapid, "device" => $device, "description" => $description, "device" => $device, "slave_type" => $type, "address_type" => $add, "object_address" => $obj,
+            "mapid" => $mapid, "device" => $device, "description" => $description, "device" => $device, "slave_type" => $type, "address_type" => $address_type, "object_address" => $obj,
             "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, /*"short_time" => $short, "long_time" => $long,*/ "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
         );
 

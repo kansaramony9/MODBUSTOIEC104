@@ -142,6 +142,7 @@ class Modbus_iec104_map
             return "success";
         }
     }
+
     public function resetAutoIncrement()
     {
         $q1 = "UPDATE `sqlite_sequence` SET `seq` = 0 WHERE `name` = 'map'";
@@ -167,5 +168,25 @@ class Modbus_iec104_map
             }
         }
         return false;
+    }
+
+    public function checkBitMasking($rowid,$modbusAddr,$bitList){
+
+    }
+    public function checkModbusAddress($rowid,$addrList){
+
+    }
+    public function checkObjectAddress($objectAddressList){
+
+    }
+
+    public function getUnmappedBitList($rowid,$modbusAddr){
+        
+    }
+    public function getUnmappedModbusAddr($rowid){
+
+    }
+    public function getUnmappedObjectAddress(){
+
     }
 }
