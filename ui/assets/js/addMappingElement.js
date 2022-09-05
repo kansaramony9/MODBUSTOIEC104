@@ -347,7 +347,9 @@ function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
                 ? remainingModbusPoints
                 : iec104Points
 
-        if (isBitMaskingEnabled) {
+        /* If bitmasking is enabled */
+        if (isBitMaskingEnabled(formId)) {
+            /* Getting unmapped starting bit no and remaining bits count for given modbus address */
             const [startingBitNo, bitCount] =
                 getModbusLastBitPointAndRemainingPoints(
                     formId,
@@ -355,8 +357,10 @@ function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
                     lastModbusAddr
                 )
 
+            /* If bitCount is not 0 then only set start bit no */
             if (bitCount != 0) {
                 $(`#${formId} #${bitMaskingBitId}`).val(startingBitNo)
+                $(`#${formId} #${bitMaskingBitId}`).attr('min', startingBitNo)
             }
         }
 
@@ -375,11 +379,23 @@ function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
 function getModbusLastBitPointAndRemainingPoints(
     formId,
     rowid,
-    inputModbusAddr
+    inputModbusAddr,
+    checkStartBitNo = null
 ) {
     let mappedList = [],
-        unmappedList = []
+        unmappedList = [],
+        temp = null,
+        tempArr,
+        startBitNo,
+        remainingPoints
+    const slaveType = getSelected104SlaveType(formId)
+
+    const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
+
+    inSequence = false
+    temp = checkStartBitNo
     inputModbusAddr = +inputModbusAddr
+
     rowid = +rowid
 
     if (MODBUS_MAPPED_DATA != null) {
@@ -388,7 +404,7 @@ function getModbusLastBitPointAndRemainingPoints(
                 MODBUS_MAPPED_DATA.filter(
                     obj =>
                         inputModbusAddr == obj['modbus_addr'] &&
-                        rowid == obj['modbus_addr']
+                        rowid == obj['rowid']
                 ),
                 'bit_no'
             )
@@ -401,7 +417,32 @@ function getModbusLastBitPointAndRemainingPoints(
             mappedList
         )
     )
-    return [unmappedList[0], unmappedList.length]
+
+    if (checkStartBitNo != null) {
+        tempArr = unmappedList
+        temp = checkStartBitNo
+
+        /* Returns array of bits in sequence starting from checking bit no*/
+        unmappedList = unmappedList.filter((bitNo, index) => {
+            /* Skips for all bitNo less than checking bit no */
+            if (bitNo < checkStartBitNo) {
+                return false
+            }
+
+            /* Returns true if current bit no and bit no to be checked are in consecutive order */
+
+            return bitNo === temp++
+        })
+
+        if (isDoublePoint && unmappedList.length % 2 != 0) {
+            unmappedList = tempArr
+        }
+    }
+
+    startBitNo = unmappedList[0]
+    remainingPoints = unmappedList.length
+
+    return [startBitNo, remainingPoints]
 }
 
 function getModbusLastAddressAndRemainingPoints(
@@ -415,6 +456,7 @@ function getModbusLastAddressAndRemainingPoints(
     const slaveType = getSelected104SlaveType(formId)
     const bitMaskingEnabled = isBitMaskingEnabled(formId)
     const rowidData = getModbusPointsByRowId('example1', 0, rowid)
+    const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
     const isRegister = rowidData[2].toLowerCase().includes('register')
         ? true
         : false
@@ -439,7 +481,9 @@ function getModbusLastAddressAndRemainingPoints(
                 return obj.modbus_addr == index
             }).length
 
-            /* If Bit Masking is enabled for Holding Register and mapped points for current address is less than 16 (total data bits, as each modbus address comprised of 2-byte data)*/
+            /**If Bit Masking is enabled for Holding Register and mapped points for current address is less than 16 (total data bits, as each modbus address comprised of 2-byte data)
+             *
+             * */
             if (bitMaskingEnabled && mappedPoints != 16) {
                 getKeyByValue(
                     MODBUS_MAPPED_DATA.filter(
@@ -452,7 +496,14 @@ function getModbusLastAddressAndRemainingPoints(
                 returnModbusAddress = index
                 /* bits remaining after mapping*/
                 returnRemainingPoints = 16 - mappedPoints
-                break
+
+                /* If ASDU type is single point or if double point then remaining points mus bt in multiple of 2 */
+                if (
+                    !isDoublePoint ||
+                    (isDoublePoint && returnRemainingPoints % 2 == 0)
+                ) {
+                    break
+                }
             } else if (mappedPoints == 0) {
                 /* For Coil Status / Holding Register if current address has no mapping */
                 returnModbusAddress = index

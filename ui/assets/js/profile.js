@@ -531,7 +531,7 @@ function getSelectedAddressType(formId) {
         ? 'objslaveaddtype'
         : 'eslaveadd'
 
-    return $(`#${addressTypeSelectId}`).val()
+    return +$(`#${addressTypeSelectId}`).val()
 }
 
 function isBitMaskingEnabled(formId) {
@@ -542,6 +542,15 @@ function isBitMaskingEnabled(formId) {
         : true
 }
 
+function getUnstructuredRowCount(formId) {
+    const addressType = getSelectedAddressType(formId)
+
+    if (addressType != 0) {
+        return
+    }
+
+    return $(`#${formId} #modbusIEC104AddrMapDiv  div[data-row-id]`).length
+}
 function updateSecondDIDropdown(formId, result, deviceName = '') {
     const doubleTypeInputID = formId.includes('add')
         ? 'objdoubleType'
@@ -1518,10 +1527,14 @@ $(function () {
     $('#addMapModalForm').on('submit', function (event) {
         event.preventDefault()
 
+        const formId = 'addMapModalForm'
         let eventLogKeyPresent = false
         let bitMaskingKeyPresent = false
         var formValues = $('#addMapModalForm').serializeArray()
-
+        const slaveType = getSelected104SlaveType(formId)
+        const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
+        const addressType = getSelectedAddressType(formId)
+        let unstructuredRowCount = null
         //to differentiate ajax call for php
         formValues.push({
             name: 'ajaxMapCall',
@@ -1532,12 +1545,22 @@ $(function () {
             $('#addMapModalForm input[name="event_log"]').prop('checked')
         )
 
+        if (addressType == 0) {
+            unstructuredRowCount = getUnstructuredRowCount(formId)
+        }
+
         for (const key in formValues) {
             if (formValues[key].name.includes('event_log')) {
                 formValues[key].value = formValues[key].value === 'on' ? 1 : 0
                 eventLogKeyPresent = true
             } else if (formValues[key].name.includes('bitMasking')) {
                 formValues[key].value = formValues[key].value === 'on' ? 1 : 0
+                isbitMasking = true
+            } else if (
+                formValues[key].name.includes('objpoint') &&
+                addressType == 0
+            ) {
+                formValues[key].value = unstructuredRowCount
                 isbitMasking = true
             }
         }
@@ -1565,7 +1588,7 @@ $(function () {
         }
 
         console.log(formValues)
-        return
+        // return
         $.ajax({
             type: 'post',
             data: formValues,
@@ -1601,6 +1624,11 @@ $(function () {
         validateUnstructuredAddress
     )
 
+    /**
+     * On modbus address textbox leave event
+     * Checks modbus address inserted is valid or not.
+     * Replaces with new modbus address if not valid
+     **/
     $('form #modbusAddress').on('focusout', function (e) {
         console.log('modbus address chaged')
         const ele = e.target
@@ -1615,6 +1643,76 @@ $(function () {
         clearAllMappings(formId)
         setAllowedIEC104Points(formId, modbusAddr)
         appendMappingAddressElement(formId)
+
+        // if (addressType == 1) {
+        //     const [startingBitNo, bitCount] =
+        //         getModbusLastBitPointAndRemainingPoints(
+        //             formId,
+        //             selectedDevice,
+        //             modbusAddr
+        //         )
+
+        //     if (bitCount == 0) {
+        //         console.error('Bit Count is 0 for modbus address ' + modbusAddr)
+        //     } else {
+        //         $(`#${formId} #${bitMaskingId}`).val(startingBitNo)
+        //     }
+        // }
+    })
+
+    /**
+     * On starting bitno textbox leave event.
+     * Checks bit no inserted is valid or not.
+     * Replaces with new bit no if not valid.
+     * This event will only trigger when bitMasking is enabled, address type is structured
+     **/
+    $('form #modbusStartBitNo').on('focusout', function (e) {
+        console.log('modbus Bit changed')
+        const ele = e.target
+        console.log($(ele).closest('form'))
+        const formId = $(ele).closest('form').attr('id')
+        const checkBitNo = +$(ele).val()
+        const addressType = getSelectedAddressType(formId)
+        const bitMaskingBitNoDivId = 'structuredBitMaskingStartPoint'
+        const bitMaskingBitId = 'modbusStartBitNo'
+        const pointsId = formId.includes('add') ? 'objpoint' : 'enopoints'
+        const selectedDevice = getSelected104SlaveDevice(formId)
+        const bitMaskingEnabled = isBitMaskingEnabled(formId)
+        const modbusAddr = $(`#${formId} #modbusAddress`).val()
+        const slaveType = getSelected104SlaveType(formId)
+        const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
+
+        if (!bitMaskingEnabled && addressType != 1) {
+            console.error(
+                'Bit MAsking is not enabled and address type is not structured'
+            )
+            return
+        }
+
+        /* Checking for bit no and no. of points defined are in sequence */
+        let [newBitNo, bitCount] = getModbusLastBitPointAndRemainingPoints(
+            formId,
+            selectedDevice,
+            modbusAddr,
+            checkBitNo
+        )
+
+        if (isDoublePoint) {
+            bitCount = bitCount / 2
+        }
+
+        $(`#${pointsId}`).attr('max', bitCount)
+        $(`#${pointsId}`).val(bitCount)
+
+        if (newBitNo === checkBitNo) {
+            return
+        }
+
+        console.log(`Bit No changed from ${checkBitNo} to ${newBitNo}`)
+
+        $(ele).val(newBitNo)
+
+        $(ele).focus()
 
         // if (addressType == 1) {
         //     const [startingBitNo, bitCount] =

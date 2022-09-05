@@ -383,18 +383,21 @@ class profileController
 
     public function addMappingDetails()
     {
-
+        
+        $insertValuesStr = "";
         $device = $_POST['objslavedevice'];
         $desc = $_POST['objslavedesc'];
-        $type = $_POST['objslavetype'];
+        $bitMasking = $_POST['bitMasking'];
+        $asduType = intval($_POST['objslavetype']);
         $secondDIInput = $_POST['objdoubleType'];
-        $address_type = $_POST['objslaveaddtype'];
-
-        $obj = $_POST['objadd'];
-        $point = $_POST['objpoint'];
-        $lower = $_POST['objlower'];
-        $upper = $_POST['objupper'];
-        $group = $_POST['objgroup'];
+        $address_type = intval($_POST['objslaveaddtype']);
+        $modbusStartAddress = intval($_POST['modbusAddress']);
+        $modbusStartBitNo = intval($_POST['modbusStartBitNo']);
+        $obj = intval($_POST['objadd']);
+        $point = intval($_POST['objpoint']);
+        $lower = intval($_POST['objlower']);
+        $upper = intval($_POST['objupper']);
+        $group = intval($_POST['objgroup']);
         $periodic = $_POST['objperiodic'];
         $percentage = $_POST['objpercentage'];
         // $short = $_POST['objshort'];
@@ -406,10 +409,9 @@ class profileController
 
         $deviceSplit = explode("-", $device);
 
-        
-
+      
         //checks for object address available or not
-        if ($this->pModel->map->isAddressAvailable($obj)) {
+        if ($this->pModel->map->isAddressAvailable($obj) ) {
             // echo "Address '$obj' already present";
             return "Address '$obj' already present";
         }
@@ -421,7 +423,7 @@ class profileController
             $deviceLower = $mdbusDevice["lower_limit"];
             $deviceUpper = $mdbusDevice["upper_limit"];
         } else {
-
+            
             //for Analog input fetching lower and upper limit for slope and yintercept calculation
             if (strcmp($deviceSplit[0], "AI") == 0) {
                 $aidiDevice = $this->pModel->card->getAIDIDeviceByChannel($device);
@@ -442,12 +444,28 @@ class profileController
         [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
 
         $mapDetails = array(
-            "mapid" => $mapid, "device" => $device, "description" => $desc, "device" => $device, "slave_type" => $type, "address_type" => $address_type, "object_address" => $obj,
+            "mapid" => $mapid, "device" => $device, "description" => $desc, "bit_masking" => $bitMasking, "slave_type" => $asduType, "address_type" => $address_type, "object_address" => $obj,
             "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, /*"short_time" => $short, "long_time" => $long,*/ "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
         );
 
         $status = $this->pModel->map->addMappingDetails($mapDetails);
+
+       
+
         if ($status === "success") {
+            if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
+                if( $address_type == 0){
+                    /* Unstructured Address type getting mapping insert string */
+                    $insertValuesStr = $this->pModel->getUnstructuredInsertMappingString($point,$device,$bitMasking,$modbusStartAddress,$asduType,$mapid);
+                }else{
+                    /* Structured Address type getting mapping insert string */
+                    $insertValuesStr = $this->pModel->getStructuredInsertMappingString($point,$device,$bitMasking,$modbusStartBitNo,$modbusStartAddress,$asduType,$mapid);
+                    
+                }
+                if($insertValuesStr){
+                    $this->pModel->modbus_iec104_map->addMappingDetails($insertValuesStr);
+                }
+            }
             $this->iec104_mappedList = $this->pModel->map->getAllMappedList();
         }
         return $status;
@@ -459,7 +477,7 @@ class profileController
         $mapid = $_POST['mapid'];
         $device = $_POST['eslavedevice'];
         $description = $_POST['eslavedesc'];
-        $type = $_POST['eslavetype'];
+        $asduType = $_POST['eslavetype'];
         $secondDIInput = $_POST['edoubleType'];
 
         $address_type = $_POST['eslaveadd'];
@@ -508,7 +526,7 @@ class profileController
         // [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $mdbusDevice["lower_limit"], $mdbusDevice["upper_limit"]);
         [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
         $mapDetails = array(
-            "mapid" => $mapid, "device" => $device, "description" => $description, "device" => $device, "slave_type" => $type, "address_type" => $address_type, "object_address" => $obj,
+            "mapid" => $mapid, "device" => $device, "description" => $description, "device" => $device, "slave_type" => $asduType, "address_type" => $address_type, "object_address" => $obj,
             "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, /*"short_time" => $short, "long_time" => $long,*/ "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
         );
 

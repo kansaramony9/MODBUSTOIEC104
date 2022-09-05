@@ -127,11 +127,9 @@ class Modbus_iec104_map
         }
     }
 
-    public function addMappingDetails($details)
+    public function addMappingDetails($insertValuesStr)
     {
-        $q1 = "Insert into map (`mapid`,`device`,`description`,`slave_type`,`address_type`,`object_address`,`points`,`lower_limit`,`upper_limit`,
-        `group_id`,`periodic_level`,`percentage`,`updateon`,`b_yintercept`,`slope`,`event_log`) values ('" . $details['mapid'] . "','" . $details['device'] . "','" . $details['description'] . "','" . $details['slave_type'] . "','" . $details['address_type'] . "','" . $details['object_address'] . "','" . $details['points'] . "','" . $details['lower_limit'] . "','" . $details['upper_limit'] . "',
-            '" . $details['group_id'] . "','" . $details['periodic_level'] . "','" . $details['percentage'] . "','" . $details['updateon'] . "','" . $details['b_yintercept'] . "','" . $details['slope'] . "','" . $details['event_log'] . "')";
+        $q1 = "INSERT INTO modbus_iec104_map VALUES $insertValuesStr";
 
         $re1 = $this->db->exec($q1);
         if (!$re1) {
@@ -152,7 +150,7 @@ class Modbus_iec104_map
     public function isAddressAvailable($searchAddr, $mapid = null)
     {
         $searchAddr = intval($searchAddr);
-        $q3 = "SELECT * FROM map WHERE mapid!='$mapid'";
+        $q3 = "SELECT * FROM modbus_iec104_map WHERE mapid!='$mapid'";
         $re3 = $this->db->query($q3);
 
         while ($r3 = $re3->fetchArray(SQLITE3_ASSOC)) {
@@ -170,14 +168,41 @@ class Modbus_iec104_map
         return false;
     }
 
+    /**
+     * Returns true if bit list is already mapped for given rowid and modbus address into db.
+     */
     public function checkBitMasking($rowid,$modbusAddr,$bitList){
 
+        $bitListStr = join(",",$bitList);
+        $q3 = "SELECT COUNT(*) AS total FROM modbus_iec104_map WHERE rowid = '$rowid' AND modbus_addr = '$modbusAddr' AND bit_no IN ($bitListStr)";
+        $re3 = $this->db->query($q3);
+        $res = $re3->fetchArray(SQLITE3_ASSOC);
+        
+        return intval($res['total']) != 0 ? true : false;
     }
+
+    /**
+     * Returns true if modbus address list is already mapped for given rowid into db.
+     */
     public function checkModbusAddress($rowid,$addrList){
-
+        $addrListStr = join(",",$addrList);
+        $q3 = "SELECT COUNT(*) AS total FROM modbus_iec104_map WHERE rowid = '$rowid' AND modbus_addr IN ($addrListStr)";
+        $re3 = $this->db->query($q3);
+        $res = $re3->fetchArray(SQLITE3_ASSOC);
+        
+        return intval($res['total']) != 0 ? true : false;
     }
-    public function checkObjectAddress($objectAddressList){
 
+    /**
+     * Returns true if object address list is already mapped into db.
+     */
+    public function checkObjectAddress($objectAddressList){
+        $addrListStr = join(",",$objectAddressList);
+        $q3 = "SELECT COUNT(*) AS total FROM modbus_iec104_map WHERE object_address IN ($addrListStr)";
+        $re3 = $this->db->query($q3);
+        $res = $re3->fetchArray(SQLITE3_ASSOC);
+        
+        return intval($res['total']) != 0 ? true : false;
     }
 
     public function getUnmappedBitList($rowid,$modbusAddr){
