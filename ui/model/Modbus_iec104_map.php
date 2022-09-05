@@ -61,7 +61,7 @@ class Modbus_iec104_map
         $q7 = "SELECT object_address FROM modbus_iec104_map ORDER BY object_address";
         $re8 = $this->db->query($q7);
         while ($r5 = $re8->fetchArray(SQLITE3_ASSOC)) {
-            $lastObjectAddr[] = $r5['object_address'];
+            $lastObjectAddr[] = intval($r5['object_address']);
         }
         if(count($lastObjectAddr) < 1){
             

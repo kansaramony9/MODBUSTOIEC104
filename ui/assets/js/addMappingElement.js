@@ -99,7 +99,7 @@ $(function () {
             $(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`).each(
                 (index, ele) => {
                     // console.log(
-                    //     `${$(ele).attr('data-row-id')} === ${$(ele).data(
+                    //     `${$(ele).attr('data-row-id')} == ${$(ele).data(
                     //         'row-id'
                     //     )} `
                     // )
@@ -175,7 +175,7 @@ $(function () {
                             })
                     }
 
-                    if (currentColId === newColId) {
+                    if (currentColId == newColId) {
                         return
                     }
 
@@ -431,7 +431,7 @@ function getModbusLastBitPointAndRemainingPoints(
 
             /* Returns true if current bit no and bit no to be checked are in consecutive order */
 
-            return bitNo === temp++
+            return bitNo == temp++
         })
 
         if (isDoublePoint && unmappedList.length % 2 != 0) {
@@ -487,7 +487,7 @@ function getModbusLastAddressAndRemainingPoints(
             if (bitMaskingEnabled && mappedPoints != 16) {
                 getKeyByValue(
                     MODBUS_MAPPED_DATA.filter(
-                        obj => inputModbusAddr == modbusData[0]
+                        obj => obj['modbus_addr'] == rowidData[5]
                     ),
                     'bit_no'
                 )
@@ -510,9 +510,17 @@ function getModbusLastAddressAndRemainingPoints(
 
                 returnRemainingPoints =
                     availableModbusPoints -
-                    MODBUS_MAPPED_DATA.filter(obj => {
-                        return obj.rowid === rowid
-                    }).length
+                    [
+                        ...new Set(
+                            getKeyByValue(MODBUS_MAPPED_DATA, 'modbus_addr')
+                        ),
+                    ].length
+
+                // returnRemainingPoints =
+                //     availableModbusPoints -
+                //     [...new Set(MODBUS_MAPPED_DATA.filter(obj => {
+                //         return obj.rowid == rowid
+                //     })).length
                 break
             }
         }
@@ -540,7 +548,7 @@ function getModbusRemainingPointsCount(formId, rowid) {
             const d = this.data()
 
             /* Matching rowid with all iec104 mapped rows */
-            if (+rowid === +d[1]) {
+            if (+rowid == +d[1]) {
                 /* Adding modbus points for mapped row */
                 mappedPoints = mappedPoints + +d[6]
             }
@@ -567,108 +575,108 @@ function getIEC104MaxPointsForSelectedType(formId) {
     let iec104Points = 0
 
     /* Single Point without time tag */
-    if (slaveType === 1) {
+    if (slaveType == 1) {
         /* Structured */
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 127
         } else {
             /* Unstructured */
             iec104Points = 81
         }
-    } else if (slaveType === 2) {
+    } else if (slaveType == 2) {
         /* single point with cp56time time tag */
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 30
         } else {
             iec104Points = 22
         }
-    } else if (slaveType === 3) {
+    } else if (slaveType == 3) {
         /*single point with cp24time time tag */
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 30
         } else {
             iec104Points = 22
         }
-    } else if (slaveType === 4) {
+    } else if (slaveType == 4) {
         /*double point with out time tag */
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 127
         } else {
             iec104Points = 81
         }
-    } else if (slaveType === 5) {
+    } else if (slaveType == 5) {
         /*double point with cp56time time tag */
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 30
         } else {
             iec104Points = 22
         }
-    } else if (slaveType === 6) {
+    } else if (slaveType == 6) {
         /*double point with cp24time time tag*/
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 30
         } else {
             iec104Points = 22
         }
-    } else if (slaveType === 7) {
+    } else if (slaveType == 7) {
         /*Mesasurd scaled point with out time tag*/
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 80
         } else {
             iec104Points = 40
         }
-    } else if (slaveType === 8) {
+    } else if (slaveType == 8) {
         /*Mesasurd scaled point with cp56time time tag*/
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 24
         } else {
             iec104Points = 18
         }
-    } else if (slaveType === 9) {
+    } else if (slaveType == 9) {
         /*Mesasurd scaled point with cp24time time tag */
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 24
         } else {
             iec104Points = 18
         }
-    } else if (slaveType === 10) {
+    } else if (slaveType == 10) {
         /*Mesasurd short (float) point with out time tag*/
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 48
         } else {
             iec104Points = 30
         }
-    } else if (slaveType === 11) {
+    } else if (slaveType == 11) {
         /*Mesasurd short (float) point with cp56time time tag*/
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 20
         } else {
             iec104Points = 16
         }
-    } else if (slaveType === 12) {
+    } else if (slaveType == 12) {
         /*Mesasurd short (float) point with cp24time time tag*/
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 20
         } else {
             iec104Points = 16
         }
-    } else if (slaveType === 13) {
+    } else if (slaveType == 13) {
         /*Mesasurd normalized point with out time tag*/
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 80
         } else {
             iec104Points = 40
         }
-    } else if (slaveType === 14) {
+    } else if (slaveType == 14) {
         /*Mesasurd normalized point with cp56time time tag*/
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 24
         } else {
             iec104Points = 18
         }
-    } else if (slaveType === 15) {
+    } else if (slaveType == 15) {
         /*Mesasurd normalized point with cp24time time tag*/
-        if (addressType === 1) {
+        if (addressType == 1) {
             iec104Points = 24
         } else {
             iec104Points = 18
@@ -730,7 +738,7 @@ function getNextAddress(
                 const pt2Val = +$(ele).find(':input:eq(1)').val()
                 const currentRowId = +$(ele).attr('data-row-id')
 
-                if (check && checkRowId === currentRowId) {
+                if (check && checkRowId == currentRowId) {
                     return
                 }
                 // /**
@@ -739,7 +747,7 @@ function getNextAddress(
                 //  * checking input is double point 0 then skip it and add double point 1 input value
                 //  **/
 
-                // if (check && checkRowId === currentRowId && point === 0) {
+                // if (check && checkRowId == currentRowId && point == 0) {
                 //     addedList.push(pt1Val)
                 //     return
                 // }
@@ -749,7 +757,7 @@ function getNextAddress(
                 //  * current iteration row id and row id are same and
                 //  * checking input is double point 1 then skip it and add double point 0 input value
                 //  **/
-                // if (check && checkRowId === currentRowId && point === 1) {
+                // if (check && checkRowId == currentRowId && point == 1) {
                 //     addedList.push(pt2Val)
                 //     return
                 // }
@@ -770,7 +778,7 @@ function getNextAddress(
                         .attr('data-row-id')
 
                     /* If checking rowid is given then get added value except current row */
-                    if (check && checkRowId === currentRowId) {
+                    if (check && checkRowId == currentRowId) {
                         return
                     }
                     const inputVal = +$(ele).val()
@@ -788,7 +796,7 @@ function getNextAddress(
      * 1st Condition is to check if selected ASDU Type is Double point then total 3 input (2 modbus point + 1 iec104 )
      * 2nd condition is for other asdu type where there are only 2 points (1 modbus & 1 iec104 address)
      */
-    if ((isDoublePoint && point === 2) || (!isDoublePoint && point === 1)) {
+    if ((isDoublePoint && point == 2) || (!isDoublePoint && point == 1)) {
         /* If no mapping found then return modbus starting address */
         if (OBJECT_ADDRESS_LIST != null) {
             mapppedList = OBJECT_ADDRESS_LIST

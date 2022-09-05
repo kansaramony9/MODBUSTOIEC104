@@ -155,7 +155,7 @@ if (isset($_POST) && !empty($_POST['getObjectAddressList'])) {
     $t = $_POST['getObjectAddressList'];
 
     $list = $profileController->pModel->modbus_iec104_map->getObjectAddressList(); //returns array of unmapped devices(); //returns array of unmapped devices
-    echo trim($list);
+    echo json_encode($list);
     $_POST = array();
     exit(); //to avoid sending garbage
 }
@@ -163,8 +163,8 @@ if (isset($_POST) && !empty($_POST['getObjectAddressList'])) {
 /* Get Mapping listing by rowid */
 if (isset($_POST) && !empty($_POST['getModbusAddrMapList'])) {
 
-    $modbusAddr = $_POST['getModbusAddrMapList'];
-    $unmappedList = $profileController->pModel->modbus_iec104_map->getModbusMappingByRowId($modbusAddr); //returns array of unmapped devices(); //returns array of unmapped devices
+    $rowid = $_POST['getModbusAddrMapList'];
+    $unmappedList = $profileController->pModel->modbus_iec104_map->getModbusMappingByRowId($rowid); //returns array of unmapped devices(); //returns array of unmapped devices
     echo json_encode($unmappedList);
     $_POST = array();
     exit(); //to avoid sending garbage

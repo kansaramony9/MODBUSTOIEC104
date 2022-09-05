@@ -591,7 +591,7 @@ function getRowIdMappedList(rowid, callback = null) {
     $.ajax({
         type: 'post',
         data: {
-            getModbusAddrMapList: 'rowid',
+            getModbusAddrMapList: rowid,
         },
         success: function (result) {
             result = JSON.parse(result) //converting to array
@@ -611,6 +611,7 @@ function getObjectAddressList(callback = null) {
             getObjectAddressList: '1',
         },
         success: function (result) {
+            result = JSON.parse(result.trim())
             console.log(Array.isArray(result))
             if (!Array.isArray(result)) {
                 result = []
@@ -629,6 +630,7 @@ function update104SlaveTypesList(slaveType, deviceName, formId) {
     console.log(
         `update104SlaveTypesList(), Device Changed, device name :: ${deviceName}`
     )
+
     /* If Modbus or Analog Input */
     if (!deviceName.includes('DI')) {
         if (!deviceName.includes('AI')) {
@@ -659,8 +661,8 @@ function update104SlaveTypesList(slaveType, deviceName, formId) {
                     formId,
                     modbusData
                 )
-                return
             })
+            return
         } else {
             $('#' + pointsId).prop('readonly', true)
             $('#' + pointsId).val('1')
@@ -1321,13 +1323,14 @@ $(function () {
     $('#doubleTypeRow').hide() //disabling Double-point selection on first page load for"Add Map"
     $('#edoubleTypeRow').hide() //disabling Double-point selection on first page load for"edit Map"
 
-    //update Add map dropdown list showing unmapped devices,AI/DI, modbus
+    //update A dd map dropdown list showing unmapped devices,AI/DI, modbus
     $('#addMapButton').on('click', function () {
         clearAllMappings('addMapModalForm')
         $(`#addMapModalForm #addModbusIEC104AddrBtn`).show()
         $(`#addMapModalForm #unstructuredBlock`).hide()
 
         getObjectAddressList(addrList => {
+            OBJECT_ADDRESS_LIST = addrList
             if (addrList.length == 0) {
                 OBJECT_ADDRESS_LIST = null
             }
@@ -1730,6 +1733,75 @@ $(function () {
         // }
     })
 
+    /**
+     * On starting object address textbox leave event.
+     * Checks object address inserted is valid or not.
+     * Replaces with new object address if not valid.
+     * This event will only trigger when address type is structured
+     **/
+    $('#objadd,#eobjectadd').on('focusout', function (e) {
+        console.log('modbus Bit changed')
+        const ele = e.target
+        console.log($(ele).closest('form'))
+        const formId = $(ele).closest('form').attr('id')
+        const checkBitNo = +$(ele).val()
+        const addressType = getSelectedAddressType(formId)
+        const bitMaskingBitNoDivId = 'structuredBitMaskingStartPoint'
+        const bitMaskingBitId = 'modbusStartBitNo'
+        const pointsId = formId.includes('add') ? 'objpoint' : 'enopoints'
+        const selectedDevice = getSelected104SlaveDevice(formId)
+        const bitMaskingEnabled = isBitMaskingEnabled(formId)
+        const modbusAddr = $(`#${formId} #modbusAddress`).val()
+        const slaveType = getSelected104SlaveType(formId)
+        const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
+
+        if (!bitMaskingEnabled && addressType != 1) {
+            console.error(
+                'Bit MAsking is not enabled and address type is not structured'
+            )
+            return
+        }
+
+        /* Checking for bit no and no. of points defined are in sequence */
+        let [newBitNo, bitCount] = getModbusLastBitPointAndRemainingPoints(
+            formId,
+            selectedDevice,
+            modbusAddr,
+            checkBitNo
+        )
+
+        if (isDoublePoint) {
+            bitCount = bitCount / 2
+        }
+
+        $(`#${pointsId}`).attr('max', bitCount)
+        $(`#${pointsId}`).val(bitCount)
+
+        if (newBitNo === checkBitNo) {
+            return
+        }
+
+        console.log(`Bit No changed from ${checkBitNo} to ${newBitNo}`)
+
+        $(ele).val(newBitNo)
+
+        $(ele).focus()
+
+        // if (addressType == 1) {
+        //     const [startingBitNo, bitCount] =
+        //         getModbusLastBitPointAndRemainingPoints(
+        //             formId,
+        //             selectedDevice,
+        //             modbusAddr
+        //         )
+
+        //     if (bitCount == 0) {
+        //         console.error('Bit Count is 0 for modbus address ' + modbusAddr)
+        //     } else {
+        //         $(`#${formId} #${bitMaskingId}`).val(startingBitNo)
+        //     }
+        // }
+    })
     // $('form #modbusIEC104AddrMapDiv div[data-row-id] input').on('focusout',validateUnstructuredAddress)
 
     // disabling page reload onform submit and updates mapping details
