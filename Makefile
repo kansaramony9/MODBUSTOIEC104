@@ -17,4 +17,6 @@ $(PROJECT_BINARY_NAME):	$(PROJECT_SOURCES) $(LIB_NAME)
 clean:
 	rm -f $(PROJECT_BINARY_NAME)
 
+cleanall:
+	  rm *.o $(PROJECT_SOURCES)
 

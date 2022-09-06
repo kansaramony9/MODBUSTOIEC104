@@ -558,7 +558,7 @@
 							<!--<td>1.</td>-->
 							<td>Modbus BitMasking Starting Bit No</td>
 							<td><input type="number" name="modbusStartBitNo" id="modbusStartBitNo" min="0" max="15"
-									class="slider form-control" required></td>
+									class="slider form-control"></td>
 						</tr>
 						<tr id="structuredBlockAddr">
 

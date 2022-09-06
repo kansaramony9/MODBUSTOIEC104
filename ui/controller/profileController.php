@@ -459,7 +459,7 @@ class profileController
                     $insertValuesStr = $this->pModel->getUnstructuredInsertMappingString($point,$device,$bitMasking,$modbusStartAddress,$asduType,$mapid);
                 }else{
                     /* Structured Address type getting mapping insert string */
-                    $insertValuesStr = $this->pModel->getStructuredInsertMappingString($point,$device,$bitMasking,$modbusStartBitNo,$modbusStartAddress,$asduType,$mapid);
+                    $insertValuesStr = $this->pModel->getStructuredInsertMappingString($point,$device,$bitMasking,$modbusStartBitNo,$modbusStartAddress,$asduType,$mapid,$obj);
                     
                 }
                 if($insertValuesStr){

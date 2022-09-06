@@ -114,9 +114,9 @@ class profileModel
         $insertModbusAddr = null;
         $asduTypeNo = intval($asduTypeNo);
         $isDoublePoint = $asduTypeNo >= 4 && $asduTypeNo<= 6 ? true : false;
-        if($isDoublePoint){
-            $points = $points * 2;
-        }
+        // if($isDoublePoint){
+        //     $points = $points * 2;
+        // }
 
         for ($i = 1; $i <= $points; $i++) { 
             
@@ -126,7 +126,7 @@ class profileModel
             $objectAddr = $_POST["iec104_$i"];
             // $objectAddr = intVal($_POST["iec104_$i"]);
 
-            array_push($objectAddr,$objectAddr);
+            array_push($objectAddrList,$objectAddr);
             
 
             if($bitMasking == 1){
@@ -147,7 +147,7 @@ class profileModel
 
             /* asdu type is double point */
             if( $isDoublePoint ){
-                $i++;
+                // $i++;
                 if($bitMasking == 1){
                     /* For BitMasking modbus address will be the start address so only getting second bit no*/
                     $modbusPoint2 = $_POST["modbus_p1_$i"];
@@ -191,13 +191,13 @@ class profileModel
     /**
      * Returns insert value string if no mapping found else returns false
      */
-    public function getStructuredInsertMappingString($points,$rowid,$bitMasking,$bitStartNo,$modbusStartAddr,$asduTypeNo,$mapid){
+    public function getStructuredInsertMappingString($points,$rowid,$bitMasking,$bitStartNo,$modbusStartAddr,$asduTypeNo,$mapid,$objectStartAddr){
         $modbusBitList = [];
         $modbusAddrList = [];
         $objectAddrList = [];
         $modbusPoint1 = null;
         $modbusPoint2 = null;
-        $objectAddr = null;
+        
         $insertModbusAddr = null;
         $insertValueStr = "";
         $asduTypeNo = intval($asduTypeNo);
@@ -209,16 +209,16 @@ class profileModel
         if($bitMasking == 1){
             // $modbusBitList = $this->modbus_iec104_map->getUnmappedBitList($rowid,$modbusStartAddr);
             /* Generating bit array starting from provided bitstartno to value received by adding bitStartNo with no. of points */
-            $modbusBitList = range($bitStartNo, $bitStartNo + $points);
+            $modbusBitList = range($bitStartNo, $bitStartNo + $points - 1);
 
         }else{
             // $modbusAddrList = $this->modbus_iec104_map->getUnmappedModbusAddr($rowid);
             /* Generating modbus address array starting from provided modbus address till value received by adding modbus start address with no. of points */
-            $modbusAddrList = range($modbusStartAddr,$modbusStartAddr + $points);
+            $modbusAddrList = range($modbusStartAddr,$modbusStartAddr + $points - 1);
         }
 
         /* Generating object address array starting from provided object address till value received by adding object start address with no. of points */
-        $objectAddrList = range($objectAddr,$objectAddr + $points);
+        $objectAddrList = range($objectStartAddr,$objectStartAddr + $points - 1);
 
 
         // if(($bitMasking == 1 && count($modbusBitList) == 0) || count($modbusAddrList) == 0  || !$this->modbus_iec104_map->checkObjectAddress($objectAddrList)){
@@ -226,7 +226,7 @@ class profileModel
             return false;
         }
 
-        for ($i = 1 ; $i <= $points; $i++) { 
+        for ($i = 0; $i < $points; $i++) { 
 
             if($bitMasking == 1){
                 /* For BitMasking modbus address will be same */

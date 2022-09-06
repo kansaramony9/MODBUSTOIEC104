@@ -340,7 +340,7 @@ function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
         console.log('IEC104 Max points allowed : ' + iec104Points)
         /* For Double Point ASDU Type it requires 2 modbus bit so 1/2 of actual points */
         if (slaveType >= 4 && slaveType <= 6) {
-            remainingModbusPoints = remainingModbusPoints / 2
+            remainingModbusPoints = Math.floor(remainingModbusPoints / 2)
         }
         MAX_ALLOWED_IEC104_POINTS =
             remainingModbusPoints < iec104Points
@@ -418,7 +418,7 @@ function getModbusLastBitPointAndRemainingPoints(
         )
     )
 
-    if (checkStartBitNo != null) {
+    if (checkStartBitNo != null && !mappedList.includes(checkStartBitNo)) {
         tempArr = unmappedList
         temp = checkStartBitNo
 
@@ -434,7 +434,10 @@ function getModbusLastBitPointAndRemainingPoints(
             return bitNo == temp++
         })
 
-        if (isDoublePoint && unmappedList.length % 2 != 0) {
+        if (
+            (isDoublePoint && unmappedList.length % 2 != 0) ||
+            unmappedList.length == 0
+        ) {
             unmappedList = tempArr
         }
     }
@@ -460,13 +463,20 @@ function getModbusLastAddressAndRemainingPoints(
     const isRegister = rowidData[2].toLowerCase().includes('register')
         ? true
         : false
+    const modbusArrList = range(
+        +rowidData[5],
+        +rowidData[5] + +rowidData[6] - 1
+    )
+
     let modbusStartAddress =
-        findModbusAddrPoints != null ? findModbusAddrPoints : +rowidData[5]
+        findModbusAddrPoints != null &&
+        modbusArrList.includes(findModbusAddrPoints)
+            ? findModbusAddrPoints
+            : +rowidData[5]
 
     const availableModbusPoints = +rowidData[6]
 
-    returnModbusAddress =
-        findModbusAddrPoints != null ? findModbusAddrPoints : +rowidData[5]
+    returnModbusAddress = modbusStartAddress
     returnRemainingPoints = bitMaskingEnabled ? 16 : +rowidData[6]
 
     if (MODBUS_MAPPED_DATA != null) {
@@ -510,6 +520,7 @@ function getModbusLastAddressAndRemainingPoints(
 
                 returnRemainingPoints =
                     availableModbusPoints -
+                    (returnModbusAddress - +rowidData[5]) -
                     [
                         ...new Set(
                             getKeyByValue(MODBUS_MAPPED_DATA, 'modbus_addr')
@@ -524,6 +535,9 @@ function getModbusLastAddressAndRemainingPoints(
                 break
             }
         }
+    } else {
+        returnRemainingPoints =
+            availableModbusPoints - (returnModbusAddress - +rowidData[5])
     }
     console.log(returnModbusAddress)
     console.log(returnRemainingPoints)
@@ -552,7 +566,7 @@ function getLastObjectAddress(formId, findObjectAddrPoints = null) {
 
     unmappedObjAddrList = range(
         returnObjectAddress,
-        returnObjectAddress + MAX_ALLOWED_IEC104_POINTS
+        returnObjectAddress + MAX_ALLOWED_IEC104_POINTS - 1
     )
 
     if (OBJECT_ADDRESS_LIST != null) {
@@ -561,15 +575,12 @@ function getLastObjectAddress(formId, findObjectAddrPoints = null) {
                 OBJECT_ADDRESS_LIST.includes(objAddr)
             )
         ) {
-            returnObjectAddress = OBJECT_ADDRESS_LIST.pop()
+            returnObjectAddress =
+                +OBJECT_ADDRESS_LIST[OBJECT_ADDRESS_LIST.length - 1] + 1
         }
     }
     console.log(returnObjectAddress)
-    console.log(returnRemainingPoints)
-    // console.log('ModbusPoints : ' + modbusPoints)
-    // console.log('Mapped Points :' + mappedPoints)
-    // console.log('Remaining Points :' + (modbusPoints - mappedPoints))
-    return [returnModbusAddress, returnRemainingPoints]
+    return returnObjectAddress
 }
 function getModbusRemainingPointsCount(formId, rowid) {
     const pointsId = formId.includes('add') ? 'objpoint' : 'enopoints'
@@ -846,7 +857,7 @@ function getNextAddress(
             if (checkValue < 1 || checkValue > 65535) {
                 /* Returning last added object address incremented by 1 or if not then last object address inserted */
                 return addedList.length
-                    ? addedList.pop() + 1
+                    ? addedList[addedList.length - 1]
                     : lastObjectAddress
             }
             lastObjectAddress = checkValue
@@ -917,7 +928,10 @@ function getNextAddress(
             /* Getting unmappped list of address by generating address range between modbus start address and start address + points i.e. last address*/
             const modbusEndAddress = +modbusData[5] + +modbusData[6]
             unmappedList = sortAscending(
-                diffArray(range(+modbusData[5], modbusEndAddress), mapppedList)
+                diffArray(
+                    range(+modbusData[5], modbusEndAddress - 1),
+                    mapppedList
+                )
             )
         }
     }
