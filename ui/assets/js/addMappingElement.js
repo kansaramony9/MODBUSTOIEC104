@@ -376,6 +376,7 @@ function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
     $(`#${pointsId}`).val(MAX_ALLOWED_IEC104_POINTS)
 }
 
+
 function getModbusLastBitPointAndRemainingPoints(
     formId,
     rowid,

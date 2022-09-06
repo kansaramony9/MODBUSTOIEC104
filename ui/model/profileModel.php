@@ -160,7 +160,7 @@ class profileModel
                     // $insertModbusAddr = intVal($_POST["modbus_p1_$i"]);
                     $modbusAddrList[] = $insertModbusAddr;
                 }
-                $insertValueStr.="(null,'$rowid','$insertModbusAddr','$modbusPoint2','$mapid','$objectAddr')";
+                $insertValueStr.="(null,'$rowid','$insertModbusAddr','$modbusPoint2','$mapid','$objectAddr') ,";
             }
         
             $modbusPoint1 = null;
@@ -197,24 +197,26 @@ class profileModel
         $objectAddrList = [];
         $modbusPoint1 = null;
         $modbusPoint2 = null;
-        
+        $modbusTotalPoints = null;
         $insertModbusAddr = null;
         $insertValueStr = "";
         $asduTypeNo = intval($asduTypeNo);
         $isDoublePoint = $asduTypeNo >= 4 && $asduTypeNo<= 6 ? true : false;
+
+        $modbusTotalPoints = $points;
         if($isDoublePoint){
-            $points = $points * 2;
+            $modbusTotalPoints = $points * 2;
         }
 
         if($bitMasking == 1){
             // $modbusBitList = $this->modbus_iec104_map->getUnmappedBitList($rowid,$modbusStartAddr);
             /* Generating bit array starting from provided bitstartno to value received by adding bitStartNo with no. of points */
-            $modbusBitList = range($bitStartNo, $bitStartNo + $points - 1);
+            $modbusBitList = range($bitStartNo, $bitStartNo + $modbusTotalPoints - 1);
 
         }else{
             // $modbusAddrList = $this->modbus_iec104_map->getUnmappedModbusAddr($rowid);
             /* Generating modbus address array starting from provided modbus address till value received by adding modbus start address with no. of points */
-            $modbusAddrList = range($modbusStartAddr,$modbusStartAddr + $points - 1);
+            $modbusAddrList = range($modbusStartAddr,$modbusStartAddr + $modbusTotalPoints - 1);
         }
 
         /* Generating object address array starting from provided object address till value received by adding object start address with no. of points */
@@ -226,7 +228,7 @@ class profileModel
             return false;
         }
 
-        for ($i = 0; $i < $points; $i++) { 
+        for ($i = 0, $iec104Ctr = 0 ; $i < $modbusTotalPoints; $i++ , $iec104Ctr++) { 
 
             if($bitMasking == 1){
                 /* For BitMasking modbus address will be same */
@@ -237,7 +239,7 @@ class profileModel
                 $insertModbusAddr = $modbusAddrList[$i];
             }
 
-            $objectAddr = $objectAddrList[$i];
+            $objectAddr = $objectAddrList[$iec104Ctr];
             $insertValueStr.="(null,'$rowid','$insertModbusAddr','$modbusPoint1','$mapid','$objectAddr') ,";
 
             
@@ -252,7 +254,7 @@ class profileModel
                     /* for other asdu types getting next modbus address */
                     $insertModbusAddr = $modbusAddrList[$i];
                 }
-                $insertValueStr.="(null,'$rowid','$insertModbusAddr','$modbusPoint2','$mapid','$objectAddr')";
+                $insertValueStr.="(null,'$rowid','$insertModbusAddr','$modbusPoint2','$mapid','$objectAddr') ,";
             }
            
             $modbusPoint1 = null;
