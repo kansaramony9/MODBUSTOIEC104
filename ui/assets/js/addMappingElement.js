@@ -532,6 +532,45 @@ function getModbusLastAddressAndRemainingPoints(
     // console.log('Remaining Points :' + (modbusPoints - mappedPoints))
     return [returnModbusAddress, returnRemainingPoints]
 }
+
+function getLastObjectAddress(formId, findObjectAddrPoints = null) {
+    let mappedPoints = 0
+    let returnObjectAddress = null,
+        unmappedObjAddrList = []
+
+    const slaveType = getSelected104SlaveType(formId)
+    const bitMaskingEnabled = isBitMaskingEnabled(formId)
+    const rowidData = getModbusPointsByRowId('example1', 0, rowid)
+    const objectAddressId = formId.includes('add') ? 'objadd' : 'eobjectadd'
+    const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
+    // let lastObjectAddr = OBJECT_ADDRESS_LIST != null ? OBJECT_ADDRESS_LIST.pop() :
+
+    returnObjectAddress =
+        findObjectAddrPoints != null
+            ? findObjectAddrPoints
+            : +$(`#${objectAddressId}`).attr('data-object-address')
+
+    unmappedObjAddrList = range(
+        returnObjectAddress,
+        returnObjectAddress + MAX_ALLOWED_IEC104_POINTS
+    )
+
+    if (OBJECT_ADDRESS_LIST != null) {
+        if (
+            unmappedObjAddrList.some(objAddr =>
+                OBJECT_ADDRESS_LIST.includes(objAddr)
+            )
+        ) {
+            returnObjectAddress = OBJECT_ADDRESS_LIST.pop()
+        }
+    }
+    console.log(returnObjectAddress)
+    console.log(returnRemainingPoints)
+    // console.log('ModbusPoints : ' + modbusPoints)
+    // console.log('Mapped Points :' + mappedPoints)
+    // console.log('Remaining Points :' + (modbusPoints - mappedPoints))
+    return [returnModbusAddress, returnRemainingPoints]
+}
 function getModbusRemainingPointsCount(formId, rowid) {
     const pointsId = formId.includes('add') ? 'objpoint' : 'enopoints'
     const slaveType = getSelected104SlaveType(formId)

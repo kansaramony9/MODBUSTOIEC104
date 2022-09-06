@@ -1742,49 +1742,33 @@ $(function () {
     $('#objadd,#eobjectadd').on('focusout', function (e) {
         console.log('modbus Bit changed')
         const ele = e.target
-        console.log($(ele).closest('form'))
         const formId = $(ele).closest('form').attr('id')
-        const checkBitNo = +$(ele).val()
+        const checkObjAddr = +$(ele).val()
         const addressType = getSelectedAddressType(formId)
-        const bitMaskingBitNoDivId = 'structuredBitMaskingStartPoint'
-        const bitMaskingBitId = 'modbusStartBitNo'
+        // const bitMaskingBitNoDivId = 'structuredBitMaskingStartPoint'
+        // const bitMaskingBitId = 'modbusStartBitNo'
+        // const bitMaskingEnabled = isBitMaskingEnabled(formId)
+        // const modbusAddr = $(`#${formId} #modbusAddress`).val()
         const pointsId = formId.includes('add') ? 'objpoint' : 'enopoints'
+        const objectAddressId = formId.includes('add') ? 'objadd' : 'eobjectadd'
         const selectedDevice = getSelected104SlaveDevice(formId)
-        const bitMaskingEnabled = isBitMaskingEnabled(formId)
-        const modbusAddr = $(`#${formId} #modbusAddress`).val()
         const slaveType = getSelected104SlaveType(formId)
-        const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
+        const isDoublePoint = isDoublePoint(formId)
 
-        if (!bitMaskingEnabled && addressType != 1) {
+        if (addressType == 0) {
             console.error(
-                'Bit MAsking is not enabled and address type is not structured'
+                'On object address value changed address type is not structured'
             )
             return
         }
 
-        /* Checking for bit no and no. of points defined are in sequence */
-        let [newBitNo, bitCount] = getModbusLastBitPointAndRemainingPoints(
-            formId,
-            selectedDevice,
-            modbusAddr,
-            checkBitNo
-        )
+        /* Checking for Object Address and its range defined are in sequence and not mapped */
+        let newObjectAddr = getLastObjectAddress(formId, checkObjAddr)
 
-        if (isDoublePoint) {
-            bitCount = bitCount / 2
-        }
-
-        $(`#${pointsId}`).attr('max', bitCount)
-        $(`#${pointsId}`).val(bitCount)
-
-        if (newBitNo === checkBitNo) {
+        if (newObjectAddr === checkObjAddr) {
             return
         }
-
-        console.log(`Bit No changed from ${checkBitNo} to ${newBitNo}`)
-
-        $(ele).val(newBitNo)
-
+        $(ele).val(newObjectAddr)
         $(ele).focus()
 
         // if (addressType == 1) {
