@@ -131,6 +131,7 @@ int main()
             // printf("Modbus TCP thread created for ip %s \n", modbusStr[i]);
             i++;
             // usleep(10000);
+            usleep(300000); //delay between strings
         }
         sleep(1);
     }
@@ -530,7 +531,7 @@ void modbusSerial(char *arg)
     point = 0;
     b_yintercept = 0;
     slope = 0;
-    usleep(100000); //delay between strings
+    
     memset(readbuf, 0, sizeof(readbuf));
     memset(writebuf, 0, sizeof(writebuf));
     // }

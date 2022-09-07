@@ -152,9 +152,9 @@ if (isset($_POST) && !empty($_POST['getUnmappedList'])) {
 if (isset($_POST) && !empty($_POST['getObjectAddressList'])) {
 
     
-    $t = $_POST['getObjectAddressList'];
+    $mapid = $_POST['mapid'];
 
-    $list = $profileController->pModel->modbus_iec104_map->getObjectAddressList(); //returns array of unmapped devices(); //returns array of unmapped devices
+    $list = $profileController->pModel->modbus_iec104_map->getObjectAddressList($mapid); //returns array of unmapped devices(); //returns array of unmapped devices
     echo json_encode($list);
     $_POST = array();
     exit(); //to avoid sending garbage

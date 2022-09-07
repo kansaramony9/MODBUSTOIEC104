@@ -314,6 +314,57 @@ function appendMappingAddressElement(formId) {
     return totalRows
 }
 
+function generateUnstrucuturedRowsForEditModal(res, formId) {
+    let returnModbusAddress = null,
+        returnStartBitNo = null,
+        returnIEC104Address = null
+    const mappedData = MODBUS_MAPPED_DATA.filter(
+        obj => obj.rowid == res['device'] && obj.mapid == res['mapid']
+    )
+    const isBitMasking = res['bit_masking'] == 1 ? true : false
+    const isDoublePoint =
+        +res['slave_type'] >= 4 && +res['slave_type'] <= 6 ? true : false
+    const totalMappedPoints = +res['points']
+
+    returnModbusAddress = mappedData[0]['modbus_addr']
+    returnIEC104Address = mappedData[0]['object_address']
+    if (isBitMaskingEnabled) {
+        returnStartBitNo = mappedData[0]['bit_no']
+    }
+    if (res['address_type'] == 0) {
+        for (
+            let i = 0, iec104Index = 0;
+            iec104Index < totalMappedPoints;
+            i++, iec104Index++
+        ) {
+            if (isBitMaskingEnabled && !isDoublePoint) {
+                /* Single Point Adding New Row */
+                appendMappingAddressElement(
+                    formId,
+                    +mappedData[iec104Index]['object_address'],
+                    +mappedData[i]['bit_no']
+                )
+            } else if (isBitMaskingEnabled && isDoublePoint) {
+                /* Double Point Adding New Row */
+                appendMappingAddressElement(
+                    formId,
+                    +mappedData[iec104Index]['object_address'],
+                    +mappedData[i++]['bit_no'],
+                    +mappedData[i]['bit_no']
+                )
+            } else {
+                /* Modbus Address Adding New Row */
+                appendMappingAddressElement(
+                    formId,
+                    +mappedData[iec104Index]['object_address'],
+                    +mappedData[i]['bit_no']
+                )
+            }
+        }
+    }
+    return [returnModbusAddress, returnStartBitNo, returnIEC104Address]
+}
+
 function clearAllMappings(formId) {
     $(`#${formId} #modbusIEC104AddrMapDiv`).empty()
 }
@@ -338,14 +389,6 @@ function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
 
         console.log('Remaining Points : ' + remainingModbusPoints)
         console.log('IEC104 Max points allowed : ' + iec104Points)
-        /* For Double Point ASDU Type it requires 2 modbus bit so 1/2 of actual points */
-        if (slaveType >= 4 && slaveType <= 6) {
-            remainingModbusPoints = Math.floor(remainingModbusPoints / 2)
-        }
-        MAX_ALLOWED_IEC104_POINTS =
-            remainingModbusPoints < iec104Points
-                ? remainingModbusPoints
-                : iec104Points
 
         /* If bitmasking is enabled */
         if (isBitMaskingEnabled(formId)) {
@@ -357,12 +400,22 @@ function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
                     lastModbusAddr
                 )
 
+            remainingModbusPoints = bitCount
             /* If bitCount is not 0 then only set start bit no */
             if (bitCount != 0) {
                 $(`#${formId} #${bitMaskingBitId}`).val(startingBitNo)
                 $(`#${formId} #${bitMaskingBitId}`).attr('min', startingBitNo)
             }
         }
+
+        /* For Double Point ASDU Type it requires 2 modbus bit so 1/2 of actual points */
+        if (slaveType >= 4 && slaveType <= 6) {
+            remainingModbusPoints = Math.floor(remainingModbusPoints / 2)
+        }
+        MAX_ALLOWED_IEC104_POINTS =
+            remainingModbusPoints < iec104Points
+                ? remainingModbusPoints
+                : iec104Points
 
         $(`#${formId} #modbusAddress`).attr('data-modbus-addr', lastModbusAddr)
         $(`#${formId} #modbusAddress`).val(lastModbusAddr)
@@ -375,7 +428,6 @@ function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
     $(`#${pointsId}`).attr('max', MAX_ALLOWED_IEC104_POINTS)
     $(`#${pointsId}`).val(MAX_ALLOWED_IEC104_POINTS)
 }
-
 
 function getModbusLastBitPointAndRemainingPoints(
     formId,
@@ -435,10 +487,7 @@ function getModbusLastBitPointAndRemainingPoints(
             return bitNo == temp++
         })
 
-        if (
-            (isDoublePoint && unmappedList.length % 2 != 0) ||
-            unmappedList.length == 0
-        ) {
+        if (isDoublePoint && unmappedList.length <= 1) {
             unmappedList = tempArr
         }
     }
@@ -461,6 +510,7 @@ function getModbusLastAddressAndRemainingPoints(
     const bitMaskingEnabled = isBitMaskingEnabled(formId)
     const rowidData = getModbusPointsByRowId('example1', 0, rowid)
     const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
+    const mapid = formId.includes('add') ? -1 : +$(`#${formId} #mapid`).val()
     const isRegister = rowidData[2].toLowerCase().includes('register')
         ? true
         : false
@@ -489,7 +539,7 @@ function getModbusLastAddressAndRemainingPoints(
         ) {
             /* Get no. of points mapped for a given modbus address. For Single/Double Point returns no. of bit mapped and for others ASDUs returns 1 for given modbus address */
             mappedPoints = MODBUS_MAPPED_DATA.filter(obj => {
-                return obj.modbus_addr == index
+                return obj.modbus_addr == index && obj['mapid'] != mapid
             }).length
 
             /**If Bit Masking is enabled for Holding Register and mapped points for current address is less than 16 (total data bits, as each modbus address comprised of 2-byte data)
@@ -498,7 +548,9 @@ function getModbusLastAddressAndRemainingPoints(
             if (bitMaskingEnabled && mappedPoints != 16) {
                 getKeyByValue(
                     MODBUS_MAPPED_DATA.filter(
-                        obj => obj['modbus_addr'] == rowidData[5]
+                        obj =>
+                            obj['modbus_addr'] == rowidData[5] &&
+                            obj['mapid'] != mapid
                     ),
                     'bit_no'
                 )
@@ -755,6 +807,7 @@ function getNextAddress(
     const slaveType = getSelected104SlaveType(formId)
     const slaveDevice = getSelected104SlaveDevice(formId)
     const objectAddressId = formId.includes('add') ? 'objadd' : 'eobjectadd'
+    const mapid = formId.includes('add') ? -1 : +$(`#${formId} #mapid`).val()
     const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
 
     let lastObjectAddress = +$(`#${objectAddressId}`).attr(
@@ -896,7 +949,9 @@ function getNextAddress(
                 mapppedList = sortAscending(
                     getKeyByValue(
                         MODBUS_MAPPED_DATA.filter(
-                            obj => inputModbusAddr == obj['modbus_addr']
+                            obj =>
+                                inputModbusAddr == obj['modbus_addr'] &&
+                                mapid != obj['mapid']
                         ),
                         'bit_no'
                     )
@@ -922,7 +977,13 @@ function getNextAddress(
             if (MODBUS_MAPPED_DATA != null) {
                 /* Filtering Modbus json object by selected address and getting mapped unique modbus address points */
                 mapppedList = sortAscending([
-                    ...new Set(MODBUS_MAPPED_DATA.map(x => x.modbus_addr)),
+                    ...new Set(
+                        MODBUS_MAPPED_DATA.map(
+                            x =>
+                                inputModbusAddr == x.modbus_addr &&
+                                mapid != obj['mapid']
+                        )
+                    ),
                 ])
             }
 

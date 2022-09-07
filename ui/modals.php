@@ -673,7 +673,7 @@
 
 <!----------------------edit map---------------------------->
 <div class="modal fade" id="editMapModal">
-	<div class="modal-dialog modal-xl">
+	<div class="modal-dialog modal-dialog-centered" style="width: 85%;">
 		<div class="modal-content">
 			<div class="modal-header">
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -684,6 +684,7 @@
 			</div>
 			<div class="modal-body">
 				<form id="editMapModalForm" method="post">
+					<input type="hidden" name="mapid" value="-1"/>
 					<table class="table table-bordered">
 						<!--<tr>
 							<td>Card Name <span class="required">*</span></td>

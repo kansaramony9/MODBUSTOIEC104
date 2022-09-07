@@ -54,11 +54,11 @@ class Modbus_iec104_map
         return $lastObjectAddr;
     }
 
-    public function getObjectAddressList()
+    public function getObjectAddressList($mapid)
     {
        
         $lastObjectAddr = [];
-        $q7 = "SELECT object_address FROM modbus_iec104_map ORDER BY object_address";
+        $q7 = "SELECT object_address FROM modbus_iec104_map WHERE mapid != '$mapid' ORDER BY object_address ";
         $re8 = $this->db->query($q7);
         while ($r5 = $re8->fetchArray(SQLITE3_ASSOC)) {
             $lastObjectAddr[] = intval($r5['object_address']);

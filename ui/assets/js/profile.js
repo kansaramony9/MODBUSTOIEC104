@@ -603,12 +603,13 @@ function getRowIdMappedList(rowid, callback = null) {
     })
 }
 
-function getObjectAddressList(callback = null) {
+function getObjectAddressList(callback = null, mapid = -1) {
     console.log('Getting Object Address list')
     $.ajax({
         type: 'post',
         data: {
             getObjectAddressList: '1',
+            mapid: -1,
         },
         success: function (result) {
             result = JSON.parse(result.trim())
@@ -884,6 +885,7 @@ function changeMapModalInputProperties(
     const upperID = formId.includes('add') ? 'objupper' : 'eupper'
     const groupSelectId = formId.includes('add') ? 'objgroup' : 'egroup'
     const percID = formId.includes('add') ? 'objpercentage' : 'epercentage'
+    const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
 
     /* Setting bitmasking disabled default*/
     $(`#${formId} #${bitMaskingId}`).bootstrapToggle('off')
@@ -900,14 +902,14 @@ function changeMapModalInputProperties(
     /* Removing  required attribute from startbit no */
     $(`#${formId} #${modbusAddressId}`).attr('required', false)
 
-    /* Hiding Unstructured Mapping block By default */
-    $(`#${formId} #${unstructuredBlockDivId}`).hide()
-
     /* Hiding start bit input box default */
     $(`#${formId} #${startBitPointRowId}`).hide()
 
     /* Removing  required attribute from startbit no */
     $(`#${formId} #modbusStartBitNo`).attr('required', false)
+
+    /* Hiding Unstructured Mapping block By default */
+    $(`#${formId} #${unstructuredBlockDivId}`).hide()
 
     /* Showing Object IEC104 Address by default */
     $(`#${formId} #${addressDivId}`).show()
@@ -980,13 +982,23 @@ function changeMapModalInputProperties(
             /* Coil Status (01) / Input Status (02) */
         }
     } else if (deviceName.includes('AI-') || deviceName.includes('DI-')) {
-        const aiOrDiNo = deviceName.split('-')[1].trim()
+        let aiOrDiNo = deviceName.split('-')[1].trim()
+
+        let description = null
+        description = deviceName.includes('AI-')
+            ? `Analog Input ${aiOrDiNo}`
+            : `Digital Input ${aiOrDiNo}`
+
+        if (isDoublePoint) {
+            let secondDeviceNo = $(`#${doublePointSelectId}`)
+                .val()
+                .split('-')[1]
+                .trim()
+            description = `${description} | Digital Input ${secondDeviceNo}`
+        }
+
         /* Setting Analog/Digital description */
-        $(`#${descriptionId}`).val(
-            deviceName.includes('AI-')
-                ? `Analog Input ${aiOrDiNo}`
-                : `Digital Input ${aiOrDiNo}`
-        )
+        $(`#${descriptionId}`).val(description)
     }
     $(`#${addressTypeSelectId}`).closest('tr').show()
     /* Setting Default 'Structured' Address Type */
@@ -1071,10 +1083,40 @@ function changeMapModalInputProperties1(
     }
 }
 
+function setEditModalMapData(res) {
+    const formId = 'editMapModalForm'
+    $('#eslavedevice').val(res['device'])
+    $('#eslavedesc').val(res['description'])
+    $(`#${formId} #bitMasking`).bootstrapToggle(
+        res['bit_masking'] == 1 ? 'on' : 'off'
+    )
+    $('#eslavetype').val(res['slave_type']).trigger('change')
+    $('#eslaveadd').val(res['address_type']).trigger('change')
+    if (!res['device'].includes('AI') && !res['device'].includes('DI')) {
+        const [startModbusAddress, startBitNo] =
+            generateUnstrucuturedRowsForEditModal(res, formId)
+        if (res['address_type'] == 1) {
+            $(`#${formId} #modbusAddress`).val(startModbusAddress)
+            if (res['bit_masking'] == 1) {
+                $(`#${formId} #modbusStartBitNo`).val(startBitNo)
+            }
+        }
+    }
+    $('#eobjectadd').val(res['object_address'])
+    $('#enopoints').val(res['points'])
+    $('#elower').val(res['lower_limit'])
+    $('#eupper').val(res['upper_limit'])
+    $('#egroup').val(res['group_id'])
+    $('#eperiodic').val(res['periodic_level'])
+    $('#epercentage').val(res['percentage'])
+    $('#eshort').val(res['short_time'])
+    $('#eobjEventLog').bootstrapToggle(res['event_log'] ? 'on' : 'off')
+    $('#elong').val(res['long_time'])
+}
 function getMapDetails(mapid) {
     clearAllMappings('editMapModalForm')
     $('#mapid').val(mapid)
-    $('#edoubleTypeRow').hide()
+    // $('#edoubleTypeRow').hide()
     periodicIntervalList = ['No Periodic', 'Periodic 1']
     $.ajax({
         // url: 'editmap.php?mapid=' + mapid,
@@ -1084,37 +1126,47 @@ function getMapDetails(mapid) {
         success: function (result) {
             // ip1 = JSON.parse(result)
             ip1 = result
-            stypee = ip1['slave_type']
+            stypee = +ip1['slave_type']
 
             devicee = ip1['device']
+            getObjectAddressList(addrList => {
+                OBJECT_ADDRESS_LIST = addrList
+                if (addrList.length == 0) {
+                    OBJECT_ADDRESS_LIST = null
+                }
 
-            $('#eslavedevice').val(ip1['device'])
-            $('#eslavedesc').val(ip1['description'])
-            $('#eslavetype').val(ip1['slave_type'])
-            $('#eslaveadd').val(ip1['address_type'])
-            $('#eobjectadd').val(ip1['object_address'])
-            $('#enopoints').val(ip1['points'])
-            $('#elower').val(ip1['lower_limit'])
-            $('#eupper').val(ip1['upper_limit'])
-            $('#egroup').val(ip1['group_id'])
-            $('#eperiodic').val(ip1['periodic_level'])
-            $('#epercentage').val(ip1['percentage'])
-            $('#eshort').val(ip1['short_time'])
-            $('#eobjEventLog').bootstrapToggle(ip1['event_log'] ? 'on' : 'off')
-            $('#elong').val(ip1['long_time'])
-            update104SlaveTypesList(
-                stypee,
-                devicee,
-                'eslavetype',
-                'elower',
-                'eupper',
-                'epercentage',
-                'eshort',
-                'elong',
-                'enopoints',
-                'edoubleTypeRow',
-                'edoubleType'
-            )
+                /**
+                 *Changing object address input value and data attribute
+                 *with last object address inserted incrementing by 1.
+                 *If not found then default object address will be 3000
+                 */
+                $(`#addMapModalForm #objadd`).val(
+                    addrList.length ? addrList[addrList.length - 1] + 1 : 3000
+                )
+                $(`#addMapModalForm #objadd`).attr(
+                    'data-object-address',
+                    addrList.length ? addrList[addrList.length - 1] + 1 : 3000
+                )
+                update104SlaveTypesList(stypee, devicee, 'editMapModalForm')
+
+                setTimeout(() => {
+                    setEditModalMapData(result)
+                }, 1000)
+            }, +ip1['mapid'])
+
+            // update104SlaveTypesList(
+            //     stypee,
+            //     devicee,
+            //     'eslavetype',
+            //     'elower',
+            //     'eupper',
+            //     'epercentage',
+            //     'eshort',
+            //     'elong',
+            //     'enopoints',
+            //     'edoubleTypeRow',
+            //     'edoubleType'
+            // )
         },
     })
 }
@@ -1196,7 +1248,9 @@ function getSlaveType(
     const addressTypeSelectId = formId.includes('add')
         ? 'objslaveaddtype'
         : 'eslaveadd'
-    const addressTypeId = clearAllMappings(formId)
+    const addressTypeId = formId.includes('add')
+        ? 'doubleTypeRow'
+        : 'eobjectadd'
     const doublePointRowId = formId.includes('add')
         ? 'doubleTypeRow'
         : 'edoubleTypeRow'
@@ -1210,7 +1264,8 @@ function getSlaveType(
     const percID = formId.includes('add') ? 'objpercentage' : 'epercentage'
 
     $(`#${addressTypeSelectId}`).val(0).trigger('change')
-    setAllowedIEC104Points(formId)
+    clearAllMappings(formId)
+    // setAllowedIEC104Points(formId)
 
     console.log('getSLaveType() Slave type changed')
 
@@ -1575,94 +1630,6 @@ $(function () {
             }
         }
     })
-    // disabling page reload onform submit and add mapping details
-    $('#addMapModalForm').on('submit', function (event) {
-        event.preventDefault()
-
-        const formId = 'addMapModalForm'
-        let eventLogKeyPresent = false
-        let bitMaskingKeyPresent = false
-        var formValues = $('#addMapModalForm').serializeArray()
-        const slaveType = getSelected104SlaveType(formId)
-        const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
-        const addressType = getSelectedAddressType(formId)
-        let unstructuredRowCount = null
-        //to differentiate ajax call for php
-        formValues.push({
-            name: 'ajaxMapCall',
-            value: 'add',
-        })
-
-        console.log(
-            $('#addMapModalForm input[name="event_log"]').prop('checked')
-        )
-
-        if (addressType == 0) {
-            unstructuredRowCount = getUnstructuredRowCount(formId)
-        }
-
-        for (const key in formValues) {
-            if (formValues[key].name.includes('event_log')) {
-                formValues[key].value = formValues[key].value === 'on' ? 1 : 0
-                eventLogKeyPresent = true
-            } else if (formValues[key].name.includes('bitMasking')) {
-                formValues[key].value = formValues[key].value === 'on' ? 1 : 0
-                isbitMasking = true
-            } else if (
-                formValues[key].name.includes('objpoint') &&
-                addressType == 0
-            ) {
-                formValues[key].value = unstructuredRowCount
-                isbitMasking = true
-            }
-        }
-
-        //for submitting without changing event log switch
-        if (!eventLogKeyPresent) {
-            formValues.push({
-                name: 'event_log',
-                value: $('#addMapModalForm input[name="event_log"]').prop(
-                    'checked'
-                )
-                    ? 1
-                    : 0,
-            })
-        }
-        if (!bitMaskingKeyPresent) {
-            formValues.push({
-                name: 'event_log',
-                value: $('#addMapModalForm input[name="bitMasking"]').prop(
-                    'checked'
-                )
-                    ? 1
-                    : 0,
-            })
-        }
-
-        console.log(formValues)
-        // return
-        $.ajax({
-            type: 'post',
-            data: formValues,
-            success: function (data) {
-                if (data === 'fail') {
-                    alert('Could not add Mapping.')
-                } else if (
-                    typeof data === 'string' &&
-                    data.toLowerCase().includes('already present')
-                ) {
-                    alert(data)
-                } else {
-                    refreshTable(
-                        'addMapModal',
-                        'iec104SlaveMappingTable',
-                        'example3',
-                        data
-                    )
-                }
-            },
-        })
-    })
 
     /**
      *   Unstructured address input on change event.
@@ -1752,7 +1719,7 @@ $(function () {
         )
 
         if (isDoublePoint) {
-            bitCount = bitCount / 2
+            bitCount = Math.floor(bitCount / 2)
         }
 
         $(`#${pointsId}`).attr('max', bitCount)
@@ -1836,6 +1803,96 @@ $(function () {
         //     }
         // }
     })
+
+    // disabling page reload onform submit and add mapping details
+    $('#addMapModalForm').on('submit', function (event) {
+        event.preventDefault()
+
+        const formId = 'addMapModalForm'
+        let eventLogKeyPresent = false
+        let bitMaskingKeyPresent = false
+        var formValues = $('#addMapModalForm').serializeArray()
+        const slaveType = getSelected104SlaveType(formId)
+        const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
+        const addressType = getSelectedAddressType(formId)
+        let unstructuredRowCount = null
+        //to differentiate ajax call for php
+        formValues.push({
+            name: 'ajaxMapCall',
+            value: 'add',
+        })
+
+        console.log(
+            $('#addMapModalForm input[name="event_log"]').prop('checked')
+        )
+
+        if (addressType == 0) {
+            unstructuredRowCount = getUnstructuredRowCount(formId)
+        }
+
+        for (const key in formValues) {
+            if (formValues[key].name.includes('event_log')) {
+                formValues[key].value = formValues[key].value === 'on' ? 1 : 0
+                eventLogKeyPresent = true
+            } else if (formValues[key].name.includes('bitMasking')) {
+                formValues[key].value = formValues[key].value === 'on' ? 1 : 0
+                isbitMasking = true
+            } else if (
+                formValues[key].name.includes('objpoint') &&
+                addressType == 0
+            ) {
+                formValues[key].value = unstructuredRowCount
+                isbitMasking = true
+            }
+        }
+
+        //for submitting without changing event log switch
+        if (!eventLogKeyPresent) {
+            formValues.push({
+                name: 'event_log',
+                value: $('#addMapModalForm input[name="event_log"]').prop(
+                    'checked'
+                )
+                    ? 1
+                    : 0,
+            })
+        }
+        if (!bitMaskingKeyPresent) {
+            formValues.push({
+                name: 'event_log',
+                value: $('#addMapModalForm input[name="bitMasking"]').prop(
+                    'checked'
+                )
+                    ? 1
+                    : 0,
+            })
+        }
+
+        console.log(formValues)
+        // return
+        $.ajax({
+            type: 'post',
+            data: formValues,
+            success: function (data) {
+                if (data === 'fail') {
+                    alert('Could not add Mapping.')
+                } else if (
+                    typeof data === 'string' &&
+                    data.toLowerCase().includes('already present')
+                ) {
+                    alert(data)
+                } else {
+                    refreshTable(
+                        'addMapModal',
+                        'iec104SlaveMappingTable',
+                        'example3',
+                        data
+                    )
+                }
+            },
+        })
+    })
+
     // $('form #modbusIEC104AddrMapDiv div[data-row-id] input').on('focusout',validateUnstructuredAddress)
 
     // disabling page reload onform submit and updates mapping details
