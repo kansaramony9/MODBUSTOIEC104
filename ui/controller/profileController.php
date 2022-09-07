@@ -410,20 +410,38 @@ class profileController
         $deviceSplit = explode("-", $device);
 
       
-        //checks for object address available or not
-        if ($this->pModel->map->isAddressAvailable($obj) ) {
-            // echo "Address '$obj' already present";
-            return "Address '$obj' already present";
-        }
+        
 
 
         if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
+            /** Gettinginput values str i.e. (null,'<rowid>','<modbus_addr>','<bit_no>','<mapid>','<object_address>'),...) 
+             * OR false if modbus address is already mapped for given rowid
+             * OR false bit_no is already present 
+             * OR false Object address is already
+             * */
+            if( $address_type == 0){
+                /* Unstructured Address type getting mapping insert string */
+                $insertValuesStr = $this->pModel->getUnstructuredInsertMappingString($point,$device,$bitMasking,$modbusStartAddress,$asduType,$mapid);
+            }else{
+                /* Structured Address type getting mapping insert string */
+                $insertValuesStr = $this->pModel->getStructuredInsertMappingString($point,$device,$bitMasking,$modbusStartBitNo,$modbusStartAddress,$asduType,$mapid,$obj);
+                
+            }
+            if(!$insertValuesStr){
+                return "Address '$obj' already present";
+            }
+
             $this->pModel->modbus_str->updateMap($mapid, $device);
             $mdbusDevice = $this->mdbus_DeviceList[(int)$device];
             $deviceLower = $mdbusDevice["lower_limit"];
             $deviceUpper = $mdbusDevice["upper_limit"];
         } else {
-            
+
+            //checks for object address available or not
+            if ($this->pModel->map->isAddressAvailable($obj) ) {
+                // echo "Address '$obj' already present";
+                return "Address '$obj' already present";
+            }
             //for Analog input fetching lower and upper limit for slope and yintercept calculation
             if (strcmp($deviceSplit[0], "AI") == 0) {
                 $aidiDevice = $this->pModel->card->getAIDIDeviceByChannel($device);
@@ -454,14 +472,7 @@ class profileController
 
         if ($status === "success") {
             if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
-                if( $address_type == 0){
-                    /* Unstructured Address type getting mapping insert string */
-                    $insertValuesStr = $this->pModel->getUnstructuredInsertMappingString($point,$device,$bitMasking,$modbusStartAddress,$asduType,$mapid);
-                }else{
-                    /* Structured Address type getting mapping insert string */
-                    $insertValuesStr = $this->pModel->getStructuredInsertMappingString($point,$device,$bitMasking,$modbusStartBitNo,$modbusStartAddress,$asduType,$mapid,$obj);
-                    
-                }
+                /* If mapped device is modbus then adding mapping of created insert string to modbus_iec104_map */
                 if($insertValuesStr){
                     $this->pModel->modbus_iec104_map->addMappingDetails($insertValuesStr);
                 }
