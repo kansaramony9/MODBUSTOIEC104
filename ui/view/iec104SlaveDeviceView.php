@@ -25,7 +25,7 @@ if (empty($deviceList)) {
 }
 
 $periodicListArray = ["No Periodic", "Periodic 1"];
-$addressTypeArray = ["Structured","Unstructured"];
+$addressTypeArray = ["Unstructured","Structured"];
 // while ($r7 = $iec104MappedDeviceList->fetchArray(SQLITE3_ASSOC)) {
 foreach ($iec104MappedDeviceList as $mapid => $r7) {
 	$eventLogStatus = "Disabled";

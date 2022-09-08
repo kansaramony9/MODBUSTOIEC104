@@ -488,10 +488,13 @@ class profileController
         $mapid = $_POST['mapid'];
         $device = $_POST['eslavedevice'];
         $description = $_POST['eslavedesc'];
+        $bitMasking = $_POST['bitMasking'];
         $asduType = $_POST['eslavetype'];
         $secondDIInput = $_POST['edoubleType'];
 
         $address_type = $_POST['eslaveadd'];
+        $modbusStartAddress = intval($_POST['modbusAddress']);
+        $modbusStartBitNo = intval($_POST['modbusStartBitNo']);
         $obj = $_POST['eobjectadd'];
         $point = $_POST['enopoints'];
         $lower = $_POST['elower'];

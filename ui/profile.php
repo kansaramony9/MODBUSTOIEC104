@@ -184,9 +184,12 @@ if (isset($_POST) && !empty($_POST['getModbusAddrMapList'])) {
 if (isset($_POST) && !empty($_POST['getMappingDetails'])) {
 
     $mapid = $_POST['getMappingDetails'];
+    $iec104Str = $profileController->iec104_mappedList[(int) $mapid];
+    $mappedObjAddrList = $profileController->pModel->modbus_iec104_map->getObjectAddressList($mapid); //returns array of unmapped devices(); //returns array of unmapped devices
+    $mappedModbusList = $profileController->pModel->modbus_iec104_map->getModbusMappingByRowId(intval($iec104Str['device'])); //returns array of unmapped devices(); //returns array of unmapped devices
 
     // echo json_encode( $cars[$days);
-    $jsonData = json_encode($profileController->iec104_mappedList[(int) $mapid]);
+    $jsonData = json_encode(["map_str" => $iec104Str , "mapped_iec104_addr_list" => $mappedObjAddrList, "modbus_mapped_list" =>  $mappedModbusList ]);
     echo $jsonData;
     $_POST = array();
     exit(); //to avoid sending garbage

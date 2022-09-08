@@ -820,10 +820,11 @@
 
 
 							<!-- Modbus-IEC104 Mapping rows -->
-							<td colspan="2" style="background-color:blue;">
-								<div id="modbusIEC104AddrMapDiv">
+							<td colspan="2" style="border-width: 2px; border-color: blue;">
+								<button id="addModbusIEC104AddrBtn" class="btn btn-primary" >Add Row</button>
+								<!-- Modbus-IEC104 Mapping rows -->
+								<div id="modbusIEC104AddrMapDiv" style="padding: 10px;">
 								</div>
-								<button id="addModbusIEC104AddrBtn" class="btn btn-primary">Add Row</button>
 							</td>
 						</tr>
 						<tr>

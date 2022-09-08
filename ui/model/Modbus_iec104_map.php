@@ -71,6 +71,8 @@ class Modbus_iec104_map
         return $lastObjectAddr;
     }
 
+   
+
     public function deleteMappingByRowId($rowid)
     {
         $del = "DELETE FROM modbus_iec104_map WHERE rowid='" . $rowid . "' ";

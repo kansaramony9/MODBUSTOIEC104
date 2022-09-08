@@ -88,6 +88,8 @@ class profileModel
         $deviceSplit = explode("-", $rowid);
         if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
             $this->modbus_str->updateMap('0', $rowid);
+            /* Delete all mappings from modbus_iec104_map */
+            $this->modbus_iec104_map->deleteMappingByMapId($mapid);
         } else {
             $di_list = explode("|", $rowid);
             $this->card->updateMap('0', trim($di_list[0]));
