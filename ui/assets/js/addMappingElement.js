@@ -317,6 +317,7 @@ function appendMappingAddressElement(
         $(`#${formId} #addModbusIEC104AddrBtn`).hide()
     } else {
         $(`#${formId} #addModbusIEC104AddrBtn`).prop('disabled', false)
+        $(`#${formId} #addModbusIEC104AddrBtn`).show()
     }
 
     return totalRows
@@ -493,30 +494,57 @@ function getModbusLastBitPointAndRemainingPoints(
         )
     }
 
-    unmappedList = sortAscending(
-        diffArray(
-            Array.from({ length: 16 }).map((_, index) => index),
-            mappedList
-        )
+    unmappedList = getConsecutiveArr(
+        sortAscending(
+            diffArray(
+                Array.from({ length: 16 }).map((_, index) => index),
+                mappedList
+            )
+        ),
+        formId
     )
 
+    tempArr = unmappedList
+
     if (checkStartBitNo != null && !mappedList.includes(checkStartBitNo)) {
-        tempArr = unmappedList
-        temp = checkStartBitNo
+        /* IF check start bit is not in range or already mapped then start from beginning 0 */
+        if (
+            !Array.from({ length: 16 })
+                .map((_, index) => index)
+                .includes(checkStartBitNo)
+        ) {
+            checkStartBitNo = 0
+        }
+
+        // unmappedList =
+
+        unmappedList = getConsecutiveArr(
+            sortAscending(
+                diffArray(
+                    Array.from({ length: 16 }).map((_, index) => index),
+                    mappedList
+                )
+            ),
+            formId,
+            checkStartBitNo
+        )
+
+        // temp = checkStartBitNo
 
         /* Returns array of bits in sequence starting from checking bit no*/
-        unmappedList = unmappedList.filter((bitNo, index) => {
-            /* Skips for all bitNo less than checking bit no */
-            if (bitNo < checkStartBitNo) {
-                return false
-            }
+        // unmappedList = unmappedList.filter((bitNo, index) => {
+        //     /* Skips for all bitNo less than checking bit no */
+        //     if (bitNo < checkStartBitNo) {
+        //         return false
+        //     }
 
-            /* Returns true if current bit no and bit no to be checked are in consecutive order */
+        //     /* Returns true if current bit no and bit no to be checked are in consecutive order */
 
-            return bitNo == temp++
-        })
+        //     return bitNo == temp++
+        // })
 
-        if (unmappedList.length <= 1) {
+        // if (unmappedList.length <= 1) {
+        if (isDoublePoint && unmappedList.length <= 1) {
             unmappedList = tempArr
         }
     }
@@ -573,7 +601,12 @@ function getModbusLastAddressAndRemainingPoints(
                 )
             ),
         ]
-        const unmappedList = sortAscending(diffArray(modbusArrList, mappedList))
+        const unmappedList = getConsecutiveArr(
+            sortAscending(diffArray(modbusArrList, mappedList)),
+            formId,
+            modbusStartAddress
+        )
+
         /* Iterating every modbus address for given row id and searching for its mapping */
         for (
             let index = modbusStartAddress;
@@ -608,6 +641,7 @@ function getModbusLastAddressAndRemainingPoints(
                 /* modbus address that still has bits to be mapped */
                 returnModbusAddress = index
                 /* bits remaining after mapping*/
+
                 returnRemainingPoints = 16 - mappedPoints
 
                 /* If ASDU type is single point or if double point then remaining points mus bt in multiple of 2 */
@@ -656,6 +690,39 @@ function getModbusLastAddressAndRemainingPoints(
     return [returnModbusAddress, returnRemainingPoints]
 }
 
+/* filters array and returns elements that arein sequence */
+function getConsecutiveArr(dataArr, formId, startNo = null) {
+    const addrType = getSelectedAddressType(formId)
+    let consecutiveArr = null
+    consecutiveArr = dataArr
+    let skipIndex = false
+
+    if (startNo != null) {
+        dataArr = dataArr.filter(n => n >= startNo)
+    }
+    if (addrType == 1) {
+        consecutiveArr = []
+        consecutiveArr.push(dataArr[0])
+        dataArr.slice(1).map(function (n, i) {
+            console.log(
+                `index: ${i} ,current value : ${n}, previous value : ${dataArr[i]}, skipIndex : ${skipIndex}`
+            )
+            if (skipIndex) {
+                return
+            }
+
+            if (n - dataArr[i] == 1) {
+                consecutiveArr.push(n)
+            } else {
+                skipIndex = true
+            }
+        })
+        // consecutiveArr = consecutiveArr.filter(
+        //     (value, index) => index == 0 || differenceAry[index - 1] == 1
+        // )
+    }
+    return consecutiveArr
+}
 function getLastObjectAddress(formId, findObjectAddrPoints = null) {
     let mappedPoints = 0
     let returnObjectAddress = null,

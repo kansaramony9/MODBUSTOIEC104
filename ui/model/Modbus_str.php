@@ -66,7 +66,8 @@ class modbus_str
     public function getMappedModbusAddressByRowId($rowid){
         
         $mappedAddrList = array();
-        $q3 = "SELECT DISTINCT(modbus_addr) AS modbus_addr, COUNT(bit_no) AS total_bits from modbus_iec104_map where rowid = '$rowid' and (bit_no IS NULL or (bit_no IN (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15)))  GROUP BY modbus_addr HAVING COUNT(bit_no) = 16";
+        $q3 = "SELECT DISTINCT(modbus_addr) AS modbus_addr, COUNT(bit_no) AS total_bits from modbus_iec104_map where rowid = '$rowid' GROUP BY modbus_addr HAVING COUNT(bit_no) = 16 OR COUNT(bit_no) = 0";
+        // $q3 = "SELECT DISTINCT(modbus_addr) AS modbus_addr, COUNT(bit_no) AS total_bits from modbus_iec104_map where rowid = '$rowid' and (bit_no IS NULL or (bit_no IN (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15)))  GROUP BY modbus_addr HAVING COUNT(bit_no) = 16";
         $re3 = $this->db->query($q3);
         while ($r3 = $re3->fetchArray(SQLITE3_ASSOC)) {
             $mappedAddrList[] = intval($r3["modbus_addr"]);

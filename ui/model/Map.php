@@ -46,7 +46,7 @@ class Map
 
     public function deleteMappingByRowId($rowid)
     {
-        $del = "delete from map where rowid='" . $rowid . "' ";
+        $del = "delete from map where device='" . $rowid . "' ";
         $red = $this->db->exec($del);
         if (!$red) {
             // // echo $this->db->lastErrorMsg();

@@ -424,7 +424,7 @@ class profileController
                 $insertValuesStr = $this->pModel->getUnstructuredInsertMappingString($point,$device,$bitMasking,$modbusStartAddress,$asduType,$mapid);
             }else{
                 /* Structured Address type getting mapping insert string */
-                $insertValuesStr = $this->pModel->getStructuredInsertMappingString($point,$device,$bitMasking,$modbusStartBitNo,$modbusStartAddress,$asduType,$mapid,$obj);
+                $insertValuesStr = $this->pModel->getStructuredInsertMappingString($point,$device,$bitMasking,$modbusStartBitNo,$modbusStartAddress,$asduType,$obj,$mapid);
                 
             }
             if(!$insertValuesStr){
@@ -458,7 +458,7 @@ class profileController
             }
         }
 
-
+        /* Calculation slope and b_yintercept from ymin-max & xmin-max */
         [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
 
         $mapDetails = array(
@@ -485,13 +485,14 @@ class profileController
     public function updateMappingDetails()
     {
 
+        $insertValuesStr = "";
+
         $mapid = $_POST['mapid'];
         $device = $_POST['eslavedevice'];
-        $description = $_POST['eslavedesc'];
         $bitMasking = $_POST['bitMasking'];
+        $description = $_POST['eslavedesc'];
         $asduType = $_POST['eslavetype'];
         $secondDIInput = $_POST['edoubleType'];
-
         $address_type = $_POST['eslaveadd'];
         $modbusStartAddress = intval($_POST['modbusAddress']);
         $modbusStartBitNo = intval($_POST['modbusStartBitNo']);
@@ -512,12 +513,25 @@ class profileController
 
 
         //checks for object address available or not
-        if ($this->pModel->map->isAddressAvailable($obj, $mapid)) {
-            // echo "Address '$obj' already present";
-            return "Address '$obj' already present";
-        }
+        // if ($this->pModel->map->isAddressAvailable($obj, $mapid)) {
+        //     // echo "Address '$obj' already present";
+        //     return "Address '$obj' already present";
+        // }
 
         if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
+            /** Gettinginput values str i.e. (null,'<rowid>','<modbus_addr>','<bit_no>','<mapid>','<object_address>'),...) 
+             * OR false if modbus address is already mapped for given rowid
+             * OR false bit_no is already present 
+             * OR false Object address is already
+             * */
+            if( $address_type == 0){
+                /* Unstructured Address type getting mapping insert string */
+                $insertValuesStr = $this->pModel->getUnstructuredInsertMappingString($point,$device,$bitMasking,$modbusStartAddress,$asduType,$mapid);
+            }else{
+                /* Structured Address type getting mapping insert string */
+                $insertValuesStr = $this->pModel->getStructuredInsertMappingString($point,$device,$bitMasking,$modbusStartBitNo,$modbusStartAddress,$asduType,$obj,$mapid);
+                
+            }
             $this->pModel->modbus_str->updateMap($mapid, $device);
             $mdbusDevice = $this->mdbus_DeviceList[(int)$device];
             $deviceLower = $mdbusDevice["lower_limit"];
@@ -538,6 +552,7 @@ class profileController
 
 
         // [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $mdbusDevice["lower_limit"], $mdbusDevice["upper_limit"]);
+        /* Calculation slope and b_yintercept from ymin-max & xmin-max */
         [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
         $mapDetails = array(
             "mapid" => $mapid, "device" => $device, "description" => $description, "device" => $device, "slave_type" => $asduType, "address_type" => $address_type, "object_address" => $obj,
@@ -545,7 +560,19 @@ class profileController
         );
 
         $status = $this->pModel->map->updateMappingDetails($mapDetails);
+        
         if ($status === "success") {
+            /* If mapped device is modbus then adding mapping of created insert string to modbus_iec104_map */
+            if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
+                /* Deleting all mapping */
+                $status = $this->pModel->modbus_iec104_map->deleteMappingByMapId($mapid);
+    
+                /* Adding mapping again into modbus_iec104_map */
+                if($status === "success" && $insertValuesStr){
+                    $this->pModel->modbus_iec104_map->addMappingDetails($insertValuesStr);
+                }
+
+            }
             $this->iec104_mappedList = $this->pModel->map->getAllMappedList();
         }
         return $status;

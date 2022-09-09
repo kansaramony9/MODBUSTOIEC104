@@ -173,10 +173,11 @@ class Modbus_iec104_map
     /**
      * Returns true if bit list is already mapped for given rowid and modbus address into db.
      */
-    public function checkBitMasking($rowid,$modbusAddr,$bitList){
+    public function checkBitMasking($rowid,$modbusAddr,$bitList,$mapid = -2){
 
         $bitListStr = join(",",$bitList);
-        $q3 = "SELECT COUNT(*) AS total FROM modbus_iec104_map WHERE rowid = '$rowid' AND modbus_addr = '$modbusAddr' AND bit_no IN ($bitListStr)";
+        $bitListStr = rtrim($bitListStr,',');
+        $q3 = "SELECT COUNT(*) AS total FROM modbus_iec104_map WHERE mapid != '$mapid' AND rowid = '$rowid' AND modbus_addr = '$modbusAddr' AND bit_no IN ($bitListStr)";
         $re3 = $this->db->query($q3);
         $res = $re3->fetchArray(SQLITE3_ASSOC);
         
@@ -186,9 +187,10 @@ class Modbus_iec104_map
     /**
      * Returns true if modbus address list is already mapped for given rowid into db.
      */
-    public function checkModbusAddress($rowid,$addrList){
+    public function checkModbusAddress($rowid,$addrList,$mapid = -2){
         $addrListStr = join(",",$addrList);
-        $q3 = "SELECT COUNT(*) AS total FROM modbus_iec104_map WHERE rowid = '$rowid' AND modbus_addr IN ($addrListStr)";
+        $addrListStr = rtrim($addrListStr,',');
+        $q3 = "SELECT COUNT(*) AS total FROM modbus_iec104_map WHERE mapid != '$mapid' AND rowid = '$rowid' AND modbus_addr IN ($addrListStr)";
         $re3 = $this->db->query($q3);
         $res = $re3->fetchArray(SQLITE3_ASSOC);
         
@@ -198,9 +200,10 @@ class Modbus_iec104_map
     /**
      * Returns true if object address list is already mapped into db.
      */
-    public function checkObjectAddress($objectAddressList){
+    public function checkObjectAddress($objectAddressList,$mapid = -2){
         $addrListStr = join(",",$objectAddressList);
-        $q3 = "SELECT COUNT(*) AS total FROM modbus_iec104_map WHERE object_address IN ($addrListStr)";
+        $addrListStr = rtrim($addrListStr,',');
+        $q3 = "SELECT COUNT(*) AS total FROM modbus_iec104_map WHERE mapid != '$mapid' AND object_address IN ($addrListStr)";
         $re3 = $this->db->query($q3);
         $res = $re3->fetchArray(SQLITE3_ASSOC);
         

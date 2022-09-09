@@ -1082,6 +1082,28 @@ function changeMapModalInputProperties1(
 
 function setEditModalMapData(res) {
     const formId = 'editMapModalForm'
+
+    let slaveDevice = null,
+        modbusData = null
+    slaveDevice = res['device']
+
+    if (!slaveDevice.includes('DI') && !slaveDevice.includes('AI')) {
+        modbusData = getModbusPointsByRowId('example1', 0, slaveDevice)
+
+        if (
+            modbusData[2].toLowerCase().includes('coil') ||
+            (res['bit_masking'] == 1 &&
+                modbusData[2].toLowerCase().includes('register'))
+        ) {
+            slaveDevice = 'DI'
+        } else {
+            slaveDevice = 'AI'
+        }
+    }
+
+    /* Showing/hiding ASDU types according to device type */
+    showIEC104ObjectTypes(+res['slave_type'], slaveDevice, formId)
+
     $('#eslavedesc').val(res['description'])
     $(`#${formId} #bitMasking`).bootstrapToggle(
         res['bit_masking'] == 1 ? 'on' : 'off'
@@ -1171,13 +1193,13 @@ function getMapDetails(mapid) {
             }
 
             $('#eslavedevice').val(ip1['device'])
-            setMapDefaultInputProperties(formId)
-            // update104SlaveTypesList(
-            //     stypee,
-            //     devicee,
-            //     'editMapModalForm',
-            //     modbusData
-            // )
+            // setMapDefaultInputProperties(formId)
+            update104SlaveTypesList(
+                stypee,
+                devicee,
+                'editMapModalForm',
+                modbusData
+            )
 
             setEditModalMapData(ip1)
 
@@ -1676,6 +1698,9 @@ $(function () {
             if (bitMaskingAvailable) {
                 $(`#${formId} #${bitMaskingBitNoDivId}`).show()
                 $(`#${formId} #${bitMaskingBitId}`).attr('required', true)
+            } else {
+                $(`#${formId} #${bitMaskingBitNoDivId}`).hide()
+                $(`#${formId} #${bitMaskingBitId}`).attr('required', false)
             }
 
             $(`#${formId} #${addressDivId}`).show()
@@ -1928,7 +1953,7 @@ $(function () {
         }
         if (!bitMaskingKeyPresent) {
             formValues.push({
-                name: 'event_log',
+                name: 'bitMasking',
                 value: $('#addMapModalForm input[name="bitMasking"]').prop(
                     'checked'
                 )
@@ -1987,6 +2012,7 @@ $(function () {
 
         for (const key in formValues) {
             if (formValues[key].name.includes('event_log')) {
+                console.log(formValues[key].value)
                 formValues[key].value = formValues[key].value === 'on' ? 1 : 0
                 eventLogKeyPresent = true
             } else if (formValues[key].name.includes('bitMasking')) {
@@ -2005,25 +2031,21 @@ $(function () {
         if (!eventLogKeyPresent) {
             formValues.push({
                 name: 'event_log',
-                value: $('#addMapModalForm input[name="event_log"]').prop(
-                    'checked'
-                )
+                value: $(`#${formId} input[name="event_log"]`).prop('checked')
                     ? 1
                     : 0,
             })
         }
         if (!bitMaskingKeyPresent) {
             formValues.push({
-                name: 'event_log',
-                value: $('#addMapModalForm input[name="bitMasking"]').prop(
-                    'checked'
-                )
+                name: 'bitMasking',
+                value: $(`#${formId} input[name="bitMasking"]`).prop('checked')
                     ? 1
                     : 0,
             })
         }
         console.log(formValues)
-        return
+
         $.ajax({
             //dataType: "json", /* enable this to get json */
             type: 'post',
@@ -2038,11 +2060,12 @@ $(function () {
                     alert(data)
                 } else {
                     refreshTable(
-                        'editMapModal',
+                        'formId',
                         'iec104SlaveMappingTable',
                         'example3',
                         data
                     )
+                    $(`#${event.target.id}`).closest('.modal').modal('hide')
                 }
             },
         })
