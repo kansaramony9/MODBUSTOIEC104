@@ -32,6 +32,10 @@ $(function () {
     //     }
     // })
 
+    /**
+     * On click event for Add Map button shown for Unstructured address type block
+     * Appends Row for given formid
+     */
     $('form #addModbusIEC104AddrBtn').on('click', function (e) {
         e.preventDefault()
         console.log('addipport  element clicked')
@@ -40,6 +44,11 @@ $(function () {
         appendMappingAddressElement(formId)
     })
 
+    /**
+     * On click event for delete button shown across each row created for Unstructured address type block
+     * Removes the row across which delete button is clicked.
+     * Changes the row id of all the rows next to it and reshifts them to
+     */
     $('form #modbusIEC104AddrMapDiv').on('click', '.deleteBtn', function (e) {
         e.preventDefault()
         console.log('deleteing')
@@ -65,6 +74,7 @@ $(function () {
             `#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`
         ).length
 
+        /* Showing Add button if the rows left is less than MAX Allowed */
         if (totalMappingRows < MAX_ALLOWED_IEC104_POINTS) {
             console.log('Showing ADD Button.')
             $(`#${formId} #addModbusIEC104AddrBtn`).prop('disabled', false)
@@ -73,8 +83,13 @@ $(function () {
         console.log(totalMappingRows)
 
         if (totalMappingRows < 1) {
+            /* If no rows are present then add row by default */
             appendMappingAddressElement(formId)
         } else if (deletedRowId < MAX_ALLOWED_IEC104_POINTS) {
+            /**
+             * If deleted row id is not the last one.
+             *
+             */
             // $(`#${formId} #addModbusIEC104AddrBtn`).show()
             // $(`#${formId} div[id^=addrMapRow_2] input[id="modbus_p0_2"]`).attr({
             //     id: 'modbus_p0_1',
@@ -91,27 +106,17 @@ $(function () {
 
             // console.log($(`#${formId} #modbusIEC104AddrMapDiv`).children())
 
-            console.log('---------------------------------')
-            console.log(
-                $(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`)
-            )
-            let ttt = 0
-            $(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`).each(
-                (index, ele) => {
-                    // console.log(
-                    //     `${$(ele).attr('data-row-id')} == ${$(ele).data(
-                    //         'row-id'
-                    //     )} `
-                    // )
-                    ttt++
-                }
-            )
-            console.log(ttt)
-            console.log(
-                $(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`)
-            )
+            // console.log('---------------------------------')
+            // console.log(
+            //     $(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`)
+            // )
+            // let ttt = 0
 
-            console.log('---------------------------------')
+            /**
+             * Iterating throught each row div block shown here.
+             * Changing rowid of all the rows greater than the current deleted row by decrementing with 1.
+             * Also shifting them by 1 previous to the row
+             * */
             $(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`).each(
                 (index, ele) => {
                     const currentRowId = +$(ele).attr('data-row-id')
@@ -119,17 +124,32 @@ $(function () {
                         .closest('div[data-col-id]')
                         .attr('data-col-id')
                     // const currentColId = Math.ceil(currentRowId/ROWS_PER_COLUMN)
+                    /* new rowid is current loop index + 1 since row id starts from 1 and index from 0 */
                     const newRowId = index + 1
+
+                    /**
+                     * New column id from new row id to which the current row will be shifted to.
+                     * Using ceiling value i.e. if value is 4.3 then final value is 5.
+                     * As
+                     */
                     const newColId = Math.ceil(newRowId / ROWS_PER_COLUMN)
 
                     console.log(
                         `row id : ${currentRowId} ,colid : ${currentColId}`
                     )
+
+                    /* Skip the rows that are previous to deleted row */
                     if (currentRowId < deletedRowId) {
                         return
                     }
                     // console.log($(ele).find('span'))
 
+                    /* CHANGING ALL CURRENT ROW's no from DIV BLOCK, INPUT's NAME AND ID attribute /
+
+                    /**
+                     *  Changing row no. of input name and id attribute's of modbus point 1 
+                     *  where index in eq(index) starts from 0.
+                     * */
                     $(ele)
                         .find(':input:eq(0)')
                         .attr({
@@ -137,11 +157,13 @@ $(function () {
                             name: 'modbus_p0_' + newRowId,
                         })
 
+                    /* Changing main row div block row no  */
                     $(ele).attr({
                         id: 'addrMapRow_' + newRowId,
                         'data-row-id': newRowId,
                     })
 
+                    /* Changing row no of delete button */
                     $(ele).find('.deleteBtn').attr({
                         id: newRowId,
                         'data-id': newRowId,
@@ -151,8 +173,10 @@ $(function () {
                     $(ele).find('span').text(newRowId)
                     console.log($(ele).find('span'))
 
-                    /* For Double Point */
                     if (slaveType >= 4 && slaveType <= 6) {
+                        /* For Double Point */
+
+                        /* Changing row no of second input element i.e. modbus point 2 */
                         $(ele)
                             .find(':input:eq(1)')
                             .attr({
@@ -160,6 +184,7 @@ $(function () {
                                 name: 'modbus_p1_' + newRowId,
                             })
 
+                        /* Changing row no of 3rd input element i.e. iec104 address */
                         $(ele)
                             .find(':input:eq(2)')
                             .attr({
@@ -167,6 +192,10 @@ $(function () {
                                 name: 'iec104_' + newRowId,
                             })
                     } else {
+                        /* For Single Point */
+
+                        /* Changing row no of 2rd input element i.e. iec104 address*/
+
                         $(ele)
                             .find(':input:eq(1)')
                             .attr({
@@ -175,9 +204,17 @@ $(function () {
                             })
                     }
 
+                    /* If current col no and new column no to which current row is same then skip */
                     if (currentColId == newColId) {
                         return
                     }
+
+                    /**
+                     * Shifting rows from next column to previous column.
+                     * If Row was the first in col no 3 then it is first
+                     * added to its previous col i.e. col no 2 and then
+                     * deleted from col no 3.
+                     *  */
 
                     /* Deleting updated row from previous column */
                     $(
@@ -205,8 +242,12 @@ $(function () {
 })
 
 /**
- * Returns id number  of ip and port element added
+ * Creates row for inserting modbus address and iec104 address with predefined address calculated.
+ * If modbus and iec104 address are available then will use that instead of predifined value
  * @param {*} formId
+ * @param {*} iec104Address
+ * @param {*} modbusPoint1
+ * @param {*} modbusPoint2
  * @returns
  */
 function appendMappingAddressElement(
@@ -222,6 +263,11 @@ function appendMappingAddressElement(
 
     let colId = 1
 
+    /**
+     * Getting total no. of rows created in Unstrucutured block .
+     * Here div block contains multiple input text boxes having data attribute "data-row-id"
+     * for each row.
+     *  */
     let totalRows = $(`#${formId} #modbusIEC104AddrMapDiv  div[data-row-id]`)
         .length
         ? +$(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`).length
@@ -249,12 +295,29 @@ function appendMappingAddressElement(
     //     ).val()
     // }
 
+    /* Incrementing row count which acts as row no for next row to be appended */
     totalRows++
 
+    /**
+     * dividing total rows i.e. row no by maximum row count that is allowed per column
+     * results in col no to which new row is to be added.
+     * For e.g. TOTAL_ROWS allowed is 11 and TOTAL_COLUMNS are 5 then ROWS_PER_COLUMN is 3 (taking ceiling value of 2.5),
+     * in that case if current row no is 4 then column no will be 4/3 = 1.333 i.e. 2 (ceiling value).
+     */
     colId = Math.ceil(totalRows / ROWS_PER_COLUMN)
 
     if (slaveType >= 1 && slaveType <= 3) {
+        /* Single Point */
+
+        /**
+         * If points not available then get next address to be used as predifined value in input element */
+
         if (iec104Address == null) {
+            /**
+             * 2nd arg is for the input no to which address is to be used
+             * 0 = Modbus Point 1 Bit No
+             * 1 = IEC104 Address
+             * */
             modbusPoint1 = getNextAddress(formId, 0)
             iec104Address = getNextAddress(formId, 1)
         }
@@ -265,7 +328,15 @@ function appendMappingAddressElement(
             formId
         )
     } else if (isDoublePoint) {
+        /* Double Point */
+
         if (iec104Address == null) {
+            /**
+             * 2nd arg is for the input no to which address is to be used
+             * 0 = Modbus Point 1 Bit No
+             * 1 = Modbus Point 2 Bit No
+             * 2 = IEC104 Address
+             * */
             modbusPoint1 = getNextAddress(formId, 0)
             modbusPoint2 = getNextAddress(formId, 1, modbusPoint1)
             iec104Address = getNextAddress(formId, 2)
@@ -279,6 +350,11 @@ function appendMappingAddressElement(
         )
     } else {
         if (iec104Address == null) {
+            /**
+             * 2nd arg is for the input no to which address is to be used
+             * 0 = Modbus Point 1 Coil/Register Address
+             * 1 = IEC104 Address
+             * */
             modbusPoint1 = getNextAddress(formId, 0)
             iec104Address = getNextAddress(formId, 1)
         }
@@ -312,10 +388,12 @@ function appendMappingAddressElement(
     console.log($(`#${formId} #modbusIEC104AddrMapDiv div[data-row-id]`))
 
     if (totalRows >= MAX_ALLOWED_IEC104_POINTS) {
+        /* Hiding Add Button and disabling(even on hide if by chance pressed Enter Key while focusing on any of the input element will create new row) as no more rows are required to be added */
         console.log('MAX LIMIT REACHED! Hiding ADD Button.')
         $(`#${formId} #addModbusIEC104AddrBtn`).prop('disabled', true)
         $(`#${formId} #addModbusIEC104AddrBtn`).hide()
     } else {
+        /* Showing and enabling Add button */
         $(`#${formId} #addModbusIEC104AddrBtn`).prop('disabled', false)
         $(`#${formId} #addModbusIEC104AddrBtn`).show()
     }
@@ -323,6 +401,12 @@ function appendMappingAddressElement(
     return totalRows
 }
 
+/**
+ * Generates rows for Unstructured type with given mapping details.
+ * @param {*} res Contains data mappinf of modbus with iec104 address
+ * @param {*} formId
+ * @returns starting modbus address/bit no if single/double point & iec104 address
+ */
 function generateUnstrucuturedRowsForEditModal(res, formId) {
     clearAllMappings('editMapModalForm')
 
@@ -337,12 +421,15 @@ function generateUnstrucuturedRowsForEditModal(res, formId) {
         +res['slave_type'] >= 4 && +res['slave_type'] <= 6 ? true : false
     const totalMappedPoints = +res['points']
 
+    /* Getting starting modbus address/bit no if single/double point & iec104 address to be returned*/
     returnModbusAddress = mappedData[0]['modbus_addr']
     returnIEC104Address = mappedData[0]['object_address']
+
     if (isBitMaskingEnabled) {
         returnStartBitNo = mappedData[0]['bit_no']
     }
     if (res['address_type'] == 0) {
+        /* For Unstructured address type generate row with already mapped value to be changed */
         for (
             let i = 0, iec104Index = 0;
             iec104Index < totalMappedPoints;
@@ -376,10 +463,20 @@ function generateUnstrucuturedRowsForEditModal(res, formId) {
     return [returnModbusAddress, returnStartBitNo, returnIEC104Address]
 }
 
+/**
+ * Removes all rows from unstructured div block for given form id
+ * @param {*} formId
+ */
 function clearAllMappings(formId) {
     $(`#${formId} #modbusIEC104AddrMapDiv`).empty()
 }
 
+/**
+ * Sets maximum allowed iec104 points and starting address.
+ * If modbus address is passed in 2nd argument then starting from address check for remaining points
+ * @param {*} formId
+ * @param {*} findModbusAddrPoints
+ */
 function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
     const pointsId = formId.includes('add') ? 'objpoint' : 'enopoints'
     const slaveType = getSelected104SlaveType(formId)
@@ -393,9 +490,18 @@ function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
             : false
 
     console.log('Setting Allowed Max Points for device ' + selectedDevice)
+
     if (selectedDevice.includes('AI-') || selectedDevice.includes('DI-')) {
+        /* For Analog/Digital input maximum iec104 points allowed is 1 */
         MAX_ALLOWED_IEC104_POINTS = 1
     } else {
+        /* For Modbus */
+
+        /**
+         *  Getting first modbus address to be mapped and from their the number of points remaining
+         * If modbus address is passed then start checking from their.
+         * If that address is already mapped then return new address alongwith remaining points
+         * */
         let [lastModbusAddr, remainingModbusPoints] =
             getModbusLastAddressAndRemainingPoints(
                 formId,
@@ -440,11 +546,13 @@ function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
             )
         }
 
+        /* maximum iec104 points that could be mapped where iec104Points is the maximum points allowed for given ASDU type*/
         MAX_ALLOWED_IEC104_POINTS =
             remainingModbusPoints < iec104Points
                 ? remainingModbusPoints
                 : iec104Points
 
+        /* Setting modbus start address to input textbox value and data attribute for given form id */
         $(`#${formId} #modbusAddress`).attr('data-modbus-addr', lastModbusAddr)
         $(`#${formId} #modbusAddress`).val(lastModbusAddr)
     }
@@ -453,10 +561,21 @@ function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
     ROWS_PER_COLUMN = Math.ceil(MAX_ALLOWED_IEC104_POINTS / MAX_MAPPING_COLUMNS)
 
     console.log('MAX_ALLOWED_IEC104_POINTS = ' + MAX_ALLOWED_IEC104_POINTS)
+    /* Setting number of points to input textbox value and data attribute for given form id */
     $(`#${pointsId}`).attr('max', MAX_ALLOWED_IEC104_POINTS)
     $(`#${pointsId}`).val(MAX_ALLOWED_IEC104_POINTS)
 }
 
+/**
+ * Gets first bit no to be mapped in sequence for given modbus address.
+ * If bit no is provided for checking then starts from that bit_no and returns
+ * next bit no in sequence if that bit_no is mapped
+ * @param {*} formId current open formid
+ * @param {*} rowid modbus string row id of which bit no is to be found
+ * @param {*} inputModbusAddr modbus address on which bit masking is to be done
+ * @param {*} checkStartBitNo bit no of given modbus address if available for mapping
+ * @returns
+ */
 function getModbusLastBitPointAndRemainingPoints(
     formId,
     rowid,
@@ -481,6 +600,7 @@ function getModbusLastBitPointAndRemainingPoints(
     rowid = +rowid
 
     if (MODBUS_MAPPED_DATA != null) {
+        /* Get mapping list of given modbus address from current modbus string row id data if it has mapped data */
         mappedList = sortAscending(
             getKeyByValue(
                 MODBUS_MAPPED_DATA.filter(
@@ -494,6 +614,7 @@ function getModbusLastBitPointAndRemainingPoints(
         )
     }
 
+    /* Returns array of bit nos in consecutive order */
     unmappedList = getConsecutiveArr(
         sortAscending(
             diffArray(
@@ -572,6 +693,8 @@ function getModbusLastAddressAndRemainingPoints(
     const isRegister = rowidData[2].toLowerCase().includes('register')
         ? true
         : false
+    const descriptionId = formId.includes('add') ? 'objslavedesc' : 'eslavedesc'
+    const description = $(`#${descriptionId}`).val()
     const modbusArrList = range(
         +rowidData[5],
         +rowidData[5] + +rowidData[6] - 1
@@ -603,8 +726,8 @@ function getModbusLastAddressAndRemainingPoints(
         ]
         const unmappedList = getConsecutiveArr(
             sortAscending(diffArray(modbusArrList, mappedList)),
-            formId,
-            modbusStartAddress
+            formId
+            // modbusStartAddress
         )
 
         /* Iterating every modbus address for given row id and searching for its mapping */
@@ -629,6 +752,7 @@ function getModbusLastAddressAndRemainingPoints(
              *
              * */
             if (bitMaskingEnabled && bitNoExist && mappedPoints != 16) {
+                // if ((bitNoExist && mappedPoints != 16) || bitMaskingEnabled) {
                 getKeyByValue(
                     MODBUS_MAPPED_DATA.filter(
                         obj =>
@@ -723,6 +847,7 @@ function getConsecutiveArr(dataArr, formId, startNo = null) {
     }
     return consecutiveArr
 }
+
 function getLastObjectAddress(formId, findObjectAddrPoints = null) {
     let mappedPoints = 0
     let returnObjectAddress = null,
@@ -758,6 +883,7 @@ function getLastObjectAddress(formId, findObjectAddrPoints = null) {
     console.log(returnObjectAddress)
     return returnObjectAddress
 }
+
 function getModbusRemainingPointsCount(formId, rowid) {
     const pointsId = formId.includes('add') ? 'objpoint' : 'enopoints'
     const slaveType = getSelected104SlaveType(formId)
@@ -910,6 +1036,7 @@ function getIEC104MaxPointsForSelectedType(formId) {
     }
     return iec104Points
 }
+
 /**
  *
  * @param {*} formId
@@ -1140,6 +1267,7 @@ function getNextAddress(
     /* returning first value from array to be added */
     return res[0]
 }
+
 function getAnalogHTMLEle(modbusPoint1Addr, iec104Address, id, formId) {
     const htmlEle = `<div id="addrMapRow_${id}" class="form-group" style="display:flex;align-items: center;" data-row-id="${id}">
     <div style="padding-right: 10px;">
@@ -1157,6 +1285,7 @@ function getAnalogHTMLEle(modbusPoint1Addr, iec104Address, id, formId) {
     </div>`
     return htmlEle
 }
+
 function getSinglePointHTMLEle(modbusPoint1Addr, iec104Address, id, formId) {
     const bitMaskingAvail = isBitMaskingEnabled(formId)
 
@@ -1179,6 +1308,7 @@ function getSinglePointHTMLEle(modbusPoint1Addr, iec104Address, id, formId) {
     </div>`
     return htmlEle
 }
+
 function getDoublePointHTMLEle(
     modbusPoint1Addr,
     modbusPoint2Addr,
@@ -1210,6 +1340,7 @@ function getDoublePointHTMLEle(
     </div>`
     return htmlEle
 }
+
 function getColumnDivHTMLElements(id, isDoublePoint = false) {
     const htmlEle = `<div id="addrMapCol_${id}" data-col-id="${id}" style="display: inline-flex;flex-direction: column;padding: 0px 10px;border-right-style: solid;border-right-width: 2px;"> 
         <div style="display:flex;align-items: center;margin: 10px 0px;">
@@ -1224,6 +1355,7 @@ function getColumnDivHTMLElements(id, isDoublePoint = false) {
     </div>`
     return htmlEle
 }
+
 function isMappingColumnPresent(formId, colId) {
     return $(`#${formId} #modbusIEC104AddrMapDiv #addrMapCol_${colId}`).length
         ? true

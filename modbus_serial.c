@@ -73,6 +73,7 @@ int createIEC104ShareMemAddress(int addr, int len, int dtype);
 int createNTFlagShareMemAddress(int map);
 void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusData, int position, int asdu, float b_yintercept, float slope, int dtype);
 int resetNTFlagList(int *idListPtr, int len);
+void modbusIntToIEC104FloatType(union modbus_dataType_union *val, int modbusType);
 int updateValueToShareMemory(int shmid, union modbus_dataType_union *val, int position, int dtype);
 #pragma endregion
 
@@ -531,7 +532,7 @@ void modbusSerial(char *arg)
     point = 0;
     b_yintercept = 0;
     slope = 0;
-    
+
     memset(readbuf, 0, sizeof(readbuf));
     memset(writebuf, 0, sizeof(writebuf));
     // }
@@ -663,6 +664,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
             if (map != 0)
             {
+                modbusIntToIEC104FloatType(&u2, TYPE_SIGN_INT16);
                 spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
             }
         }
@@ -684,6 +686,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
             if (map != 0)
             {
+                modbusIntToIEC104FloatType(&u2, TYPE_UNSIGN_INT16);
                 spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
             }
         }
@@ -708,6 +711,8 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
             if (map != 0)
             {
+                modbusIntToIEC104FloatType(&u2, TYPE_SIGN_INT32);
+
                 spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
             }
         }
@@ -733,6 +738,8 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
             if (map != 0)
             {
+                modbusIntToIEC104FloatType(&u2, TYPE_UNSIGN_INT32);
+
                 spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
             }
         }
@@ -995,6 +1002,27 @@ int updateValueToShareMemory(int shmid, union modbus_dataType_union *val, int po
     shmdt(ptr);
 }
 
+void modbusIntToIEC104FloatType(union modbus_dataType_union *val, int modbusType)
+{
+
+    switch (modbusType)
+    {
+
+    case TYPE_SIGN_INT16: //Signed Int16
+        val->f = (float)val->short_data_signed;
+        break;
+    case TYPE_UNSIGN_INT16: //Unsigned Int16
+        val->f = (float)val->short_data_unsigned;
+        break;
+    case TYPE_SIGN_INT32: //Signed Int32
+        val->f = (float)val->big_data_signed;
+        break;
+    case TYPE_UNSIGN_INT32: //Unsigned Int32
+        val->f = (float)val->big_data_unsigned;
+        break;
+    }
+}
+
 void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusData, int position, int asdu, float b_yintercept, float slope, int dtype)
 {
     union modbus_dataType_union iec104Data;
@@ -1014,7 +1042,7 @@ void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusDat
     else if (asdu >= 10 && asdu <= 12) ///FLOAT
     {
         iec104Data.f = (slope * mdbusData->f) + b_yintercept;
-        printf("\nIn spanconversation, original : %f , span value : %f , slope : %f , b_yintercept : %f\n", mdbusData->f, iec104Data.f, slope, b_yintercept);
+        printf("\nIn spanconversation, original int : %d, span value : %f , slope : %f , b_yintercept : %f\n", mdbusData->short_data_signed, iec104Data.f, slope, b_yintercept);
         updateValueToShareMemory(iec104DataShMId, &iec104Data, position, TYPE_FLOAT);
     }
     else if (asdu >= 13 && asdu <= 15) //MEASURED NORMALIZED POINT
