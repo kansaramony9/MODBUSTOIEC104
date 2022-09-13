@@ -1042,7 +1042,7 @@ void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusDat
     else if (asdu >= 10 && asdu <= 12) ///FLOAT
     {
         iec104Data.f = (slope * mdbusData->f) + b_yintercept;
-        printf("\nIn spanconversation, original int : %d, span value : %f , slope : %f , b_yintercept : %f\n", mdbusData->short_data_signed, iec104Data.f, slope, b_yintercept);
+        printf("\nIn spanconversation, original int : %d, s pan value : %f , slope : %f , b_yintercept : %f\n", mdbusData->short_data_signed, iec104Data.f, slope, b_yintercept);
         updateValueToShareMemory(iec104DataShMId, &iec104Data, position, TYPE_FLOAT);
     }
     else if (asdu >= 13 && asdu <= 15) //MEASURED NORMALIZED POINT

@@ -29,8 +29,26 @@
 #define MODBUS_SHMEM_START_ADDR 70000 /* Modbus start address */
 #define NT_SHMEM_START_ADDR 80000     /* NT flag start address */
 
-#pragma region datatype unions
-union modbus_dataType_union
+#pragma region datatype unions / structures
+
+#pragma pack(1)
+typedef struct mapping_details
+{
+    unsigned char modbus_data_format;
+    unsigned char bit_masking;
+    unsigned char asdu;
+    unsigned char address_type;
+    unsigned char points;
+    unsigned short int rowid;
+    unsigned short int mapid;
+    int *modbus_addr;
+    unsigned char *bit_no;
+    int *object_address;
+    float slope;
+    float b_yintercept;
+} md;
+
+typedef union modbus_dataType_union
 {
     unsigned char c[4];
     signed short int short_data_signed;
@@ -39,11 +57,7 @@ union modbus_dataType_union
     unsigned int big_data_unsigned;
     float f;
     unsigned char uc;
-};
-union float_dataType_union
-{
-    unsigned char c[4];
-};
+} modbusDatatypeUnion;
 
 /* Modbus Datatype sequence number starting from 1. Also applied same sequence in UI  configuration*/
 enum modbusDataTypeIndex
@@ -67,12 +81,15 @@ void printResponseByte(unsigned char *buf);
 int createModbusShareMemAddress(int rowid, int len, int dtype);
 int createIEC104ShareMemAddress(int addr, int len, int dtype);
 int createNTFlagShareMemAddress(int map);
+int setMappingData(md *mappingDetail, unsigned char *readbuf);
+modbusDatatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAddress, int currentModbusAddress);
 void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusData, int position, int asdu, float b_yintercept, float slope, int dtype);
 int resetNTFlagList(int *idListPtr, int len);
 int updateValueToShareMemory(int shmid, union modbus_dataType_union *val, int position, int dtype);
+void setUnstructuredMappingDetails(md *mappingDetail);
 #pragma endregion
 
-int main()
+main()
 {
     FILE *fp;
     int modStrCount = getModbusStrCount(), i = 0;
@@ -137,27 +154,6 @@ int main()
     printf("\nExiting from main function. ");
     return 0;
 }
-int getModbusStrCount()
-{
-    FILE *fsql;
-    int count = 0;
-    fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(DISTINCT m_tcp.ip) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2\';", "r");
-    fscanf(fsql, "%d", &count);
-    fclose(fsql);
-    printf("Count : %d \n", count);
-    return count;
-}
-int getStrCountByIP(char *ip)
-{
-    FILE *fsql;
-    int count = 0;
-    char strCountCommand[220] = {0};
-    sprintf(strCountCommand, "sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2 AND m_tcp.ip = \"%s\"\';", ip);
-    fsql = popen(strCountCommand, "r");
-    fscanf(fsql, "%d", &count);
-    fclose(fsql);
-    return count;
-}
 
 void *modbusTCP(void *arg)
 {
@@ -165,16 +161,18 @@ void *modbusTCP(void *arg)
     char data[100], ip[20] = {0};
     float slope, b_yintercept;
     int sid = 0, ftype = 0, hadd = 0, ladd = 0, pointsLowerByte = 0, pointsHigherByte = 0, dtype = 0, rowid = -1, map = 0, ab = 0, count = 0, port = 0, objAdd = 0, asdu = 0, point = 0, modStrCount = 0, i = 0, mReadFunStatus, prevRowId = -1, tcpWriteResp = 0, tcpReadRes;
-    int sockfd, tempRowid, connectState;
-    char command[300] = {0}, tempIP[20] = {0}, tcpStrCount;
-    FILE *fp;
+    int sockfd, tempRowid, connectState, modbusStrCount = 0, modbusStrCtr = 0, iec104StrCount = 0, iec104StrCtr = 0;
+    char command[300] = {0}, mapSqlCommand[300] = {0}, tempIP[20] = {0};
+    FILE *fp, *fmapSql;
 
     strcpy(ip, (char *)arg);
     strcpy(tempIP, ip);
-    tcpStrCount = getStrCountByIP(tempIP);
+    modbusStrCount = getStrCountByIP(tempIP);
+    iec104StrCount = getIEC104CountByIP(tempIP);
+
     /*Shared Memory IPC declaration*/
     void *mdbusDataPtr, *iec104DataPtr, *ntFlagPtr;
-    int modbusSHMIdList[tcpStrCount], iec104SHMIdList[tcpStrCount], ntSHMIdList[tcpStrCount];
+    int modbusSHMIdList[modbusStrCount], iec104SHMIdList[modbusStrCount], ntSHMIdList[iec104StrCount];
 
     int so_error;
     socklen_t socketLen;
@@ -201,33 +199,54 @@ void *modbusTCP(void *arg)
     */
     // rowid = *((int *)arg);
 
-    printf("\nFor ip %s total str count is %d\n", tempIP, tcpStrCount);
-    char tcpStr[tcpStrCount][100];
+    printf("\nFor ip %s total str count is %d\n", tempIP, modbusStrCount);
+    char modbusTCPStrArr[modbusStrCount][50], iec104StrArr[iec104StrCount][50], iec104Str[50];
+    md mappingDetails[iec104StrCount];
     tempRowid = rowid;
     printf("\n 1. IP is %s\n", ip);
 
-    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 2 AND m_tcp.ip = '%s' ORDER BY m_str.rowid \";", tempIP);
+    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid INNER JOIN map ON map.device = m_str.rowid where m_str.connection_type = 2 AND m_tcp.ip = '%s' ORDER BY m_str.rowid; \";", tempIP);
     // sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 2 and m_str.rowid == %d\';", tempRowid); //by row id getting specific string
     // printf("\n\nCommand %s\n", command);
     // printf("In thread for ip %s\n", ip);
 
     fp = popen(command, "r");
-    i = 0;
-    while (fgets(tcpStr[i], sizeof(tcpStr[i]), fp) != 0)
+    modbusStrCtr = 0;
+    iec104StrCtr = 0;
+    while (fgets(modbusTCPStrArr[modbusStrCtr], sizeof(modbusTCPStrArr[modbusStrCtr]), fp) != 0)
     {
 
         // printf("\tcp str=%s", tcpStr[i]);
-        sscanf(tcpStr[i], "%d|%x|%x|%x|%x|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &hadd, &ladd, &pointsLowerByte, &dtype, &map, ip, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
+        sscanf(modbusTCPStrArr[modbusStrCtr], "%d|%x|%x|%x|%x|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &hadd, &ladd, &pointsLowerByte, &dtype, &map, ip, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
 
         /*initializing shared memory pointers*/
-        modbusSHMIdList[i] = createModbusShareMemAddress(rowid, pointsLowerByte, dtype);
-        if (map != 0)
+        // modbusSHMIdList[i] = createModbusShareMemAddress(rowid, pointsLowerByte, dtype);
+
+        /* Get mapped rows for current rowid */
+        sprintf(mapSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.mapid,map.object_address,map.bit_masking,map.slave_type,map.address_type,map.points,map.b_yintercept,map.slope,mod_iec.modbus_addr,mod_iec.bit_no  FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY map.mapid ORDER BY mod_iec.modbus_addr, mod_iec.bit_no;\";", rowid);
+        mappingDetails[iec104StrCtr].rowid = rowid;
+        mappingDetails[iec104StrCtr].modbus_data_format = dtype;
+
+        fmapSql = popen(mapSqlCommand, "r");
+        while (fgets(iec104Str, sizeof(iec104Str), fp) != 0)
         {
-            iec104SHMIdList[i] = createIEC104ShareMemAddress(objAdd, pointsLowerByte, dtype);
-            ntSHMIdList[i] = createNTFlagShareMemAddress(map);
+
+            sscanf(iec104Str, "%d|%d|%d|%d|%d|%d|%f|%f|%d|%d", &mappingDetails[iec104StrCtr].mapid, &mappingDetails[iec104StrCtr].object_address, &mappingDetails[iec104StrCtr].bit_masking, &mappingDetails[iec104StrCtr].asdu, &mappingDetails[iec104StrCtr].address_type, &mappingDetails[iec104StrCtr].points, &mappingDetails[iec104StrCtr].b_yintercept, &mappingDetails[iec104StrCtr].slope, &mappingDetails[iec104StrCtr].modbus_addr, &mappingDetails[iec104StrCtr].bit_no);
+
+            if (mappingDetails[iec104StrCtr].address_type = 0)
+            {
+                setUnstructuredMappingDetails(mappingDetails);
+            }
+
+            if (mappingDetails->mapid != 0)
+            {
+                // iec104SHMIdList[i] = createIEC104ShareMemAddress(objAdd, pointsLowerByte, dtype);
+                ntSHMIdList[iec104StrCtr] = createNTFlagShareMemAddress(mappingDetails->mapid);
+            }
+            iec104StrCtr++;
         }
 
-        printf("\n i = %d, Rowid = %d, modbus SHM = %d, Object Address = %d, iec104 SHM = %d, mapid = %d, ntflag SHM = %d\n", i, rowid, modbusSHMIdList[i], objAdd, iec104SHMIdList[i], map, ntSHMIdList[i]);
+        // printf("\n i = %d, Rowid = %d, modbus SHM = %d, Object Address = %d, iec104 SHM = %d, mapid = %d, ntflag SHM = %d\n", i, rowid, modbusSHMIdList[i], objAdd, iec104SHMIdList[i], map, ntSHMIdList[i]);
 
         i++;
     }
@@ -252,6 +271,7 @@ void *modbusTCP(void *arg)
     // {
     // errno = 0;
     int temp11;
+
     while (1)
     {
 
@@ -263,7 +283,7 @@ void *modbusTCP(void *arg)
         // tv.tv_usec = 0;
 
         //setting all flag to 1;
-        resetNTFlagList(ntSHMIdList, tcpStrCount);
+        resetNTFlagList(ntSHMIdList, iec104StrCount);
 
         /* Creating socket . After disconnection/connection failure the function will try again continously, for this it
         is required to create socket again.*/
@@ -328,12 +348,12 @@ void *modbusTCP(void *arg)
         while (1)
         {
 
-            i = 0;
-
-            while (i != tcpStrCount)
+            modbusStrCtr = 0;
+            iec104StrCtr = 0;
+            while (modbusStrCtr != modbusStrCount)
             {
-                printf("tcpStr[%d] = %s", i, tcpStr[i]);
-                sscanf(tcpStr[i], "%d|%x|%x|%x|%x|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &hadd, &ladd, &pointsLowerByte, &dtype, &map, tempIP, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
+                printf("modbusTCPStrArr[%d] = %s", i, modbusTCPStrArr[i]);
+                sscanf(modbusTCPStrArr[i], "%d|%x|%x|%x|%x|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &hadd, &ladd, &pointsLowerByte, &dtype, &map, tempIP, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
                 printf("%d|%x|%x|%x|%x|%d|%d|%d|%d|%d|%d|%f|%f|%d|%s\n", rowid, sid, ftype, hadd, ladd, pointsLowerByte, dtype, map, objAdd, asdu, point, b_yintercept, slope, port, ip);
                 // perror("Error printed by perror");
                 // printf("%s\n", strerror(errno));
@@ -381,10 +401,15 @@ void *modbusTCP(void *arg)
                 //comparing only slave id([6]) and function code[7], BUT NOT NO. OF DATABYTES
                 if (readbuf[6] == writebuf[6] && readbuf[7] == writebuf[7])
                 {
-                    setModbusDataUSingIPC(readbuf, dtype, modbusSHMIdList[i], iec104SHMIdList[i], ntSHMIdList[i], map, asdu, b_yintercept, slope);
+                    while (mappingDetails[iec104StrCount + 1].rowid == rowid)
+                    {
+                        setIEC104DataUsingIPC();
+                        iec104StrCount++;
+                    }
+                    // setModbusDataUSingIPC(readbuf, dtype, modbusSHMIdList[i], iec104SHMIdList[i], ntSHMIdList[i], map, asdu, b_yintercept, slope);
                 }
                 i++;
-
+                unsigned char c = 1;
                 objAdd = 0;
                 asdu = 0;
                 point = 0;
@@ -839,6 +864,7 @@ int createModbusShareMemAddress(int rowid, int len, int dtype)
     }
     return shmid;
 }
+
 int createIEC104ShareMemAddress(int addr, int len, int dtype)
 {
     char keyName[20] = {0};
@@ -867,6 +893,7 @@ int createIEC104ShareMemAddress(int addr, int len, int dtype)
     }
     return shmid;
 }
+
 int createNTFlagShareMemAddress(int map)
 {
     char keyName[20] = {0};
@@ -882,6 +909,7 @@ int createNTFlagShareMemAddress(int map)
     }
     return shmid;
 }
+
 int resetNTFlagList(int *idListPtr, int len)
 {
     int resetSHMId;
@@ -900,6 +928,58 @@ int resetNTFlagList(int *idListPtr, int len)
         shmdt((void *)ptr);
     }
 }
+
+int setMappingData(md *mappingDetail, unsigned char *readbuf)
+{
+    modbusDatatypeUnion modbusData;
+    int points = 0;
+    if (mappingDetail->bit_masking == 1)
+    {
+    }
+    for (size_t i = 0; i < mappingDetail->points; i++)
+    {
+        if (mappingDetail->address_type == 1)
+        {
+            modbusData
+        }
+        else
+        {
+        }
+    }
+}
+
+modbusDatatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAddress, int currentModbusAddress)
+{
+    int i = 0, dataByteCtr = 0;
+    int start = currentModbusAddress - modbusStartAddress;
+    modbusDatatypeUnion modbusData;
+    switch (dtype)
+    {
+    case TYPE_BINARY: //Binary
+        break;
+
+    case TYPE_SIGN_INT16: //Signed Int16
+        for (i = 1; i >= 0; i--, start++)
+        {
+            printf("%d \t", *(readbuf + i));
+            modbusData.c[i] = *(readbuf + start);
+        }
+        break;
+    case TYPE_UNSIGN_INT16: //Unsigned Int16
+        break;
+    case TYPE_SIGN_INT32: //Signed Int32
+        break;
+    case TYPE_UNSIGN_INT32: //Unsigned Int32
+        break;
+    case TYPE_FLOAT: //Float
+        break;
+    case TYPE_FLOAT_INVERSE: //Float Inverse
+        break;
+    default:
+        break;
+    }
+}
+
 int updateValueToShareMemory(int shmid, union modbus_dataType_union *val, int position, int dtype)
 {
     void *ptr;
@@ -979,4 +1059,75 @@ void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusDat
         iec104Data.f = (slope * mdbusData->f) + b_yintercept;
         updateValueToShareMemory(iec104DataShMId, &iec104Data, position, TYPE_FLOAT);
     }
+}
+
+int getModbusStrCount()
+{
+    FILE *fsql;
+    int count = 0;
+    fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(DISTINCT m_tcp.ip) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2\';", "r");
+    fscanf(fsql, "%d", &count);
+    fclose(fsql);
+    printf("Count : %d \n", count);
+    return count;
+}
+
+int getStrCountByIP(char *ip)
+{
+    FILE *fsql;
+    int count = 0;
+    char strCountCommand[220] = {0};
+    sprintf(strCountCommand, "sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2 AND m_tcp.ip = \"%s\"\';", ip);
+    fsql = popen(strCountCommand, "r");
+    fscanf(fsql, "%d", &count);
+    fclose(fsql);
+    return count;
+}
+int getIEC104CountByIP(char *ip)
+{
+    FILE *fsql;
+    int count = 0;
+    char strCountCommand[220] = {0};
+    sprintf(strCountCommand, "sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid INNER JOIN map m_str.rowid = map.deviceWHERE m_str.connection_type = 2 AND m_tcp.ip = \"%s\"\';", ip);
+    fsql = popen(strCountCommand, "r");
+    fscanf(fsql, "%d", &count);
+    fclose(fsql);
+    return count;
+}
+
+/**
+ * @brief Set the Unstructured Mapping Details object
+ * 
+ * @param mappingDetail 
+ */
+void setUnstructuredMappingDetails(md *mappingDetail)
+{
+    FILE *fsql;
+    int i = 0, count = 0, rowid, modbus_addr, bit_no, mapid = mappingDetail->mapid, object_address, points;
+
+    if (mappingDetail->asdu >= 4 && mappingDetail->asdu <= 6)
+    {
+        points = mappingDetail->points * 2;
+    }
+    char command[220] = {0}, res[50] = {0};
+    int modbusAddrList[mappingDetail->points], objectAddressList[mappingDetail->points];
+    unsigned char bitNoList[mappingDetail->points];
+    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT modbus_addr,object_address,bit_no FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' ORDER BY mod_iec.modbus_addr, mod_iec.bit_no;\';", mapid);
+    fsql = popen(command, "r");
+    while (fgets(res, sizeof(res), fsql) != 0)
+    {
+        sscanf(res, "%d|%d|%d", modbusAddrList[i], bitNoList[i], objectAddressList[i]);
+    }
+
+    mappingDetail->object_address = objectAddressList;
+    if (mappingDetail->bit_masking == 1)
+    {
+        mappingDetail->bit_no = bitNoList;
+    }
+    else
+    {
+        mappingDetail->modbus_addr = modbusAddrList;
+    }
+    // fscanf(fsql, "%d", &count);
+    pclose(fsql);
 }
