@@ -69,7 +69,7 @@ int getModbusStrCount();
 int getStrCountByIP(char *ip);
 void printResponseByte(unsigned char *buf);
 int createModbusShareMemAddress(int rowid, int len, int dtype);
-int createIEC104ShareMemAddress(int addr, int len, int dtype);
+int createIEC104ShareMemAddress(int addr, int len, int asdu);
 int createNTFlagShareMemAddress(int map);
 void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusData, int position, int asdu, float b_yintercept, float slope, int dtype);
 int resetNTFlagList(int *idListPtr, int len);

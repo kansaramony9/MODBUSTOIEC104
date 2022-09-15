@@ -50,7 +50,7 @@ typedef struct mapping_details
     int *object_address;
     float slope;
     float b_yintercept;
-} md;
+} mapDetailsStruct;
 
 typedef union modbus_dataType_union
 {
@@ -77,24 +77,26 @@ enum modbusDataTypeIndex
 #pragma endregion
 
 #pragma region function declarations
-void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMId, int iec104DataShMId, int ntFlagShMId, int map, int asdu, float b_yintercept, float slope);
 void *modbusTCP(void *arg);
-int getModbusStrCount();
-int getStrCountByIP(char *ip);
 void printResponseByte(unsigned char *buf);
 int createModbusShareMemAddress(int rowid, int len, int dtype);
 int createIEC104ShareMemAddress(int addr, int len, int dtype);
 int createNTFlagShareMemAddress(int map);
-int setMappingData(md *mappingDetail, unsigned char *readbuf);
+int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int rowidModbusCount);
 modbusDatatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAddress, int currentModbusAddress);
-void spanConversation(md *mappingDetails, int iec104ObjectAddress, int position, modbusDatatypeUnion *mdbusData1, modbusDatatypeUnion *mdbusData0);
+void spanConversation(mapDetailsStruct *mappingDetails, int iec104ObjectAddress, int position, modbusDatatypeUnion *mdbusData1, modbusDatatypeUnion *mdbusData0);
+int getModbusStrCount();
+int getStrCountByIP(char *ip);
+int getIEC104CountByIP(char *ip);
 int resetNTFlagList(int *idListPtr, int len);
 int updateValueToShareMemory(int key, union modbus_dataType_union *val, int position, int dtype, int points);
-void setUnstructuredMappingDetails(md *mappingDetail);
+void setUnstructuredMappingDetails(mapDetailsStruct *mappingDetail);
 int getDoublePointValue(int point0, int point1);
+void setUnmappedModbusAddress(char *modbusTCPStrArr, int *unmappedModbusAddressList, mapDetailsStruct *mappingDetailsList, int totalUnmappedModbusAddress);
+
 #pragma endregion
 
-main()
+int main()
 {
     FILE *fp;
     int modStrCount = getModbusStrCount(), i = 0;
@@ -166,29 +168,35 @@ void *modbusTCP(void *arg)
     char data[100], ip[20] = {0};
     float slope, b_yintercept;
     int sid = 0, ftype = 0, sadd = 0, hadd = 0, ladd = 0, pointsLowerByte = 0, pointsHigherByte = 0, dtype = 0, rowid = -1, map = 0, ab = 0, count = 0, port = 0, objAdd = 0, asdu = 0, point = 0, modStrCount = 0, i = 0, mReadFunStatus, prevRowId = -1, tcpWriteResp = 0, tcpReadRes;
-    int sockfd, tempRowid, connectState, modbusStrCount = 0, modbusStrCtr = 0, iec104StrCount = 0, iec104StrCtr = 0, totalModbusAddress = 0, totalMappedModbusAddress = 0;
+    int sockfd, tempRowid, connectState, modbusStrCount = 0, modbusStrCtr = 0, iec104StrCount = 0, iec104StrCtr = 0, totalModbusAddress = 0, totalMappedModbusAddress = 0, unmappedModbusAddressCtr = 0, rowidTotalMappedModbusAddr = 0;
     char command[300] = {0}, mapSqlCommand[300] = {0}, tempIP[20] = {0};
     FILE *fp, *fmapSql;
 
-    strcpy(ip, (char *)arg);
-    strcpy(tempIP, ip);
-    modbusStrCount = getStrCountByIP(tempIP);
-    iec104StrCount = getIEC104CountByIP(tempIP);
-
-    /*Shared Memory IPC declaration*/
-    void *mdbusDataPtr, *iec104DataPtr, *ntFlagPtr;
-    int modbusSHMIdList[modbusStrCount], iec104SHMIdList[iec104StrCount], ntSHMIdList[iec104StrCount];
-
+    /* TCP Declaration */
     int so_error;
     socklen_t socketLen;
     struct sockaddr_in serv_addr;
     socklen_t addr_size;
     struct timeval tv;
     fd_set fdset;
-
     unsigned char writebuf[12] = {0};
     unsigned char readbuf[255] = {0};
     unsigned char temp[50] = {0};
+
+    strcpy(ip, (char *)arg);
+    strcpy(tempIP, ip);
+
+    /* Getting total modbus rows for current ip*/
+    modbusStrCount = getStrCountByIP(tempIP);
+
+    /* Getting total mapped rows for current ip*/
+    iec104StrCount = getIEC104CountByIP(tempIP);
+
+    /*Shared Memory IPC declaration*/
+    void *mdbusDataPtr, *iec104DataPtr, *ntFlagPtr;
+    int modbusSHMIdList[modbusStrCount], rowidWiseMappedModbusCountList[modbusStrCount], iec104SHMIdList[iec104StrCount], ntSHMIdList[iec104StrCount];
+    char modbusTCPStrArr[modbusStrCount][50], iec104StrArr[iec104StrCount][50], iec104Str[50];
+    mapDetailsStruct mappingDetails[iec104StrCount];
 
     // printf("\n1. %s", (char *)arg);
     /*
@@ -205,13 +213,11 @@ void *modbusTCP(void *arg)
     // rowid = *((int *)arg);
 
     printf("\nFor ip %s total str count is %d\n", tempIP, modbusStrCount);
-    char modbusTCPStrArr[modbusStrCount][50], iec104StrArr[iec104StrCount][50], iec104Str[50];
-    md mappingDetails[iec104StrCount];
     tempRowid = rowid;
     printf("\n 1. IP is %s\n", ip);
 
-    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid INNER JOIN map ON map.device = m_str.rowid where m_str.connection_type = 2 AND m_tcp.ip = '%s' ORDER BY m_str.rowid; \";", tempIP);
-    // sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 2 and m_str.rowid == %d\';", tempRowid); //by row id getting specific string
+    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.device = m_str.rowid where m_str.connection_type = 2 AND m_tcp.ip = '%s' GROUP BY m_str.rowid ORDER BY m_str.rowid; \";", tempIP);
+    // sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid INNER JOIN map ON map.device = m_str.rowid where m_str.connection_type = 2 AND m_tcp.ip = '%s' ORDER BY m_str.rowid; \";", tempIP);
     // printf("\n\nCommand %s\n", command);
     // printf("In thread for ip %s\n", ip);
 
@@ -225,7 +231,7 @@ void *modbusTCP(void *arg)
         sscanf(modbusTCPStrArr[modbusStrCtr], "%d|%x|%x|%d|%x|%x|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte, &dtype, &map, ip, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
 
         /* Calculating total modbus address available */
-        totalModbusAddress += point;
+        totalModbusAddress += pointsLowerByte;
 
         /*initializing shared memory pointers*/
         createModbusShareMemAddress(rowid, pointsLowerByte, dtype);
@@ -246,10 +252,13 @@ void *modbusTCP(void *arg)
             {
                 /* If bitmasking enable then modbus address used is only 1 */
                 totalMappedModbusAddress += 1;
+                rowidTotalMappedModbusAddr += 1;
             }
             else
             {
+                /* If bitmasking disable then adding current rowid to total modbus points and current row id available points */
                 totalMappedModbusAddress += mappingDetails[iec104StrCtr].points;
+                rowidTotalMappedModbusAddr += mappingDetails[iec104StrCtr].points;
             }
 
             if (mappingDetails[iec104StrCtr].address_type == 0)
@@ -269,12 +278,16 @@ void *modbusTCP(void *arg)
 
             createNTFlagShareMemAddress(mappingDetails->mapid);
             iec104StrCtr++;
-        }
+        } /* end of while, reading all mapped rows for given row id */
+
+        /* Setting current row id mapped modbus address count */
+        rowidWiseMappedModbusCountList[modbusStrCtr] = rowidTotalMappedModbusAddr;
 
         // printf("\n i = %d, Rowid = %d, modbus SHM = %d, Object Address = %d, iec104 SHM = %d, mapid = %d, ntflag SHM = %d\n", i, rowid, modbusSHMIdList[i], objAdd, iec104SHMIdList[i], map, ntSHMIdList[i]);
 
+        rowidTotalMappedModbusAddr = 0;
         modbusStrCtr++;
-    }
+    } /* end of while, reading all rowids for given ip */
 
     pclose(fp);
 
@@ -383,7 +396,7 @@ void *modbusTCP(void *arg)
             while (modbusStrCtr != modbusStrCount)
             {
                 printf("modbusTCPStrArr[%d] = %s", i, modbusTCPStrArr[i]);
-                sscanf(modbusTCPStrArr[i], "%d|%x|%x|%x|%x|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &hadd, &ladd, &pointsLowerByte, &dtype, &map, tempIP, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
+                sscanf(modbusTCPStrArr[i], "%d|%x|%x|%d|%x|%x|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte, &dtype, &map, tempIP, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
                 printf("%d|%x|%x|%x|%x|%d|%d|%d|%d|%d|%d|%f|%f|%d|%s\n", rowid, sid, ftype, hadd, ladd, pointsLowerByte, dtype, map, objAdd, asdu, point, b_yintercept, slope, port, ip);
                 // perror("Error printed by perror");
                 // printf("%s\n", strerror(errno));
@@ -432,20 +445,26 @@ void *modbusTCP(void *arg)
                 if (readbuf[6] == writebuf[6] && readbuf[7] == writebuf[7])
                 {
 
-                    /* looping through all mapped strings for current row id data to set Modbus & IEC104 Data to shared memory */
-                    while (mappingDetails[iec104StrCount + 1].rowid == rowid)
+                    if (iec104StrCount != 0)
                     {
-                        setMappingData(&mappingDetails[iec104StrCount], &readbuf);
-                        iec104StrCount++;
+
+                        /* looping through all mapped strings for current row id data to set Modbus & IEC104 Data to shared memory */
+                        while (mappingDetails[iec104StrCtr + 1].rowid == rowid)
+                        {
+                            setMappingData(&mappingDetails[iec104StrCtr], &readbuf, pointsLowerByte);
+                            iec104StrCtr++;
+                        }
                     }
 
                     /* Setting modbusData for all unmapped modbus address for current rowid */
-                    setUnmappedModbusAddressData(rowid);
+                    unmappedModbusAddressCtr = setUnmappedModbusAddressData(readbuf, rowid, dtype, sadd, pointsLowerByte, unmappedModbusAddressList, unmappedModbusAddressCtr, pointsLowerByte - rowidWiseMappedModbusCountList[modbusStrCtr]);
 
                     // setModbusDataUSingIPC(readbuf, dtype, modbusSHMIdList[i], iec104SHMIdList[i], ntSHMIdList[i], map, asdu, b_yintercept, slope);
                 }
                 i++;
-                unsigned char c = 1;
+
+                rowid = 0;
+                sadd = 0;
                 objAdd = 0;
                 asdu = 0;
                 point = 0;
@@ -454,7 +473,7 @@ void *modbusTCP(void *arg)
                 usleep(50000); // delay between strings
                 memset(readbuf, 0, sizeof(readbuf));
                 memset(writebuf, 0, sizeof(writebuf));
-            }
+            } /* end of while, reading modbus str */
 
             if ((tcpReadRes == 9 && readbuf[8] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0)
             {
@@ -465,7 +484,10 @@ void *modbusTCP(void *arg)
                 break;
             }
             sleep(1); // delay after sending all requests
-        }
+
+            /* Resetting unmapped list modbus counter to be updated again */
+            unmappedModbusAddressCtr = 0;
+        } /* end of while , reading all modbus str data for given ip*/
     }
     // } while (so_error == -1);
     close(sockfd);
@@ -473,355 +495,6 @@ void *modbusTCP(void *arg)
     usleep(100000);
     printf("\nExiting from thread (%s)\n", ip);
     pthread_exit(NULL);
-}
-
-void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMId, int iec104DataShMId, int ntFlagShMId, int map, int asdu, float b_yintercept, float slope)
-{
-    int start = 9, repeat = 0, a = 0, z = 0;
-    int bin_i, bin_j, bin_f, dbCnt = 0;
-    unsigned char filedatabuf[300] = {0};
-    unsigned char temp[50] = {0};
-    union modbus_dataType_union u2;
-
-    // printf("Inside setModbusDataUSingIPC");
-    // printf("buf=%x\n", readbuf[0]);
-    // printf("buf=%x\n", readbuf[1]);
-    // printf("buf=%x\n", readbuf[2]);
-    // printf("buf=%x\n", readbuf[3]);
-    // printf("buf=%x\n", readbuf[4]);
-    // printf("buf=%x\n", readbuf[5]);
-    // printf("buf=%x\n", readbuf[6]);
-    // printf("buf=%x\n", readbuf[7]);
-    // printf("buf=%x\n", readbuf[8]);
-    // printf("buf=%x\n", readbuf[9]);
-    // printf("buf=%x\n", readbuf[10]);
-    // printf("buf=%x\n", readbuf[11]);
-    // printf("buf=%x\n", readbuf[12]);
-    // printf("buf=%x\n", readbuf[13]);
-    // printf("buf=%x\n", readbuf[14]);
-    // printf("buf=%x\n", readbuf[15]);
-    // printf("buf=%x\n", readbuf[16]);
-    // printf("buf=%x\n", readbuf[17]);
-    // printf("buf=%x\n", readbuf[18]);
-    // return;
-    switch (dtype)
-    {
-
-    case TYPE_BINARY: // Binary
-        printf("\nBinary\n");
-        repeat = readbuf[8];
-        bin_j = 0;
-        unsigned char p1, p2;
-        for (a = 0; a < repeat; a++)
-        {
-            bin_f = readbuf[start];
-            for (bin_i = 0, bin_j = bin_j; bin_i <= 7; bin_i++, bin_j++)
-            {
-                // sprintf(&bin_buf[bin_j], "%d", (bin_f >> bin_i) & 1);
-                u2.uc = (bin_f >> bin_i) & 1;
-
-                printf("\n==========================\nValue got %d : %d\n", bin_j, u2.uc);
-                /* Writing modbus value to modbus shared memory*/
-                updateValueToShareMemory(modbusDataShMId, &u2, a, dtype);
-
-                /* Double point iec104 setting value */
-
-                if (map != 0)
-                {
-                    if ((asdu >= 4 && asdu <= 6))
-                    {
-                        if ((bin_i % 2 != 0))
-                        {
-                            p2 = (bin_f >> bin_i) & 1;
-                            if (p1 == 0 && p2 == 0)
-                            {
-                                u2.uc = 0;
-                            }
-                            else if (p1 == 0 && p2 == 1)
-                            {
-                                u2.uc = 1;
-                            }
-                            else if (p1 == 1 && p2 == 0)
-                            {
-                                u2.uc = 2;
-                            }
-                            else if (p1 == 1 && p2 == 1)
-                            {
-                                u2.uc = 3;
-                            }
-                            printf("\n In spanConversation , DOUBLE POINT , addr = %d , p1 = %d ,p2 = %d, double point value = %d", bin_j - 1, p1, p2, u2.uc);
-
-                            spanConversation(iec104DataShMId, &u2, dbCnt, asdu, b_yintercept, slope, dtype);
-                            dbCnt++;
-                            continue;
-                        }
-                        p1 = (bin_f >> bin_i) & 1;
-                    }
-                    else
-                    {
-                        /* Writing value to iec104 shared memory for SINGLE POINT*/
-                        spanConversation(iec104DataShMId, &u2, bin_j, asdu, b_yintercept, slope, dtype);
-                    }
-                }
-
-                // if (bin_j == 0)
-                // {
-                //     sprintf(&filedatabuf[filedatact], "%d", (bin_f >> bin_i) & 1);
-                // }
-                // else
-                // {
-                //     sprintf(&filedatabuf[filedatact], ",%d", (bin_f >> bin_i) & 1);
-                //     filedatact++;
-                // }
-            }
-            start++;
-            printf("buf2=%s and total reg %d\n", filedatabuf, repeat);
-        }
-
-        break;
-    case TYPE_SIGN_INT16: // Signed Int16
-        printf("\n Signed Int 16\n");
-        repeat = readbuf[8] / 2;
-        for (a = 0; a < repeat; a++)
-        {
-            for (z = 1; z >= 0; z--, start++)
-            {
-                u2.c[z] = readbuf[start];
-                // printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
-            }
-            printf("\r\nvalue got::%d\r\n", u2.short_data_signed);
-
-            /* Writing modbus value to modbus shared memory*/
-            updateValueToShareMemory(modbusDataShMId, &u2, a, TYPE_SIGN_INT16);
-
-            /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
-            if (map != 0)
-            {
-                spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
-            }
-            // if (a == 0)
-            // {
-            //     sprintf(temp, "%d", u2.short_data_signed); //appending first value to string
-            //                                                // sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt", u2.short_data_signed, rowidd);
-            //                                                // system(command);
-            // }
-            // else
-            // {
-            //     sprintf(temp, ",%d", u2.short_data_signed); //appending new values to original string
-            //                                                 // sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt", u2.short_data_signed, rowidd);
-            //                                                 // system(command);
-            // }
-            // strcat(filedatabuf, temp);
-
-            // storing generated value separated by comma value to file
-        }
-
-        break;
-    case TYPE_UNSIGN_INT16: // Unsigned Int16
-        printf("\n Unsigned Int 16\n");
-        repeat = readbuf[8] / 2;
-        for (a = 0; a < repeat; a++)
-        {
-            for (z = 1; z >= 0; z--, start++)
-            {
-                u2.c[z] = readbuf[start];
-                // printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
-            }
-            printf("\r\nvalue got::%d\r\n", u2.short_data_unsigned);
-            /* Writing modbus value to modbus shared memory*/
-            updateValueToShareMemory(modbusDataShMId, &u2, a, TYPE_UNSIGN_INT16);
-
-            /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
-            if (map != 0)
-            {
-                spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
-            }
-            // if (a == 0)
-            // {
-            //     sprintf(temp, "%d", u2.short_data_unsigned); //appending first value to string
-            //                                                  // sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt", u2.short_data_unsigned, rowidd);
-            //                                                  // system(command);
-            // }
-            // else
-            // {
-            //     sprintf(temp, ",%d", u2.short_data_unsigned); //appending new values to original string
-            //                                                   // sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt", u2.short_data_unsigned, rowidd);
-            //                                                   // system(command);
-            // }
-
-            strcat(filedatabuf, temp);
-        }
-
-        break;
-    case TYPE_SIGN_INT32: // Signed Int32
-        printf("\n Signed Int 32\n");
-        repeat = readbuf[8] / 4;
-        for (a = 0; a < repeat; a++)
-        {
-            for (z = 3; z >= 0; z--, start++)
-            {
-                u2.c[z] = readbuf[start];
-                // printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
-            }
-            //	printf("a:%d\n", a);
-            printf("\r\nvalue got::%d\r\n", u2.big_data_signed);
-
-            /* Writing modbus value to modbus shared memory*/
-            updateValueToShareMemory(modbusDataShMId, &u2, a, TYPE_SIGN_INT32);
-
-            /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
-            if (map != 0)
-            {
-                spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
-            }
-            // if (a == 0)
-            // {
-            //     sprintf(temp, "%d", u2.big_data_signed); //appending first value to string
-            //                                              // sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt", u2.big_data_signed, rowidd);
-            //                                              // system(command);
-            // }
-            // else
-            // {
-            //     sprintf(temp, ",%d", u2.big_data_signed); //appending new values to original string
-
-            //     // sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt", u2.big_data_signed, rowidd);
-            //     // system(command);
-            // }
-            strcat(filedatabuf, temp);
-        }
-
-        break;
-    case TYPE_UNSIGN_INT32: // Unsigned Int32
-        printf("\n Unsigned Int 32\n");
-
-        repeat = readbuf[8] / 4;
-        for (a = 0; a < repeat; a++)
-        {
-            for (z = 3; z >= 0; z--, start++)
-            {
-                u2.c[z] = readbuf[start];
-                // printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
-            }
-            //	printf("a:%d\n", a);
-            printf("\r\nvalue got::%d\r\n", u2.big_data_unsigned);
-
-            /* Writing modbus value to modbus shared memory*/
-            updateValueToShareMemory(modbusDataShMId, &u2, a, TYPE_SIGN_INT32);
-
-            /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
-            if (map != 0)
-            {
-                spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
-            }
-            // if (a == 0)
-            // {
-            //     sprintf(temp, "%d", u2.big_data_unsigned); //appending first value to string
-            //                                                // sprintf(command, "echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt", u2.big_data_unsigned, rowidd);
-            //                                                // system(command);
-            // }
-            // else
-            // {
-            //     sprintf(temp, ",%d", u2.big_data_unsigned); //appending new values to original string
-            //                                                 // sprintf(command, "echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt", u2.big_data_unsigned, rowidd);
-            //                                                 // system(command);
-            // }
-            strcat(filedatabuf, temp);
-        }
-
-        break;
-    case TYPE_FLOAT: // Float
-        printf("\n Float \n");
-
-        repeat = readbuf[8] / 4;
-        for (a = 0; a < repeat; a++)
-        {
-            for (z = 3; z >= 0; z--, start++)
-            {
-                u2.c[z] = readbuf[start];
-                // printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
-            }
-            //	printf("a:%d\n", a);
-            printf("\r\nvalue got::%f\r\n", u2.f);
-            /* Writing modbus value to modbus shared memory*/
-            updateValueToShareMemory(modbusDataShMId, &u2, a, TYPE_FLOAT);
-
-            /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
-            if (map != 0)
-            {
-                spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
-            }
-            // if (a == 0)
-            // {
-            //     sprintf(temp, "%.3f", u2.f); //appending first value to string
-            //                                  // sprintf(command, "echo -n \"%.3f\" > /www/pages/iec104/data_text/id%d.txt", u.f, rowidd);
-            //                                  // system(command);
-            // }
-            // else
-            // {
-            //     sprintf(temp, ",%.3f", u2.f); //appending new values to original string
-            //                                   // sprintf(command, "echo -n \",%.3f\" >> /www/pages/iec104/data_text/id%d.txt", u.f, rowidd);
-            //                                   // system(command);
-            // }
-            strcat(filedatabuf, temp);
-        }
-
-        break;
-    case TYPE_FLOAT_INVERSE: // Float Inverse
-        printf("\n Float Inverse\n");
-
-        repeat = readbuf[8] / 4;
-        printf("case TYPE_FLOAT_INVERSE\n");
-        for (a = 0; a < repeat; a++)
-        {
-            for (z = 1; z >= 0; z--, start++)
-            {
-                u2.c[z] = readbuf[start];
-            }
-            for (z = 3; z >= 2; z--, start++)
-            {
-                u2.c[z] = readbuf[start];
-            }
-            //	printf("a:%d\n", a);
-            printf("\r\nvalue got::%f\r\n", u2.f);
-            /* Writing modbus value to modbus shared memory*/
-            updateValueToShareMemory(modbusDataShMId, &u2, a, TYPE_FLOAT);
-
-            /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
-            if (map != 0)
-            {
-                spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
-            }
-            // if (a == 0)
-            // {
-
-            //     sprintf(temp, "%.3f", u2.f); //appending first value to string
-
-            //     // sprintf(command, "echo -n \"%.3f\" > /www/pages/iec104/data_text/id%d.txt", u.f, rowidd);
-            //     // system(command);
-            // }
-            // else
-            // {
-            //     sprintf(temp, ",%.3f", u2.f); //appending new values to original string
-
-            //     // sprintf(command, "echo -n \",%.3f\" >> /www/pages/iec104/data_text/id%d.txt", u.f, rowidd);
-            //     // system(command);
-            // }
-            strcat(filedatabuf, temp);
-        }
-
-        // sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
-        // system(command);
-        break;
-    default:
-        printf("No matching data format found!\n");
-        break;
-    }
-    /* Updating nt flag to shared memory */
-    if (map != 0)
-    {
-        u2.short_data_signed = 0;
-        updateValueToShareMemory(ntFlagShMId, &u2, 0, TYPE_BINARY);
-    }
 }
 
 void printResponseByte(unsigned char *buf)
@@ -835,6 +508,14 @@ void printResponseByte(unsigned char *buf)
     printf("\n");
 }
 
+/**
+ * @brief Create a Modbus Share Mem Address object
+ * 
+ * @param rowid rowid for which   
+ * @param len 
+ * @param dtype 
+ * @return int 
+ */
 int createModbusShareMemAddress(int rowid, int len, int dtype)
 {
     char keyName[20] = {0};
@@ -901,7 +582,7 @@ int createModbusShareMemAddress(int rowid, int len, int dtype)
     return shmid;
 }
 
-int createIEC104ShareMemAddress(int addr, int len, int dtype)
+int createIEC104ShareMemAddress(int addr, int len, int asdu)
 {
     char keyName[20] = {0};
     int key, shmid;
@@ -909,13 +590,14 @@ int createIEC104ShareMemAddress(int addr, int len, int dtype)
     // key = ftok(keyName, 34);
     key = addr;
 
-    /*For binary required byte is 1 else for other datatypes using 4 bytes*/
-    if (dtype == 1)
+    /*For Single/Double ASDU type required byte is 1 */
+    if (asdu >= 1 && asdu <= 6)
     {
         shmid = shmget(key, sizeof(unsigned char) * len, 0666 | IPC_CREAT);
     }
     else
     {
+        /* for other datatypes than Single/Double type using 4 bytes */
         shmid = shmget(key, 4 * len, 0666 | IPC_CREAT);
     }
 
@@ -963,21 +645,29 @@ int resetNTFlagList(int *idListPtr, int len)
     }
 }
 
-int setMappingData(md *mappingDetail, unsigned char *readbuf)
+int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int rowidModbusCount)
 {
-    modbusDatatypeUnion modbusData1, modbusData0, bitMaskingModbusData;
-    short unsigned int points = 0, modbusRowStartAddr, modbusMapStartAddr = 0, bitMapStartNo = 0, currentModbusAddress = 0, iec104CurrentObjectAddress = 0, dtype = mappingDetail->modbus_data_format, iec104ObjectAddressCtr = 0;
-    bool isDoublePoint;
+    modbusDatatypeUnion modbusData1, modbusData0, bitMaskingModbusData, ntData;
+    short unsigned int points = 0, modbusRowStartAddr, modbusMapStartAddr = 0, bitMapStartNo = 0, currentModbusAddress = 0, iec104CurrentObjectAddress = 0, dtype = mappingDetail->modbus_data_format, iec104ObjectAddressCtr = 0, temp = 0;
+    bool isDoublePoint = false;
     modbusRowStartAddr = mappingDetail->modbus_starting_address;
+
+    /* If address type is Structured */
     if (mappingDetail->address_type == 1)
     {
+        /* Getting current modbus & iec104 mapped start address insequence */
         modbusMapStartAddr = mappingDetail->modbus_mapping_addr_ptr;
         iec104CurrentObjectAddress = mappingDetail->object_address;
     }
 
+    /* If bit masking is enabled */
     if (mappingDetail->bit_masking == 1)
     {
-        bitMaskingModbusData = getModbusData(readbuf, mappingDetail->modbus_data_format, mappingDetail->modbus_starting_address, modbusMapStartAddr);
+        /* Getting current bit masked address value and updating to shared memory */
+        bitMaskingModbusData = getModbusData(readbuf, mappingDetail->modbus_data_format, modbusRowStartAddr, modbusMapStartAddr);
+        updateValueToShareMemory(MODBUS_SHMEM_START_ADDR + mappingDetail->rowid, &bitMaskingModbusData, modbusMapStartAddr - modbusRowStartAddr, dtype, rowidModbusCount);
+
+        /* Setting modbus data of current mapped bit masked modbus address byte to readbuf */
         readbuf = bitMaskingModbusData.c;
         modbusRowStartAddr = 0;
         bitMapStartNo = mappingDetail->bit_no;
@@ -1035,6 +725,12 @@ int setMappingData(md *mappingDetail, unsigned char *readbuf)
         /* Getting Modbus Data */
         modbusData1 = getModbusData(readbuf, dtype, modbusRowStartAddr, currentModbusAddress);
 
+        /* Updating modbus value to shared memory if bitmasking not available as in this loop modbus data contains bit value of single modbus address that is updated already before for loop */
+        if (mappingDetail->bit_masking != 1)
+        {
+            updateValueToShareMemory(MODBUS_SHMEM_START_ADDR + mappingDetail->rowid, &modbusData1, currentModbusAddress - modbusRowStartAddr, dtype, rowidModbusCount);
+        }
+
         if (isDoublePoint && (i % 2 == 0))
         {
             /* If double point and reading first point then skip and get 2nd point value then set IEC104 value */
@@ -1049,6 +745,36 @@ int setMappingData(md *mappingDetail, unsigned char *readbuf)
         memset(modbusData1.c, 0, sizeof(modbusData1.c));
         memset(modbusData0.c, 0, sizeof(modbusData0.c));
     }
+
+    /* Updating nt flag for current mapping string to shared memory */
+    ntData.uc = 0;
+    updateValueToShareMemory(NT_SHMEM_START_ADDR + mappingDetail->mapid, &ntData, 0, TYPE_BINARY, 1);
+}
+
+/**
+ * @brief Set the Unmapped Modbus Address Data to shared memory block
+ * 
+ * @param readbuf modbus data buffer in bytes read from slave
+ * @param rowid rowid whose modbus data is to be updated
+ * @param dtype data type in which data is to be set
+ * @param modbusStartAddress current row id modbus starting address
+ * @param totalModbusPoints current row id total available modbus points
+ * @param unmappedModbusListPtr all unmapped list for given ip array pointer
+ * @param unmappedModbusListCtr all unmapped list counter. It will be the starting index indicating start of current rowid unmapped data incremented by previous rowid unmapped modbus count.
+ * @param unmappedCount current rowid unmapped modbus address count
+ * @return int 
+ */
+int setUnmappedModbusAddressData(unsigned char *readbuf, int rowid, int dtype, int modbusStartAddress, int totalModbusPoints, int *unmappedModbusListPtr, int unmappedModbusListCtr, int unmappedCount)
+{
+    int i, currentModbusAddress;
+    modbusDatatypeUnion modbusData;
+    for (i = unmappedModbusListCtr; i < (unmappedModbusListCtr + unmappedCount); i++)
+    {
+        currentModbusAddress = *(unmappedModbusListPtr + i);
+        modbusData = getModbusData(readbuf, dtype, modbusStartAddress, currentModbusAddress);
+        updateValueToShareMemory(MODBUS_SHMEM_START_ADDR + rowid, &modbusData, currentModbusAddress - modbusStartAddress, dtype, totalModbusPoints);
+    }
+    return i;
 }
 
 modbusDatatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAddress, int currentModbusAddress)
@@ -1070,21 +796,57 @@ modbusDatatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusS
         start = MODBUS_RESP_DATA_START + diff * 2;
         for (i = 1; i >= 0; i--, start++)
         {
-            printf("%d \t", *(readbuf + i));
+            // printf("%d \t", *(readbuf + i));
             modbusData.c[i] = *(readbuf + start);
         }
         break;
     case TYPE_UNSIGN_INT16: // Unsigned Int16
+        start = MODBUS_RESP_DATA_START + diff * 2;
+        for (i = 1; i >= 0; i--, start++)
+        {
+            // printf("%d \t", *(readbuf + i));
+            modbusData.c[i] = *(readbuf + start);
+        }
         break;
     case TYPE_SIGN_INT32: // Signed Int32
+        start = MODBUS_RESP_DATA_START + diff * 4;
+        for (i = 3; i >= 0; i--, start++)
+        {
+            // printf("%d \t", *(readbuf + i));
+            modbusData.c[i] = *(readbuf + start);
+        }
         break;
     case TYPE_UNSIGN_INT32: // Unsigned Int32
+        start = MODBUS_RESP_DATA_START + diff * 4;
+        for (i = 3; i >= 0; i--, start++)
+        {
+            // printf("%d \t", *(readbuf + i));
+            modbusData.c[i] = *(readbuf + start);
+        }
         break;
     case TYPE_FLOAT: // Float
+        start = MODBUS_RESP_DATA_START + diff * 4;
+        for (i = 3; i >= 0; i--, start++)
+        {
+            // printf("%d \t", *(readbuf + i));
+            modbusData.c[i] = *(readbuf + start);
+        }
         break;
-    case TYPE_FLOAT_INVERSE: // Float Inverse
+    case TYPE_FLOAT_INVERSE: // Float Inverse Mid-Big Endian (BADC)
+        start = MODBUS_RESP_DATA_START + diff * 4;
+        for (i = 1; i >= 0; i--, start++)
+        {
+            // printf("%d \t", *(readbuf + i));
+            modbusData.c[i] = *(readbuf + start);
+        }
+        for (i = 3; i >= 2; i--, start++)
+        {
+            // printf("%d \t", *(readbuf + i));
+            modbusData.c[i] = *(readbuf + start);
+        }
         break;
     default:
+        printf("No matching data format found!\n");
         break;
     }
 }
@@ -1152,7 +914,7 @@ int updateValueToShareMemory(int key, union modbus_dataType_union *val, int posi
     shmdt(ptr);
 }
 
-void spanConversation(md *mappingDetails, int iec104ObjectAddress, int position, modbusDatatypeUnion *mdbusData1, modbusDatatypeUnion *mdbusData0)
+void spanConversation(mapDetailsStruct *mappingDetails, int iec104ObjectAddress, int position, modbusDatatypeUnion *mdbusData1, modbusDatatypeUnion *mdbusData0)
 // void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusData, int position, int asdu, float b_yintercept, float slope, int dtype)
 {
     int doublePointvalue = 0, points = 0;
@@ -1218,19 +980,7 @@ int getIEC104CountByIP(char *ip)
     FILE *fsql;
     int count = 0;
     char strCountCommand[220] = {0};
-    sprintf(strCountCommand, "sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid INNER JOIN map m_str.rowid = map.deviceWHERE m_str.connection_type = 2 AND m_tcp.ip = \"%s\"\';", ip);
-    fsql = popen(strCountCommand, "r");
-    fscanf(fsql, "%d", &count);
-    fclose(fsql);
-    return count;
-}
-
-int getIEC104UnmappedCountByIP(char *ip)
-{
-    FILE *fsql;
-    int count = 0;
-    char strCountCommand[220] = {0};
-    sprintf(strCountCommand, "sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid INNER JOIN map m_str.rowid = map.deviceWHERE m_str.connection_type = 2 AND m_tcp.ip = \"%s\"\';", ip);
+    sprintf(strCountCommand, "sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid INNER JOIN map OB m_str.rowid = map.device WHERE m_str.connection_type = 2 AND m_tcp.ip = \"%s\"\';", ip);
     fsql = popen(strCountCommand, "r");
     fscanf(fsql, "%d", &count);
     fclose(fsql);
@@ -1242,7 +992,7 @@ int getIEC104UnmappedCountByIP(char *ip)
  *
  * @param mappingDetail
  */
-void setUnstructuredMappingDetails(md *mappingDetail)
+void setUnstructuredMappingDetails(mapDetailsStruct *mappingDetail)
 {
     FILE *fsql;
     int i = 0, count = 0, rowid, modbus_addr, bit_no, mapid = mappingDetail->mapid, object_address, points;
@@ -1253,24 +1003,35 @@ void setUnstructuredMappingDetails(md *mappingDetail)
     {
         points = mappingDetail->points * 2;
     }
+
+    /* Declaring unstructured array list with size equal to points */
     int modbusAddrList[points], objectAddressList[points];
     unsigned char bitNoList[points];
+
+    /* Getting unstructured rows of modbus to iec104 object address mapping for given mapid */
     sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT modbus_addr,object_address,bit_no FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' ORDER BY mod_iec.modbus_addr, mod_iec.bit_no;\';", mapid);
     fsql = popen(command, "r");
+
+    /* Iterating to each row for getting mapped modbus address, its bit_no and object address */
     while (fgets(res, sizeof(res), fsql) != 0)
     {
+
         sscanf(res, "%d|%d|%d", modbusAddrList[i], bitNoList[i], objectAddressList[i]);
-        createIEC104ShareMemAddress(objectAddressList[i], 0, mappingDetail->modbus_data_format);
+
+        /* Creating individual shared memory block with object address as key and length is 1 */
+        createIEC104ShareMemAddress(objectAddressList[i], 1, mappingDetail->asdu);
         i++;
     }
 
     mappingDetail->object_address = objectAddressList;
     if (mappingDetail->bit_masking == 1)
     {
+        /* If bitmasking is enabled then setting bit array list with pointer */
         mappingDetail->bit_no = bitNoList;
     }
     else
     {
+        /* If not bitmasking then setting modbus array list with pointer */
         mappingDetail->modbus_mapping_addr_ptr = modbusAddrList;
     }
     // fscanf(fsql, "%d", &count);
@@ -1303,17 +1064,44 @@ int getDoublePointValue(int point0, int point1)
     return doublePointValue;
 }
 
-void setUnmappedModbusAddress(char *modbusTCPStrArr, int *unmappedModbusAddressList, md *mappingDetailsList, int totalUnmappedModbusAddress)
+void setUnmappedModbusAddress(char *modbusTCPStrArr, int *unmappedModbusAddressList, mapDetailsStruct *mappingDetailsList, int totalUnmappedModbusAddress)
 {
-    int i = 0, modStrCtr = 0, unmappedModbusAddressCtr = 0, prevRowId = -1;
-    FILE *fsql;
+    int i = 0, modStrCtr = 0, unmappedModbusAddressCtr = 0, prevRowId = -1, modbusStartAddress = 0, modbusEndAddress = 0, currentModbusMappedAddr = 0;
+    char command[200] = {0}, res[5] = {0};
+    FILE *fsql, *fmapSql;
 
     int rowid, sid, ftype, sadd, hadd, ladd, pointsLowerByte;
-    while (*(modbusTCPStrArr + modStrCtr) != '\0')
+    while (*(modbusTCPStrArr + (modStrCtr * 50)) != '\0')
     {
-        sscanf(*(modbusTCPStrArr + modStrCtr), "%d|%x|%x|%d|%x|%x|%d", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte);
+        sscanf((modbusTCPStrArr + (modStrCtr * 50)), "%d|%x|%x|%d|%x|%x|%d", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte);
+        modbusStartAddress = sadd;
+        modbusEndAddress = sadd + pointsLowerByte;
 
+        sprintf(command, "SELECT modbus_addr FROM modbus_iec104_map WHERE rowid = '%d' GROUP BY modbus_addr ORDER BY modbus_addr;", rowid);
+
+        fmapSql = popen(command, "r");
+        /* iterating to each mapped modbus address */
+        while (fgets(res, sizeof(res), fmapSql) != 0)
+        {
+            sscanf(res, "%d", &currentModbusMappedAddr);
+            /* iterating through all modbus address in sequence */
+            while (modbusStartAddress != modbusEndAddress)
+            {
+                /*  Stores all modbus address previous to current mapped address and breaks the loop if current modbus address is already mapped */
+                if (modbusStartAddress == currentModbusMappedAddr)
+                {
+                    break;
+                }
+                *(unmappedModbusAddressList + unmappedModbusAddressCtr) = modbusStartAddress;
+                modbusStartAddress++;
+                unmappedModbusAddressCtr++;
+            }
+
+            /* Incrementing modbus to next address in sequence as current modbus address is already mapped and new incremented will be used to compared next mapped address in sequence */
+            modbusStartAddress++;
+        }
+        memset(command, 0, sizeof(command));
+        memset(res, 0, sizeof(res));
         modStrCtr++;
-        unmappedModbusAddressCtr++;
     }
 }
