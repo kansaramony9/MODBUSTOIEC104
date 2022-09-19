@@ -556,7 +556,7 @@ void modbusSerial(char *arg)
     // pthread_exit(NULL);
 }
 
-void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMId, int iec104DataShMId, int ntFlagShMId, int map, int asdu, float b_yintercept, float slope)
+void setModbusDataUSingIPC(unsigned char *readbuf, int, int modbusDataShMId, int iec104DataShMId, int ntFlagShMId, int map, int asdu, float b_yintercept, float slope)
 {
     int start = 3, repeat = 0, a = 0, z = 0;
     int bin_i, bin_j, bin_f, dbCnt = 0;
