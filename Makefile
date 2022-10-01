@@ -1,6 +1,6 @@
 LIB60870_HOME=../..
 
-PROJECT_BINARY_NAME = multi_server_shm_64 
+PROJECT_BINARY_NAME = multi_server_shm 
 PROJECT_SOURCES = multi_server_shm.c
 
 include $(LIB60870_HOME)/make/target_system.mk

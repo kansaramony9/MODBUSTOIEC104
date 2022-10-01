@@ -10,7 +10,13 @@
         "time.h": "c",
         "type_traits": "c",
         "shm.h": "c",
-        "socket.h": "c"
+        "socket.h": "c",
+        "ipc.h": "c",
+        "errno.h": "c",
+        "iec60870_slave.h": "c",
+        "modbuscommon.h": "c",
+        "inet.h": "c",
+        "modbusiec104common.h": "c"
     },
    "C_Cpp.default.browse.path": ["${workspaceFolder}/../../"],
    "workbench.colorCustomizations": {

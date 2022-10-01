@@ -1,6 +1,18 @@
-// Online C compiler to run C program online
+/******************************************************************************
+
+                            Online C Compiler.
+                Code, Compile, Run and Debug C program online.
+Write your code in this editor and press "Run" button to compile and execute it.
+
+*******************************************************************************/
+
 #include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <unistd.h> //Header file for sleep(). man 3 sleep for details.
+
 #pragma pack(1)
+
 typedef struct mapping_details
 {
     unsigned char modbus_data_format;
@@ -10,55 +22,73 @@ typedef struct mapping_details
     unsigned char points;
     unsigned short int rowid;
     unsigned short int mapid;
-    unsigned short int *modbus_addr;
-    unsigned char *bit_no;
-    unsigned short int *object_address;
+    int modbus_starting_address;
     float slope;
     float b_yintercept;
-} md;
+    int *modbus_mapping_addr_ptr;
+    unsigned char *bit_no;
+    int *object_address;
+} mapDetailsStruct;
 
-// typedef union modbus_dataType_union
-// {
-//     unsigned char c[4];
-//     signed short int short_data_signed;
-//     unsigned short int short_data_unsigned;
-//     signed int big_data_signed;
-//     unsigned int big_data_unsigned;
-//     float f;
-//     unsigned char uc;
-// };
+mapDetailsStruct **ALL_MAP_DETAILS;
 
+void setUnstructuredAddress(mapDetailsStruct *mappingDetail)
+{
+    int a[5] = {301, 308, 304, 309, 410};
+    int addr[mappingDetail->points];
+    mappingDetail->modbus_mapping_addr_ptr = (int *)malloc(mappingDetail->points * sizeof(int));
+    for (int i = 0; i < mappingDetail->points; i++)
+    {
+        *(mappingDetail->modbus_mapping_addr_ptr + i) = a[i];
+    }
+}
+void print1(mapDetailsStruct *mappingDetail)
+{
+    int modbus_addr;
+
+    printf("\n In print1,Address of  array %d and first value : %d", mappingDetail->modbus_mapping_addr_ptr, *(mappingDetail->modbus_mapping_addr_ptr + 2));
+    printf("\n In print1,Address of  array %d and first value : %d", mappingDetail->modbus_mapping_addr_ptr, *(mappingDetail->modbus_mapping_addr_ptr + 2));
+    for (int i = 0; i < mappingDetail->points; i++)
+    {
+        modbus_addr = *(mappingDetail->modbus_mapping_addr_ptr + i);
+        printf("\n %d : %d", i, modbus_addr);
+    }
+}
+mapDetailsStruct *MAP_DETAILS;
 int main()
 {
-    md mappingDetails;
-    printf("size : %d\n", sizeof(md));
-    int iec104StrCtr = 0;
-    unsigned char bit_no_arr[] = {1, 5, 6, 7, 9};
-    //     char temp[100] = "1|3000|1|1|1|12|0.0|0.0|3|0";
+    
 
-    //               sscanf(temp, "%d|%d|%d|%d|%d|%d|%f|%f|%d", &mappingDetails[iec104StrCtr].mapid, &mappingDetails[iec104StrCtr].object_address, &mappingDetails[iec104StrCtr].bit_masking, &mappingDetails[iec104StrCtr].asdu, &mappingDetails[iec104StrCtr].address_type, &mappingDetails[iec104StrCtr].points, &mappingDetails[iec104StrCtr].b_yintercept, &mappingDetails[iec104StrCtr].slope, &mappingDetails[iec104StrCtr].modbus_addr);
+    mapDetailsStruct mdd[2], mdd2[1];
+    int i = 0;
+    mdd[0].points = 5;
+    mdd[1].points = 7;
+    MAP_DETAILS = mdd;
+    while ((MAP_DETAILS + i)->points != '\0')
+    {
+        printf("\n11 : %d", (MAP_DETAILS + i)->points);
+        i++;
+    }
+    *ALL_MAP_DETAILS = mdd;
 
-    //       printf( "%d|%d|%d|%d|%d|%d|%f|%f|%d", mappingDetails[iec104StrCtr].mapid, mappingDetails[iec104StrCtr].object_address, mappingDetails[iec104StrCtr].bit_masking, mappingDetails[iec104StrCtr].asdu, mappingDetails[iec104StrCtr].address_type, mappingDetails[iec104StrCtr].points, mappingDetails[iec104StrCtr].b_yintercept, mappingDetails[iec104StrCtr].slope, mappingDetails[iec104StrCtr].modbus_addr);
+    setUnstructuredAddress(&mdd[0]);
+    setUnstructuredAddress(&mdd[1]);
+    setUnstructuredAddress(&mdd1[0]);
 
-    //      mappingDetails[iec104StrCtr].bit_no = &bit_no_arr;
+    printf("Hello World\n");
+    // while (1)
+    // {
+    print1(&mdd[0]);
+    sleep(1);
+    // }
 
-    // //   printf("\nOrgi : %p, dupli : %p",bit_no_arr,mappingDetails[iec104StrCtr].bit_no);
-    // //   printf("\n Orig Value 1: %d ",bit_no_arr[0]);
-    //   for(int i =0 ;i < 5;i++){
-    //     //   printf("\n %d", i));
-    //       printf("\n %d",*(mappingDetails[iec104StrCtr].bit_no + i));
-    //   }
-    // printf("Before %x\t%x\t%x\t%x\t\n",u2.c[0],u2.c[1],u2.c[2],u2.c[3]);
+    free(MAP_DETAILS->modbus_mapping_addr_ptr);
+    MAP_DETAILS->modbus_mapping_addr_ptr = NULL;
+    print1(&mdd[0]);
+    sleep(1);
 
-    // u2.short_data_signed = 247;
-
-    // printf("Before %x\t%x\t%x\t%x\t\n",u2.c[0],u2.c[1],u2.c[2],u2.c[3]);
-
-    // u2.f = (float)u2.short_data_signed;
-
-    // printf("After %x\t%x\t%x\t%x\t\n",u2.c[0],u2.c[1],u2.c[2],u2.c[3]);
-
-    // printf("\ndecimal : %d, float : %f",u2.short_data_signed,u2.f);
-
+    print1(&mdd[0]);
+    // print1(&mdd[1]);
+    printf("\n %d", sizeof(mapDetailsStruct));
     return 0;
 }

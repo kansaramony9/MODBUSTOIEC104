@@ -3,24 +3,25 @@
 #include <sys/shm.h>
 #include <string.h>
 
-#define MODBUS_SHMEM_START_ADDR 70000 /* Modbus start address */
-#define NT_SHMEM_START_ADDR 80000     /* NT flag start address */
+#include "modbusCommon.h"
 
-int getModbusStrCount();
 int clearShareMem(int key, int len, int dtype);
+void clearUnstructuredMappingDetails(int mapid, int asdu);
 
 int main(int argc, char const *argv[])
 {
-    int i = 0, rowid = 0, objAdd = 0, mapid = 0, modbusPoints = 0, iec104Points = 0, asdu = 0, dtype = 0;
-    int modStrCount = getModbusStrCount();
-    char res[50] = {0};
+    int i = 0, rowid = 0, objAdd = 0, mapid = 0, modbusPoints = 0, iec104Points = 0, asdu = 0, dtype = 0, addressType = -1;
+    // int modStrCount = getModbusStrCount();
+    char rowSqlRes[50] = {0}, command[300] = {0}, mapSqlRes[50] = {0};
+    FILE *frowSQL, *fmapSQL;
+
     //sqlite3 /www/pages/iec104/db/iec104 "SELECT m_str.rowid,m_str.map,map.object_address FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map ORDER BY m_str.rowid"
 
-    FILE *fp = popen(" sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.len,m_str.data_format,m_str.map,map.object_address,map.slave_type,map.points FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map ORDER BY m_str.rowid\'", "r");
-    while (fgets(res, sizeof(res), fp) != 0)
+    frowSQL = popen(" sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.len,m_str.data_format FROM modbus_str AS m_str ORDER BY m_str.rowid\'", "r");
+    while (fgets(rowSqlRes, sizeof(rowSqlRes), frowSQL) != 0)
     {
-        printf(" \nStr %d : %s", i, res);
-        sscanf(res, "%d|%d|%d|%d|%d|%d|%d", &rowid, &modbusPoints, &dtype, &mapid, &objAdd, &asdu, &iec104Points);
+        printf(" \nStr %d : %s", i, rowSqlRes);
+        sscanf(rowSqlRes, "%d|%d|%d", &rowid, &modbusPoints, &dtype);
 
         /* Clearing modbus share memory */
         if (clearShareMem(MODBUS_SHMEM_START_ADDR + rowid, modbusPoints, dtype) == -1)
@@ -30,29 +31,57 @@ int main(int argc, char const *argv[])
         }
 
         /* Clearing iec104 share memory */
-        if (clearShareMem(objAdd, modbusPoints, dtype) == -1)
-        {
-            perror("\nError deleting iec104 address  ");
-            printf("%d", objAdd);
-        }
+        sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.mapid,map.object_address,map.slave_type,map.address_type,map.points FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY mod_iec.mapid HAVING MIN(mod_iec.modbus_addr);\";", rowid);
+        fmapSQL = popen(command, "r");
 
-        /* Clearing nt share memory */
-        if (clearShareMem(NT_SHMEM_START_ADDR + mapid, 1, 1) == -1)
+        while (fgets(mapSqlRes, sizeof(mapSqlRes), fmapSQL) != NULL)
         {
-            perror("\nError deleting nt flag mapid ");
-            printf("%d , key %d", mapid, MODBUS_SHMEM_START_ADDR + mapid);
-        }
+            // printf("\n iecb 104 res : %s", mapSqlRes);
+            sscanf(mapSqlRes, "%d|%d|%d|%d|%d", &mapid, &objAdd, &asdu, &addressType, &iec104Points);
+
+            if (addressType == 1)
+            {
+                if (asdu >= 1 && asdu <= 6)
+                {
+                    asdu = 1;
+                }
+
+                /* If address type is structured */
+                if (clearShareMem(objAdd, iec104Points, asdu) == -1)
+                {
+                    perror("\nError deleting iec104 address  ");
+                    printf("%d", objAdd);
+                }
+            }
+            else
+            {
+                /* If address type is Unstructured */
+                clearUnstructuredMappingDetails(mapid, asdu);
+            }
+
+            /* Clearing nt share memory */
+            if (clearShareMem(NT_SHMEM_START_ADDR + mapid, 1, 1) == -1)
+            {
+                perror("\nError deleting nt flag mapid ");
+                printf("%d , key %d", mapid, NT_SHMEM_START_ADDR + mapid);
+            }
+        } /* End of while, iec104 mapping */
+
+        pclose(fmapSQL);
 
         rowid = 0;
         objAdd = 0;
+        asdu = 0;
         dtype = 0;
         mapid = 0;
         modbusPoints = 0;
         iec104Points = 0;
         asdu = 0;
         i++;
-    }
+    } /* End of main while, rowid mapping */
+    pclose(frowSQL);
 }
+
 int getModbusStrCount()
 {
     FILE *fsql;
@@ -63,14 +92,49 @@ int getModbusStrCount()
     printf("Count : %d \n", count);
     return count;
 }
+
+void clearUnstructuredMappingDetails(int mapid, int asdu)
+{
+    printf("\nIn clearUnstructuredMappingDetails, mapid : %d,asdu : %d", mapid, asdu);
+
+    FILE *fsql;
+    int i = 0, count = 0, object_address;
+    char command[220] = {0}, res[50] = {0};
+
+    /* If asdu is single point /Double point then no .of databytes in shared memory for each  object address is 1byte which is used for modbus data format 1 */
+    if (asdu >= 1 && asdu <= 6)
+    {
+        asdu = 1;
+    }
+
+    /* Getting unstructured rows of modbus to iec104 object address mapping for given mapid */
+    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' GROUP BY object_address ORDER BY mod_iec.modbus_addr\';", mapid);
+    fsql = popen(command, "r");
+    printf("\n In clearUnstructuredMappingDetails, sqlcommand : %s ", command);
+    /* Iterating to each row for clearing object address */
+    while (fgets(res, sizeof(res), fsql) != NULL)
+    {
+
+        sscanf(res, "%d", &object_address);
+        printf("\n In clearUnstructuredMappingDetails, object address : %d ", object_address);
+        /* Deleting individual shared memory block with object address as key and length is 1 */
+        clearShareMem(object_address, 1, asdu);
+
+        i++;
+    }
+
+    // fscanf(fsql, "%d", &count);
+    pclose(fsql);
+}
+
 int clearShareMem(int key, int len, int dtype)
 {
 
     int shmid, i;
-
+    printf("\n Clearing Shared Memory of key : %d, ", key);
     if (dtype == 1)
     {
-        if (len % 8 != 0)
+        if (key < NT_SHMEM_START_ADDR && (len % 8 != 0))
         {
             len = len + (8 - (len % 8));
         }

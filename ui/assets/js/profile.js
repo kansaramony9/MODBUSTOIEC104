@@ -1195,14 +1195,19 @@ function getModbusPointsByRowId(tableId, columnId, rowid) {
         .every(function (rowIdx, tableLoop, rowLoop) {
             const d = this.data()
             if (+rowid === +d[columnId]) {
-                modbusData = d
+                modbusData = [...d]
             }
         })
 
+    /* If modbus data is present for given rowid */
     if (modbusData) {
-        modbusData[4] = modbusData[4].toLowerCase().includes('float')
+        /* Calculating modbus points for given datatype. IF float(4-byte), then actual register will be 2x of given register  */
+        modbusData[6] = modbusData[4].toLowerCase().includes('float')
             ? +modbusData[6] * 2
             : modbusData[6]
+
+        /* Decrementing start address by 1. As, current modbus string has start address incremented by 1. */
+        modbusData[5] = modbusData[5] - 1
     }
     return modbusData
 }
