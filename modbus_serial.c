@@ -662,6 +662,14 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
             if (map != 0)
             {
+
+                /* Converting int to float for union. Note, here it does not convert int to float */
+                if (asdu >= 10 && asdu <= 15)
+                {
+                    printf("\n  Before value : %d", u2.short_data_signed);
+                    u2.f = (float)u2.short_data_signed;
+                    printf("\n  after value : %f", u2.f);
+                }
                 spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
             }
         }
@@ -677,12 +685,18 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
                 //printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
             }
             printf("\r\nvalue got %d ::%d\r\n", a + 1, u2.short_data_unsigned);
+
             /* Writing modbus value to modbus shared memory*/
             updateValueToShareMemory(modbusDataShMId, &u2, a, TYPE_UNSIGN_INT16);
 
             /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
             if (map != 0)
             {
+                /* Converting int to float for union. Note, here it does not convert int to float */
+                if (asdu >= 10 && asdu <= 15)
+                {
+                    u2.f = (float)u2.short_data_unsigned;
+                }
                 spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
             }
         }
@@ -707,6 +721,12 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
             if (map != 0)
             {
+                /* Converting int to float for union. Note, here it does not convert int to float */
+
+                if (asdu >= 10 && asdu <= 15)
+                {
+                    u2.f = (float)u2.big_data_signed;
+                }
                 spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
             }
         }
@@ -732,6 +752,10 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
             if (map != 0)
             {
+                if (asdu >= 10 && asdu <= 15)
+                {
+                    u2.f = (float)u2.big_data_unsigned;
+                }
                 spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
             }
         }

@@ -528,7 +528,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
                 u2.c[z] = readbuf[start];
                 //printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
             }
-            printf("\r\nvalue got::%d\r\n", u2.short_data_signed);
+            printf("\r\n11value got::%d , asdu : %d\r\n", u2.short_data_signed, asdu);
 
             /* Writing modbus value to modbus shared memory*/
             updateValueToShareMemory(modbusDataShMId, &u2, a, TYPE_SIGN_INT16);
@@ -536,6 +536,14 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
             if (map != 0)
             {
+
+                /* Converting int to float for union. Note, here it does not convert int to float */
+                if (asdu >= 10 && asdu <= 15)
+                {
+                    printf("\n  Before value : %d", u2.short_data_signed);
+                    u2.f = (float)u2.short_data_signed;
+                    printf("\n  after value : %f", u2.f);
+                }
                 spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
             }
             // if (a == 0)
@@ -573,6 +581,11 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
             if (map != 0)
             {
+                /* Converting int to float for union. Note, here it does not convert int to float */
+                if (asdu >= 10 && asdu <= 15)
+                {
+                    u2.f = (float)u2.short_data_unsigned;
+                }
                 spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
             }
             // if (a == 0)
@@ -611,6 +624,12 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
             if (map != 0)
             {
+                /* Converting int to float for union. Note, here it does not convert int to float */
+
+                if (asdu >= 10 && asdu <= 15)
+                {
+                    u2.f = (float)u2.big_data_signed;
+                }
                 spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
             }
             // if (a == 0)
@@ -650,6 +669,12 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
             if (map != 0)
             {
+                /* Converting int to float for union. Note, here it does not convert int to float */
+
+                if (asdu >= 10 && asdu <= 15)
+                {
+                    u2.f = (float)u2.big_data_unsigned;
+                }
                 spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
             }
             // if (a == 0)
@@ -687,6 +712,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             /* Converting modbus to iec104 value after spanning and writing to iec104 shared memory */
             if (map != 0)
             {
+
                 spanConversation(iec104DataShMId, &u2, a, asdu, b_yintercept, slope, dtype);
             }
             // if (a == 0)
@@ -970,6 +996,7 @@ void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusDat
     }
     else if (asdu >= 10 && asdu <= 12) ///FLOAT
     {
+
         iec104Data.f = (slope * mdbusData->f) + b_yintercept;
         printf("\nIn spanconversation, original : %f , span value : %f , slope : %f , b_yintercept : %f\n", mdbusData->f, iec104Data.f, slope, b_yintercept);
         updateValueToShareMemory(iec104DataShMId, &iec104Data, position, TYPE_FLOAT);
