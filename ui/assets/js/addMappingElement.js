@@ -724,11 +724,6 @@ function getModbusLastAddressAndRemainingPoints(
                 )
             ),
         ]
-        const unmappedList = getConsecutiveArr(
-            sortAscending(diffArray(modbusArrList, mappedList)),
-            formId
-            // modbusStartAddress
-        )
 
         /* Iterating every modbus address for given row id and searching for its mapping */
         for (
@@ -737,6 +732,14 @@ function getModbusLastAddressAndRemainingPoints(
             index++
         ) {
             let bitNoExist = false
+
+            /* Getting unmapped list in sequence starting from current modbus address. It will return parameters in consecutive only if only 2 are in consecutive out of 10 unmapped then returns 2 elements.  */
+            const unmappedList = getConsecutiveArr(
+                sortAscending(diffArray(modbusArrList, mappedList)),
+                formId,
+                index
+            )
+
             /* Get no. of points mapped for a given modbus address. For Single/Double Point returns no. of bit mapped and for others ASDUs returns 1 for given modbus address */
             mappedPoints = MODBUS_MAPPED_DATA.filter(obj => {
                 if (obj.modbus_addr == index && obj['mapid'] != mapid) {
@@ -784,10 +787,12 @@ function getModbusLastAddressAndRemainingPoints(
                 t2 = index - unmappedList[0]
                 t3 = mappedList.length
 
-                returnRemainingPoints =
-                    availableModbusPoints -
-                    (index - unmappedList[0]) -
-                    mappedList.length
+                /* Return unmapped list points same as remaining points for address type Structured */
+                returnRemainingPoints = unmappedList.length
+                // returnRemainingPoints =
+                //     availableModbusPoints -
+                //     (index - unmappedList[0]) -
+                //     mappedList.length
 
                 // returnRemainingPoints =
                 //     availableModbusPoints -

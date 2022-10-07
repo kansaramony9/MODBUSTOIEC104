@@ -209,6 +209,13 @@ function getModbusDeviceInfo(rwid) {
         success: function (result) {
             console.log(result)
 
+            /* Checking if current rowid is mapped with iec104 */
+            if (result['map'] != 0) {
+                /* Closing form if mapping is available to avoid mapping issues */
+                alert('First delete mapping before editing')
+                $('#modbusDeviceEditModal').modal('hide')
+            }
+
             if (+result['connection_type'] == 2) {
                 result['ipPortList'].forEach(ipPort => {
                     const ipPortId = appendIPPortElement(formId)
@@ -948,8 +955,16 @@ function changeMapModalInputProperties(
         if (modbusData[2].toLowerCase().includes('register')) {
             console.log('register data')
             console.log(modbusData)
-            //show bitmasking row for modbus registers
-            $(`#${formId} #${bitMaskingRowId}`).show()
+
+            /* Show bit-masking only if Function code is Holding/Input Register and data format "Unsigned Int16" ,Else hide. */
+            if (
+                modbusData[4].toLowerCase().includes('unsign') &&
+                modbusData[4].toLowerCase().includes('int16')
+            ) {
+                $(`#${formId} #${bitMaskingRowId}`).show()
+            } else {
+                $(`#${formId} #${bitMaskingRowId}`).hide()
+            }
         } else {
             console.log('coil data')
             console.log(modbusData)
@@ -1202,9 +1217,9 @@ function getModbusPointsByRowId(tableId, columnId, rowid) {
     /* If modbus data is present for given rowid */
     if (modbusData) {
         /* Calculating modbus points for given datatype. IF float(4-byte), then actual register will be 2x of given register  */
-        modbusData[6] = modbusData[4].toLowerCase().includes('float')
-            ? +modbusData[6] * 2
-            : modbusData[6]
+        // modbusData[6] = modbusData[4].toLowerCase().includes('float')
+        //     ? +modbusData[6] * 2
+        //     : modbusData[6]
 
         /* Decrementing start address by 1. As, current modbus string has start address incremented by 1. */
         modbusData[5] = modbusData[5] - 1
@@ -1412,6 +1427,7 @@ function validateUnstructuredAddress() {
     $(this).val(res)
     $(this).focus()
 }
+
 $(function () {
     $('#doubleTypeRow').hide() //disabling Double-point selection on first page load for"Add Map"
     $('#edoubleTypeRow').hide() //disabling Double-point selection on first page load for"edit Map"
@@ -1904,7 +1920,7 @@ $(function () {
         }
 
         console.log(formValues)
-        // return
+        // returnscp
         $.ajax({
             type: 'post',
             data: formValues,

@@ -238,13 +238,13 @@ int getMAXAllowedPoints(int slaveType, int addressType)
 void setUnstructuredMappingDetails(mapDetailsStruct *mappingDetail)
 {
 	FILE *fsql;
-	int i = 0, count = 0, mapid = mappingDetail->mapid, object_address, points;
+	int i = 0, count = 0, mapid = mappingDetail->mapid, object_Address, points;
 	char command[220] = {0}, res[50] = {0};
 	bool isDoublePoint = mappingDetail->asdu >= 4 && mappingDetail->asdu <= 6 ? true : false;
 
 	/* Declaring dynamic unstructured array list with size equal to points */
 	mappingDetail->object_address = (int *)malloc(mappingDetail->points * sizeof(int));
-
+	//28
 	printf("\n Attaching size to mapid  %d : %d", mapid, mappingDetail->points * sizeof(int));
 
 	/* Getting unstructured rows of modbus to iec104 object address mapping for given mapid */
@@ -255,12 +255,12 @@ void setUnstructuredMappingDetails(mapDetailsStruct *mappingDetail)
 	while (fgets(res, sizeof(res), fsql) != NULL)
 	{
 
-		sscanf(res, "%d", &object_address);
-
-		*(mappingDetail->object_address + i) = object_address;
-		// printf("\n %d : %d\n", i, *(mappingDetail->object_address + i));
+		sscanf(res, "%d", &object_Address);
+		//printf("\n %d : object Addr : %d", i, object_Address);
+		*(mappingDetail->object_address + i) = object_Address;
+		printf("\n %d : %d\n", i, *(mappingDetail->object_address + i));
 		i++;
-		object_address = 0;
+		object_Address = 0;
 	}
 
 	pclose(fsql);
@@ -660,6 +660,7 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 		// }
 
 		/* Skipping if address type is unstrucutured . Testing ends*/
+
 		/* Getting Maximum Information Objects allowed for a given ASDU type */
 		maxAllowedPoints = getMAXAllowedPoints(mappingDetail.asdu, mappingDetail.address_type);
 
@@ -694,7 +695,7 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 		}
 
 		/* If Address type is Unstructured AND prev ASDU is not same as current mapping asdu , in that case send ASDU with already attached  Information Objectsand destroy */
-		if (mappingDetail.address_type == 0 && prevASDU != mappingDetail.asdu)
+		if (mappingDetail.address_type == 0 && prevASDU != -1 && prevASDU != mappingDetail.asdu)
 		{
 
 			prevASDU = mappingDetail.asdu;
@@ -705,23 +706,26 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 			}
 			else
 			{
+				printf("\n Before for, sending aSDu \n");
 				IMasterConnection_sendASDU(connection, newAsdu);
 			}
 
 			/* Destroy ASDU */
 			CS101_ASDU_destroy(newAsdu);
 
+			printf("\n Before for, Creating ASDU\n");
 			/* Creating new ASDU */
 			/**
 		 * @brief  For periodic, cot value will be 1 which is equivalent to using enum  CS101_COT_PERIODIC flag
 		 * For interrogation, cot will be from 20 (CS101_COT_INTERROGATED_BY_STATION) to 36 (CS101_COT_INTERROGATED_BY_GROUP_16)
 		 * 2nd argument is 'isSequence' boolean flag ASDU contains a sequence of consecutive information object address (if true) or one or more independent information object address(if false) 
 		 */
-			newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, 1, false, false);
+			// newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, 1, false, false);
 
 			unstructuredPointsCtr = 0;
 		}
 		objAddrKey = (int)mappingDetail.object_address;
+
 		for (int i = 0; i < mappingDetail.points; i++)
 		{
 
@@ -736,34 +740,49 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 				/* Creating ASDU */
 
 				/**
-		 * @brief  For periodic, cot value will be 1 which is equivalent to using enum  CS101_COT_PERIODIC flag
-		 * For interrogation, cot will be from 20  (CS101_COT_INTERROGATED_BY_STATION) to 36 (CS101_COT_INTERROGATED_BY_GROUP_16)
-		 * 2nd argument is 'isSequence' boolean flag ASDU contains a sequence of consecutive information object address (if true) or one or more independent information object address(if false) 
-		 */
-				newAsdu = CS101_ASDU_create(appLayerParameters, mappingDetail.address_type, cot, 0, 1, false, false);
+				 * @brief  For periodic, cot value will be 1 which is equivalent to using enum  CS101_COT_PERIODIC flag
+				 * For interrogation, cot will be from 20  (CS101_COT_INTERROGATED_BY_STATION) to 36 (CS101_COT_INTERROGATED_BY_GROUP_16)
+				 * 2nd argument is 'isSequence' boolean flag ASDU contains a sequence of consecutive information object address (if true) or one or more independent information object address(if false) 
+				 */
+				if (mappingDetail.address_type == 1)
+				{
+
+					newAsdu = CS101_ASDU_create(appLayerParameters, true, cot, 0, 1, false, false);
+				}
+				else
+				{
+
+					newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, 1, false, false);
+				}
 			}
 			if (mappingDetail.address_type == 1)
 			{
+				printf("\n ---if----");
+
 				/* If Address type is Structured */
 
 				sendObjectAddress = objAddrKey + i;
 			}
 			else
 			{
+				printf("\n ---else----");
 				/* If Address type is Unstructure */
 				objAddrKey = *(mappingDetail.object_address + i);
 				sendObjectAddress = objAddrKey;
 
+				printf("\n ---else after----");
 				unstructuredPointsCtr++;
 			}
 
 			InformationObject io = getMappedInformationObject(objAddrKey, i, mappingDetail.points, sendObjectAddress, mappingDetail.asdu, qualityDesc, mappingDetail.address_type);
 
 			/* Attaching information object to ASDU */
-			CS101_ASDU_addInformationObject(newAsdu, io);
+			bool ioCreationStatus = CS101_ASDU_addInformationObject(newAsdu, io);
+
+			printf("\n Addr : %d, IO Created Status : %d\n", sendObjectAddress, ioCreationStatus);
 
 			/* Destroying Information object */
-			InformationObject_destroy(io);
+			// InformationObject_destroy(io);
 
 			/**
 			 * @brief Destroy ASDU If Address type is Structured AND it has reached maximum mapped points
@@ -772,6 +791,9 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 			if (((mappingDetail.address_type == 1) && (i + 1 == mappingDetail.points)) || ((mappingDetail.address_type == 0) && ((unstructuredPointsCtr == maxAllowedPoints) || ((mapDetailCtr + 1 == TOTAL_IEC104_MAPPINGS) && (i + 1 == mappingDetail.points)))))
 			{
 				printf("\n In readValueFromSharedMemory, MAX LIMIT Reached. Sending data. ");
+
+				InformationObject_destroy(io);
+
 				if (receivedCOT == CS101_COT_PERIODIC)
 				{
 
@@ -791,6 +813,7 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 			}
 		}
 	}
+	// InformationObject_destroy(io);
 }
 
 void sigint_handler(int signalId)
@@ -1828,9 +1851,11 @@ int main(int argc, char **argv)
 			printf("Connected clients: %i\n", openConnections);
 			Activeconnection = openConnections;
 		}
+		printf("END\n");
 		Thread_sleep(1500);
 		// Thread_sleep(2500);
 		// ret = spontaneousData(ret, oldValArr, false, mappingDetails); // spontaneous data calculation
+		printf("END1\n");
 		printf("ret=%d\n", ret);
 		// sleep(1);
 	}

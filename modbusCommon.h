@@ -144,3 +144,13 @@ int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int 
  * 3 if bit-0 is 1 & bit-1 is 1 = INDETERMINATE 
  */
 int getDoublePointValue(int point0, int point1);
+
+/**
+ * @brief Converts Modbus value in given IEC104 Data format iec104. 
+ * 
+ * @param modbusVal Address of modbus value stored in union
+ * @param asdu IEC104 ASDU type to which data is to be converted to.
+ * @param modbusDataFormat Modbus Data Format to which data is set.
+ * @return datatypeUnion 
+ */
+datatypeUnion modbusToIEC104ValueConversion(datatypeUnion *modbusVal, int asdu, int modbusDataFormat);
