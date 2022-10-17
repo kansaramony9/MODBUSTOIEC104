@@ -114,8 +114,8 @@
 								<div id="ipPortFieldDivGroup">
 
 								</div>
-								<button id="addIPPortBtn" class="btn btn-primary">Add Row</button>
-								<p class="text-danger"><strong>*Note : </strong>Maximum allowed Modbus TCP connection is <strong>2</strong>.</p>
+								<!-- <button id="addIPPortBtn" class="btn btn-primary">Add Row</button>
+								<p class="text-danger"><strong>*Note : </strong>Maximum allowed Modbus TCP connection is <strong>2</strong>.</p> -->
 
 							</td>
 
@@ -258,8 +258,8 @@
 								<div id="ipPortFieldDivGroup">
 
 								</div>
-								<button id="addIPPortBtn" class="btn btn-primary">Add Row</button>
-								<p class="text-danger"><strong>*Note : </strong>Maximum allowed Modbus TCP connection is <strong>2</strong>.</p>
+								<!-- <button id="addIPPortBtn" class="btn btn-primary">Add Row</button>
+								<p class="text-danger"><strong>*Note : </strong>Maximum allowed Modbus TCP connection is <strong>2</strong>.</p> -->
 							</td>
 
 						</tr>

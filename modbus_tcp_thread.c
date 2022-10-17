@@ -1,15 +1,15 @@
 /**
  * @file multi_thread_client.c
  * @author digireach (you@domain.com)
- * @brief 
+ * @brief
  * @version 1.1
  * @date 2022-07-29
- * 
+ *
  * @copyright Copyright (c) 2022
- * 
+ *
  * Compile this program with '-lpthread' flag
  * To remove shared memory using cli created use command 'ipcrm -M <keyInDecimal>'
- * 
+ *
  */
 
 #include <stdio.h>
@@ -90,7 +90,7 @@ int main()
     while (fgets(res, sizeof(res), fp) != 0)
     {
         printf("\n Modbus Str %d = %s", i, res);
-        sscanf(res, "%s", ipList[i]); //only ip
+        sscanf(res, "%s", ipList[i]); // only ip
         // sscanf(res, "%d|%d", &rowidArr[i], &mapidArr[i]); //rowid|mapid
         i++;
     }
@@ -262,7 +262,7 @@ void *modbusTCP(void *arg)
         // tv.tv_sec = 2;
         // tv.tv_usec = 0;
 
-        //setting all flag to 1;
+        // setting all flag to 1;
         resetNTFlagList(ntSHMIdList, tcpStrCount);
 
         /* Creating socket . After disconnection/connection failure the function will try again continously, for this it
@@ -291,7 +291,7 @@ void *modbusTCP(void *arg)
 
             /**
              * @brief returns -1 if not connected.
-             * 
+             *
              */
             connectState = connect(sockfd, (struct sockaddr *)&serv_addr, sizeof(serv_addr));
 
@@ -314,7 +314,7 @@ void *modbusTCP(void *arg)
             printf("%s:%d is disconnected. State %d \n", ip, port, connectState);
             sleep(1);
 
-        } while (connectState == -1); //tries until connection is not established i.e. until connect() does not return 0
+        } while (connectState == -1); // tries until connection is not established i.e. until connect() does not return 0
 
         printf("%s:%d is connected!. State %d \n", ip, port, connectState);
 
@@ -370,7 +370,7 @@ void *modbusTCP(void *arg)
                 {
                     // printf("Breaking from main send/receive while loop.\n");
 
-                    //reconnect with tcp so breaking loop
+                    // reconnect with tcp so breaking loop
                     break;
                 }
 
@@ -378,7 +378,7 @@ void *modbusTCP(void *arg)
                 // perror("Error printed by response : ");
                 // printf("%s\n", strerror(errno));
 
-                //comparing only slave id([6]) and function code[7], BUT NOT NO. OF DATABYTES
+                // comparing only slave id([6]) and function code[7], BUT NOT NO. OF DATABYTES
                 if (readbuf[6] == writebuf[6] && readbuf[7] == writebuf[7])
                 {
                     setModbusDataUSingIPC(readbuf, dtype, modbusSHMIdList[i], iec104SHMIdList[i], ntSHMIdList[i], map, asdu, b_yintercept, slope);
@@ -390,20 +390,20 @@ void *modbusTCP(void *arg)
                 point = 0;
                 b_yintercept = 0;
                 slope = 0;
-                usleep(50000); //delay between strings
+                usleep(50000); // delay between strings
                 memset(readbuf, 0, sizeof(readbuf));
                 memset(writebuf, 0, sizeof(writebuf));
             }
 
             if ((tcpReadRes == 9 && readbuf[8] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0)
             {
-                //reconnect with tcp so breaking loop
+                // reconnect with tcp so breaking loop
                 printf("%s:%d disconnected. So breaking from outer send/receive while loop.\n", ip, port);
                 close(sockfd);
 
                 break;
             }
-            sleep(1); //delay after sending all requests
+            sleep(1); // delay after sending all requests
         }
     }
     // } while (so_error == -1);
@@ -446,7 +446,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
     switch (dtype)
     {
 
-    case TYPE_BINARY: //Binary
+    case TYPE_BINARY: // Binary
         printf("\nBinary\n");
         repeat = readbuf[8];
         bin_j = 0;
@@ -518,7 +518,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
         }
 
         break;
-    case TYPE_SIGN_INT16: //Signed Int16
+    case TYPE_SIGN_INT16: // Signed Int16
         printf("\n Signed Int 16\n");
         repeat = readbuf[8] / 2;
         for (a = 0; a < repeat; a++)
@@ -526,7 +526,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             for (z = 1; z >= 0; z--, start++)
             {
                 u2.c[z] = readbuf[start];
-                //printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
+                // printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
             }
             printf("\r\n11value got::%d , asdu : %d\r\n", u2.short_data_signed, asdu);
 
@@ -560,11 +560,11 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             // }
             // strcat(filedatabuf, temp);
 
-            //storing generated value separated by comma value to file
+            // storing generated value separated by comma value to file
         }
 
         break;
-    case TYPE_UNSIGN_INT16: //Unsigned Int16
+    case TYPE_UNSIGN_INT16: // Unsigned Int16
         printf("\n Unsigned Int 16\n");
         repeat = readbuf[8] / 2;
         for (a = 0; a < repeat; a++)
@@ -572,7 +572,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             for (z = 1; z >= 0; z--, start++)
             {
                 u2.c[z] = readbuf[start];
-                //printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
+                // printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
             }
             printf("\r\nvalue got::%d\r\n", u2.short_data_unsigned);
             /* Writing modbus value to modbus shared memory*/
@@ -605,7 +605,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
         }
 
         break;
-    case TYPE_SIGN_INT32: //Signed Int32
+    case TYPE_SIGN_INT32: // Signed Int32
         printf("\n Signed Int 32\n");
         repeat = readbuf[8] / 4;
         for (a = 0; a < repeat; a++)
@@ -613,7 +613,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             for (z = 3; z >= 0; z--, start++)
             {
                 u2.c[z] = readbuf[start];
-                //printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
+                // printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
             }
             //	printf("a:%d\n", a);
             printf("\r\nvalue got::%d\r\n", u2.big_data_signed);
@@ -649,7 +649,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
         }
 
         break;
-    case TYPE_UNSIGN_INT32: //Unsigned Int32
+    case TYPE_UNSIGN_INT32: // Unsigned Int32
         printf("\n Unsigned Int 32\n");
 
         repeat = readbuf[8] / 4;
@@ -658,7 +658,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             for (z = 3; z >= 0; z--, start++)
             {
                 u2.c[z] = readbuf[start];
-                //printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
+                // printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
             }
             //	printf("a:%d\n", a);
             printf("\r\nvalue got::%d\r\n", u2.big_data_unsigned);
@@ -693,7 +693,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
         }
 
         break;
-    case TYPE_FLOAT: //Float
+    case TYPE_FLOAT: // Float
         printf("\n Float \n");
 
         repeat = readbuf[8] / 4;
@@ -702,7 +702,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
             for (z = 3; z >= 0; z--, start++)
             {
                 u2.c[z] = readbuf[start];
-                //printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
+                // printf("start%x\tz:%d\tu.c:%x\n",start,z,u.c);
             }
             //	printf("a:%d\n", a);
             printf("\r\nvalue got::%f\r\n", u2.f);
@@ -731,7 +731,7 @@ void setModbusDataUSingIPC(unsigned char *readbuf, int dtype, int modbusDataShMI
         }
 
         break;
-    case TYPE_FLOAT_INVERSE: //Float Inverse
+    case TYPE_FLOAT_INVERSE: // Float Inverse
         printf("\n Float Inverse\n");
 
         repeat = readbuf[8] / 4;
@@ -934,38 +934,38 @@ int updateValueToShareMemory(int shmid, union modbus_dataType_union *val, int po
 
     switch (dtype)
     {
-    case TYPE_BINARY: //Binary
+    case TYPE_BINARY: // Binary
         *((unsigned char *)ptr + position) = val->uc;
         printf("\nIn updateValueToShareMemory position : %d, value : %d", position, *((unsigned char *)ptr + position));
         // return (unsigned char *)shmat(shmid, NULL, 0);
         break;
-    case TYPE_SIGN_INT16: //Signed Int16
+    case TYPE_SIGN_INT16: // Signed Int16
         *((short int *)ptr + position) = val->short_data_signed;
 
         // return shmat(shmid, NULL, 0);
         break;
-    case TYPE_UNSIGN_INT16: //Unsigned Int16
+    case TYPE_UNSIGN_INT16: // Unsigned Int16
         *((unsigned short int *)ptr + position) = val->short_data_unsigned;
 
         // return shmat(shmid, NULL, 0);
         break;
-    case TYPE_SIGN_INT32: //Signed Int32
+    case TYPE_SIGN_INT32: // Signed Int32
         *((int *)ptr + position) = val->big_data_signed;
 
         // return shmat(shmid, NULL, 0);
 
         break;
-    case TYPE_UNSIGN_INT32: //Unsigned Int32
+    case TYPE_UNSIGN_INT32: // Unsigned Int32
         *((unsigned int *)ptr + position) = val->big_data_unsigned;
 
         // return shmat(shmid, NULL, 0);
         break;
-    case TYPE_FLOAT: //Float
+    case TYPE_FLOAT: // Float
         *((float *)ptr + position) = val->f;
 
         // return shmat(shmid, NULL, 0);
         break;
-    case TYPE_FLOAT_INVERSE: //Float Inverse
+    case TYPE_FLOAT_INVERSE: // Float Inverse
         *((float *)ptr + position) = val->f;
 
         // return shmat(shmid, NULL, 0);
@@ -981,27 +981,27 @@ int updateValueToShareMemory(int shmid, union modbus_dataType_union *val, int po
 void spanConversation(int iec104DataShMId, union modbus_dataType_union *mdbusData, int position, int asdu, float b_yintercept, float slope, int dtype)
 {
     union modbus_dataType_union iec104Data;
-    if (asdu >= 1 && asdu <= 3) //SINGLE POINT
+    if (asdu >= 1 && asdu <= 3) // SINGLE POINT
     {
         updateValueToShareMemory(iec104DataShMId, mdbusData, position, TYPE_BINARY);
     }
-    else if (asdu >= 4 && asdu <= 6) //DOUBLE POINT
+    else if (asdu >= 4 && asdu <= 6) // DOUBLE POINT
     {
         updateValueToShareMemory(iec104DataShMId, mdbusData, position, TYPE_BINARY);
     }
-    else if (asdu >= 7 && asdu <= 9) //MEASURED SCALED
+    else if (asdu >= 7 && asdu <= 9) // MEASURED SCALED
     {
         iec104Data.big_data_signed = (slope * mdbusData->big_data_signed) + b_yintercept;
         updateValueToShareMemory(iec104DataShMId, &iec104Data, position, TYPE_SIGN_INT16);
     }
-    else if (asdu >= 10 && asdu <= 12) ///FLOAT
+    else if (asdu >= 10 && asdu <= 12) /// FLOAT
     {
 
         iec104Data.f = (slope * mdbusData->f) + b_yintercept;
         printf("\nIn spanconversation, original : %f , span value : %f , slope : %f , b_yintercept : %f\n", mdbusData->f, iec104Data.f, slope, b_yintercept);
         updateValueToShareMemory(iec104DataShMId, &iec104Data, position, TYPE_FLOAT);
     }
-    else if (asdu >= 13 && asdu <= 15) //MEASURED NORMALIZED POINT
+    else if (asdu >= 13 && asdu <= 15) // MEASURED NORMALIZED POINT
     {
         iec104Data.f = (slope * mdbusData->f) + b_yintercept;
         updateValueToShareMemory(iec104DataShMId, &iec104Data, position, TYPE_FLOAT);

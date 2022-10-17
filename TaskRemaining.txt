@@ -1,0 +1,3 @@
+=> Modbus to iec104 shared memory
+1. In Modbus TCP two ip not working.
+2. Also for "Protocol Configuration" for same function code and same ip modbus address is not allowed. Check modbus register checking across same slave id, function code and ip adding thoroughly.
