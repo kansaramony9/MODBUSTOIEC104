@@ -428,6 +428,10 @@ function generateUnstrucuturedRowsForEditModal(res, formId) {
     if (isBitMaskingEnabled) {
         returnStartBitNo = mappedData[0]['bit_no']
     }
+
+    // if (isDoublePoint) {
+    //     totalMappedPoints = totalMappedPoints
+    // }
     if (res['address_type'] == 0) {
         /* For Unstructured address type generate row with already mapped value to be changed */
         for (
@@ -446,10 +450,12 @@ function generateUnstrucuturedRowsForEditModal(res, formId) {
                 /* Double Point Adding New Row */
                 appendMappingAddressElement(
                     formId,
-                    +mappedData[iec104Index]['object_address'],
-                    +mappedData[i++]['bit_no'],
-                    +mappedData[i]['bit_no']
+                    +mappedData[i]['object_address'],
+                    +mappedData[i]['bit_no'],
+                    +mappedData[i + 1]['bit_no']
                 )
+                /* Skipping next row as its bit no is already taken and object address is same for current and next row */
+                i++
             } else {
                 /* Modbus Address Adding New Row */
                 appendMappingAddressElement(

@@ -15,7 +15,7 @@ int main(int argc, char const *argv[])
     char rowSqlRes[50] = {0}, command[300] = {0}, mapSqlRes[50] = {0};
     FILE *frowSQL, *fmapSQL;
 
-    //sqlite3 /www/pages/iec104/db/iec104 "SELECT m_str.rowid,m_str.map,map.object_address FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map ORDER BY m_str.rowid"
+    // sqlite3 /www/pages/iec104/db/iec104 "SELECT m_str.rowid,m_str.map,map.object_address FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map ORDER BY m_str.rowid"
 
     frowSQL = popen(" sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.len,m_str.data_format FROM modbus_str AS m_str ORDER BY m_str.rowid\'", "r");
     while (fgets(rowSqlRes, sizeof(rowSqlRes), frowSQL) != 0)
@@ -131,14 +131,17 @@ int clearShareMem(int key, int len, int dtype)
 {
 
     int shmid, i;
-    printf("\n Clearing Shared Memory of key : %d, ", key);
+    // printf("\n Clearing Shared Memory of key : %d, len : %d , dtype : %d ", key, len, dtype);
     if (dtype == 1)
     {
-        if (key < NT_SHMEM_START_ADDR && (len % 8 != 0))
+        if ((key >= MODBUS_SHMEM_START_ADDR) && (len % 8 != 0))
         {
             len = len + (8 - (len % 8));
         }
-        shmid = shmget(key, sizeof(unsigned char) * len, 0666 | IPC_EXCL);
+        // printf("\nInside if 1\n");
+        printf("\n Clearing Shared Memory of key : %d, len : %d , dtype : %d ", key, len, dtype);
+
+        shmid = shmget(key, 1 * len, 0666 | IPC_CREAT);
     }
     else
     {

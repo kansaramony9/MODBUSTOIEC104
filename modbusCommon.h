@@ -86,9 +86,10 @@ int updateValueToShareMemory(int key, datatypeUnion *val, int position, int dtyp
  * @param dtype data format in which the data is to be converted.
  * @param modbusStartAddress modbus starting address to which the data is requested to be read from.
  * @param currentModbusAddress current modbus address whose value is to be fetched from received buffer and returned.
+ * @param bit_masking bit masking value 1 means Enabled / 0 means disabled
  * @return datatypeUnion 
  */
-datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAddress, int currentModbusAddress);
+datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAddress, int currentModbusAddress, int bit_masking);
 
 /**
  * @brief Sets all mapped modbus address or bit no mapped

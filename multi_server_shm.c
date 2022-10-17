@@ -30,7 +30,7 @@ typedef struct mapping_details
 
 mapDetailsStruct *MAP_DETAILS_LIST_PTR;
 static bool running = true;
-//unsigned short	int dinew[5],diold[5];
+// unsigned short	int dinew[5],diold[5];
 uint16_t periodicAlert, periodicData, Activeconnection;
 static CS101_AppLayerParameters appLayerParameters;
 static CS104_APCIParameters conParameters;
@@ -244,7 +244,7 @@ void setUnstructuredMappingDetails(mapDetailsStruct *mappingDetail)
 
 	/* Declaring dynamic unstructured array list with size equal to points */
 	mappingDetail->object_address = (int *)malloc(mappingDetail->points * sizeof(int));
-	//28
+	// 28
 	printf("\n Attaching size to mapid  %d : %d", mapid, mappingDetail->points * sizeof(int));
 
 	/* Getting unstructured rows of modbus to iec104 object address mapping for given mapid */
@@ -256,7 +256,7 @@ void setUnstructuredMappingDetails(mapDetailsStruct *mappingDetail)
 	{
 
 		sscanf(res, "%d", &object_Address);
-		//printf("\n %d : object Addr : %d", i, object_Address);
+		// printf("\n %d : object Addr : %d", i, object_Address);
 		*(mappingDetail->object_address + i) = object_Address;
 		printf("\n %d : %d\n", i, *(mappingDetail->object_address + i));
 		i++;
@@ -279,7 +279,7 @@ void setSHMIdList()
 	{
 		printf("data fetching is not done..\n");
 		fclose(fp);
-		//pclose(fintero1);
+		// pclose(fintero1);
 	}
 	else
 	{
@@ -308,7 +308,7 @@ datatypeUnion getValueFromShareMemory(int key, int position, int asdu, int point
 	int shmid;
 	datatypeUnion data;
 
-	// printf("\n Key : %d , position : %d , asdu : %d, points : %d", key, position, asdu, points);
+	printf("\n Key : %d , position : %d , asdu : %d, points : %d", key, position, asdu, points);
 
 	/* Getting shared memory identifier for given key. */
 	if (asdu >= 1 && asdu <= 6)
@@ -332,10 +332,11 @@ datatypeUnion getValueFromShareMemory(int key, int position, int asdu, int point
 		/* Binary type data */
 
 		/**
-         * @brief First converts the void pointer to unsigned char 1 byte pointer
-         * and increments the pointer at the position from the start to which the value is present..
-         */
+		 * @brief First converts the void pointer to unsigned char 1 byte pointer
+		 * and increments the pointer at the position from the start to which the value is present..
+		 */
 		data.uc = *((unsigned char *)ptr + position);
+		printf(", data %d\n", data.uc);
 	}
 	else if (asdu >= 7 && asdu <= 9)
 	{
@@ -521,10 +522,13 @@ int readNTFlag(int map)
 // 	return newAsdu;
 // }
 #pragma endregion
-InformationObject getMappedInformationObject(uint_fast16_t objAddrKey, uint_fast16_t sharedMemPos, uint_fast16_t points, uint_fast16_t attachInfoObjectAddr, uint_fast16_t asdu, QualityDescriptor qualityDesc, uint_fast16_t addressType)
+InformationObject getMappedInformationObject(uint_fast16_t objAddrKey, uint_fast16_t position, uint_fast16_t points, uint_fast16_t attachInfoObjectAddr, uint_fast16_t asdu, QualityDescriptor qualityDesc, uint_fast16_t addressType)
 {
 	/* If Address type is Structured i.e. 1 then only set points. Since for address type Unstructured, there are individual memory blocks. */
-	uint_fast16_t sharedMemPoints = addressType == 1 ? points : 0;
+	uint_fast16_t sharedMemPoints = addressType == 1 ? points : 1;
+
+	/* If Address type is Structured i.e. 1 then only set position. Since for address type Unstructured, there are individual memory blocks for each information object address and index starts from 0 so assigning 0. */
+	position = addressType == 1 ? position : 0;
 	InformationObject io;
 	struct sCP56Time2a newTime;
 	struct sCP24Time2a newTime1;
@@ -550,70 +554,70 @@ InformationObject getMappedInformationObject(uint_fast16_t objAddrKey, uint_fast
 	newTime1.encodedValue[1] = newTime.encodedValue[1];
 	newTime1.encodedValue[2] = newTime.encodedValue[2];
 
-	datatypeUnion iec104Data = getValueFromShareMemory(objAddrKey, sharedMemPos, asdu, sharedMemPoints);
+	datatypeUnion iec104Data = getValueFromShareMemory(objAddrKey, position, asdu, sharedMemPoints);
 
 	// printf("\n In getMappedInformationObject, asdu : %d, key : %d, position : %d, points : %d, actual object addr : %d", asdu, objAddrKey, sharedMemPos, points, attachInfoObjectAddr);
 	switch (asdu)
 	{
-	case 1: //single point with out time tag
+	case 1: // single point with out time tag
 		io = (InformationObject)SinglePointInformation_create(NULL, attachInfoObjectAddr, iec104Data.uc, qualityDesc);
 		break;
 
-	case 2: //single point with cp56time time tag
+	case 2: // single point with cp56time time tag
 		io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, attachInfoObjectAddr, iec104Data.uc, qualityDesc, &newTime);
 		break;
 
-	case 3: //single point with cp24time time tag
+	case 3: // single point with cp24time time tag
 		io = (InformationObject)SinglePointWithCP24Time2a_create(NULL, attachInfoObjectAddr, iec104Data.uc, qualityDesc, &newTime1);
 		break;
 
-	case 4: //double point with out time tag
+	case 4: // double point with out time tag
 		// printf("\n In interrogation, double point with out time tag addr = %d , value = %d", attachInfoObjectAddr, iec104Data.uc);
 		io = (InformationObject)DoublePointInformation_create(NULL, attachInfoObjectAddr, iec104Data.uc, qualityDesc);
 		break;
 
-	case 5: //double point with cp56time time tag
+	case 5: // double point with cp56time time tag
 		io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, attachInfoObjectAddr, iec104Data.uc, qualityDesc, &newTime);
 		break;
 
-	case 6: //double point with cp24time time tag
+	case 6: // double point with cp24time time tag
 		io = (InformationObject)DoublePointWithCP24Time2a_create(NULL, attachInfoObjectAddr, iec104Data.uc, qualityDesc, &newTime1);
 		break;
 
-	case 7: //Mesasurd scaled point with out time tag
+	case 7: // Mesasurd scaled point with out time tag
 		io = (InformationObject)MeasuredValueScaled_create(NULL, attachInfoObjectAddr, iec104Data.big_data_signed, qualityDesc);
 		break;
 
-	case 8: //Mesasurd scaled point with cp56time time tag
+	case 8: // Mesasurd scaled point with cp56time time tag
 		io = (InformationObject)MeasuredValueScaledWithCP56Time2a_create(NULL, attachInfoObjectAddr, iec104Data.big_data_signed, qualityDesc, &newTime);
 		break;
 
-	case 9: //Mesasurd scaled point with cp24time time tag
+	case 9: // Mesasurd scaled point with cp24time time tag
 		io = (InformationObject)MeasuredValueScaledWithCP24Time2a_create(NULL, attachInfoObjectAddr, iec104Data.big_data_signed, qualityDesc, &newTime1);
 		break;
 
-	case 10: //Mesasurd short (float) point with out time tag
+	case 10: // Mesasurd short (float) point with out time tag
 		// printf("\t Value : %f", iec104Data.f);
 		io = (InformationObject)MeasuredValueShort_create(NULL, attachInfoObjectAddr, iec104Data.f, qualityDesc);
 		break;
 
-	case 11: //Mesasurd short (float) point with cp56time time tag
+	case 11: // Mesasurd short (float) point with cp56time time tag
 		io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, attachInfoObjectAddr, iec104Data.f, qualityDesc, &newTime);
 		break;
 
-	case 12: //Mesasurd short (float) point with cp24time time tag
+	case 12: // Mesasurd short (float) point with cp24time time tag
 		io = (InformationObject)MeasuredValueShortWithCP24Time2a_create(NULL, attachInfoObjectAddr, iec104Data.f, qualityDesc, &newTime1);
 		break;
 
-	case 13: //Mesasurd normalized point with out time tag
+	case 13: // Mesasurd normalized point with out time tag
 		io = (InformationObject)MeasuredValueNormalized_create(NULL, attachInfoObjectAddr, iec104Data.f, qualityDesc);
 		break;
 
-	case 14: //Mesasurd normalized point with cp56time time tag
+	case 14: // Mesasurd normalized point with cp56time time tag
 		io = (InformationObject)MeasuredValueNormalizedWithCP56Time2a_create(NULL, attachInfoObjectAddr, iec104Data.f, qualityDesc, &newTime);
 		break;
 
-	case 15: //Mesasurd normalized point with cp24time time tag
+	case 15: // Mesasurd normalized point with cp24time time tag
 		io = (InformationObject)MeasuredValueNormalizedWithCP24Time2a_create(NULL, attachInfoObjectAddr, iec104Data.f, qualityDesc, &newTime1);
 
 	default:
@@ -624,7 +628,7 @@ InformationObject getMappedInformationObject(uint_fast16_t objAddrKey, uint_fast
 }
 void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 {
-	uint_fast16_t mapDetailCtr = 0, prevASDU = -1, maxAllowedPoints = 0, unstructuredPointsCtr = 0, cot = 0, ntValue = 0, sendObjectAddress = 0, objAddrKey = 0;
+	uint_fast16_t mapDetailCtr = 0, prevASDU = -1, maxAllowedPoints = 0, unstructuredPointsCtr = 0, cot = 0, ntValue = 0, sendObjectAddress = 0, objAddrKey = 0, sharedMemPoints = 1;
 	mapDetailsStruct mappingDetail;
 
 	/* IEC104 Declaration */
@@ -643,6 +647,17 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 
 		/* Getting mapping details reference */
 		mappingDetail = *(MAP_DETAILS_LIST_PTR + mapDetailCtr);
+
+		if (mappingDetail.address_type == 1)
+		{
+			/* If address type is Structured, then memory block size will be equal to number of points  */
+			sharedMemPoints = mappingDetail.points;
+		}
+		else
+		{
+			/* If Address type is Untructured, then set memory points to 1 , as for unstructured each object address has its own memory space with unique identifier */
+			sharedMemPoints = 1;
+		}
 
 		printf("\n->In readValueFromSharedMemory, Str %d : mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", mapDetailCtr, mappingDetail.mapid, mappingDetail.object_address, mappingDetail.bit_masking, mappingDetail.asdu, mappingDetail.address_type, mappingDetail.points, mappingDetail.group, mappingDetail.periodic_interval, mappingDetail.event_log, mappingDetail.percentage_of_Change);
 
@@ -695,34 +710,33 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 		}
 
 		/* If Address type is Unstructured AND prev ASDU is not same as current mapping asdu , in that case send ASDU with already attached  Information Objectsand destroy */
-		if (mappingDetail.address_type == 0 && prevASDU != -1 && prevASDU != mappingDetail.asdu)
+		if (mappingDetail.address_type == 0 && prevASDU != mappingDetail.asdu)
 		{
 
+			if (prevASDU != -1)
+			{
+				/* If current iteration of mapping strings is not first (prevASDU = -1) for address type Unstructured then send current ASDU and destroy as ASDU type is changed. */
+
+				prevASDU = mappingDetail.asdu;
+
+				if (receivedCOT == CS101_COT_PERIODIC)
+				{
+					CS104_Slave_enqueueASDU(slave, newAsdu);
+				}
+				else
+				{
+					printf("\n Before for, sending aSDu \n");
+					IMasterConnection_sendASDU(connection, newAsdu);
+				}
+
+				printf("\n Before for, Destroying ASDU\n");
+				/* Destroy ASDU */
+				CS101_ASDU_destroy(newAsdu);
+
+				unstructuredPointsCtr = 0;
+			}
+
 			prevASDU = mappingDetail.asdu;
-
-			if (receivedCOT == CS101_COT_PERIODIC)
-			{
-				CS104_Slave_enqueueASDU(slave, newAsdu);
-			}
-			else
-			{
-				printf("\n Before for, sending aSDu \n");
-				IMasterConnection_sendASDU(connection, newAsdu);
-			}
-
-			/* Destroy ASDU */
-			CS101_ASDU_destroy(newAsdu);
-
-			printf("\n Before for, Creating ASDU\n");
-			/* Creating new ASDU */
-			/**
-		 * @brief  For periodic, cot value will be 1 which is equivalent to using enum  CS101_COT_PERIODIC flag
-		 * For interrogation, cot will be from 20 (CS101_COT_INTERROGATED_BY_STATION) to 36 (CS101_COT_INTERROGATED_BY_GROUP_16)
-		 * 2nd argument is 'isSequence' boolean flag ASDU contains a sequence of consecutive information object address (if true) or one or more independent information object address(if false) 
-		 */
-			// newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, 1, false, false);
-
-			unstructuredPointsCtr = 0;
 		}
 		objAddrKey = (int)mappingDetail.object_address;
 
@@ -732,7 +746,7 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 			/**
 			 * @brief IF Address type is Structured and it is first iteration
 			 * OR if Address type is structured and unstructured information object Counter is set to 0
-			 * 
+			 *
 			 */
 			if (((mappingDetail.address_type == 1) && (i == 0)) || ((mappingDetail.address_type == 0) && (unstructuredPointsCtr == 0)))
 			{
@@ -742,7 +756,7 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 				/**
 				 * @brief  For periodic, cot value will be 1 which is equivalent to using enum  CS101_COT_PERIODIC flag
 				 * For interrogation, cot will be from 20  (CS101_COT_INTERROGATED_BY_STATION) to 36 (CS101_COT_INTERROGATED_BY_GROUP_16)
-				 * 2nd argument is 'isSequence' boolean flag ASDU contains a sequence of consecutive information object address (if true) or one or more independent information object address(if false) 
+				 * 2nd argument is 'isSequence' boolean flag ASDU contains a sequence of consecutive information object address (if true) or one or more independent information object address(if false)
 				 */
 				if (mappingDetail.address_type == 1)
 				{
@@ -934,7 +948,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 	{
 		// printf("\n Inside if (qoi>=20 && qoi <=36) \n");
 
-		//only handle station interrogation
+		// only handle station interrogation
 		CS101_AppLayerParameters alParams = IMasterConnection_getApplicationLayerParameters(connection);
 		IMasterConnection_sendACT_CON(connection, asdu, false);
 		CP56Time2a_createFromMsTimestamp(&newTime, Hal_getTimeInMs());
@@ -1042,9 +1056,9 @@ static bool asduHandler(void *parameter, IMasterConnection connection, CS101_ASD
 					printf("IOA=%i state=%i qualifier=%i state=%i\n", InformationObject_getObjectAddress(io), SingleCommand_getState(sc), SingleCommand_getQU(sc), SingleCommand_isSelect(sc));
 				}
 				else
-				{ //timecommand
+				{ // timecommand
 				}
-				//printf("IOA: %i switch to %i\n", InformationObject_getObjectAddress(io),SingleCommand_getState(sc));
+				// printf("IOA: %i switch to %i\n", InformationObject_getObjectAddress(io),SingleCommand_getState(sc));
 				CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_CON);
 			}
 			else
@@ -1074,7 +1088,7 @@ static bool asduHandler(void *parameter, IMasterConnection connection, CS101_ASD
 					printf("IOA: %i value=%f to quality=%i state=%i\n", InformationObject_getObjectAddress(io), SetpointCommandNormalized_getValue(sc), SetpointCommandNormalized_getQL(sc), SetpointCommandNormalized_isSelect(sc));
 				}
 				else
-				{ //timecommand
+				{ // timecommand
 				}
 				CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_CON);
 			}
@@ -1306,7 +1320,6 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 		iec104ObjectAddressCtr = 0;
 		objAddrKey = 0;
 		sendObjectAddress = 0;
-		sharedMemPoints = 0;
 
 		/* setting value from structure mapping  */
 		pr = (mappingDetailListPtr + mapDetailCtr)->percentage_of_Change;
@@ -1316,6 +1329,10 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 		if ((mappingDetailListPtr + mapDetailCtr)->address_type == 1)
 		{
 			sharedMemPoints = (mappingDetailListPtr + mapDetailCtr)->points;
+		}
+		else
+		{
+			sharedMemPoints = 1; /* For Unstructured Type, each address has its own separate space with unique identifier so points is 1.*/
 		}
 
 		if (asduadd == 1 || asduadd == 2 || asduadd == 3) /* Single Point */
@@ -1340,9 +1357,10 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 						objAddrKey = *((mappingDetailListPtr + mapDetailCtr)->object_address + i);
 						sendObjectAddress = objAddrKey;
 					}
+					// printf("\n Key : %d", objAddrKey);
 
 					/* Getting iec104 data from shared memory */
-					iec104Data = getValueFromShareMemory(objAddrKey, iec104ObjectAddressCtr, (mappingDetailListPtr + mapDetailCtr)->asdu, (mappingDetailListPtr + i)->points);
+					iec104Data = getValueFromShareMemory(objAddrKey, iec104ObjectAddressCtr, (mappingDetailListPtr + mapDetailCtr)->asdu, sharedMemPoints);
 
 					if (!isOldDataEmpty)
 					{
@@ -1362,10 +1380,10 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 					}
 
 					(oldDataPtr + oldDataPtrCtr)->uc = iec104Data.uc;
-					printf("addr = %d ,old data = %d, new data %d\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
+					// printf("addr = %d ,old data = %d, new data %d\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
 
 					tempAddr++;
-					oldDataPtrCtr++; //incrementing olddataptr;
+					oldDataPtrCtr++; // incrementing olddataptr;
 				}
 			}
 		}
@@ -1373,6 +1391,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 		{
 			if (isOldDataEmpty || event_log == 1 || Activeconnection >= 1)
 			{
+				printf("\n In spontaneous, ASDU - 4/5/6 \n");
 
 				for (i = 0; i < (mappingDetailListPtr + mapDetailCtr)->points; i++)
 				{
@@ -1390,11 +1409,13 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 						sendObjectAddress = objAddrKey;
 					}
 
+					// printf("\n Key : %d", objAddrKey);
 					/* Getting iec104 data from shared memory */
-					iec104Data = getValueFromShareMemory(objAddrKey, iec104ObjectAddressCtr, (mappingDetailListPtr + mapDetailCtr)->asdu, (mappingDetailListPtr + mapDetailCtr)->points);
+					iec104Data = getValueFromShareMemory(objAddrKey, iec104ObjectAddressCtr, (mappingDetailListPtr + mapDetailCtr)->asdu, sharedMemPoints);
 
 					if (!isOldDataEmpty)
 					{
+
 						if ((oldDataPtr + oldDataPtrCtr)->uc != iec104Data.uc)
 						{
 							printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
@@ -1405,12 +1426,10 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 							CS104_Slave_enqueueASDU(slave, newAsdu);
 							CS101_ASDU_destroy(newAsdu);
 						}
-						else
-						{
-						}
 					}
+					(oldDataPtr + oldDataPtrCtr)->uc = 1;
 					(oldDataPtr + oldDataPtrCtr)->uc = iec104Data.uc;
-					printf("addr = %d, old data = %d, new data %d\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->uc, *((signed short int *)shmPtr + i));
+					// printf("addr = %d, old data = %d, new data %d\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->uc, *((signed short int *)shmPtr + i));
 
 					oldDataPtrCtr++;
 				}
@@ -1439,18 +1458,18 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 							sendObjectAddress = objAddrKey;
 						}
 						/* Getting iec104 data from shared memory */
-						iec104Data = getValueFromShareMemory(objAddrKey, iec104ObjectAddressCtr, (mappingDetailListPtr + mapDetailCtr)->asdu, (mappingDetailListPtr + mapDetailCtr)->points);
+						iec104Data = getValueFromShareMemory(objAddrKey, iec104ObjectAddressCtr, (mappingDetailListPtr + mapDetailCtr)->asdu, sharedMemPoints);
 						if (!isOldDataEmpty)
 						{
 							soldvalue = (oldDataPtr + oldDataPtrCtr)->short_data_signed;
 							svalue = iec104Data.short_data_signed;
 
-							tvalue1 = soldvalue + ((soldvalue * pr) / 100); //high
-							tvalue = soldvalue - ((soldvalue * pr) / 100);	//low
+							tvalue1 = soldvalue + ((soldvalue * pr) / 100); // high
+							tvalue = soldvalue - ((soldvalue * pr) / 100);	// low
 
 							if (svalue > 0)
 							{
-								if ((svalue > tvalue1) || (svalue < tvalue)) ///stripping down the queue
+								if ((svalue > tvalue1) || (svalue < tvalue)) /// stripping down the queue
 								{
 									printf("In spontaneous, measured value scaled VALUE CHANGED where value <= 0.0f. old value = %d, new value = %d ,spam oldvalue low=%d spam oldvalue high= %d\n", soldvalue, svalue, tvalue, tvalue1);
 
@@ -1468,7 +1487,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 							else if (value <= 0)
 							{
 
-								if ((svalue < tvalue1) || (svalue > tvalue)) ///stripping down the queue
+								if ((svalue < tvalue1) || (svalue > tvalue)) /// stripping down the queue
 								{
 									printf("In spontaneous, measured value scaled VALUE CHANGED where value <= 0.0f. old value = %d, new value = %d ,spam oldvalue low=%d spam oldvalue high= %d\n", soldvalue, svalue, tvalue, tvalue1);
 
@@ -1525,8 +1544,8 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 						// printf("\n In spontaneous, ASDU - 10/11/12, old data is set %d , new value %f, old value %f ", i, iec104Data.f, (oldDataPtr + oldDataPtrCtr)->f);
 						foldvalue = (oldDataPtr + oldDataPtrCtr)->f;
 						value = iec104Data.f;
-						ftvalue1 = foldvalue + ((foldvalue * pr) / 100); //high
-						ftvalue = foldvalue - ((foldvalue * pr) / 100);	 //low
+						ftvalue1 = foldvalue + ((foldvalue * pr) / 100); // high
+						ftvalue = foldvalue - ((foldvalue * pr) / 100);	 // low
 						if (value > 0.0f)
 						{
 
@@ -1594,13 +1613,13 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 					}
 
 					/* Getting iec104 data from shared memory */
-					iec104Data = getValueFromShareMemory(objAddrKey, iec104ObjectAddressCtr, (mappingDetailListPtr + mapDetailCtr)->asdu, (mappingDetailListPtr + mapDetailCtr)->points);
+					iec104Data = getValueFromShareMemory(objAddrKey, iec104ObjectAddressCtr, (mappingDetailListPtr + mapDetailCtr)->asdu, sharedMemPoints);
 					if (!isOldDataEmpty)
 					{
 						foldvalue = (oldDataPtr + oldDataPtrCtr)->f;
 						value = iec104Data.f;
-						ftvalue1 = foldvalue + ((foldvalue * pr) / 100); //high
-						ftvalue = foldvalue - ((foldvalue * pr) / 100);	 //low
+						ftvalue1 = foldvalue + ((foldvalue * pr) / 100); // high
+						ftvalue = foldvalue - ((foldvalue * pr) / 100);	 // low
 
 						if (value > 0.0f)
 						{
@@ -1659,8 +1678,8 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 
 /**
  * @brief Get the Total mapping string present
- * 
- * @return int 
+ *
+ * @return int
  */
 int getTotalIEC104Str()
 {
@@ -1676,8 +1695,8 @@ int getTotalIEC104Str()
 
 /**
  * @brief Get the Total 104 tags present
- * 
- * @return int 
+ *
+ * @return int
  */
 int getTotal104Tags()
 {
@@ -1779,7 +1798,7 @@ int main(int argc, char **argv)
 	signal(SIGINT, sigint_handler);
 
 	/* create a new slave/server instance with default connection parameters and
-     * default message queue size */
+	 * default message queue size */
 	slave = CS104_Slave_create(100, 100);
 
 	CS104_Slave_setLocalAddress(slave, "0.0.0.0");
@@ -1812,8 +1831,8 @@ int main(int argc, char **argv)
 	CS104_Slave_setConnectionEventHandler(slave, connectionEventHandler, NULL);
 
 	/* Set server mode to allow multiple clients using the application layer
-     * NOTE: library has to be compiled with CONFIG_CS104_SUPPORT_SERVER_MODE_CONNECTION_IS_REDUNDANCY_GROUP enabled (=1)
-     */
+	 * NOTE: library has to be compiled with CONFIG_CS104_SUPPORT_SERVER_MODE_CONNECTION_IS_REDUNDANCY_GROUP enabled (=1)
+	 */
 	CS104_Slave_setServerMode(slave, CS104_MODE_CONNECTION_IS_REDUNDANCY_GROUP);
 	// CS104_Slave_setServerMode(slave, CS104_MODE_MULTIPLE_REDUNDANCY_GROUPS);
 
@@ -1851,11 +1870,11 @@ int main(int argc, char **argv)
 			printf("Connected clients: %i\n", openConnections);
 			Activeconnection = openConnections;
 		}
-		printf("END\n");
+		// printf("END\n");
 		Thread_sleep(1500);
 		// Thread_sleep(2500);
-		// ret = spontaneousData(ret, oldValArr, false, mappingDetails); // spontaneous data calculation
-		printf("END1\n");
+		ret = spontaneousData(ret, oldValArr, false, mappingDetails); // spontaneous data calculation
+		// printf("END1\n");
 		printf("ret=%d\n", ret);
 		// sleep(1);
 	}
