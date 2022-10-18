@@ -121,29 +121,30 @@ class profileController
         $connection_type = intval($_POST['connection_type']);
         $ipPortList = null;
 
+        $totalReg = $point;
+
+        if ($dtype > 3) {
+            $totalReg = $point * 2;
+        }
 
         // for tcp 
         if ($connection_type == 2) {
             $ipPortList = getIP_PortList();
 
             foreach ($ipPortList as $ipPort) {
-                if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type,$ftype, $ipPort['ip'], $rowid)) {
-                    return "Address '$startadd_row' already present for ip '" . $ipPort['ip'] . "'.";
+                if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row,$totalReg, $connection_type,$ftype, $ipPort['ip'], $rowid)) {
+                    return "Addresses already present for ip '" . $ipPort['ip'] . "'.";
                 }
             }
-        } else if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type,$ftype, null, $rowid)) {
-            return "Address '$startadd_row' already present";
+        } else if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row,$totalReg, $connection_type,$ftype, null, $rowid)) {
+            return "Addresses already present";
         }
 
 
         // $shex = dechex($startadd);
         $hh = decToHex($startadd);
 
-        $totalReg = $point;
-
-        if ($dtype > 3) {
-            $totalReg = $point * 2;
-        }
+       
         $phex = dechex($totalReg);
         if ((strlen($phex) == 2) || (strlen($phex) == 1)) {
             $x21 = '00';
@@ -241,26 +242,27 @@ class profileController
         $ipPortList = null;
 
 
+        $totalReg = $point;
+        if ($dtype > 3) {
+            $totalReg = $point * 2;
+        }
+
         // for tcp 
         if ($connection_type == 2) {
             $ipPortList = getIP_PortList();
 
             foreach ($ipPortList as $ipPort) {
-                if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type,$ftype, $ipPort['ip'])) {
-                    return "Address '$startadd_row' already present for ip '" . $ipPort['ip'] . "'.";
+                if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $totalReg,$connection_type,$ftype, $ipPort['ip'])) {
+                    return "Address already present for ip '" . $ipPort['ip'] . "'.";
                 }
             }
-        } else if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type,$ftype)) {
-            return "Address '$startadd_row' already present";
+        } else if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row,$totalReg, $connection_type,$ftype)) {
+            return "Address already present";
         }
 
 
         $hh = decToHex($startadd);
 
-        $totalReg = $point;
-        if ($dtype > 3) {
-            $totalReg = $point * 2;
-        }
 
         $phex = dechex($totalReg);
         if ((strlen($phex) == 2) || (strlen($phex) == 1)) {
