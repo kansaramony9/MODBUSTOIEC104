@@ -121,7 +121,7 @@ class modbus_str
         $re1 = $this->db->exec($q1);
     }
 
-    public function isAddressAvailable($slaveId, $searchAddr, $connectionType,$ftype, $ip = null, $rowId = null)
+    public function isAddressAvailable($slaveId, $searchAddr,$searchPoints, $connectionType,$ftype, $ip = null, $rowId = null)
     {
 
         $searchAddr = intval($searchAddr);
@@ -131,7 +131,7 @@ class modbus_str
 
             $q3 = "SELECT m_str.*,m_tcp.ip,m_tcp.port FROM modbus_str m_str LEFT OUTER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.sid='$slaveId' AND m_str.fun='$ftype' AND m_str.connection_type='$connectionType' AND m_str.rowid!='$rowId' AND m_tcp.ip='$ip'";
         } else {
-            $q3 = "SELECT * FROM modbus_str WHERE rowid!='$rowId' AND sid='$slaveId' AND m_str.fun='$ftype' AND connection_type='$connectionType'";
+            $q3 = "SELECT * FROM modbus_str WHERE rowid!='$rowId' AND sid='$slaveId' AND fun='$ftype' AND connection_type='$connectionType'";
         }
 
 
@@ -145,9 +145,12 @@ class modbus_str
             // echo "$startAdd , $regCount";
 
             $addrArr = range($startAdd, $startAdd + $regCount);
+            $searchEndAddress = $searchAddr + $searchPoints - 1;
             // echo "\n" . print_r($addrArr, true);
-
-            if (in_array($searchAddr, $addrArr)) {
+            $searchArrRange = range($searchAddr,$searchEndAddress);
+            $elementsPresent = array_diff($searchArrRange,$addrArr);
+            if (count($elementsPresent) != $searchPoints) {
+            // if (in_array($searchAddr, $addrArr) ||in_array($searchEndAddress, $addrArr) ) {
                 return true;
             }
         }
