@@ -7,7 +7,7 @@
  *
  * @copyright Copyright (c) 2022
  *
- * Compile this program with '-lpthread' flag
+ *
  * To remove shared memory using cli created use command 'ipcrm -M <keyInDecimal>'
  *
  */
