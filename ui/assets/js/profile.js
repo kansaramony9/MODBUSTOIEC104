@@ -33,7 +33,7 @@ $('#modbusDeviceAddModal, #addMapModal, #editMapModal').on(
             $(`#${formId} #ipPortFieldDivGroup > div`).length > 0
         ) {
             // $(`#${formId} #ipPortFieldDivGroup`).empty()
-            removeAllIPPortElements(formId)
+            // removeAllIPPortElements(formId)
         }
         $('#' + formId)
             .find('input:checkbox')
@@ -162,7 +162,7 @@ function onConnectionTypeChange(connectionType, modalId) {
     //hides if selected connection type is modbus serial
     if (+connectionType === 1) {
         // $(`#${formId} #ipPortFieldDivGroup`).empty() //removes all ip&port fields from modbus add/edit form
-        removeAllIPPortElements(formId)
+        // removeAllIPPortElements(formId)
         $(`#${modalId} #modbusTcpIPField`).hide()
         $(`#${modalId} #modbusTcpPortField`).hide()
         $(`#${modalId} #modbusTcpIPField input`).val('')
@@ -188,7 +188,7 @@ function onConnectionTypeChange(connectionType, modalId) {
 function getModbusDeviceInfo(rwid) {
     $('#rowid').val(rwid)
     const formId = 'editModbusModalForm'
-    removeAllIPPortElements(formId)
+    // removeAllIPPortElements(formId)
 
     //ajax call to get modbus device info for particular id
     $.ajax({
@@ -202,10 +202,10 @@ function getModbusDeviceInfo(rwid) {
             // console.log(result)
 
             if (+result['connection_type'] == 2) {
-                result['ipPortList'].forEach(ipPort => {
-                    const ipPortId = appendIPPortElement(formId)
-                    $(`#${formId} #ip${ipPortId}`).val(ipPort['ip'])
-                    $(`#${formId} #port${ipPortId}`).val(ipPort['port'])
+                result['ipPortList'].forEach((ipPort, index) => {
+                    // const ipPortId = appendIPPortElement(formId)
+                    $(`#${formId} #ip${index + 1}`).val(ipPort['ip'])
+                    $(`#${formId} #port${index + 1}`).val(ipPort['port'])
                 })
             }
 
@@ -228,6 +228,12 @@ function getModbusDeviceInfo(rwid) {
 }
 
 $(function () {
+    $('#modbusDeviceEditModal,#modbusDeviceAddModal').on(
+        'show.bs.modal',
+        function (event) {
+            $(this).find('input:text').val('')
+        }
+    )
     // disabling page reload onform submit and updates modbus device
     $('#editModbusModalForm').on('submit', function (event) {
         event.preventDefault()

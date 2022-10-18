@@ -127,11 +127,11 @@ class profileController
             $ipPortList = getIP_PortList();
 
             foreach ($ipPortList as $ipPort) {
-                if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type, $ipPort['ip'], $rowid)) {
+                if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type,$ftype, $ipPort['ip'], $rowid)) {
                     return "Address '$startadd_row' already present for ip '" . $ipPort['ip'] . "'.";
                 }
             }
-        } else if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type, null, $rowid)) {
+        } else if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type,$ftype, null, $rowid)) {
             return "Address '$startadd_row' already present";
         }
 
@@ -246,11 +246,11 @@ class profileController
             $ipPortList = getIP_PortList();
 
             foreach ($ipPortList as $ipPort) {
-                if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type, $ipPort['ip'])) {
+                if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type,$ftype, $ipPort['ip'])) {
                     return "Address '$startadd_row' already present for ip '" . $ipPort['ip'] . "'.";
                 }
             }
-        } else if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type)) {
+        } else if ($this->pModel->modbus_str->isAddressAvailable($sadd, $startadd_row, $connection_type,$ftype)) {
             return "Address '$startadd_row' already present";
         }
 

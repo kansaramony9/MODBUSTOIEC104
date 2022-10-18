@@ -113,6 +113,26 @@
 							<td>
 								<div id="ipPortFieldDivGroup">
 
+									<div id="ipPortRow_1" class="form-group" style="display:flex;align-items: center;" data-id="1">
+										<b> Primary Server : </b>
+										<div style="padding-right: 10px;padding-left: 5px;">
+											<input type="text" id="ip1" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" class="form-control" name="ip1" placeholder="IP" required="required">
+										</div> 
+										<div style="padding-right: 10px;">
+											<input type="number" id="port1" min="1" max="65535" class="form-control" name="port1" placeholder="Port" required="required">
+										</div>
+									</div>
+
+									<div id="ipPortRow_2" class="form-group" style="display:flex;align-items: center;" data-id="2">
+										<b> Secondary Server : </b>
+										<div style="padding-right: 10px;padding-left: 5px;">
+											<input type="text" id="ip2" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" class="form-control" name="ip2" placeholder="IP" required="">
+										</div> 
+										<div style="padding-right: 10px;">
+											<input type="number" id="port2" min="1" max="65535" class="form-control" name="port2" placeholder="Port" required="">
+										</div>
+
+									</div>
 								</div>
 								<!-- <button id="addIPPortBtn" class="btn btn-primary">Add Row</button>
 								<p class="text-danger"><strong>*Note : </strong>Maximum allowed Modbus TCP connection is <strong>2</strong>.</p> -->
@@ -255,11 +275,29 @@
 							<td>10.</td>
 							<td>IP Settings<span class="required">*</span></td>
 							<td>
-								<div id="ipPortFieldDivGroup">
+							<div id="ipPortFieldDivGroup">
 
+									<div id="ipPortRow_1" class="form-group" style="display:flex;align-items: center;" data-id="1">
+										<b> Primary Server : </b>
+										<div style="padding-right: 10px;padding-left: 5px;">
+											<input type="text" id="ip1" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" class="form-control" name="ip1" placeholder="IP" required="required">
+										</div> 
+										<div style="padding-right: 10px;">
+											<input type="number" id="port1" min="1" max="65535" class="form-control" name="port1" placeholder="Port" required="required">
+										</div>
+									</div>
+
+									<div id="ipPortRow_2" class="form-group" style="display:flex;align-items: center;" data-id="2">
+										<b> Secondary Server : </b>
+										<div style="padding-right: 10px;padding-left: 5px;">
+											<input type="text" id="ip2" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" class="form-control" name="ip2" placeholder="IP" required="">
+										</div> 
+										<div style="padding-right: 10px;">
+											<input type="number" id="port2" min="1" max="65535" class="form-control" name="port2" placeholder="Port" required="">
+										</div>
+
+									</div>
 								</div>
-								<!-- <button id="addIPPortBtn" class="btn btn-primary">Add Row</button>
-								<p class="text-danger"><strong>*Note : </strong>Maximum allowed Modbus TCP connection is <strong>2</strong>.</p> -->
 							</td>
 
 						</tr>

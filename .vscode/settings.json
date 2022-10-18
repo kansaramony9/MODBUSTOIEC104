@@ -10,7 +10,8 @@
         "time.h": "c",
         "type_traits": "c",
         "shm.h": "c",
-        "socket.h": "c"
+        "socket.h": "c",
+        "pthread.h": "c"
     },
    "C_Cpp.default.browse.path": ["${workspaceFolder}/../../"],
    "workbench.colorCustomizations": {

@@ -121,7 +121,7 @@ class modbus_str
         $re1 = $this->db->exec($q1);
     }
 
-    public function isAddressAvailable($slaveId, $searchAddr, $connectionType, $ip = null, $rowId = null)
+    public function isAddressAvailable($slaveId, $searchAddr, $connectionType,$ftype, $ip = null, $rowId = null)
     {
 
         $searchAddr = intval($searchAddr);
@@ -129,9 +129,9 @@ class modbus_str
 
         if ($connectionType === 2) {
 
-            $q3 = "SELECT m_str.*,m_tcp.ip,m_tcp.port FROM modbus_str m_str LEFT OUTER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.sid='$slaveId' AND m_str.connection_type='$connectionType' AND m_str.rowid!='$rowId' AND m_tcp.ip='$ip'";
+            $q3 = "SELECT m_str.*,m_tcp.ip,m_tcp.port FROM modbus_str m_str LEFT OUTER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.sid='$slaveId' AND m_str.fun='$ftype' AND m_str.connection_type='$connectionType' AND m_str.rowid!='$rowId' AND m_tcp.ip='$ip'";
         } else {
-            $q3 = "SELECT * FROM modbus_str WHERE rowid!='$rowId' AND sid='$slaveId' AND connection_type='$connectionType'";
+            $q3 = "SELECT * FROM modbus_str WHERE rowid!='$rowId' AND sid='$slaveId' AND m_str.fun='$ftype' AND connection_type='$connectionType'";
         }
 
 
