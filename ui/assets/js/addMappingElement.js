@@ -257,6 +257,15 @@ function appendMappingAddressElement(
     modbusPoint2 = null
 ) {
     const slaveType = getSelected104SlaveType(formId)
+    const modbusData = getModbusPointsByRowId(
+        'example1',
+        0,
+        getSelected104SlaveDevice(formId)
+    )
+    const isRegister =
+        modbusData.length && modbusData[2].toLowerCase().includes('register')
+            ? true
+            : false
     const bitMaskingAvail = isBitMaskingEnabled(formId)
     const objAddrId = formId.includes('add') ? 'objadd' : 'eobjectadd'
     const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
@@ -378,7 +387,12 @@ function appendMappingAddressElement(
         (totalRows % ROWS_PER_COLUMN == 1 || ROWS_PER_COLUMN == 1)
     ) {
         $(`#${formId} #modbusIEC104AddrMapDiv`).append(
-            getColumnDivHTMLElements(colId, isDoublePoint)
+            getColumnDivHTMLElements(
+                colId,
+                isDoublePoint,
+                bitMaskingAvail,
+                isRegister
+            )
         )
     }
 
@@ -446,14 +460,25 @@ function generateUnstrucuturedRowsForEditModal(res, formId) {
                     +mappedData[iec104Index]['object_address'],
                     +mappedData[i]['bit_no']
                 )
-            } else if (isBitMaskingEnabled && isDoublePoint) {
+            } else if (isDoublePoint) {
                 /* Double Point Adding New Row */
-                appendMappingAddressElement(
-                    formId,
-                    +mappedData[i]['object_address'],
-                    +mappedData[i]['bit_no'],
-                    +mappedData[i + 1]['bit_no']
-                )
+
+                if (isBitMaskingEnabled) {
+                    appendMappingAddressElement(
+                        formId,
+                        +mappedData[i]['object_address'],
+                        +mappedData[i]['bit_no'],
+                        +mappedData[i + 1]['bit_no']
+                    )
+                } else {
+                    appendMappingAddressElement(
+                        formId,
+                        +mappedData[i]['object_address'],
+                        +mappedData[i]['modbus_addr'],
+                        +mappedData[i + 1]['modbus_addr']
+                    )
+                }
+
                 /* Skipping next row as its bit no is already taken and object address is same for current and next row */
                 i++
             } else {
@@ -560,7 +585,7 @@ function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
 
         /* Setting modbus start address to input textbox value and data attribute for given form id */
         $(`#${formId} #modbusAddress`).attr('data-modbus-addr', lastModbusAddr)
-        $(`#${formId} #modbusAddress`).val(lastModbusAddr)
+        $(`#${formId} #modbusAddress`).val(lastModbusAddr + 1)
     }
 
     /* Dividing rows insertion into equal parts to be shown within each column */
@@ -1089,13 +1114,23 @@ function getNextAddress(
         : 0
 
     modbusData = getModbusPointsByRowId('example1', 0, slaveDevice)
+    const isRegister = modbusData[2].toLowerCase().includes('register')
+        ? true
+        : false
 
     console.log($(`#${formId} div[data-row-id]`).find(`:input:eq(${point})`))
 
-    if (doublePoint0Val != null) {
-        addedList.push(doublePoint0Val)
+    if (isDoublePoint && doublePoint0Val != null) {
+        /* For modbus address in case of register when bit masking is disabled and it is not iec104 point (point = 1) OR coil and not iec104 point (point = 1 for iec104 in case of single point, point = 2 for iec104 in case of double point), address is inserted with incremented by 1, so decrementing by 1 */
+        addedList.push(
+            (isRegister && !bitMaskingAvail && point != 1) ||
+                (!isRegister && (point != 1 || point != 2))
+                ? doublePoint0Val - 1
+                : doublePoint0Val
+        )
     }
 
+    /* If there are no added rows in the unstructured block scope */
     if (totalRows != 0) {
         if (isDoublePoint && point != 2) {
             $(`#${formId} div[data-row-id]`).each((index, ele) => {
@@ -1127,8 +1162,17 @@ function getNextAddress(
                 //     return
                 // }
 
-                addedList.push(pt1Val)
-                addedList.push(pt2Val)
+                /* For coil only decrementing by 1. Since actual address is used in coil */
+                addedList.push(
+                    (isRegister && !bitMaskingAvail) || !isRegister
+                        ? pt1Val - 1
+                        : pt1Val
+                )
+                addedList.push(
+                    (isRegister && !bitMaskingAvail) || !isRegister
+                        ? pt2Val - 1
+                        : pt2Val
+                )
 
                 // console.log($(ele).find(':input:eq(1)'))
                 // const p0 =
@@ -1146,16 +1190,20 @@ function getNextAddress(
                     if (check && checkRowId == currentRowId) {
                         return
                     }
-                    const inputVal = +$(ele).val()
-                    addedList.push(inputVal)
+                    const inputVal = +$(ele).val() //for modbus decrementing by 1
+                    addedList.push(
+                        (isRegister && !bitMaskingAvail && point != 1) ||
+                            (!isRegister &&
+                                ((!isDoublePoint && point != 1) ||
+                                    (isDoublePoint && point != 2)))
+                            ? inputVal - 1
+                            : inputVal
+                    )
                 })
         }
     }
     addedList = sortAscending([...new Set(addedList)])
 
-    const isRegister = modbusData[2].toLowerCase().includes('register')
-        ? true
-        : false
     /* IEC104 Address checking*/
     /**
      * 1st Condition is to check if selected ASDU Type is Double point then total 3 input (2 modbus point + 1 iec104 )
@@ -1196,8 +1244,8 @@ function getNextAddress(
         //     diffArray(range(lastObjectAddress, 65535), mapppedList)
         // )
     } else {
-        /* Modbus Address checking */
-        const inputModbusAddr = +$(`#${formId} #modbusAddress`).val()
+        /* Modbus Address checking. Decrementing by 1. */
+        const inputModbusAddr = +$(`#${formId} #modbusAddress`).val() - 1
 
         /* BitMasking point checking*/
         if (bitMaskingAvail) {
@@ -1261,12 +1309,30 @@ function getNextAddress(
     }
 
     if (check) {
+        /* Decrementing the value if it is modbus address in case of register and bit masking is disabled and the textbox validation is not of iec104 (point != 1) OR in case of coil if single point(point = 1)/double point(point = 2) then validation text box must not be of iec104. */
+        checkValue =
+            (isRegister && !bitMaskingAvail && point != 1) ||
+            (!isRegister &&
+                ((!isDoublePoint && point != 1) ||
+                    (isDoublePoint && point != 2)))
+                ? checkValue - 1
+                : checkValue
+
+        console.log(
+            `==============  | checkValue ${checkValue} ===============`
+        )
+        console.log(addedList)
         if (
             !mapppedList.includes(checkValue) &&
             !addedList.includes(checkValue) &&
             unmappedList.includes(checkValue)
         ) {
-            return checkValue
+            return (isRegister && !bitMaskingAvail && point != 1) ||
+                (!isRegister &&
+                    ((!isDoublePoint && point != 1) ||
+                        (isDoublePoint && point != 2)))
+                ? checkValue + 1
+                : checkValue
         } else {
             console.error('Already mapped or added value')
         }
@@ -1275,8 +1341,8 @@ function getNextAddress(
     /* Getting  bits  array remaining to be added */
     res = sortAscending(diffArray(unmappedList, addedList))
 
-    /* returning first value from array to be added */
-    return res[0]
+    /* returning first value from array to be added. Returns incremented modbus address  for modbus register(if bit masking disable)/coil.*/
+    return (isRegister && !bitMaskingAvail) || !isRegister ? res[0] + 1 : res[0]
 }
 
 function getAnalogHTMLEle(modbusPoint1Addr, iec104Address, id, formId) {
@@ -1352,13 +1418,35 @@ function getDoublePointHTMLEle(
     return htmlEle
 }
 
-function getColumnDivHTMLElements(id, isDoublePoint = false) {
+function getColumnDivHTMLElements(
+    id,
+    isDoublePoint = false,
+    bitMaskingAvailable = false,
+    isRegister = false
+) {
+    let column1Heading = 'Modbus Address',
+        column2Heading
+    if (isDoublePoint) {
+        column1Heading =
+            isRegister && bitMaskingAvailable
+                ? 'Double Point Bit 0'
+                : 'Double Point Coil Address 0'
+        column2Heading =
+            isRegister && bitMaskingAvailable
+                ? 'Double Point Bit 1'
+                : 'Double Point Coil Address 1'
+    } else if (isRegister && bitMaskingAvailable) {
+        column1Heading = 'Single Point Bit'
+    } else if (!isRegister) {
+        column1Heading = 'Single Point Modbus Address'
+    }
+
     const htmlEle = `<div id="addrMapCol_${id}" data-col-id="${id}" style="display: inline-flex;flex-direction: column;padding: 0px 10px;border-right-style: solid;border-right-width: 2px;"> 
         <div style="display:flex;align-items: center;margin: 10px 0px;">
-            <span style="width:60px;margin-left: 15px;font-weight: bold;">Modbus Point 0</span>
+            <span style="width:60px;margin-left: 15px;font-weight: bold;">${column1Heading}</span>
             ${
                 isDoublePoint
-                    ? `<span style="width:60px;margin-left: 15px;font-weight: bold;">Modbus Point 1</span>`
+                    ? `<span style="width:60px;margin-left: 15px;font-weight: bold;">${column2Heading}</span>`
                     : ''
             }
             <span style="width:60px;margin-left: 15px;font-weight: bold;">IEC104 Address</span>

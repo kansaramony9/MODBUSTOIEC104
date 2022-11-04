@@ -35,7 +35,8 @@ class Modbus_iec104_map
     public function getModbusMappingByRowId($rowId)
     {
         $mappingList = array();
-        $q7 = "SELECT * FROM modbus_iec104_map WHERE rowid = '$rowId' ORDER BY modbus_addr,object_address";
+        $q7 = "SELECT * FROM modbus_iec104_map WHERE rowid = '$rowId' ORDER BY srno";
+        // $q7 = "SELECT * FROM modbus_iec104_map WHERE rowid = '$rowId' ORDER BY modbus_addr,object_address";
         $re8 = $this->db->query($q7);
         while ($r5 = $re8->fetchArray(SQLITE3_ASSOC)) {
             $mappingList[] = $r5;

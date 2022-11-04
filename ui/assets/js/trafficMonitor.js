@@ -1,5 +1,12 @@
 $.fn.dataTable.ext.errMode = 'none'
 
+function redBadge(str) {
+    return `<span class="badge" style="color: #fff;background-color: #dc3545;">${str}</span>`
+}
+function greenBadge(str) {
+    return `<span class="badge" style="color: #fff;background-color: #28a745;">${str}</span>`
+}
+
 function initializeTable(tableID, tableData) {
     var dataset = new Array()
     showData = Object.keys(tableData).map(value => {
@@ -210,9 +217,94 @@ function updateTable(tableData, tableId) {
         this.data(data)
     })
 }
+
+function updateConnectionProgramState() {
+    $.ajax({
+        dataType: 'json' /* enable this to get json */,
+        type: 'post',
+        data: {
+            //to differentiate ajax call for php
+            ajaxTrafficMonitor: 'getConnectionAndProgramState',
+        },
+        success: function (data) {
+            console.log(data)
+            const { ModbusState, IEC104ClientConnection, ProgramState } = data
+            let ip = ''
+            ip = $('#ip1State').closest('th').text().trim()
+
+            /* IP connection state update */
+            $('#ip1State').html(
+                +IEC104ClientConnection['Client1']
+                    ? greenBadge('Connected')
+                    : redBadge('Disconnected')
+            )
+            ip = $('#ip2State').closest('th').text().trim()
+            $('#ip2State').html(
+                +IEC104ClientConnection['Client2']
+                    ? greenBadge('Connected')
+                    : redBadge('Disconnected')
+            )
+            ip = $('#ip3State').closest('th').text().trim()
+            $('#ip3State').html(
+                +IEC104ClientConnection['Client3']
+                    ? greenBadge('Connected')
+                    : redBadge('Disconnected')
+            )
+            ip = $('#ip4State').closest('th').text().trim()
+            $('#ip4State').html(
+                +IEC104ClientConnection['Client4']
+                    ? greenBadge('Connected')
+                    : redBadge('Disconnected')
+            )
+
+            /* Program State update */
+            $('#modbusTCPProgState').html(
+                +ProgramState['ModbusTCP']
+                    ? greenBadge('Running')
+                    : redBadge('Stopped')
+            )
+            $('#modbusSerialProgState').html(
+                +ProgramState['ModbusSerial']
+                    ? greenBadge('Running')
+                    : redBadge('Stopped')
+            )
+            $('#digitalProgState').html(
+                +ProgramState['Digital']
+                    ? greenBadge('Running')
+                    : redBadge('Stopped')
+            )
+            $('#iec104SlaveState').html(
+                +ProgramState['IEC104Slave']
+                    ? greenBadge('Running')
+                    : redBadge('Stopped')
+            )
+        },
+    })
+}
+
 $(function () {
     // setDatatableProperty("modbusMappingTable", []);
     // setDatatableProperty("iec104MapppingTable", []);
+
+    setInterval(() => {
+        updateConnectionProgramState()
+    }, 3000)
+    $('#deviceSearchForm').on('submit', function (event) {
+        event.preventDefault()
+        const deviceName = $('#deviceSearchSelect').val()
+        $.ajax({
+            dataType: 'json' /* enable this to get json */,
+            type: 'post',
+            data: {
+                //to differentiate ajax call for php
+                ajaxTrafficMonitor: 'getDeviceData',
+                searchDevice: deviceName,
+            },
+            success: function (data) {
+                console.log(data)
+            },
+        })
+    })
 
     $.ajax({
         dataType: 'json' /* enable this to get json */,
@@ -241,7 +333,7 @@ $(function () {
                 //     )
                 // }, 5000)
                 setInterval(() => {
-                    getTableUsingSharedMem()
+                    // getTableUsingSharedMem()
                 }, 3000)
             }
         },

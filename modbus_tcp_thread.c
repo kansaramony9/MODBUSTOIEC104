@@ -72,7 +72,7 @@ void *modbusTCP(void *arg)
 
     /*Shared Memory IPC declaration*/
     void *mdbusDataPtr, *iec104DataPtr, *ntFlagPtr;
-    int modbusSHMIdList[modbusStrCount], rowidWiseMappedModbusCountList[modbusStrCount], iec104SHMIdList[iec104StrCount], ntSHMIdList[iec104StrCount];
+    int modbusSHMIdList[modbusStrCount], modbusRowIdStatusSHMIdList[modbusStrCount], rowidWiseMappedModbusCountList[modbusStrCount], iec104SHMIdList[iec104StrCount], ntSHMIdList[iec104StrCount];
     char modbusTCPStrArr[modbusStrCount][SQLITE_RESULT_SIZE], iec104StrArr[iec104StrCount][SQLITE_RESULT_SIZE], iec104Str[SQLITE_RESULT_SIZE];
     mapDetailsStruct *mappingDetails = (mapDetailsStruct *)malloc(iec104StrCount * sizeof(mapDetailsStruct));
     // mapDetailsStruct mappingDetails[iec104StrCount];
@@ -119,6 +119,9 @@ void *modbusTCP(void *arg)
 
         /*initializing shared memory pointers*/
         createModbusShareMemAddress(rowid, pointsLowerByte, dtype);
+
+        /* Creating shared memory block for setting modbus string status for current rowid */
+        modbusRowIdStatusSHMIdList[modbusStrCtr] = createModbusStringStatusShareMemAddress(rowid);
 
         /* Get mapped rows for current rowid */
         sprintf(mapSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.mapid,map.object_address,map.bit_masking,map.slave_type,map.address_type,map.points,mod_iec.modbus_addr,IFNULL(mod_iec.bit_no,-1) as bit_no,map.b_yintercept,map.slope  FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY mod_iec.mapid HAVING MIN(mod_iec.modbus_addr);\";", rowid);
@@ -176,6 +179,18 @@ void *modbusTCP(void *arg)
                  */
 
                 setUnstructuredMappingDetails(&mappingDetails[iec104StrCtr]);
+
+                // if (mappingDetails[iec104StrCtr].address_type == 0 && mappingDetails[iec104StrCtr].bit_masking == 0)
+                // {
+
+                //     printf("\n*************(TESTING )************************");
+                //     for (size_t ik = 0; ik < mappingDetails[iec104StrCtr].points; ik++)
+                //     {
+                //         printf("\n %d : %d", ik, *(mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr + ik));
+                //     }
+
+                //     printf("\n*************(TESTING ENDS)************************");
+                // }
             }
             else
             {
@@ -273,6 +288,9 @@ void *modbusTCP(void *arg)
 
         // setting all flag to 1;
         resetNTFlagList(ntSHMIdList, iec104StrCount);
+
+        // setting all modbus string flag to 0
+        resetAllModbusStatus(modbusRowIdStatusSHMIdList, modbusStrCount);
 
         /* Creating socket . After disconnection/connection failure the function will try again continously, for this it
         is required to create socket again.*/
@@ -382,7 +400,7 @@ void *modbusTCP(void *arg)
                 printf(" Read Response %d\n", tcpReadRes);
                 printf("%x %x %x %x %x %x %x %x %x", readbuf[0], readbuf[1], readbuf[2], readbuf[3], readbuf[4], readbuf[5], readbuf[6], readbuf[7], readbuf[8]);
                 printf("\n isequal =  %d \n", tcpReadRes == 9);
-                if ((tcpReadRes == 9 && readbuf[8] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0)
+                if ((tcpReadRes == MODBUS_RESP_DATA_START && readbuf[MODBUS_RESP_DATA_START - 1] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0)
                 {
                     // printf("Breaking from main send/receive while loop.\n");
 
@@ -410,6 +428,7 @@ void *modbusTCP(void *arg)
                             printf("\n Inside while, rowid : %d, mapid : %d", mappingDetails[iec104StrCtr].rowid, mappingDetails[iec104StrCtr].mapid);
 
                             setMappingData(&mappingDetails[iec104StrCtr], readbuf, pointsLowerByte);
+
                             iec104StrCtr++;
                         }
                     }
@@ -420,6 +439,14 @@ void *modbusTCP(void *arg)
                     /* Setting modbusData for all unmapped modbus address for current rowid */
                     unmappedModbusAddressCtr = setUnmappedModbusAddressData(readbuf, rowid, dtype, sadd, pointsLowerByte, unmappedModbusAddressList, unmappedModbusAddressCtr, pointsLowerByte - rowidWiseMappedModbusCountList[modbusStrCtr]);
                 }
+
+                printf("\n Setting modbus status of rowid : %d \n", rowid);
+
+                /* Updating current modbus string rowid status to 1 indicating data received successfully to shared memory. */
+                datatypeUnion modbusResponseStatus;
+
+                modbusResponseStatus.uc = 1;
+                updateValueToShareMemory(MODBUS_STATUS_START_ADDR + rowid, &modbusResponseStatus, 0, TYPE_BINARY, 1);
 
                 i++;
 
@@ -436,6 +463,7 @@ void *modbusTCP(void *arg)
                 usleep(50000); // delay between strings
                 memset(readbuf, 0, sizeof(readbuf));
                 memset(writebuf, 0, sizeof(writebuf));
+
             } /* end of while, reading modbus str */
             if ((tcpReadRes == 9 && readbuf[8] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0)
             {
@@ -538,8 +566,8 @@ void printResponseByte(unsigned char *buf)
 
 /**
  * @brief Get count of all modbus string for modbus connection type TCP i.e. 2 (1: Modbus Serial, 2: Modbus TCP)
- * 
- * @return int 
+ *
+ * @return int
  */
 int getModbusStrCount()
 {
@@ -554,9 +582,9 @@ int getModbusStrCount()
 
 /**
  * @brief Gets count of all modbus string for given ip
- * 
+ *
  * @param ip Modbus TCP IP address
- * @return int 
+ * @return int
  */
 int getStrCountByIP(char *ip)
 {
@@ -574,9 +602,9 @@ int getStrCountByIP(char *ip)
 
 /**
  * @brief Gets number of mapped string available for given ip
- * 
+ *
  * @param ip Modbus tcp IP address whose total iec104 string is to be found
- * @return int 
+ * @return int
  */
 int getIEC104CountByIP(char *ip)
 {

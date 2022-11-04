@@ -122,10 +122,21 @@
 							<td>
 								<div id="ipPortFieldDivGroup">
 
+									<div id="ipPortRow_1" class="form-group" style="display:flex;align-items: center;" data-id="1">
+										
+										<div style="padding-right: 10px;padding-left: 5px;">
+											<input type="text" id="ip1" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" class="form-control" name="ip1" placeholder="IP" required="required">
+										</div> 
+										<div style="padding-right: 10px;">
+											<input type="number" id="port1" min="1" max="65535" class="form-control" name="port1" placeholder="Port" required="required">
+										</div>
+									</div>
+
 								</div>
-								<button id="addIPPortBtn" class="btn btn-primary">Add Row</button>
+
+								<!-- <button id="addIPPortBtn" class="btn btn-primary">Add Row</button>
 								<p class="text-danger"><strong>*Note : </strong>Maximum allowed Modbus TCP connection is
-									<strong>2</strong>.</p>
+									<strong>2</strong>.</p> -->
 
 							</td>
 
@@ -169,6 +180,7 @@
 			<div class="modal-body">
 
 				<form id="editModbusModalForm" method="get">
+				<p class="text-danger" id="printModbusEditMsgId"></p>
 					<table class="table table-bordered">
 						<tr>
 							<td>1.</td>
@@ -274,10 +286,20 @@
 							<td>
 								<div id="ipPortFieldDivGroup">
 
+									<div id="ipPortRow_1" class="form-group" style="display:flex;align-items: center;" data-id="1">
+										
+										<div style="padding-right: 10px;padding-left: 5px;">
+											<input type="text" id="ip1" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" class="form-control" name="ip1" placeholder="IP" required="required">
+										</div> 
+										<div style="padding-right: 10px;">
+											<input type="number" id="port1" min="1" max="65535" class="form-control" name="port1" placeholder="Port" required="required">
+										</div>
+									</div>
+
 								</div>
-								<button id="addIPPortBtn" class="btn btn-primary">Add Row</button>
+								<!-- <button id="addIPPortBtn" class="btn btn-primary">Add Row</button>
 								<p class="text-danger"><strong>*Note : </strong>Maximum allowed Modbus TCP connection is
-									<strong>2</strong>.</p>
+									<strong>2</strong>.</p> -->
 							</td>
 
 						</tr>
@@ -550,7 +572,7 @@
 						</tr>
 						<tr id="modbusBlockAddr">
 							<!--<td>1.</td>-->
-							<td>Modbus BitMasking Address</td>
+							<td>Modbus Address</td>
 							<td><input type="number" name="modbusAddress" id="modbusAddress" min="0" max="65535"
 									class="slider form-control" required></td>
 						</tr>
@@ -793,7 +815,7 @@
 						</tr>
 						<tr id="modbusBlockAddr">
 							<!--<td>1.</td>-->
-							<td>Modbus BitMasking Address</td>
+							<td>Modbus Address</td>
 							<td><input type="number" name="modbusAddress" id="modbusAddress" min="0" max="65535"
 									class="slider form-control" required></td>
 						</tr>

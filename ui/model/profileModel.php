@@ -111,7 +111,7 @@ class profileModel
         $points = intval($points);
         $rowid = intval($rowid);
         $bitMasking = intval($bitMasking);
-        $modbusStartAddr = intval($modbusStartAddr);
+        $modbusStartAddr = intval($modbusStartAddr) - 1;
         $asduTypeNo = intval($asduTypeNo);
         $mapid = intval($mapid);
 
@@ -151,7 +151,7 @@ class profileModel
                 // $modbusPoint1 = intVal($_POST["modbus_p0_$i"]);
             }else{
                 /* for other asdu types than Single/Double Point inserting modbus address*/
-                $modbusAddrList[] = $insertModbusAddr;
+                $modbusAddrList[] = intval($insertModbusAddr) - 1;
             }
 
             $insertValueStr.="(null,$rowid,$insertModbusAddr,$modbusPoint1,$mapid,$objectAddr) ,";
@@ -169,7 +169,7 @@ class profileModel
                     /* for other asdu types get second modbus address */
                     $insertModbusAddr = $_POST["modbus_p1_$i"];
                     // $insertModbusAddr = intVal($_POST["modbus_p1_$i"]);
-                    $modbusAddrList[] = $insertModbusAddr;
+                    $modbusAddrList[] = intval($insertModbusAddr) - 1;
                 }
                 $insertValueStr.="(null,$rowid,$insertModbusAddr,$modbusPoint2,$mapid,$objectAddr) ,";
             }
@@ -207,7 +207,7 @@ class profileModel
         $rowid = intval($rowid);
         $bitMasking = intval($bitMasking);
         $bitStartNo = intval($bitStartNo);
-        $modbusStartAddr = intval($modbusStartAddr);
+        $modbusStartAddr = intval($modbusStartAddr) - 1;
         $asduTypeNo = intval($asduTypeNo);
         $objectStartAddr = intval($objectStartAddr);
         $mapid = intval($mapid);

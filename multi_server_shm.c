@@ -230,6 +230,117 @@ int getMAXAllowedPoints(int slaveType, int addressType)
 }
 
 /**
+ * @brief Updates connection state for given ip
+ *
+ * @param ip ip to whose state is to be updated
+ * @param state connection state. 1 = Connected, 0 = Disconnected
+ */
+void updateIEC104ClientState(char *ipAddress, int connectionState)
+{
+	datatypeUnion updateVal;
+	updateVal.uc = connectionState;
+	if (strcmp(ipAddress, IP_LIST[0]))
+	{
+		updateValueToShareMemory(IEC104_CLIENT1_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
+	}
+	else if (strcmp(ipAddress, IP_LIST[1]))
+	{
+		updateValueToShareMemory(IEC104_CLIENT2_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
+	}
+	else if (strcmp(ipAddress, IP_LIST[2]))
+	{
+		updateValueToShareMemory(IEC104_CLIENT3_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
+	}
+	else if (strcmp(ipAddress, IP_LIST[3]))
+	{
+		updateValueToShareMemory(IEC104_CLIENT4_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
+	}
+}
+
+int updateValueToShareMemory(int key, datatypeUnion *val, int position, int dtype, int points)
+{
+	void *ptr;
+
+	int shmid;
+
+	// printf("\n In updateValueToShareMemory, Key : %d , position : %d , points : %d , dtype : %d", key, position, points, dtype);
+
+	/* Getting shared memory identifier for given key. */
+	if (dtype == TYPE_BINARY)
+	{
+		/* For binary type each address will hold 1 byte of data */
+		shmid = shmget(key, sizeof(unsigned char) * points, 0666 | IPC_EXCL);
+	}
+	else
+	{
+		/* For other than binary type each address will hold 4 byte of data */
+		shmid = shmget(key, 4 * points, 0666 | IPC_EXCL);
+	}
+
+	/* Attaching shared memory block to the current program. */
+	ptr = shmat(shmid, NULL, 0);
+
+	/* Setting value to shared memory block for given data format */
+	switch (dtype)
+	{
+	case TYPE_BINARY: // Binary
+		/**
+		 * @brief First converts the void pointer to unsigned char 1 byte pointer
+		 * and increments the pointer at the position from the start to which the value is to be placed.
+		 */
+		*((unsigned char *)ptr + position) = val->uc;
+		printf(" value : %d \n", *((unsigned char *)ptr + position));
+		// return (unsigned char *)shmat(shmid, NULL, 0);
+		break;
+	case TYPE_SIGN_INT16: // Signed Int16
+		*((short int *)ptr + position) = val->short_data_signed;
+		printf(" value : %d \n", *((short int *)ptr + position));
+
+		// return shmat(shmid, NULL, 0);
+		break;
+	case TYPE_UNSIGN_INT16: // Unsigned Int16
+		*((unsigned short int *)ptr + position) = val->short_data_unsigned;
+		// printf("TYPE_UNSIGN_INT16 value : %d \n", *((unsigned short int *)ptr + position));
+
+		// return shmat(shmid, NULL, 0);
+		break;
+	case TYPE_SIGN_INT32: // Signed Int32
+		*((int *)ptr + position) = val->big_data_signed;
+		printf(" value : %d \n", *((int *)ptr + position));
+
+		// return shmat(shmid, NULL, 0);
+
+		break;
+	case TYPE_UNSIGN_INT32: // Unsigned Int32
+		*((unsigned int *)ptr + position) = val->big_data_unsigned;
+		printf(" value : %d \n", *((unsigned int *)ptr + position));
+
+		// return shmat(shmid, NULL, 0);
+		break;
+	case TYPE_FLOAT: // Float
+		*((float *)ptr + position) = val->f;
+		printf(" value : %f \n", *((float *)ptr + position));
+
+		// return shmat(shmid, NULL, 0);
+		break;
+	case TYPE_FLOAT_INVERSE: // Float Inverse
+		*((float *)ptr + position) = val->f;
+		printf(" value : %f \n", *((float *)ptr + position));
+
+		// return shmat(shmid, NULL, 0);
+		break;
+	default:
+		*((int *)ptr + position) = val->big_data_signed;
+
+		// return (int *)shmat(shmid, NULL, 0);
+		break;
+	}
+
+	/* Detaching shared memory block from the program */
+	shmdt(ptr);
+}
+
+/**
  * @brief Sets all mapped modbus address or bit no mapped
  * with respect to iec104 address in given struct.
  * This struct consists rowid, mapid and other required mapping information.
@@ -522,6 +633,7 @@ int readNTFlag(int map)
 // 	return newAsdu;
 // }
 #pragma endregion
+
 InformationObject getMappedInformationObject(uint_fast16_t objAddrKey, uint_fast16_t position, uint_fast16_t points, uint_fast16_t attachInfoObjectAddr, uint_fast16_t asdu, QualityDescriptor qualityDesc, uint_fast16_t addressType)
 {
 	/* If Address type is Structured i.e. 1 then only set points. Since for address type Unstructured, there are individual memory blocks. */
@@ -626,6 +738,7 @@ InformationObject getMappedInformationObject(uint_fast16_t objAddrKey, uint_fast
 	}
 	return io;
 }
+
 void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 {
 	uint_fast16_t mapDetailCtr = 0, prevASDU = -1, maxAllowedPoints = 0, unstructuredPointsCtr = 0, cot = 0, ntValue = 0, sendObjectAddress = 0, objAddrKey = 0, sharedMemPoints = 1;
@@ -1231,16 +1344,18 @@ static void connectionEventHandler(void *parameter, IMasterConnection con, CS104
 
 	char ip[50] = {0};
 	// MasterConnection mc = (MasterConnection)con->object;
-	IMasterConnection_getPeerAddress(con, ip, 50);
+	IMasterConnection_getPeerAddress(con, ip, sizeof(ip));
 	// printf("addr=%s \n",addr);
 
 	if (event == CS104_CON_EVENT_CONNECTION_OPENED)
 	{
 		printf("Connection opened (%s)\n", ip);
+		updateIEC104ClientState(ip, 1);
 	}
 	else if (event == CS104_CON_EVENT_CONNECTION_CLOSED)
 	{
 		printf("Connection closed (%s)\n", ip);
+		updateIEC104ClientState(ip, 0);
 	}
 	else if (event == CS104_CON_EVENT_ACTIVATED)
 	{
@@ -1736,6 +1851,24 @@ int main(int argc, char **argv)
 	char port1[7], surpress_time[6], excute_timeout[6], command_type[2], t0[5], t1[5], t2[5], t3[5], k1[5], w[5], asdu1[4], tout[7];
 	float f1;
 
+	/* Sets all ip list. Function defined in header file */
+	setIPLIST();
+
+	datatypeUnion connectionValue;
+	connectionValue.uc = 0;
+
+	/* Updating iec104 client 1 connection status to 0 */
+	updateValueToShareMemory(IEC104_CLIENT1_SHEM_ADDR, &connectionValue, 0, TYPE_BINARY, 1);
+
+	/* Updating iec104 client 2 connection status to 0 */
+	updateValueToShareMemory(IEC104_CLIENT2_SHEM_ADDR, &connectionValue, 0, TYPE_BINARY, 1);
+
+	/* Updating iec104 client 3 connection status to 0 */
+	updateValueToShareMemory(IEC104_CLIENT3_SHEM_ADDR, &connectionValue, 0, TYPE_BINARY, 1);
+
+	/* Updating iec104 client 4 connection status to 0 */
+	updateValueToShareMemory(IEC104_CLIENT4_SHEM_ADDR, &connectionValue, 0, TYPE_BINARY, 1);
+
 	fnew = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,port,stime,outtime,ctype,t0,t1,t2,t3,k,w,asdu,ctime,srno from iecConfig\'", "r");
 	fscanf(fnew, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%7[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout);
 	pclose(fnew);
@@ -1759,7 +1892,7 @@ int main(int argc, char **argv)
 	mapDetailsStruct mappingDetails[TOTAL_IEC104_MAPPINGS];
 
 	i = 0;
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid, mod_iec.object_address, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY mod_iec.mapid HAVING MIN(mod_iec.object_address);\';", "r");
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid, mod_iec.object_address, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY mod_iec.mapid HAVING MIN(mod_iec.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
 	while (fgets(res, sizeof(res), fsql) != NULL)
 	{
 		printf("\n res = %s", res);

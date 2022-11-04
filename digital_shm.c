@@ -12,8 +12,7 @@
 #include <time.h>
 #include <sys/ipc.h>
 #include <sys/shm.h>
-
-#define NT_SHMEM_START_ADDR 80000 /* NT flag start address */
+#include "modbusIEC104Common.h"
 
 union modbus_dataType_union
 {
@@ -37,12 +36,12 @@ void main(int argc, char *argv[])
 	char channelName[5] = {0};
 	float slope = 0, b_yintercept = 0;
 	int mapIdCountArr[10];
-	int gpio_no = 0, mapid = 0, prevmapid = -1, objAdd = 0, asdu = 0, point = 0, mapIdTotal = 0, aidiMappedCount = 0, i = 0, j = 0, count = 0, finalValue = -1, point1 = -1, point2 = -1;
-	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT card.channel,card.gpio_no,map.mapid,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM card INNER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid >= 3 ORDER BY map;\';";
+	int gpio_no = 0, rowid = 0, mapid = 0, prevmapid = -1, objAdd = 0, asdu = 0, point = 0, mapIdTotal = 0, aidiMappedCount = 0, i = 0, j = 0, count = 0, finalValue = -1, point1 = -1, point2 = -1;
+	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT card.channel,card.rowid,card.gpio_no,map.mapid,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM card INNER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid >= 3 ORDER BY map;\';";
 	char temp[100] = {0};
 
 	/* Reading count for each mapid */
-	fp = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map,COUNT(*) FROM card WHERE map != 0 AND card.rowid >= 3 GROUP BY map ORDER BY map \';", "r"); //returns count mapped device count for DI with asdu less than 6
+	fp = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map,COUNT(*) FROM card WHERE map != 0 AND card.rowid >= 3 GROUP BY map ORDER BY map \';", "r"); // returns count mapped device count for DI with asdu less than 6
 	while (fgets(temp, sizeof(temp), fp) != 0)
 	{
 		mapid = -1;
@@ -73,9 +72,9 @@ void main(int argc, char *argv[])
 	}
 	pclose(fp);
 
-	//system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
-	//system("/home/root/spamconversatio &");
-	// pclose(fp);
+	// system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
+	// system("/home/root/spamconversatio &");
+	//  pclose(fp);
 	while (1 && aidiMappedCount != 0)
 	{
 		prevmapid = -1;
@@ -87,20 +86,26 @@ void main(int argc, char *argv[])
 		while (i != mapIdTotal)
 		{
 			printf("===================\n\n Str %d = %s", i + 1, modbusStr[j]);
-			sscanf(modbusStr[j], "%5[^|]|%d|%d|%d|%d|%d|%f|%f", channelName, &gpio_no, &mapid, &objAdd, &asdu, &point, &b_yintercept, &slope);
+			sscanf(modbusStr[j], "%5[^|]|%d|%d|%d|%d|%d|%d|%f|%f", channelName, &rowid, &gpio_no, &mapid, &objAdd, &asdu, &point, &b_yintercept, &slope);
 			printf("%s|%d|%d|%d|%d|%d|%f|%f\n", channelName, gpio_no, mapid, objAdd, asdu, point, b_yintercept, slope);
 			printf("\n Reading Channel %s", channelName);
 			printf("\n Mapid %d has count %d", mapid, mapIdCountArr[i]);
 
 			point1 = mread(channelName, gpio_no);
 
+			/* Writing digital input value to shared memory*/
+			writeToIEC104ShareMem(DIGITAL_STATUS_SHEM_START_ADDR + rowid, point1);
+
 			finalValue = point1;
 			printf("\n Point 1 = %d", finalValue);
 			if (mapIdCountArr[i] == 2 && (asdu >= 4 && asdu <= 6))
 			{
 				j++;
-				sscanf(modbusStr[j], "%5[^|]|%d", channelName, &gpio_no);
+				sscanf(modbusStr[j], "%5[^|]|%d|%d", channelName, &rowid, &gpio_no);
 				point2 = mread(channelName, gpio_no);
+
+				/* Writing digital input value to shared memory*/
+				writeToIEC104ShareMem(DIGITAL_STATUS_SHEM_START_ADDR + rowid, point2);
 
 				finalValue = getDoublePointValue(point1, point2);
 				printf("\nPoint 2 = %d", point2);
@@ -127,6 +132,7 @@ void main(int argc, char *argv[])
 			i++;
 			j++;
 			finalValue = -1;
+
 			point1 = -1;
 			point2 = -1;
 			objAdd = 0;
@@ -136,8 +142,8 @@ void main(int argc, char *argv[])
 			slope = 0;
 		}
 
-		usleep(1000000); //in sec
-						 // usleep(300000); //300 millisec
+		usleep(1000000); // in sec
+						 //  usleep(300000); //300 millisec
 	}
 }
 
@@ -175,7 +181,7 @@ int mread(char channelName[], int gpio_no)
 int getDoublePointValue(int gpiovalue1, int gpiovalue2)
 {
 
-	//here value received is inverse of actual value. i.e. if led ON then gpio value is 0 and if led OFF then gpio value is 1
+	// here value received is inverse of actual value. i.e. if led ON then gpio value is 0 and if led OFF then gpio value is 1
 	if (gpiovalue1 == 0 && gpiovalue2 == 0) // 0 INTERMEDIATE
 	{
 		return 0;

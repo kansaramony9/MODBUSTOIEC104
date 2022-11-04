@@ -40,7 +40,7 @@ $('#modbusDeviceAddModal, #addMapModal, #editMapModal').on(
             $(`#${formId} #ipPortFieldDivGroup > div`).length > 0
         ) {
             // $(`#${formId} #ipPortFieldDivGroup`).empty()
-            removeAllIPPortElements(formId)
+            // removeAllIPPortElements(formId)
         }
         $('#' + formId)
             .find('input:checkbox')
@@ -170,7 +170,7 @@ function onConnectionTypeChange(connectionType, modalId) {
     //hides if selected connection type is modbus serial
     if (+connectionType === 1) {
         // $(`#${formId} #ipPortFieldDivGroup`).empty() //removes all ip&port fields from modbus add/edit form
-        removeAllIPPortElements(formId)
+        // removeAllIPPortElements(formId)
         $(`#${modalId} #modbusTcpIPField`).hide()
         $(`#${modalId} #modbusTcpPortField`).hide()
         $(`#${modalId} #modbusTcpIPField input`).val('')
@@ -192,11 +192,45 @@ function onConnectionTypeChange(connectionType, modalId) {
     }
 }
 
+/**
+ * Setting read only attribute for given formid except connection type
+ * @param {*} formId
+ * @param {*} readOnly
+ */
+function setModbusInputReadOnly(formId, readOnly = false) {
+    const slaveAddressInputId = formId.includes('add') ? 'sadd' : 'esadd'
+    const descriptionInputId = formId.includes('add') ? 'desc' : 'edesc'
+    const functionTypeSelectId = formId.includes('add') ? 'ftype' : 'eftype'
+    const dataFormatSelectId = formId.includes('add') ? 'dtype' : 'edtype'
+    const startAddressInputId = formId.includes('add')
+        ? 'startadd'
+        : 'estartadd'
+    const pointInputId = formId.includes('add') ? 'point' : 'epoint'
+    const lowerLimitInputId = formId.includes('add') ? 'llimit' : 'ellimit'
+    const upperLimitInputId = formId.includes('add') ? 'ulimit' : 'eulimit'
+
+    $(`#${formId} #${slaveAddressInputId}`).attr('readonly', readOnly)
+    $(`#${formId} #${descriptionInputId}`).attr('readonly', readOnly)
+    $(`#${formId} #${functionTypeSelectId}`).attr('readonly', readOnly)
+    $(`#${formId} #${dataFormatSelectId}`).attr('readonly', readOnly)
+    $(`#${formId} #${startAddressInputId}`).attr('readonly', readOnly)
+    $(`#${formId} #${pointInputId}`).attr('readonly', readOnly)
+    $(`#${formId} #${lowerLimitInputId}`).attr('readonly', readOnly)
+    $(`#${formId} #${upperLimitInputId}`).attr('readonly', readOnly)
+
+    if (readOnly) {
+        $(`#${formId} #printModbusEditMsgId`).html(
+            `<strong>*Note : </strong>Please delete mapping first to edit.`
+        )
+    } else {
+        $(`#${formId} #printModbusEditMsgId`).html(``)
+    }
+}
 //retrieves modbus device info
 function getModbusDeviceInfo(rwid) {
     $('#rowid').val(rwid)
     const formId = 'editModbusModalForm'
-    removeAllIPPortElements(formId)
+    // removeAllIPPortElements(formId)
 
     //ajax call to get modbus device info for particular id
     $.ajax({
@@ -212,15 +246,21 @@ function getModbusDeviceInfo(rwid) {
             /* Checking if current rowid is mapped with iec104 */
             if (result['map'] != 0) {
                 /* Closing form if mapping is available to avoid mapping issues */
-                alert('First delete mapping before editing')
-                $('#modbusDeviceEditModal').modal('hide')
+                // alert('First delete mapping before editing')
+                // $('#modbusDeviceEditModal').modal('hide')
+
+                setModbusInputReadOnly(formId, true)
+            } else {
+                setModbusInputReadOnly(formId, false)
             }
 
             if (+result['connection_type'] == 2) {
-                result['ipPortList'].forEach(ipPort => {
-                    const ipPortId = appendIPPortElement(formId)
-                    $(`#${formId} #ip${ipPortId}`).val(ipPort['ip'])
-                    $(`#${formId} #port${ipPortId}`).val(ipPort['port'])
+                result['ipPortList'].forEach((ipPort, ipPortId) => {
+                    console.log(ipPortId)
+                    console.log($(`#${formId} #ip${ipPortId + 1}`))
+                    // const ipPortId = appendIPPortElement(formId)
+                    $(`#${formId} #ip${ipPortId + 1}`).val(ipPort['ip'])
+                    $(`#${formId} #port${ipPortId + 1}`).val(ipPort['port'])
                 })
             }
 
@@ -323,6 +363,7 @@ $(function () {
                 value: $(`#${formId} #ipPortFieldDivGroup > div`).length,
             })
         }
+
         //to differentiate ajax call for php
         formValues.push({
             name: 'ajaxModbusCall',
@@ -993,7 +1034,11 @@ function changeMapModalInputProperties(
 
     // $(`#${addressTypeSelectId}`).closest('tr').show()
 
-    if (formId.includes('add') && mappedList.length == +modbusData[6]) {
+    if (
+        formId.includes('add') &&
+        modbusData != null &&
+        mappedList.length == +modbusData[6]
+    ) {
         $(`#${formId} #${bitMaskingId}`).bootstrapToggle('on')
     } else {
         /* Setting Default 'Structured' Address Type */
@@ -1051,8 +1096,8 @@ function setEditModalMapData(res) {
 
         /* For Structured type setting modbus values */
         if (res['address_type'] == 1) {
-            /* Setting Modbus start address */
-            $(`#${formId} #modbusAddress`).val(startModbusAddress)
+            /* Setting Modbus start address by incrementing 1 as for UI modbus address is incremented by 1 */
+            $(`#${formId} #modbusAddress`).val(startModbusAddress + 1)
 
             if (res['bit_masking'] == 1) {
                 /* If bit masking is enabled then setting mapped starting bit no  */
@@ -1379,6 +1424,7 @@ function validateUnstructuredAddress() {
     /* Getting current unstructured row id */
     const rowid = +$(this).closest('div[data-row-id]').attr('data-row-id')
     const slaveType = getSelected104SlaveType(formId)
+    const isDoublePoint = slaveType >= 4 && slaveType <= 6
     let doublePointVal = null
 
     let addr = +$(this).val()
@@ -1387,10 +1433,18 @@ function validateUnstructuredAddress() {
     /* Modbus Point 1 (Double Point 0/ Other ASDUs) */
     if (id.includes('p0')) {
         point = 0
-        doublePointVal = +$(this)
-            .closest('div[data-row-id]')
-            .find(':input:eq(1)')
-            .val()
+
+        if (isDoublePoint) {
+            doublePointVal = +$(this)
+                .closest('div[data-row-id]')
+                .find(':input:eq(1)')
+                .val()
+        } else {
+            doublePointVal = +$(this)
+                .closest('div[data-row-id]')
+                .find(':input:eq(0)')
+                .val()
+        }
     } else if (id.includes('p1')) {
         /* Modbus Point 2 (Double Point 1) */
         point = 1
@@ -1704,7 +1758,7 @@ $(function () {
         const ele = e.target
         console.log($(ele).closest('form'))
         const formId = $(ele).closest('form').attr('id')
-        const modbusAddr = +$(ele).val()
+        const modbusAddr = +$(ele).val() - 1
         const addressType = getSelectedAddressType(formId)
         const bitMaskingBitNoDivId = 'structuredBitMaskingStartPoint'
         const bitMaskingBitId = 'modbusStartBitNo'
@@ -1750,7 +1804,7 @@ $(function () {
         const pointsId = formId.includes('add') ? 'objpoint' : 'enopoints'
         const selectedDevice = getSelected104SlaveDevice(formId)
         const bitMaskingEnabled = isBitMaskingEnabled(formId)
-        const modbusAddr = $(`#${formId} #modbusAddress`).val()
+        const modbusAddr = +$(`#${formId} #modbusAddress`).val() - 1
         const slaveType = getSelected104SlaveType(formId)
         const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
 
@@ -1893,6 +1947,8 @@ $(function () {
                 addressType == 0
             ) {
                 formValues[key].value = unstructuredRowCount
+                    ? unstructuredRowCount
+                    : formValues[key].value
                 isbitMasking = true
             }
         }
@@ -1920,7 +1976,6 @@ $(function () {
         }
 
         console.log(formValues)
-        // returnscp
         $.ajax({
             type: 'post',
             data: formValues,
