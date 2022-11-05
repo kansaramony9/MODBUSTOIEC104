@@ -32,6 +32,17 @@ class Map
         return $mappingList;
     }
 
+    public function getAllMappingListByRowId($rowid)
+    {
+        $q7 = "select * from map WHERE device = '$rowid'";
+        $re8 = $this->db->query($q7);
+        $r5 = $re8->fetchArray(SQLITE3_ASSOC);
+        if(count($r5) != 0){
+            return $r5;
+        }
+        return false;
+    }
+
     public function getAllListByRowid()
     {
         $mappingList = array();

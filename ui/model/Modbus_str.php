@@ -83,6 +83,7 @@ class modbus_str
         $getMapQuery = "select * from modbus_str where rowid='" . $rowid . "'";
         $getMapInfo = $this->db->query($getMapQuery);
         $r3 = $getMapInfo->fetchArray(SQLITE3_ASSOC);
+        
         return $r3;
     }
     public function delete($rowId)

@@ -239,20 +239,28 @@ void updateIEC104ClientState(char *ipAddress, int connectionState)
 {
 	datatypeUnion updateVal;
 	updateVal.uc = connectionState;
-	if (strcmp(ipAddress, IP_LIST[0]))
+	if (strstr(ipAddress, IP_LIST[0]) != NULL)
+	// if ( strcmp(ipAddress, IP_LIST[0]) == 0)
 	{
+		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
 		updateValueToShareMemory(IEC104_CLIENT1_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
 	}
-	else if (strcmp(ipAddress, IP_LIST[1]))
+	else if (strstr(ipAddress, IP_LIST[1]) != NULL)
 	{
+		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
+
 		updateValueToShareMemory(IEC104_CLIENT2_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
 	}
-	else if (strcmp(ipAddress, IP_LIST[2]))
+	else if (strstr(ipAddress, IP_LIST[2]) != NULL)
 	{
+		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
+
 		updateValueToShareMemory(IEC104_CLIENT3_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
 	}
-	else if (strcmp(ipAddress, IP_LIST[3]))
+	else if (strstr(ipAddress, IP_LIST[3]) != NULL)
 	{
+		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
+
 		updateValueToShareMemory(IEC104_CLIENT4_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
 	}
 }

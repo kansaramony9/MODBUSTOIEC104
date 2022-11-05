@@ -1,5 +1,5 @@
 $.fn.dataTable.ext.errMode = 'none'
-
+let INTERVAL_ID = null
 function redBadge(str) {
     return `<span class="badge" style="color: #fff;background-color: #dc3545;">${str}</span>`
 }
@@ -282,26 +282,274 @@ function updateConnectionProgramState() {
     })
 }
 
+function initializeModbusTable(tableData) {
+    console.log('Initialize table data')
+    console.log(tableData)
+    $('#modbusMappingTable').DataTable({
+        destroy: true,
+        data: Object.values(tableData),
+        columns: [
+            {
+                data: 'address',
+                name: 'address',
+                title: 'Modbus Address',
+                visible: true,
+            },
+            {
+                data: 'value',
+                name: 'value',
+                title: 'Value',
+                // render: function (data, type, full, meta) {
+                //     return 0
+                // },
+            },
+        ],
+        responsive: true,
+        autoWidth: true,
+        // pageLength: 500,
+        // paging: true,
+        // info: true,
+        // lengthChange: true,
+        // order: [[0, 'asc']],
+        // dom: 'Bfrtip',
+        // buttons: modifyDatatableButton(
+        //     ['pdf', 'csv', 'excel'],
+        //     'invisible',
+        //     time,
+        //     tableId,
+        //     exportTitle
+        // ),
+    })
+}
+
+function initializeDITable(tableData) {
+    console.log('Initialize table data')
+    console.log(tableData)
+    $('#diTable').DataTable({
+        destroy: true,
+        data: Object.values(tableData),
+        columns: [
+            {
+                data: 'input_name',
+                name: 'input_name',
+                title: 'Input Name',
+                visible: true,
+            },
+            {
+                data: 'value',
+                name: 'value',
+                title: 'Value',
+                // render: function (data, type, full, meta) {
+                //     return 0
+                // },
+            },
+        ],
+        responsive: true,
+        autoWidth: true,
+        // pageLength: 500,
+        // paging: true,
+        // info: true,
+        // lengthChange: true,
+        // order: [[0, 'asc']],
+        // dom: 'Bfrtip',
+        // buttons: modifyDatatableButton(
+        //     ['pdf', 'csv', 'excel'],
+        //     'invisible',
+        //     time,
+        //     tableId,
+        //     exportTitle
+        // ),
+    })
+}
+
+function initializeIEC104Table(tableData) {
+    console.log('Initialize table data')
+    console.log(tableData)
+    $('#iec104MapppingTable').DataTable({
+        destroy: true,
+        data: Object.values(tableData),
+        columns: [
+            {
+                data: 'address',
+                name: 'address',
+                title: 'Address',
+                visible: true,
+            },
+            {
+                data: 'object_address',
+                name: 'object_address',
+                title: 'Object Address',
+                visible: true,
+            },
+            {
+                data: 'value',
+                name: 'value',
+                title: 'Value',
+                // render: function (data, type, full, meta) {
+                //     return 0
+                // },
+            },
+        ],
+        responsive: true,
+        autoWidth: true,
+        // pageLength: 500,
+        // paging: true,
+        // info: true,
+        // lengthChange: true,
+        // order: [[0, 'asc']],
+        // dom: 'Bfrtip',
+        // buttons: modifyDatatableButton(
+        //     ['pdf', 'csv', 'excel'],
+        //     'invisible',
+        //     time,
+        //     tableId,
+        //     exportTitle
+        // ),
+    })
+}
+
+function updateTableData(deviceName) {
+    // const deviceName = $('#deviceSearchSelect').val()
+    $.ajax({
+        dataType: 'json' /* enable this to get json */,
+        type: 'post',
+        data: {
+            //to differentiate ajax call for php
+            ajaxTrafficMonitor: 'getDeviceData',
+            searchDevice: deviceName,
+        },
+        success: function (data) {
+            console.log(data)
+            if (deviceName.includes('DI')) {
+                if (data['DIValues'].length != 0) {
+                    updateDITableData(data['DIValues'])
+                }
+
+                if (data['IEC104Values'].length != 0) {
+                    updateIEC104TableData(data['IEC104Values'])
+                }
+            } else {
+                if (data['ModbusValues'].length != 0) {
+                    updateModbusTableData(data['ModbusValues'])
+                }
+
+                if (data['IEC104Values'].length != 0) {
+                    updateIEC104TableData(data['IEC104Values'])
+                }
+            }
+        },
+    })
+    /* Updating modbus table data */
+}
+function updateModbusTableData(modbusValues) {
+    let table = $(`#modbusMappingTable`).DataTable()
+
+    table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+        let d = this.data()
+
+        // console.log(table.row(rowIdx).data())
+        // console.log(d)
+
+        d.value = modbusValues[+d.address]
+
+        this.invalidate()
+    })
+
+    $('#modbusMappingTable').DataTable().draw()
+}
+function updateDITableData(diValues) {
+    let table = $(`#diTable`).DataTable()
+
+    table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+        let d = this.data()
+
+        // console.log(d.input_name.trim())
+        // console.log(diValues['DI-1'])
+        d.value = diValues[`${d.input_name.trim()}`]
+
+        this.invalidate()
+    })
+
+    $('#diTable').DataTable().draw()
+}
+function updateIEC104TableData(iec104Values) {
+    let table = $(`#iec104MapppingTable`).DataTable()
+
+    table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+        let d = this.data()
+
+        // console.log(d)
+
+        d.value = iec104Values[+d.object_address]
+
+        this.invalidate()
+    })
+
+    $('#iec104MapppingTable').DataTable().draw()
+}
+
 $(function () {
     // setDatatableProperty("modbusMappingTable", []);
     // setDatatableProperty("iec104MapppingTable", []);
 
+    //uncomment after modbus and iec104 table section finish
     setInterval(() => {
         updateConnectionProgramState()
     }, 3000)
+
+    /* Hiding DI Table on page load */
+    $('#diTableDiv').hide()
+
     $('#deviceSearchForm').on('submit', function (event) {
         event.preventDefault()
         const deviceName = $('#deviceSearchSelect').val()
+
+        if (INTERVAL_ID) {
+            clearInterval(INTERVAL_ID)
+        }
+        if (deviceName.includes('DI')) {
+            $('#diTableDiv').show()
+            $('#modbusMasterTableDiv').hide()
+        } else {
+            $('#diTableDiv').hide()
+            $('#modbusMasterTableDiv').show()
+        }
+        console.log(deviceName)
         $.ajax({
             dataType: 'json' /* enable this to get json */,
             type: 'post',
             data: {
                 //to differentiate ajax call for php
-                ajaxTrafficMonitor: 'getDeviceData',
+                ajaxTrafficMonitor: 'getDeviceAddressDetails',
                 searchDevice: deviceName,
             },
             success: function (data) {
                 console.log(data)
+                if (deviceName.includes('DI')) {
+                    if (data['DI_Table'].length != 0) {
+                        /* Initializing DI Table */
+                        initializeDITable(data['DI_Table'])
+
+                        setTimeout(() => {
+                            INTERVAL_ID = setInterval(() => {
+                                updateTableData(deviceName)
+                            }, 3000)
+                        }, 2000)
+                    }
+                } else {
+                    /* Initializing modbus table */
+                    if (data['Modbus_Table'].length != 0) {
+                        initializeModbusTable(data['Modbus_Table'])
+                        setTimeout(() => {
+                            INTERVAL_ID = setInterval(() => {
+                                updateTableData(deviceName)
+                            }, 3000)
+                        }, 2000)
+                    }
+                }
+                if (data['IEC104_Table'].length != 0) {
+                    initializeIEC104Table(data['IEC104_Table'])
+                }
             },
         })
     })
@@ -317,10 +565,10 @@ $(function () {
             if (data === 'fail') {
                 alert('Could not delete modbus device.')
             } else {
-                console.log(data)
+                // console.log(data)
                 //reloads table
-                initializeTable('modbusMappingTable', data['Modbus_Table'])
-                initializeTable('iec104MapppingTable', data['IEC104_Table'])
+                // initializeTable('modbusMappingTable', data['Modbus_Table'])
+                // initializeTable('iec104MapppingTable', data['IEC104_Table'])
 
                 // setInterval(() => {
                 //     updateTableUsingTxt('modbusMappingTable', 0)

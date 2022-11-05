@@ -19,6 +19,20 @@ if (isset($_POST) && !empty($_POST['ajaxTrafficMonitor'])) {
         $result = json_encode($trafficMonitorController->getAllMappingDetails()); //returns modbus and iec104 array
     }
 
+    //if ajax call to get modbus and iec104 mapping details
+    if ($_POST['ajaxTrafficMonitor'] === "getDeviceAddressDetails") {
+        $searchDevice = $_POST["searchDevice"];
+
+        $result = json_encode($trafficMonitorController->getMappingDetailsForGivenDevice( $searchDevice)); //returns modbus and iec104 array
+    }
+
+    //if ajax call to get modbus/digital input and iec104 data
+    if ($_POST['ajaxTrafficMonitor'] === "getDeviceData") {
+        $searchDevice = $_POST["searchDevice"];
+
+        $result = json_encode($trafficMonitorController->getDeviceData( $searchDevice)); //returns modbus and iec104 array
+    }
+
     //ajax call to get iec104 all client connection state and program running state
     if ($_POST['ajaxTrafficMonitor'] === "getConnectionAndProgramState") {
 
@@ -28,7 +42,7 @@ if (isset($_POST) && !empty($_POST['ajaxTrafficMonitor'])) {
     //ajax call to get data for specific row id
     else if (strtolower($_POST['ajaxTrafficMonitor']) === "updatedata") // you can write the variable name same as input name idas input in form element.
     {
-	$result = json_encode($trafficMonitorController->getDataFromSharedMemory());
+	    $result = json_encode($trafficMonitorController->getDataFromSharedMemory());
         echo $result;
         exit();
     } else if (strtolower($_POST['ajaxTrafficMonitor']) === "getdatatomonitor") // you can write the variable name same as input name idas input in form element.
@@ -59,12 +73,6 @@ if (isset($_POST) && !empty($_POST['ajaxTrafficMonitor'])) {
 
     <!-- Main content -->
     <section class="content">
-    <h1>Example heading <span class="badge badge-secondary">New</span></h1>
-<h2>Example heading <span class="badge badge-secondary">New</span></h2>
-<h3>Example heading <span class="badge badge-secondary">New</span></h3>
-<h4>Example heading <span class="badge badge-secondary">New</span></h4>
-<h5>Example heading <span class="badge badge-secondary">New</span></h5>
-<h6>Example heading <span class="badge badge-secondary">New</span></h6>
         <div class="row">
             <div class="col-md-12">
                 <div class="box">
@@ -95,7 +103,7 @@ if (isset($_POST) && !empty($_POST['ajaxTrafficMonitor'])) {
 								<tr>
 									<th>Select Device :</th>
 									<td>
-										<select class="slider form-control" style="cursor: pointer;width:auto" name="serial_port" id="deviceSearchSelect" required>
+										<select class="slider form-control" style="cursor: pointer;width:auto" name="deviceSearch" id="deviceSearchSelect" required>
 											<option value="">Select</option>
                                             <?php
                                                 foreach ($allDeviceList as $key => $value) {
@@ -197,6 +205,40 @@ if (isset($_POST) && !empty($_POST['ajaxTrafficMonitor'])) {
 <!-- ################################ /.Program state Col Ends ################### -->
 
         <div class="row">
+            <div class="col-md-6" id="diTableDiv">
+                <div class="box">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Digital Input</h3>
+                    </div>
+                    <div class="box-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="box-body table-responsive heightt">
+                                    <table id="diTable" class="table display" width="100%">
+                                        <!-- <thead>
+                                            <tr>
+                                                <th>Row Id</th>
+                                                <th>Address</th>
+                                                <th>Value</th>
+                                            </tr>
+                                        </thead> -->
+                                        <!-- <tbody id="mastervalue"></tbody> -->
+                                        <!-- <thead>
+                                            <tr>
+                                                <th>Row Id</th>
+                                                <th>Address</th>
+                                                <th>Value</th>
+                                            </tr>
+                                        </thead> -->
+                                    </table>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="col-md-6" id="modbusMasterTableDiv">
                 <div class="box">
                     <div class="box-header with-border">
@@ -207,21 +249,21 @@ if (isset($_POST) && !empty($_POST['ajaxTrafficMonitor'])) {
                             <div class="col-md-12">
                                 <div class="box-body table-responsive heightt">
                                     <table id="modbusMappingTable" class="table display" width="100%">
-                                        <thead>
+                                        <!-- <thead>
                                             <tr>
                                                 <th>Row Id</th>
                                                 <th>Address</th>
                                                 <th>Value</th>
                                             </tr>
-                                        </thead>
-                                        <tbody id="mastervalue"></tbody>
-                                        <thead>
+                                        </thead> -->
+                                        <!-- <tbody id="mastervalue"></tbody> -->
+                                        <!-- <thead>
                                             <tr>
                                                 <th>Row Id</th>
                                                 <th>Address</th>
                                                 <th>Value</th>
                                             </tr>
-                                        </thead>
+                                        </thead> -->
                                     </table>
 
                                 </div>
@@ -240,7 +282,7 @@ if (isset($_POST) && !empty($_POST['ajaxTrafficMonitor'])) {
                             <div class="col-md-12">
                                 <div class="box-body table-responsive heightt">
                                     <table id="iec104MapppingTable" class="table table-bordered table-striped" width="100%">
-                                        <thead>
+                                        <!-- <thead>
                                             <tr>
                                                 <th>Row Id</th>
                                                 <th>Address</th>
@@ -254,7 +296,7 @@ if (isset($_POST) && !empty($_POST['ajaxTrafficMonitor'])) {
                                                 <th>Address</th>
                                                 <th>Value</th>
                                             </tr>
-                                        </thead>
+                                        </thead> -->
                                     </table>
 
                                 </div>
