@@ -207,17 +207,21 @@ class Modbus_iec104_map
         $q3 = "SELECT COUNT(*) AS total FROM modbus_iec104_map WHERE mapid != '$mapid' AND object_address IN ($addrListStr)";
         $re3 = $this->db->query($q3);
         $res = $re3->fetchArray(SQLITE3_ASSOC);
+
+        $res['total'] += $this->getAnalogDigitalMappedObjectList($objectAddressList);
         
         return intval($res['total']) != 0 ? true : false;
     }
 
-    public function getUnmappedBitList($rowid,$modbusAddr){
-        
-    }
-    public function getUnmappedModbusAddr($rowid){
+    public function getAnalogDigitalMappedObjectList($objectAddressList)
+    {
+   
+        $addrListStr = join(",",$objectAddressList);
+        $addrListStr = rtrim($addrListStr,',');
+        $q3 = "SELECT  COUNT(*) AS total FROM card INNER JOIN map ON card.map = map.mapid WHERE object_address IN ($addrListStr)";
+        $re3 = $this->db->query($q3);
+        $res = $re3->fetchArray(SQLITE3_ASSOC);
 
-    }
-    public function getUnmappedObjectAddress(){
-
+        return $res['total'];
     }
 }

@@ -150,8 +150,9 @@ class profileModel
 
                 // $modbusPoint1 = intVal($_POST["modbus_p0_$i"]);
             }else{
+                $insertModbusAddr = intval($insertModbusAddr) - 1;
                 /* for other asdu types than Single/Double Point inserting modbus address*/
-                $modbusAddrList[] = intval($insertModbusAddr) - 1;
+                $modbusAddrList[] = $insertModbusAddr;
             }
 
             $insertValueStr.="(null,$rowid,$insertModbusAddr,$modbusPoint1,$mapid,$objectAddr) ,";
@@ -167,9 +168,9 @@ class profileModel
                     $modbusBitList[] =  $modbusPoint2;
                 }else{
                     /* for other asdu types get second modbus address */
-                    $insertModbusAddr = $_POST["modbus_p1_$i"];
+                    $insertModbusAddr = intval($_POST["modbus_p1_$i"] ) - 1;
                     // $insertModbusAddr = intVal($_POST["modbus_p1_$i"]);
-                    $modbusAddrList[] = intval($insertModbusAddr) - 1;
+                    $modbusAddrList[] = $insertModbusAddr;
                 }
                 $insertValueStr.="(null,$rowid,$insertModbusAddr,$modbusPoint2,$mapid,$objectAddr) ,";
             }
@@ -212,6 +213,7 @@ class profileModel
         $objectStartAddr = intval($objectStartAddr);
         $mapid = intval($mapid);
 
+        $modbusDetails = $this->modbus_str->getDeviceInfo($rowid);
         $modbusBitList = [];
         $modbusAddrList = [];
         $objectAddrList = [];
@@ -236,7 +238,20 @@ class profileModel
         }else{
             // $modbusAddrList = $this->modbus_iec104_map->getUnmappedModbusAddr($rowid);
             /* Generating modbus address array starting from provided modbus address till value received by adding modbus start address with no. of points */
-            $modbusAddrList = range($modbusStartAddr,$modbusStartAddr + $modbusTotalPoints - 1);
+            
+
+            if($modbusDetails["data_format"] > 3){
+                $listIndex = 0;
+                foreach (range($modbusStartAddr,$modbusStartAddr + ($modbusTotalPoints * 2) - 1) as $modbusaddr1) {
+                    if($listIndex % 2 == 0){
+
+                        $modbusAddrList[] = $modbusaddr1;
+                    }
+                    $listIndex++;
+                }
+            }else{
+                $modbusAddrList = range($modbusStartAddr,$modbusStartAddr + $modbusTotalPoints - 1);
+            }
         }
 
         /* Generating object address array starting from provided object address till value received by adding object start address with no. of points */

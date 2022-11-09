@@ -1,3 +1,13 @@
+/**
+ * @file connectionAndProgramStatus.c
+ * @author your name (you@domain.com)
+ * @brief
+ * @version 0.1
+ * @date 2022-11-09
+ *
+ * @copyright Copyright (c) 2022
+ * Compile this program with user defined header 'modbusIEC104Common.c' . Command : 'arm-linux-gnueabihf-gcc connectionAndProgramStatus.c modbusIEC104Common.c -o connectionAndProgramStatus'
+ */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -40,7 +50,7 @@ void main()
     memset(res, '\0', sizeof(res));
 
     /* modbus tcp program status */
-    fp = popen("pidof modbus_tcp_thread_new", "r");
+    fp = popen("pidof modbus_tcp_thread", "r");
     printf("\nModbus_TCP=");
     if (fgets(res, sizeof(res), fp) != NULL)
     {

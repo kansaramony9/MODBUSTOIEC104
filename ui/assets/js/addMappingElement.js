@@ -2,6 +2,24 @@ let MAX_ALLOWED_IEC104_POINTS = 16
 var ROWS_PER_COLUMN = 10
 const MAX_MAPPING_COLUMNS = 5
 
+function getModbusAddressarray(startAdd, len, dataFormatName) {
+    let modbusAddrArr
+
+    /* Selecting only lower byte address for 32 bit  Data format like Int32,float,etc.. */
+    if (
+        !dataFormatName.includes('Binary') &&
+        !dataFormatName.includes('Signed Int16') &&
+        !dataFormatName.includes('Unsigned Int16')
+    ) {
+        modbusAddrArr = range(startAdd, startAdd + len * 2 - 1).filter(
+            (val1, index1) => index1 % 2 == 0
+        )
+    } else {
+        modbusAddrArr = range(startAdd, startAdd + len - 1)
+    }
+    return modbusAddrArr
+}
+
 function showStructuredBlock(formId) {
     $(`#${formId} #structuredBlockAddr`).show()
     $(`#${formId} #structuredBlockPonts`).show()
@@ -715,7 +733,8 @@ function getModbusLastAddressAndRemainingPoints(
     let mappedPoints = 0
     let returnModbusAddress = null,
         returnRemainingPoints = 0,
-        noModbusAddrFound = true
+        noModbusAddrFound = true,
+        consecutiveDiff = 1
     const slaveType = getSelected104SlaveType(formId)
     const bitMaskingEnabled = isBitMaskingEnabled(formId)
     const rowidData = getModbusPointsByRowId('example1', 0, rowid)
@@ -725,11 +744,25 @@ function getModbusLastAddressAndRemainingPoints(
         ? true
         : false
     const descriptionId = formId.includes('add') ? 'objslavedesc' : 'eslavedesc'
+    const isModbusDataFormat32Bit =
+        !rowidData[4].includes('Binary') &&
+        !rowidData[4].includes('Signed Int16') &&
+        !rowidData[4].includes('Unsigned Int16')
+
     const description = $(`#${descriptionId}`).val()
-    const modbusArrList = range(
+    const modbusArrList = getModbusAddressarray(
         +rowidData[5],
-        +rowidData[5] + +rowidData[6] - 1
+        +rowidData[6],
+        rowidData[4]
     )
+    // const modbusArrList = range(
+    //     +rowidData[5],
+    //     +rowidData[5] + +rowidData[6] - 1
+    // )
+
+    if (isModbusDataFormat32Bit) {
+        consecutiveDiff = 2
+    }
 
     let modbusStartAddress =
         findModbusAddrPoints != null &&
@@ -737,7 +770,9 @@ function getModbusLastAddressAndRemainingPoints(
             ? findModbusAddrPoints
             : +rowidData[5]
 
-    const modbusEndAddress = +rowidData[5] + +rowidData[6] - 1
+    const modbusEndAddress = isModbusDataFormat32Bit
+        ? +rowidData[5] + +rowidData[6] * 2 - 1
+        : +rowidData[5] + +rowidData[6] - 1
 
     const availableModbusPoints = +rowidData[6]
 
@@ -758,17 +793,31 @@ function getModbusLastAddressAndRemainingPoints(
 
         /* Iterating every modbus address for given row id and searching for its mapping */
         for (
-            let index = modbusStartAddress;
-            index <= +rowidData[5] + availableModbusPoints - 1;
-            index++
+            let index = modbusStartAddress, i = 0;
+            index <= modbusEndAddress;
+            index++, i++
         ) {
+            /* If selected modbus data format is of 32 bit type then skipping higher address that all elements at odd index */
+            if (isModbusDataFormat32Bit && i % 2 != 0) {
+                continue
+            }
+
             let bitNoExist = false
 
             /* Getting unmapped list in sequence starting from current modbus address. It will return parameters in consecutive only if only 2 are in consecutive out of 10 unmapped then returns 2 elements.  */
+            let t99 = diffArray(modbusArrList, mappedList)
+            t99 = sortAscending(diffArray(modbusArrList, mappedList))
+            t99 = getConsecutiveArr(
+                sortAscending(diffArray(modbusArrList, mappedList)),
+                formId,
+                null,
+                consecutiveDiff
+            )
             const unmappedList = getConsecutiveArr(
                 sortAscending(diffArray(modbusArrList, mappedList)),
                 formId,
-                index
+                index,
+                consecutiveDiff
             )
 
             /* Get no. of points mapped for a given modbus address. For Single/Double Point returns no. of bit mapped and for others ASDUs returns 1 for given modbus address */
@@ -839,8 +888,13 @@ function getModbusLastAddressAndRemainingPoints(
                 getModbusLastAddressAndRemainingPoints(formId, rowid)
         }
     } else {
-        returnRemainingPoints =
-            availableModbusPoints - (modbusStartAddress - +rowidData[5])
+        console.log(':::::::::::::::::::')
+        /* Calculating remaing points. Dividing by 2 in case of 32 bit modbus data format */
+        let t1 = isModbusDataFormat32Bit
+            ? (modbusStartAddress - +rowidData[5]) / 2
+            : modbusStartAddress - +rowidData[5]
+
+        returnRemainingPoints = availableModbusPoints - t1
     }
     console.log(returnModbusAddress)
     console.log(returnRemainingPoints)
@@ -851,7 +905,12 @@ function getModbusLastAddressAndRemainingPoints(
 }
 
 /* filters array and returns elements that arein sequence */
-function getConsecutiveArr(dataArr, formId, startNo = null) {
+function getConsecutiveArr(
+    dataArr,
+    formId,
+    startNo = null,
+    consecutiveDiff = 1
+) {
     const addrType = getSelectedAddressType(formId)
     let consecutiveArr = null
     consecutiveArr = dataArr
@@ -871,7 +930,7 @@ function getConsecutiveArr(dataArr, formId, startNo = null) {
                 return
             }
 
-            if (n - dataArr[i] == 1) {
+            if (n - dataArr[i] == consecutiveDiff) {
                 consecutiveArr.push(n)
             } else {
                 skipIndex = true
@@ -1303,8 +1362,18 @@ function getNextAddress(
             /* Getting unmappped list of address by generating address range between modbus start address and start address + points i.e. last address*/
             const modbusEndAddress = +modbusData[5] + +modbusData[6] - 1
             unmappedList = sortAscending(
-                diffArray(range(+modbusData[5], modbusEndAddress), mapppedList)
+                diffArray(
+                    getModbusAddressarray(
+                        +modbusData[5],
+                        +modbusData[6],
+                        modbusData[4]
+                    ),
+                    mapppedList
+                )
             )
+            // unmappedList = sortAscending(
+            //     diffArray(range(+modbusData[5], modbusEndAddress), mapppedList)
+            // )
         }
     }
 

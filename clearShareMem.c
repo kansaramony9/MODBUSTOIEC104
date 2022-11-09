@@ -1,3 +1,14 @@
+/**
+ * @file clearShareMem.c
+ * @author your name (you@domain.com)
+ * @brief
+ * @version 0.1
+ * @date 2022-11-09
+ *
+ * @copyright Copyright (c) 2022
+ * Compile this program with user defined header 'modbusCommon.c' . Command : 'arm-linux-gnueabihf-gcc clearShareMem.c modbusCommon.c -o clearShareMem'
+ * To remove shared memory using cli created use command 'ipcrm -M <keyInDecimal>'
+ */
 #include <stdio.h>
 #include <sys/ipc.h>
 #include <sys/shm.h>
@@ -17,11 +28,14 @@ int main(int argc, char const *argv[])
 
     // sqlite3 /www/pages/iec104/db/iec104 "SELECT m_str.rowid,m_str.map,map.object_address FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map ORDER BY m_str.rowid"
 
-    frowSQL = popen(" sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.len,m_str.data_format FROM modbus_str AS m_str ORDER BY m_str.rowid\'", "r");
+    frowSQL = popen(" sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.points,m_str.data_format FROM modbus_str AS m_str ORDER BY m_str.rowid\'", "r");
     while (fgets(rowSqlRes, sizeof(rowSqlRes), frowSQL) != 0)
     {
         printf(" \nStr %d : %s", i, rowSqlRes);
         sscanf(rowSqlRes, "%d|%d|%d", &rowid, &modbusPoints, &dtype);
+
+        /* Clearing modbus row id status block from shared memory */
+        clearShareMem(MODBUS_STATUS_START_ADDR + rowid, 1, TYPE_BINARY);
 
         /* Clearing modbus share memory */
         if (clearShareMem(MODBUS_SHMEM_START_ADDR + rowid, modbusPoints, dtype) == -1)
@@ -134,7 +148,7 @@ int clearShareMem(int key, int len, int dtype)
     // printf("\n Clearing Shared Memory of key : %d, len : %d , dtype : %d ", key, len, dtype);
     if (dtype == 1)
     {
-        if ((key >= MODBUS_SHMEM_START_ADDR) && (len % 8 != 0))
+        if ((key >= MODBUS_SHMEM_START_ADDR && key <= NT_SHMEM_START_ADDR) && (len % 8 != 0))
         {
             len = len + (8 - (len % 8));
         }

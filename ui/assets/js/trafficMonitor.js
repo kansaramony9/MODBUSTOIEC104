@@ -219,6 +219,8 @@ function updateTable(tableData, tableId) {
 }
 
 function updateConnectionProgramState() {
+    const deviceName = $('#deviceSearchSelect').val()
+
     $.ajax({
         dataType: 'json' /* enable this to get json */,
         type: 'post',
@@ -231,6 +233,25 @@ function updateConnectionProgramState() {
             const { ModbusState, IEC104ClientConnection, ProgramState } = data
             let ip = ''
             ip = $('#ip1State').closest('th').text().trim()
+
+            /* Updating modbus data color to green if 1 / red if 0 */
+            if (
+                (!deviceName.includes('DI') || !deviceName.includes('AI')) &&
+                Object.values(ModbusState) &&
+                $('#modbusMappingTable').DataTable().data().count()
+            ) {
+                // console.log(ModbusState[deviceName])
+                // console.log($(`#modbusMappingTable`).DataTable().column(1))
+
+                $(`#modbusMappingTable`)
+                    .DataTable()
+                    .column(1)
+                    .nodes()
+                    .toJQuery()
+                    .css('color', +ModbusState[deviceName] ? 'green' : 'black')
+
+                $('#modbusMappingTable').DataTable().draw()
+            }
 
             /* IP connection state update */
             $('#ip1State').html(
@@ -496,6 +517,9 @@ $(function () {
     setInterval(() => {
         updateConnectionProgramState()
     }, 3000)
+    initializeDITable([])
+    initializeModbusTable([])
+    initializeIEC104Table([])
 
     /* Hiding DI Table on page load */
     $('#diTableDiv').hide()
@@ -526,7 +550,8 @@ $(function () {
             success: function (data) {
                 console.log(data)
                 if (deviceName.includes('DI')) {
-                    if (data['DI_Table'].length != 0) {
+                    if (data['DI_Table']) {
+                        // if (data['DI_Table'].length != 0) {
                         /* Initializing DI Table */
                         initializeDITable(data['DI_Table'])
 
@@ -538,7 +563,8 @@ $(function () {
                     }
                 } else {
                     /* Initializing modbus table */
-                    if (data['Modbus_Table'].length != 0) {
+                    if (data['Modbus_Table']) {
+                        // if (data['Modbus_Table'].length != 0) {
                         initializeModbusTable(data['Modbus_Table'])
                         setTimeout(() => {
                             INTERVAL_ID = setInterval(() => {
@@ -547,7 +573,8 @@ $(function () {
                         }, 2000)
                     }
                 }
-                if (data['IEC104_Table'].length != 0) {
+                if (data['IEC104_Table']) {
+                    // if (data['IEC104_Table'].length != 0) {
                     initializeIEC104Table(data['IEC104_Table'])
                 }
             },

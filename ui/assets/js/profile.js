@@ -211,8 +211,8 @@ function setModbusInputReadOnly(formId, readOnly = false) {
 
     $(`#${formId} #${slaveAddressInputId}`).attr('readonly', readOnly)
     $(`#${formId} #${descriptionInputId}`).attr('readonly', readOnly)
-    $(`#${formId} #${functionTypeSelectId}`).attr('readonly', readOnly)
-    $(`#${formId} #${dataFormatSelectId}`).attr('readonly', readOnly)
+    $(`#${formId} #${functionTypeSelectId}`).attr('disabled', readOnly)
+    $(`#${formId} #${dataFormatSelectId}`).attr('disabled', readOnly)
     $(`#${formId} #${startAddressInputId}`).attr('readonly', readOnly)
     $(`#${formId} #${pointInputId}`).attr('readonly', readOnly)
     $(`#${formId} #${lowerLimitInputId}`).attr('readonly', readOnly)
@@ -606,8 +606,8 @@ function getSelectedAddressType(formId) {
  * @returns
  */
 function isBitMaskingEnabled(formId) {
-    console.log($(`#${formId} #bitMasking`))
-    console.log($(`#${formId} #bitMasking`).closest('div'))
+    // console.log($(`#${formId} #bitMasking`))
+    // console.log($(`#${formId} #bitMasking`).closest('div'))
     return $(`#${formId} #bitMasking`).closest('div').hasClass('off')
         ? false
         : true
@@ -1024,7 +1024,6 @@ function changeMapModalInputProperties(
             let secondDeviceNo = $(`#${doublePointSelectId}`)
                 .val()
                 .split('-')[1]
-                .trim()
             description = `${description} | Digital Input ${secondDeviceNo}`
         }
 
@@ -1262,9 +1261,12 @@ function getModbusPointsByRowId(tableId, columnId, rowid) {
     /* If modbus data is present for given rowid */
     if (modbusData) {
         /* Calculating modbus points for given datatype. IF float(4-byte), then actual register will be 2x of given register  */
-        // modbusData[6] = modbusData[4].toLowerCase().includes('float')
-        //     ? +modbusData[6] * 2
-        //     : modbusData[6]
+        // modbusData[6] =
+        //     !modbusData[4].includes('Binary') &&
+        //     !modbusData[4].includes('Signed Int16') &&
+        //     !modbusData[4].includes('Unsigned Int16')
+        //         ? +modbusData[6] * 2
+        //         : +modbusData[6]
 
         /* Decrementing start address by 1. As, current modbus string has start address incremented by 1. */
         modbusData[5] = modbusData[5] - 1

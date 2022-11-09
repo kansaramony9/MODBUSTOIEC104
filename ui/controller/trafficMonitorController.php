@@ -53,17 +53,21 @@ class TrafficMonitorController
 
             $iec104MappingDetails = $this->iec104MapModel->getAllMappingListByRowId($deviceName);
 
-            $finalOutput["IEC104_Table"] = [["address" =>$deviceName ,"object_address" => $iec104MappingDetails["object_address"],"value" => 0]];
+            $finalOutput["IEC104_Table"] = [["address" => $deviceName ,"object_address" => $iec104MappingDetails["object_address"],"value" => 0]];
         }else{
             $modbusAddrList = [];
             $iec104AddrList = [];
 
             /* Modbus Device details */
             $modbusDetails = $this->modbusModel->getDeviceInfo($deviceName);
-            $modbusStartAddress = intval($modbusDetails["sadd"]) - 1;
+            $modbusStartAddress = intval($modbusDetails["sadd"]);
             $modbusPoints = intval($modbusDetails["len"]);
 
-            for ($i=$modbusStartAddress; $i < $modbusStartAddress + $modbusPoints; $i++) { 
+
+            for ($i=$modbusStartAddress, $j=0; $i < $modbusStartAddress + $modbusPoints; $i++,  $j++) { 
+                if($modbusDetails["data_format"] > 3 && ($j % 2 == 1)){
+                    continue;
+                }
                 array_push($modbusAddrList,["rowid" => $modbusDetails["rowid"],"address" => $i,"value" => 0]);
             }
             $finalOutput["Modbus_Table"] =  array_values($modbusAddrList);
@@ -79,12 +83,12 @@ class TrafficMonitorController
                     if($prevObjAddr === intval($value["object_address"])){
                         continue;
                     }
-                    array_push($iec104AddrList,["address" => $value["modbus_addr"],"object_address" => $value["object_address"],"value" => 0]);
+                    array_push($iec104AddrList,["address" => $value["modbus_addr"] + 1,"object_address" => $value["object_address"],"value" => 0]);
                     $prevObjAddr = intval($value["object_address"]);
                 }
                 
-                $finalOutput["IEC104_Table"] =  array_values($iec104AddrList);
             }
+            $finalOutput["IEC104_Table"] =  array_values($iec104AddrList);
         }
         return $finalOutput;
     }
@@ -215,7 +219,7 @@ class TrafficMonitorController
                         foreach ($lnArr as $addrValue) {
     
                             $addrValueSplit = explode("=",trim($addrValue));
-                            $didata[$addrValueSplit[0]] = intval($addrValueSplit[1]);
+                            $didata[$addrValueSplit[0]+1] = intval($addrValueSplit[1]);
                         }
 
                         continue;
@@ -250,6 +254,7 @@ class TrafficMonitorController
                 $finalOutput = ["DIValues" =>$didata,"IEC104Values" => $iec104AddrValList];
 
             }else{
+                /* For Modbus Device */
                 $command .= "-r $deviceName";
                 $output = shell_exec($command);
                 $outputArr = explode("\n",$output);

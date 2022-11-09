@@ -20,17 +20,39 @@ typedef struct mapping_details
     float b_yintercept;
 } mapDetailsStruct;
 
+int ModbusConnectionType, ModbusRespDataStart;
+
+// #if (ModbusConnectionType == 1)
+// #define MODBUS_RESP_DATA_START 3
+// #else
+// #define MODBUS_RESP_DATA_START 9
+// #endif
+
 /**
- * @brief  Checking Connection type defined with MODBUS_CONNECTION_TYPE value
+ * @brief  Checking Connection type defined with ModbusConnectionType value
  * 1= Modbus Serial
  * 2 = Modbus TCP
- * Declare constant like '#define MODBUS_CONNECTION_TYPE 1' if modbus serial type connection or '#define MODBUS_CONNECTION_TYPE 2' fpr modbus TCP type connection in which this file is included.
  */
-#if (MODBUS_CONNECTION_TYPE == 1)
-#define MODBUS_RESP_DATA_START 3
-#else
-#define MODBUS_RESP_DATA_START 9
-#endif
+void setGlobalModbusRespDataStart();
+
+/**
+ * @brief Setting signal alarm handler callback to handle Ctrl+C / Segmentation fault / killed signal and reset all rowids for selected connection type. Requires global 'ModbusConnectionType' to be set
+ *
+ */
+void setSignalAlarmHandler();
+
+/**
+ * @brief signal handler callback to be handler in case of signal received for given signum.
+ * signum may be SIGINT = handling Ctrl+C signal, SIGSEGV = Segmentation fault signal, ....
+ * @param signum signal flag
+ */
+void multiple_signals_callback_handler(int signum);
+
+/**
+ * @brief resets all rowid for given Modbus connection and its related mapping.
+ *
+ */
+void resetAllRowidConnectionStatus();
 
 /**
  * @brief Create a Modbus Share Mem Address object
@@ -124,7 +146,7 @@ void setUnstructuredMappingDetails(mapDetailsStruct *mappingDetail);
  * @param mappingDetailsList mapping details pointer pointing to all mapped struct
  * @param totalUnmappedModbusAddress unmapped modbus count
  */
-void setUnmappedModbusAddress(char *modbusTCPStrArr, int *unmappedModbusAddressList, mapDetailsStruct *mappingDetailsList, int totalUnmappedModbusAddress);
+void setUnmappedModbusAddress(char *modbusTCPStrArr, int totalModbusStr, int *unmappedModbusAddressList, mapDetailsStruct *mappingDetailsList, int totalUnmappedModbusAddress);
 
 /**
  * @brief Set the Unmapped Modbus Address Data to shared memory block

@@ -229,42 +229,6 @@ int getMAXAllowedPoints(int slaveType, int addressType)
 	return iec104Points;
 }
 
-/**
- * @brief Updates connection state for given ip
- *
- * @param ip ip to whose state is to be updated
- * @param state connection state. 1 = Connected, 0 = Disconnected
- */
-void updateIEC104ClientState(char *ipAddress, int connectionState)
-{
-	datatypeUnion updateVal;
-	updateVal.uc = connectionState;
-	if (strstr(ipAddress, IP_LIST[0]) != NULL)
-	// if ( strcmp(ipAddress, IP_LIST[0]) == 0)
-	{
-		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
-		updateValueToShareMemory(IEC104_CLIENT1_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
-	}
-	else if (strstr(ipAddress, IP_LIST[1]) != NULL)
-	{
-		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
-
-		updateValueToShareMemory(IEC104_CLIENT2_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
-	}
-	else if (strstr(ipAddress, IP_LIST[2]) != NULL)
-	{
-		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
-
-		updateValueToShareMemory(IEC104_CLIENT3_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
-	}
-	else if (strstr(ipAddress, IP_LIST[3]) != NULL)
-	{
-		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
-
-		updateValueToShareMemory(IEC104_CLIENT4_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
-	}
-}
-
 int updateValueToShareMemory(int key, datatypeUnion *val, int position, int dtype, int points)
 {
 	void *ptr;
@@ -346,6 +310,42 @@ int updateValueToShareMemory(int key, datatypeUnion *val, int position, int dtyp
 
 	/* Detaching shared memory block from the program */
 	shmdt(ptr);
+}
+
+/**
+ * @brief Updates connection state for given ip
+ *
+ * @param ip ip to whose state is to be updated
+ * @param state connection state. 1 = Connected, 0 = Disconnected
+ */
+void updateIEC104ClientState(char *ipAddress, int connectionState)
+{
+	datatypeUnion updateVal;
+	updateVal.uc = connectionState;
+	if (strstr(ipAddress, IP_LIST[0]) != NULL)
+	// if ( strcmp(ipAddress, IP_LIST[0]) == 0)
+	{
+		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
+		updateValueToShareMemory(IEC104_CLIENT1_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
+	}
+	else if (strstr(ipAddress, IP_LIST[1]) != NULL)
+	{
+		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
+
+		updateValueToShareMemory(IEC104_CLIENT2_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
+	}
+	else if (strstr(ipAddress, IP_LIST[2]) != NULL)
+	{
+		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
+
+		updateValueToShareMemory(IEC104_CLIENT3_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
+	}
+	else if (strstr(ipAddress, IP_LIST[3]) != NULL)
+	{
+		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
+
+		updateValueToShareMemory(IEC104_CLIENT4_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
+	}
 }
 
 /**
@@ -1660,6 +1660,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 					// printf("\n Key : %d", objAddrKey);
 
 					/* Getting iec104 data from shared memory */
+					memset(iec104Data.c, '\0', sizeof(iec104Data.c));
 					iec104Data = getValueFromShareMemory(objAddrKey, iec104ObjectAddressCtr, (mappingDetailListPtr + mapDetailCtr)->asdu, sharedMemPoints);
 
 					if (!isOldDataEmpty)
@@ -1669,12 +1670,15 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 						value = iec104Data.f;
 						ftvalue1 = foldvalue + ((foldvalue * pr) / 100); // high
 						ftvalue = foldvalue - ((foldvalue * pr) / 100);	 // low
+
+						// printf("\nIn spontaneous, measured value float VALUE CHANGED before if . old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 						if (value > 0.0f)
 						{
 
+							// printf("\n VALUE : %f \n", value);
 							if ((value > ftvalue1) || (value < ftvalue))
 							{
-								printf("In spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
+								printf("In... spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 
 								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
 								io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, sendObjectAddress, value, IEC60870_QUALITY_GOOD, &newTime);
@@ -1685,6 +1689,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 							}
 							else
 							{
+								;
 							}
 						}
 						else if (value <= 0.0f)
@@ -1703,9 +1708,12 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 							}
 							else
 							{
+								;
 							}
 						}
 					}
+
+					value = 0.0f;
 					(oldDataPtr + oldDataPtrCtr)->f = iec104Data.f;
 					// printf("\n addr = %d, old data = %f, new data %f\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->f, iec104Data.f);
 

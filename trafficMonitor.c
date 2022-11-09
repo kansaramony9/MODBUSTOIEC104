@@ -1,3 +1,15 @@
+/**
+ * @file trafficMonitor.c
+ * @author digireach (you@domain.com)
+ * @brief
+ * @version 0.1
+ * @date 2022-11-09
+ *
+ * @copyright Copyright (c) 2022
+ * Compile this program with user defined header 'modbusIEC104Common.c' . Command : 'arm-linux-gnueabihf-gcc trafficMonitor.c modbusIEC104Common.c -o trafficMonitor'
+ * To remove shared memory using cli created use command 'ipcrm -M <keyInDecimal>'
+ *
+ */
 #include <stdio.h>
 #include <sys/ipc.h>
 #include <sys/shm.h>
@@ -34,12 +46,12 @@
 
 void usage();
 void printRowIdData(int rowid);
-void printDigitalData(char *deviceName, char *secondDI);
+void printDigitalData(char *deviceName, char const *secondDI);
 void printAnalogData(char *deviceName);
 int getModbusStrCount();
 int getIEC104StrCount(int rowid);
 int printUnstructuredData(int mapid, int asdu);
-int printShareMemDataSequence(int key, int len, int dtype, int addr);
+int printShareMemDataSequence(int key, int len, int dtype, int addr, int isModbus);
 int printSharedMemSingleData(int key, int len, int dtype, int addr);
 
 void main(int argc, char const *argv[])
@@ -141,7 +153,7 @@ void printRowIdData(int rowid)
     totalIEC104StrCount = getIEC104StrCount(rowid);
     // totalModbusStrCount = getModbusStrCount();
 
-    sprintf(modbusStrSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sadd -1,m_str.points,m_str.data_format FROM modbus_str as m_str WHERE m_str.rowid = '%d' \';", rowid);
+    sprintf(modbusStrSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sadd-1,m_str.points,m_str.data_format FROM modbus_str as m_str WHERE m_str.rowid = '%d' \';", rowid);
 
     // printf("\nmodbusStrSqlCommand : %s ", modbusStrSqlCommand);
 
@@ -159,7 +171,7 @@ void printRowIdData(int rowid)
         // printf("=");
 
         /* Modbus Data Print */
-        printShareMemDataSequence(MODBUS_SHMEM_START_ADDR + rowid, modbusPoints, dtype, modbusStartAddress);
+        printShareMemDataSequence(MODBUS_SHMEM_START_ADDR + rowid, modbusPoints, dtype, modbusStartAddress + 1, 1);
 
         if (totalIEC104StrCount != 0)
         {
@@ -172,7 +184,7 @@ void printRowIdData(int rowid)
             // printf("\nmapSqlCommand : %s", mapSqlCommand);
 
             fmap = popen(mapSqlCommand, "r");
-
+            i = 0;
             /* Iterating through each mapping string */
             while (fgets(mapSQLResult, sizeof(mapSQLResult), fmap) != NULL)
             {
@@ -182,29 +194,31 @@ void printRowIdData(int rowid)
 
                 if (map != 0)
                 {
+                    // printf("\n  i : %d", i);
+
                     /* For Address type structured, since all data are in sequence */
                     if (addressType == 1)
                     {
 
                         if (asdu >= 1 && asdu <= 3) // SINGLE POINT
                         {
-                            printShareMemDataSequence(objAdd, iec104Points, TYPE_BINARY, objAdd);
+                            printShareMemDataSequence(objAdd, iec104Points, TYPE_BINARY, objAdd, 0);
                         }
                         else if (asdu >= 4 && asdu <= 6) // DOUBLE POINT
                         {
-                            printShareMemDataSequence(objAdd, iec104Points, TYPE_BINARY, objAdd);
+                            printShareMemDataSequence(objAdd, iec104Points, TYPE_BINARY, objAdd, 0);
                         }
                         else if (asdu >= 7 && asdu <= 9) // MEASURED SCALED
                         {
-                            printShareMemDataSequence(objAdd, iec104Points, TYPE_SIGN_INT16, objAdd);
+                            printShareMemDataSequence(objAdd, iec104Points, TYPE_SIGN_INT16, objAdd, 0);
                         }
                         else if (asdu >= 10 && asdu <= 12) /// FLOAT
                         {
-                            printShareMemDataSequence(objAdd, iec104Points, TYPE_FLOAT, objAdd);
+                            printShareMemDataSequence(objAdd, iec104Points, TYPE_FLOAT, objAdd, 0);
                         }
                         else if (asdu >= 13 && asdu <= 15) // MEASURED NORMALIZED POINT
                         {
-                            printShareMemDataSequence(objAdd, iec104Points, TYPE_FLOAT, objAdd);
+                            printShareMemDataSequence(objAdd, iec104Points, TYPE_FLOAT, objAdd, 0);
                         }
                     }
                     else
@@ -212,12 +226,17 @@ void printRowIdData(int rowid)
                         /* For Address type Unstructured */
                         printUnstructuredData(map, asdu);
                     }
+                    // if (i != 0)
+                    // {
+                    //     printf(",");
+                    // }
+                    i++;
                 }
                 // printf("=\n");
 
                 // memset(mapSQLResult, '\0', sizeof(mapSQLResult));
 
-                i++;
+                // i++;
 
                 map = 0;
                 addressType = 0;
@@ -234,7 +253,7 @@ void printRowIdData(int rowid)
     pclose(fp);
 }
 
-void printDigitalData(char *firstDIName, char *secondDIName)
+void printDigitalData(char *firstDIName, char const *secondDIName)
 {
     char command[500] = {0}, res[50] = {0};
     int di1RowId, di2RowId, mapid, asdu, di1GPIO, di2GPIO, objectAddress;
@@ -369,9 +388,10 @@ int printUnstructuredData(int mapid, int asdu)
  * @param len no. of points defined in shared memory block
  * @param dtype data format to cast the data from shared memory bytes
  * @param addr address to be printed with value
+ * @param isModbus if the data is to be printed of modbus address then 1 else 0
  * @return int
  */
-int printShareMemDataSequence(int key, int len, int dtype, int addr)
+int printShareMemDataSequence(int key, int len, int dtype, int addr, int isModbus)
 {
     // printf("INside printShareMemData\n");
     void *ptr;
@@ -449,6 +469,7 @@ int printShareMemDataSequence(int key, int len, int dtype, int addr)
         ptr = shmat(shmid, NULL, 0);
         for (i = 0; i < len; i++, addr++)
         {
+
             if (i == 0)
             {
                 printf("%d:%d", addr, *((int *)ptr + i));
@@ -456,7 +477,11 @@ int printShareMemDataSequence(int key, int len, int dtype, int addr)
             else
             {
                 printf(",%d:%d", addr, *((int *)ptr + i));
-                /* code */
+            }
+            /* .If address is of modbus address.Modbus address data for 32 bit type is shown at lower address. For e.g. for 32 bit data of address 101 & 102 data is shown at 101*/
+            if (isModbus == 1)
+            {
+                addr++;
             }
         }
         // return shmat(shmid, NULL, 0);
@@ -479,6 +504,11 @@ int printShareMemDataSequence(int key, int len, int dtype, int addr)
                 printf(",%d:%d", addr, *((unsigned int *)ptr + i));
                 /* code */
             }
+            /* Modbus address data for 32 bit type is shown at lower address. For e.g. for 32 bit data of address 101 & 102 data is shown at 101*/
+            if (isModbus == 1)
+            {
+                addr++;
+            }
         }
         shmdt((void *)ptr);
 
@@ -500,6 +530,11 @@ int printShareMemDataSequence(int key, int len, int dtype, int addr)
                 printf(",%d:%f", addr, *((float *)ptr + i));
                 /* code */
             }
+            /* Modbus address data for 32 bit type is shown at lower address. For e.g. for 32 bit data of address 101 & 102 data is shown at 101*/
+            if (isModbus == 1)
+            {
+                addr++;
+            }
         }
         shmdt((void *)ptr);
 
@@ -520,6 +555,11 @@ int printShareMemDataSequence(int key, int len, int dtype, int addr)
             {
                 printf(",%d:%f", addr, *((float *)ptr + i));
                 /* code */
+            }
+            /* Modbus address data for 32 bit type is shown at lower address. For e.g. for 32 bit data of address 101 & 102 data is shown at 101*/
+            if (isModbus == 1)
+            {
+                addr++;
             }
         }
         shmdt((void *)ptr);
@@ -546,7 +586,8 @@ int printShareMemDataSequence(int key, int len, int dtype, int addr)
         // return (int *)shmat(shmid, NULL, 0);
         break;
     }
-    shmdt(ptr);
+
+    printf(",");
 }
 
 /**
