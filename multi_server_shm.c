@@ -905,7 +905,7 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 				objAddrKey = *(mappingDetail.object_address + i);
 				sendObjectAddress = objAddrKey;
 
-				printf("\n ---else after----");
+				// printf("\n ---else after----");
 				unstructuredPointsCtr++;
 			}
 
@@ -1436,7 +1436,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 	while (mapDetailCtr < TOTAL_IEC104_MAPPINGS)
 	{
 
-		printf("\nIn spontaneous, Str %d : mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", i, (mappingDetailListPtr + mapDetailCtr)->mapid, (mappingDetailListPtr + mapDetailCtr)->object_address, (mappingDetailListPtr + mapDetailCtr)->bit_masking, (mappingDetailListPtr + mapDetailCtr)->asdu, (mappingDetailListPtr + mapDetailCtr)->address_type, (mappingDetailListPtr + mapDetailCtr)->points, (mappingDetailListPtr + mapDetailCtr)->group, (mappingDetailListPtr + mapDetailCtr)->periodic_interval, (mappingDetailListPtr + mapDetailCtr)->event_log, (mappingDetailListPtr + mapDetailCtr)->percentage_of_Change);
+		printf("\nIn spontaneous, Str %d : mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", mapDetailCtr, (mappingDetailListPtr + mapDetailCtr)->mapid, (mappingDetailListPtr + mapDetailCtr)->object_address, (mappingDetailListPtr + mapDetailCtr)->bit_masking, (mappingDetailListPtr + mapDetailCtr)->asdu, (mappingDetailListPtr + mapDetailCtr)->address_type, (mappingDetailListPtr + mapDetailCtr)->points, (mappingDetailListPtr + mapDetailCtr)->group, (mappingDetailListPtr + mapDetailCtr)->periodic_interval, (mappingDetailListPtr + mapDetailCtr)->event_log, (mappingDetailListPtr + mapDetailCtr)->percentage_of_Change);
 
 		asduadd = (mappingDetailListPtr + mapDetailCtr)->asdu;
 		event_log = (mappingDetailListPtr + mapDetailCtr)->event_log;

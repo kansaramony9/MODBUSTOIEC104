@@ -191,112 +191,116 @@ int main()
     sleep(1);
     while (1)
     {
+
         // setting all mapping flag to 1;
         resetNTFlagList(ntSHMIdList, iec104StrCount);
 
         // setting all modbus string flag to 0
         resetAllModbusStatus(modbusRowIdStatusSHMIdList, modStrCount);
 
-        /* Resetting unmapped list modbus counter to be updated again */
-        unmappedModbusAddressCtr = 0;
-        modbusStrCtr = 0;
-        iec104StrCtr = 0;
-
-        /* Send/Received modbus over tcp for each row id */
-        while (modbusStrCtr < modStrCount)
+        while (1)
         {
-            serialReadResp = 0;
-            serialWriteResp = 0;
 
-            printf("\n modbusSerialStrArr[%d] = %s", modbusStrCtr, modbusSerialStrArr[modbusStrCtr]);
+            /* Resetting unmapped list modbus counter to be updated again */
+            unmappedModbusAddressCtr = 0;
+            modbusStrCtr = 0;
+            iec104StrCtr = 0;
 
-            sscanf(modbusSerialStrArr[modbusStrCtr], "%d|%x|%x|%d|%x|%x|%d|%d|%d|%x|%x", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte, &modbusDataPoints, &dtype, &crc1, &crc2);
-            sadd--;
+            /* Send/Received modbus over tcp for each row id */
+            while (modbusStrCtr < modStrCount)
+            {
+                serialReadResp = 0;
+                serialWriteResp = 0;
 
-            writebuf[0] = sid;
-            writebuf[1] = ftype;
-            writebuf[2] = hadd;
-            writebuf[3] = ladd;
-            writebuf[4] = pointsHigherByte;
-            writebuf[5] = pointsLowerByte;
-            writebuf[6] = crc1;
-            writebuf[7] = crc2;
+                printf("\n modbusSerialStrArr[%d] = %s", modbusStrCtr, modbusSerialStrArr[modbusStrCtr]);
 
-            /* Sending modbus serial bytes to slave device */
-            serialWriteResp = write(fd, writebuf, 8);
-            printf("\nWrite Respone %d : ", serialWriteResp);
-            printf("%x %x %x %x %x %x %x %x\n", writebuf[0], writebuf[1], writebuf[2], writebuf[3], writebuf[4], writebuf[5], writebuf[6], writebuf[7]);
+                sscanf(modbusSerialStrArr[modbusStrCtr], "%d|%x|%x|%d|%x|%x|%d|%d|%d|%x|%x", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte, &modbusDataPoints, &dtype, &crc1, &crc2);
+                sadd--;
 
-            usleep(200000);
+                writebuf[0] = sid;
+                writebuf[1] = ftype;
+                writebuf[2] = hadd;
+                writebuf[3] = ladd;
+                writebuf[4] = pointsHigherByte;
+                writebuf[5] = pointsLowerByte;
+                writebuf[6] = crc1;
+                writebuf[7] = crc2;
 
-            /* Reading bytes received from slave device */
-            read(fd, readbuf, 255);
+                /* Sending modbus serial bytes to slave device */
+                serialWriteResp = write(fd, writebuf, 8);
+                printf("\nWrite Respone %d : ", serialWriteResp);
+                printf("%x %x %x %x %x %x %x %x\n", writebuf[0], writebuf[1], writebuf[2], writebuf[3], writebuf[4], writebuf[5], writebuf[6], writebuf[7]);
 
-            // serialReadResp = read(fd, readbuf, 249);
+                usleep(200000);
 
-            /* Using strlen returns character received until null character and not entire length i.e. 255.Since read() function does not provide correct value of received bytes from slave device so using strlen() then reseting entire buffer. */
-            serialReadResp = strlen(readbuf);
+                /* Reading bytes received from slave device */
+                read(fd, readbuf, 255);
 
-            printf("Read Response %d : ", serialReadResp);
-            printResponseByte(readbuf);
-            // printf("%x %x %x %x %x %x %x %x %x %x\n", readbuf[0], readbuf[1], readbuf[2], readbuf[3], readbuf[4], readbuf[5], readbuf[6], readbuf[7], readbuf[8], readbuf[9]);
+                // serialReadResp = read(fd, readbuf, 249);
+
+                /* Using strlen returns character received until null character and not entire length i.e. 255.Since read() function does not provide correct value of received bytes from slave device so using strlen() then reseting entire buffer. */
+                serialReadResp = strlen(readbuf);
+
+                printf("Read Response %d : ", serialReadResp);
+                printResponseByte(readbuf);
+                // printf("%x %x %x %x %x %x %x %x %x %x\n", readbuf[0], readbuf[1], readbuf[2], readbuf[3], readbuf[4], readbuf[5], readbuf[6], readbuf[7], readbuf[8], readbuf[9]);
+
+                if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
+                {
+                    // printf("Breaking from main send/receive while loop.\n");
+
+                    // reconnect with tcp so breaking loop
+                    break;
+                }
+
+                // comparing only slave id([6]) and function code[7], BUT NOT NO. OF DATABYTES
+                if (readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1])
+                {
+                    if (iec104StrCount != 0)
+                    {
+
+                        /* looping through all mapped strings for current row id data to set Modbus & IEC104 Data to shared memory */
+                        while (mappingDetails[iec104StrCtr].rowid == rowid)
+                        {
+                            printf("\n Inside while, rowid : %d, mapid : %d", mappingDetails[iec104StrCtr].rowid, mappingDetails[iec104StrCtr].mapid);
+
+                            setMappingData(&mappingDetails[iec104StrCtr], readbuf, modbusDataPoints);
+
+                            iec104StrCtr++;
+                        }
+                    }
+
+                    /* Setting modbusData for all unmapped modbus address for current rowid */
+                    unmappedModbusAddressCtr = setUnmappedModbusAddressData(readbuf, rowid, dtype, sadd, modbusDataPoints, unmappedModbusAddressList, unmappedModbusAddressCtr, modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                }
+
+                /* Updating current modbus string rowid status to 1 indicating data received successfully to shared memory.*/
+                datatypeUnion modbusResponseStatus;
+
+                modbusResponseStatus.uc = 1;
+                updateValueToShareMemory(MODBUS_STATUS_START_ADDR + rowid, &modbusResponseStatus, 0, TYPE_BINARY, 1);
+
+                /* Incrementing modbus string array index */
+                modbusStrCtr++;
+
+                rowid = 0;
+                sadd = 0;
+                b_yintercept = 0;
+                slope = 0;
+
+                memset(readbuf, 0, sizeof(readbuf));
+                memset(writebuf, 0, sizeof(writebuf));
+            }
 
             if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
             {
-                // printf("Breaking from main send/receive while loop.\n");
-
                 // reconnect with tcp so breaking loop
+
                 break;
             }
-
-            // comparing only slave id([6]) and function code[7], BUT NOT NO. OF DATABYTES
-            if (readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1])
-            {
-                if (iec104StrCount != 0)
-                {
-
-                    /* looping through all mapped strings for current row id data to set Modbus & IEC104 Data to shared memory */
-                    while (mappingDetails[iec104StrCtr].rowid == rowid)
-                    {
-                        printf("\n Inside while, rowid : %d, mapid : %d", mappingDetails[iec104StrCtr].rowid, mappingDetails[iec104StrCtr].mapid);
-
-                        setMappingData(&mappingDetails[iec104StrCtr], readbuf, modbusDataPoints);
-
-                        iec104StrCtr++;
-                    }
-                }
-
-                /* Setting modbusData for all unmapped modbus address for current rowid */
-                unmappedModbusAddressCtr = setUnmappedModbusAddressData(readbuf, rowid, dtype, sadd, modbusDataPoints, unmappedModbusAddressList, unmappedModbusAddressCtr, modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
-            }
-
-            /* Updating current modbus string rowid status to 1 indicating data received successfully to shared memory.*/
-            datatypeUnion modbusResponseStatus;
-
-            modbusResponseStatus.uc = 1;
-            updateValueToShareMemory(MODBUS_STATUS_START_ADDR + rowid, &modbusResponseStatus, 0, TYPE_BINARY, 1);
-
-            /* Incrementing modbus string array index */
-            modbusStrCtr++;
-
-            rowid = 0;
-            sadd = 0;
-            b_yintercept = 0;
-            slope = 0;
-
-            memset(readbuf, 0, sizeof(readbuf));
-            memset(writebuf, 0, sizeof(writebuf));
+            sleep(1); // delay after sending all requests
         }
-
-        if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
-        {
-            // reconnect with tcp so breaking loop
-
-            break;
-        }
-        sleep(1); // delay after sending all requests
     }
-
     close(fd); /* Closing serial port */
 
     printf("\nExiting from main function. ");

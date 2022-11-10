@@ -564,7 +564,7 @@ int setUnmappedModbusAddressData(unsigned char *readbuf, int rowid, int dtype, i
     for (i = unmappedModbusListCtr, j = 0; i < (unmappedModbusListCtr + unmappedCount); i++, j++)
     {
 
-        printf("\n i = %d, unmapped modbus address %d ", i, *(unmappedModbusListPtr + i));
+        printf("\n i = %d, unmapped modbus address %d ,", i, *(unmappedModbusListPtr + i));
 
         currentModbusAddress = *(unmappedModbusListPtr + i);
 

@@ -1311,6 +1311,24 @@ function getSlaveType(
     const upperID = formId.includes('add') ? 'objupper' : 'eupper'
     const percID = formId.includes('add') ? 'objpercentage' : 'epercentage'
 
+    /* Avoid changing UI if the ASDU type is same since difference is only with time tag else data is same */
+    if (+typee >= 1 && +typee <= 3) {
+        /* Single Point */
+        return
+    } else if (+typee >= 4 && +typee <= 6) {
+        /* Double Point */
+        return
+    } else if (+typee >= 7 && +typee <= 9) {
+        /* Mesasurd scaled point */
+        return
+    } else if (+typee >= 10 && +typee <= 12) {
+        /* Mesasurd short (float) point */
+        return
+    } else if (+typee >= 13 && +typee <= 15) {
+        /* Mesasurd normalized point */
+        return
+    }
+
     $(`#${addressTypeSelectId}`).val(0).trigger('change')
     // clearAllMappings(formId)
     // setAllowedIEC104Points(formId)
@@ -1630,7 +1648,7 @@ $(function () {
             // $(`#${formId} #${modbusAddrBlockDivId}`).show() //showing modbus field
         } else {
             /* Removing  required attribute from startbit no */
-            $(`#${formId} #modbusStartBitNo`).attr('required', true)
+            $(`#${formId} #modbusStartBitNo`).attr('required', false)
             console.log('BitMasking Off')
             /* If Bit masking is disable then hide single and double point tags */
             showIEC104ObjectTypes('', 'AI', formId)

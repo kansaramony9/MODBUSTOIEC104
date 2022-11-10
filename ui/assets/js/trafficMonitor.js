@@ -242,6 +242,9 @@ function updateConnectionProgramState() {
             ) {
                 // console.log(ModbusState[deviceName])
                 // console.log($(`#modbusMappingTable`).DataTable().column(1))
+                const previousPageNo = $(`#modbusMappingTable`)
+                    .DataTable()
+                    .page.info().page
 
                 $(`#modbusMappingTable`)
                     .DataTable()
@@ -250,7 +253,10 @@ function updateConnectionProgramState() {
                     .toJQuery()
                     .css('color', +ModbusState[deviceName] ? 'green' : 'black')
 
-                $('#modbusMappingTable').DataTable().draw()
+                $('#modbusMappingTable')
+                    .DataTable()
+                    .page(previousPageNo)
+                    .draw(false)
             }
 
             /* IP connection state update */
@@ -465,6 +471,8 @@ function updateTableData(deviceName) {
 function updateModbusTableData(modbusValues) {
     let table = $(`#modbusMappingTable`).DataTable()
 
+    const currentTablePageViewNo = table.page.info().page
+
     table.rows().every(function (rowIdx, tableLoop, rowLoop) {
         let d = this.data()
 
@@ -473,10 +481,12 @@ function updateModbusTableData(modbusValues) {
 
         d.value = modbusValues[+d.address]
 
+        //	this.data(d)
         this.invalidate()
     })
 
-    $('#modbusMappingTable').DataTable().draw()
+    table.page(1).draw(false)
+    // $('#modbusMappingTable').DataTable().draw()
 }
 function updateDITableData(diValues) {
     let table = $(`#diTable`).DataTable()
@@ -496,6 +506,8 @@ function updateDITableData(diValues) {
 function updateIEC104TableData(iec104Values) {
     let table = $(`#iec104MapppingTable`).DataTable()
 
+    const currentTablePageViewNo = table.page.info().page
+
     table.rows().every(function (rowIdx, tableLoop, rowLoop) {
         let d = this.data()
 
@@ -506,7 +518,7 @@ function updateIEC104TableData(iec104Values) {
         this.invalidate()
     })
 
-    $('#iec104MapppingTable').DataTable().draw()
+    table.page(1).draw(false)
 }
 
 $(function () {
