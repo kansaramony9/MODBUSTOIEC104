@@ -45,7 +45,7 @@ int main()
 {
     FILE *fp, *fmapSql;
 
-    int modStrCount = getModbusStrCount(), modbusStrCtr = 0, iec104StrCount = getTotalMappings(), iec104StrCtr = 0, unmappedModbusAddressCtr = 0;
+    int modStrCount = getModbusStrCount(), modbusStrCtr = 0, prevModbusAddress = -2, iec104StrCount = getTotalMappings(), iec104StrCtr = 0, unmappedModbusAddressCtr = 0;
     int modbusRowIdStatusSHMIdList[modStrCount], ntSHMIdList[iec104StrCount], rowidWiseMappedModbusCountList[modStrCount];
     char modbusSerialStrArr[modStrCount][SQLITE_RESULT_SIZE], iec104StrArr[iec104StrCount][SQLITE_RESULT_SIZE], iec104Str[SQLITE_RESULT_SIZE], res[SQLITE_RESULT_SIZE] = {0}, mapSqlCommand[400] = {0};
 
@@ -117,9 +117,15 @@ int main()
 
             if (mappingDetails[iec104StrCtr].bit_masking == 1)
             {
-                /* If bitmasking enable then modbus address used is only 1. Calculating total modbus mapped for all rowids and for individual row id */
-                totalMappedModbusAddress += 1;
-                rowidTotalMappedModbusAddr += 1;
+
+                if ((prevModbusAddress != (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr))
+                {
+
+                    /* If bitmasking enable then modbus address used is only 1. Calculating total modbus mapped for all rowids and for individual row id */
+                    prevModbusAddress = (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr;
+                    totalMappedModbusAddress += 1;
+                    rowidTotalMappedModbusAddr += 1;
+                }
             }
             else
             {

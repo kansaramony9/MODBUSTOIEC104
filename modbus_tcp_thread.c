@@ -40,7 +40,7 @@ void *modbusTCP(void *arg)
     printf("\n*Inside modbus TCP*\n ");
     char data[100], ip[15] = {0};
     float slope, b_yintercept;
-    int sid = 0, ftype = 0, sadd = 0, hadd = 0, ladd = 0, pointsLowerByte = 0, pointsHigherByte = 0, dtype = 0, rowid = -1, map = 0, ab = 0, count = 0, port = 0, objAdd = 0, asdu = 0, point = 0, modStrCount = 0, i = 0, mReadFunStatus, prevRowId = -1, tcpWriteResp = 0, tcpReadRes;
+    int sid = 0, ftype = 0, sadd = 0, prevModbusAddress = -2, hadd = 0, ladd = 0, pointsLowerByte = 0, pointsHigherByte = 0, dtype = 0, rowid = -1, map = 0, ab = 0, count = 0, port = 0, objAdd = 0, asdu = 0, point = 0, modStrCount = 0, i = 0, mReadFunStatus, prevRowId = -1, tcpWriteResp = 0, tcpReadRes;
     int sockfd, tempRowid, modbusDataPoints = 0, connectState, modbusStrCount = 0, modbusStrCtr = 0, iec104StrCount = 0, iec104StrCtr = 0, totalModbusAddress = 0, totalMappedModbusAddress = 0, unmappedModbusAddressCtr = 0, rowidTotalMappedModbusAddr = 0;
     char command[300] = {0}, mapSqlCommand[300] = {0}, tempIP[15] = {0}, tempIP2[15] = {0};
     FILE *fp, *fmapSql;
@@ -60,15 +60,15 @@ void *modbusTCP(void *arg)
     strcpy(tempIP, ip);
     strcpy(tempIP2, ip);
 
-    printf("\n0\n");
+    // printf("\n0\n");
     /* Getting total modbus rows for current ip*/
     modbusStrCount = getStrCountByIP(tempIP);
 
-    printf("\n1\n");
+    // printf("\n1\n");
     /* Getting total mapped rows for current ip*/
     iec104StrCount = getIEC104CountByIP(tempIP2);
 
-    printf("\n2\n");
+    // printf("\n2\n");
 
     /*Shared Memory IPC declaration*/
     void *mdbusDataPtr, *iec104DataPtr, *ntFlagPtr;
@@ -91,7 +91,7 @@ void *modbusTCP(void *arg)
     */
     // rowid = *((int *)arg);
 
-    printf("\nFor ip %s total str count is %d\n", tempIP, modbusStrCount);
+    printf("\n For ip %s total str count is %d\n", tempIP, modbusStrCount);
     tempRowid = rowid;
     // printf("\n 1. IP is %s\n", ip);
 
@@ -99,7 +99,7 @@ void *modbusTCP(void *arg)
     // sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid INNER JOIN map ON map.device = m_str.rowid where m_str.connection_type = 2 AND m_tcp.ip = '%s' ORDER BY m_str.rowid; \";", tempIP);
     // printf("\n\nCommand %s\n", command);
     // printf("In thread for ip %s\n", ip);
-    printf("\n3\n");
+    // printf("\n3\n");
 
     fp = popen(command, "r");
     modbusStrCtr = 0;
@@ -108,7 +108,7 @@ void *modbusTCP(void *arg)
     while (fgets(modbusTCPStrArr[modbusStrCtr], sizeof(modbusTCPStrArr[modbusStrCtr]), fp) != NULL)
     {
 
-        printf("\n4 : %s\n", modbusTCPStrArr[modbusStrCtr]);
+        printf("\n %d : %s\n", modbusStrCtr, modbusTCPStrArr[modbusStrCtr]);
 
         // printf("\tcp str=%s", tcpStr[i]);
         sscanf(modbusTCPStrArr[modbusStrCtr], "%d|%x|%x|%d|%x|%x|%d|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte, &modbusDataPoints, &dtype, &map, ip, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
@@ -131,6 +131,8 @@ void *modbusTCP(void *arg)
         b_yintercept = 0;
         slope = 0;
 
+        prevModbusAddress = -2;
+
         // printf("\n 1map sql : %s", mapSqlCommand);
 
         fmapSql = popen(mapSqlCommand, "r");
@@ -138,7 +140,7 @@ void *modbusTCP(void *arg)
         {
             printf("\n Map SQL Result %d : %s\n", iec104StrCtr, iec104Str);
 
-            printf("\n5.1\n");
+            // printf("\n5.1\n");
 
             /* Float variable used to get data from string buffer and copy to structure members(b_yintercept and slope) due to bus error when set directly using structure member */
             float f1, f2;
@@ -153,23 +155,32 @@ void *modbusTCP(void *arg)
             mappingDetails[iec104StrCtr].b_yintercept = b_yintercept;
             mappingDetails[iec104StrCtr].slope = slope;
 
-            printf("\n5.2\n");
+            // printf("\n5.2\n");
 
-            printf("\n Map Str : %d|%d|%d|%d|%d|%d|%d|%d|%f|%f", mappingDetails[iec104StrCtr].mapid, mappingDetails[iec104StrCtr].object_address, mappingDetails[iec104StrCtr].bit_masking, mappingDetails[iec104StrCtr].asdu, mappingDetails[iec104StrCtr].address_type, mappingDetails[iec104StrCtr].points, mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr, mappingDetails[iec104StrCtr].bit_no, mappingDetails[iec104StrCtr].b_yintercept, mappingDetails[iec104StrCtr].slope);
+            // printf("\n Map Str : %d|%d|%d|%d|%d|%d|%d|%d|%f|%f", mappingDetails[iec104StrCtr].mapid, mappingDetails[iec104StrCtr].object_address, mappingDetails[iec104StrCtr].bit_masking, mappingDetails[iec104StrCtr].asdu, mappingDetails[iec104StrCtr].address_type, mappingDetails[iec104StrCtr].points, mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr, mappingDetails[iec104StrCtr].bit_no, mappingDetails[iec104StrCtr].b_yintercept, mappingDetails[iec104StrCtr].slope);
 
+            // printf("\n prevModbusAddress : %d, current Modbus address  : %d", prevModbusAddress, mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr);
             if (mappingDetails[iec104StrCtr].bit_masking == 1)
             {
-                /* If bitmasking enable then modbus address used is only 1. Calculating total modbus mapped for all rowids and for individual row id */
-                totalMappedModbusAddress += 1;
-                rowidTotalMappedModbusAddr += 1;
+
+                if ((prevModbusAddress != (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr))
+                {
+                    // printf("\n Inside if()>>>>");
+                    /* If bitmasking enable then modbus address used is only 1. Calculating total modbus mapped for all rowids and for individual row id */
+                    prevModbusAddress = (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr;
+                    totalMappedModbusAddress += 1;
+                    rowidTotalMappedModbusAddr += 1;
+                }
             }
             else
             {
+                // printf("\n Inside else()>>>>");
+
                 /* If bitmasking disable then adding current rowid to total modbus points and current row id available points. Calculating total modbus mapped for all rowids and for individual row id */
                 totalMappedModbusAddress += mappingDetails[iec104StrCtr].points;
                 rowidTotalMappedModbusAddr += mappingDetails[iec104StrCtr].points;
             }
-            printf("\n5.3\n");
+            // printf("\n5.3\n");
 
             if (mappingDetails[iec104StrCtr].address_type == 0)
             {
@@ -199,12 +210,12 @@ void *modbusTCP(void *arg)
                 createIEC104ShareMemAddress((int)mappingDetails[iec104StrCtr].object_address, mappingDetails[iec104StrCtr].points, mappingDetails[iec104StrCtr].asdu);
             }
 
-            printf("\n =>>> %d\t%d\n", mappingDetails[iec104StrCtr].mapid, iec104StrCtr);
+            // printf("\n =>>> %d\t%d\n", mappingDetails[iec104StrCtr].mapid, iec104StrCtr);
 
             /* Creating shared memory block for NT flag with mapid as its identifier. */
             ntSHMIdList[iec104StrCtr] = createNTFlagShareMemAddress(mappingDetails[iec104StrCtr].mapid);
 
-            printf("\n5.4\n");
+            // printf("\n5.4\n");
 
             /* Clearing iec104 mapping string buffer */
             memset(iec104Str, 0, sizeof(iec104Str));
@@ -233,7 +244,7 @@ void *modbusTCP(void *arg)
 
     pclose(fp);
 
-    printf("\n6\n");
+    // printf("\n6\n");
 
     // printf("\n ^Outside while Mapping row id : %d, data format : %d", mappingDetails[0].rowid, mappingDetails[0].modbus_data_format);
 
@@ -241,21 +252,21 @@ void *modbusTCP(void *arg)
 
     /* Creating array with size equal to sum of all modbus unmapped  for all rowids */
     int unmappedModbusAddressList[totalModbusAddress - totalMappedModbusAddress];
-    printf("\n6.1");
+    // printf("\n6.1");
 
     /* Setting all unmapped modbus address for all rowids into array */
     setUnmappedModbusAddress(modbusTCPStrArr[0], modbusStrCount, unmappedModbusAddressList, mappingDetails, totalModbusAddress - totalMappedModbusAddress);
 
-    printf("\n7\n");
+    // printf("\n7\n");
 
-    printf("\n++++++++++++++++++++++++++++++\n");
-    iec104StrCtr = 0;
-    while (iec104StrCtr < iec104StrCount)
-    {
-        printf("\n Map Str : %d|%d|%d|%d|%d|%d|%d|%d|%f|%f", mappingDetails[iec104StrCtr].mapid, mappingDetails[iec104StrCtr].object_address, mappingDetails[iec104StrCtr].bit_masking, mappingDetails[iec104StrCtr].asdu, mappingDetails[iec104StrCtr].address_type, mappingDetails[iec104StrCtr].points, mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr, mappingDetails[iec104StrCtr].bit_no, mappingDetails[iec104StrCtr].b_yintercept, mappingDetails[iec104StrCtr].slope);
-        iec104StrCtr++;
-    }
-    printf("\n++++++++++++++++++++++++++++++\n");
+    // printf("\n++++++++++++++++++++++++++++++\n");
+    // iec104StrCtr = 0;
+    // while (iec104StrCtr < iec104StrCount)
+    // {
+    //     printf("\n Map Str : %d|%d|%d|%d|%d|%d|%d|%d|%f|%f", mappingDetails[iec104StrCtr].mapid, mappingDetails[iec104StrCtr].object_address, mappingDetails[iec104StrCtr].bit_masking, mappingDetails[iec104StrCtr].asdu, mappingDetails[iec104StrCtr].address_type, mappingDetails[iec104StrCtr].points, mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr, mappingDetails[iec104StrCtr].bit_no, mappingDetails[iec104StrCtr].b_yintercept, mappingDetails[iec104StrCtr].slope);
+    //     iec104StrCtr++;
+    // }
+    // printf("\n++++++++++++++++++++++++++++++\n");
 
     printf("\nConnecting to %s:%d \n", ip, port);
 
@@ -365,7 +376,7 @@ void *modbusTCP(void *arg)
             /* Send/Received modbus over tcp for each row id */
             while (modbusStrCtr < modbusStrCount)
             {
-                printf("\nmodbusTCPStrArr[%d] = %s", modbusStrCtr, modbusTCPStrArr[i]);
+                printf("\n modbusTCPStrArr[%d] = %s", modbusStrCtr, modbusTCPStrArr[modbusStrCtr]);
                 sscanf(modbusTCPStrArr[modbusStrCtr], "%d|%x|%x|%d|%x|%x|%d|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte, &modbusDataPoints, &dtype, &map, tempIP, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
                 /* Start Address starts from given - 1 */
                 sadd--;
@@ -390,7 +401,8 @@ void *modbusTCP(void *arg)
                 // printf("Socket Error :: %d\n", so_error);
 
                 tcpWriteResp = write(sockfd, writebuf, 12);
-                printf("Write Respone %d \n", tcpWriteResp);
+                printf("\nWrite Respone %d : %x %x %x", tcpWriteResp, writebuf[0], writebuf[1], writebuf[2]);
+                printResponseByte(writebuf);
 
                 // errno = 0;
                 // perror("Error printed by request : ");
@@ -399,9 +411,9 @@ void *modbusTCP(void *arg)
                 // sleep(1);
                 usleep(250000);
                 tcpReadRes = read(sockfd, readbuf, 249);
-                printf(" Read Response %d\n", tcpReadRes);
-                printf("%x %x %x %x %x %x %x %x %x", readbuf[0], readbuf[1], readbuf[2], readbuf[3], readbuf[4], readbuf[5], readbuf[6], readbuf[7], readbuf[8]);
-                printf("\n isequal =  %d \n", tcpReadRes == 9);
+                printf("\nRead Response %d : ", tcpReadRes);
+                printResponseByte(readbuf);
+
                 if ((tcpReadRes == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0)
                 {
                     // printf("Breaking from main send/receive while loop.\n");
@@ -435,7 +447,7 @@ void *modbusTCP(void *arg)
                         }
                     }
 
-                    printf("\n9\n");
+                    // printf("\n9\n");
                     // printf("\n rowid : %d ,Data format : %d, start address : %d, points : %d, unmapped modbus counter : %d, total unmapped points : %d \t", rowid, dtype, sadd - 1, pointsLowerByte, unmappedModbusAddressCtr, pointsLowerByte - rowidWiseMappedModbusCountList[modbusStrCtr]);
 
                     /* Setting modbusData for all unmapped modbus address for current rowid */
@@ -564,11 +576,10 @@ int main()
 
 void printResponseByte(unsigned char *buf)
 {
-    printf("\n Received Byte : ");
+
     for (int i = 0; *(buf + i) != '\0'; i++)
     {
-        printf("%x", *buf);
-        buf++;
+        printf(" %x", *(buf + i));
     }
     printf("\n");
 }

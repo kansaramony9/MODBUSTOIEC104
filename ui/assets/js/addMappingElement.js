@@ -492,8 +492,8 @@ function generateUnstrucuturedRowsForEditModal(res, formId) {
                     appendMappingAddressElement(
                         formId,
                         +mappedData[i]['object_address'],
-                        +mappedData[i]['modbus_addr'],
-                        +mappedData[i + 1]['modbus_addr']
+                        +mappedData[i]['modbus_addr'] + 1,
+                        +mappedData[i + 1]['modbus_addr'] + 1
                     )
                 }
 
@@ -504,7 +504,7 @@ function generateUnstrucuturedRowsForEditModal(res, formId) {
                 appendMappingAddressElement(
                     formId,
                     +mappedData[iec104Index]['object_address'],
-                    +mappedData[i]['modbus_addr']
+                    +mappedData[i]['modbus_addr'] + 1
                 )
             }
         }

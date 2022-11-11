@@ -30,6 +30,8 @@ function setDatatableProperty(id) {
 $('#modbusDeviceAddModal, #addMapModal, #editMapModal').on(
     'hidden.bs.modal',
     function (data) {
+        PREV_SELECTED_ASDU = -1
+
         $(this).find('form')[0].reset() // finds form element from modal and resets
         const formId = $(this).find('form').prop('id')
         console.log(formId)
@@ -559,6 +561,9 @@ $(function () {
 /* Map Section starts */
 let MODBUS_MAPPED_DATA = null,
     OBJECT_ADDRESS_LIST = null
+
+/* Used for comparing ASDU on Add /Edit modal select change. It is reset on Add/Edit map modal hide. */
+let PREV_SELECTED_ASDU = -1
 
 /**
  * Returns selected 104 slave device for given formId
@@ -1312,22 +1317,49 @@ function getSlaveType(
     const percID = formId.includes('add') ? 'objpercentage' : 'epercentage'
 
     /* Avoid changing UI if the ASDU type is same since difference is only with time tag else data is same */
-    if (+typee >= 1 && +typee <= 3) {
+    if (
+        PREV_SELECTED_ASDU >= 1 &&
+        PREV_SELECTED_ASDU <= 3 &&
+        +typee >= 1 &&
+        +typee <= 3
+    ) {
         /* Single Point */
         return
-    } else if (+typee >= 4 && +typee <= 6) {
+    } else if (
+        PREV_SELECTED_ASDU >= 4 &&
+        PREV_SELECTED_ASDU <= 6 &&
+        +typee >= 4 &&
+        +typee <= 6
+    ) {
         /* Double Point */
         return
-    } else if (+typee >= 7 && +typee <= 9) {
+    } else if (
+        PREV_SELECTED_ASDU >= 7 &&
+        PREV_SELECTED_ASDU <= 9 &&
+        +typee >= 7 &&
+        +typee <= 9
+    ) {
         /* Mesasurd scaled point */
         return
-    } else if (+typee >= 10 && +typee <= 12) {
+    } else if (
+        PREV_SELECTED_ASDU >= 10 &&
+        PREV_SELECTED_ASDU <= 12 &&
+        +typee >= 10 &&
+        +typee <= 12
+    ) {
         /* Mesasurd short (float) point */
         return
-    } else if (+typee >= 13 && +typee <= 15) {
+    } else if (
+        PREV_SELECTED_ASDU >= 13 &&
+        PREV_SELECTED_ASDU <= 15 &&
+        +typee >= 13 &&
+        +typee <= 15
+    ) {
         /* Mesasurd normalized point */
         return
     }
+
+    PREV_SELECTED_ASDU = +typee
 
     $(`#${addressTypeSelectId}`).val(0).trigger('change')
     // clearAllMappings(formId)
@@ -1506,6 +1538,10 @@ $(function () {
     $('#doubleTypeRow').hide() //disabling Double-point selection on first page load for"Add Map"
     $('#edoubleTypeRow').hide() //disabling Double-point selection on first page load for"edit Map"
 
+    $('#addMapModal,#editMapModal').on('hidden.bs.modal', function () {
+        console.log('Modal closed')
+    })
+
     //update A dd map dropdown list showing unmapped devices,AI/DI, modbus
     $('#addMapButton').on('click', function () {
         clearAllMappings('addMapModalForm')
@@ -1570,6 +1606,8 @@ $(function () {
                 /* Setting selected modbus Device Mapped list */
                 if (result.length != 0) {
                     MODBUS_MAPPED_DATA = result
+                } else {
+                    MODBUS_MAPPED_DATA = null
                 }
 
                 modbusData = getModbusPointsByRowId(

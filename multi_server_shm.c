@@ -813,23 +813,6 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 			qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
 		}
 
-		/* IF COT is of type Group interrogation  */
-		if (receivedCOT != CS101_COT_PERIODIC)
-		{
-
-			/* Getting group interrogation requested for current mapping string */
-			cot = mappingDetail.group;
-
-			/* adding group interrogation of mapping string by 20 as group interrogation starts from 20,21,... . For e.g. in mapping string if group 3 is present then group 3 interrogation value will be equal to 23 w*/
-			cot = cot + 20;
-
-			/* If requested COT is GENERAL INTERROGATION then setting cause of transmission equal to 20 */
-			if (receivedCOT == 20)
-			{
-				cot = 20;
-			}
-		}
-
 		/* If Address type is Unstructured AND prev ASDU is not same as current mapping asdu , in that case send ASDU with already attached  Information Objectsand destroy */
 		if (mappingDetail.address_type == 0 && prevASDU != mappingDetail.asdu)
 		{
@@ -840,25 +823,53 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 
 				prevASDU = mappingDetail.asdu;
 
-				if (receivedCOT == CS101_COT_PERIODIC)
+				/* If there is atleast 1 unstructured point added in ASDU then only send. In some case like requesting for specific group interrogation and only 1 matching iec104 unstructured mapping available in that case no previously added points will be present and throws Segmentation fault on sending.*/
+				if (unstructuredPointsCtr != 0)
 				{
-					CS104_Slave_enqueueASDU(slave, newAsdu);
-				}
-				else
-				{
-					printf("\n Before for, sending aSDu \n");
-					IMasterConnection_sendASDU(connection, newAsdu);
-				}
 
-				printf("\n Before for, Destroying ASDU\n");
-				/* Destroy ASDU */
-				CS101_ASDU_destroy(newAsdu);
+					if (receivedCOT == CS101_COT_PERIODIC)
+					{
+						CS104_Slave_enqueueASDU(slave, newAsdu);
+					}
+					else
+					{
+						printf("\n Before for, sending aSDu \n");
+						IMasterConnection_sendASDU(connection, newAsdu);
+					}
+
+					printf("\n Before for, Destroying ASDU\n");
+					/* Destroy ASDU */
+					CS101_ASDU_destroy(newAsdu);
+				}
 
 				unstructuredPointsCtr = 0;
 			}
 
 			prevASDU = mappingDetail.asdu;
 		}
+
+		/* IF COT is of type Group interrogation  */
+		if (receivedCOT != CS101_COT_PERIODIC)
+		{
+
+			/* Getting group interrogation requested for current mapping string */
+			cot = mappingDetail.group;
+
+			/* adding group interrogation of mapping string by 20 as group interrogation starts from 20,21,... . For e.g. in mapping string if group 3 is present then group 3 interrogation value will be equal to 23 w*/
+			cot = cot + 20;
+
+			/* If requested COT is GENERAL INTERROGATION then setting cause of transmission equal to 20 and will send all mapping data*/
+			if (receivedCOT == 20)
+			{
+				cot = 20;
+			}
+			else if (receivedCOT != cot)
+			{
+				/* Disallowing all the mapped string whose group does not match with received group request from master. It will skip entire loop and will shift to next mapping string */
+				continue;
+			}
+		}
+
 		objAddrKey = (int)mappingDetail.object_address;
 
 		for (int i = 0; i < mappingDetail.points; i++)
@@ -914,7 +925,7 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 			/* Attaching information object to ASDU */
 			bool ioCreationStatus = CS101_ASDU_addInformationObject(newAsdu, io);
 
-			printf("\n Addr : %d, IO Created Status : %d\n", sendObjectAddress, ioCreationStatus);
+			printf("\n Addr : %d, IO Created Status : %d, unstructured Points' index : %d, map details index : %d, totalmapped points : %d\n", sendObjectAddress, ioCreationStatus, unstructuredPointsCtr, mapDetailCtr, TOTAL_IEC104_MAPPINGS);
 
 			/* Destroying Information object */
 			// InformationObject_destroy(io);
@@ -931,7 +942,6 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 
 				if (receivedCOT == CS101_COT_PERIODIC)
 				{
-
 					CS104_Slave_enqueueASDU(slave, newAsdu);
 				}
 				else

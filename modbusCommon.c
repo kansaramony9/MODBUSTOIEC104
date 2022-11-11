@@ -316,7 +316,7 @@ int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int 
             else
             {
                 /* modbus address in sequence so adding start address with offset value to get current modbus address */
-                currentModbusAddress = mappingDetail->modbus_data_format > 3 ? modbusMapStartAddr + (i * 2) : modbusMapStartAddr;
+                currentModbusAddress = mappingDetail->modbus_data_format > 3 ? modbusMapStartAddr + (i * 2) : modbusMapStartAddr + i;
             }
             /* Getting IEC104 Object Address */
 
@@ -564,7 +564,7 @@ int setUnmappedModbusAddressData(unsigned char *readbuf, int rowid, int dtype, i
     for (i = unmappedModbusListCtr, j = 0; i < (unmappedModbusListCtr + unmappedCount); i++, j++)
     {
 
-        printf("\n i = %d, unmapped modbus address %d ,", i, *(unmappedModbusListPtr + i));
+        // printf("\n i = %d, unmapped modbus address %d ,", i, *(unmappedModbusListPtr + i));
 
         currentModbusAddress = *(unmappedModbusListPtr + i);
 
@@ -588,7 +588,7 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
     int diff = currentModbusAddress - modbusStartAddress;
     int start, bit_no, dataByte = 0;
 
-    // printf("\n ** S.Id : %d , Data Format : %d, F.Code : %d ,To.Bytes : %d, modbusStartAddress : %d , current modbus address : %d, ModbusRespDataStart : %d ", *(readbuf + ModbusRespDataStart - 3), dtype, *(readbuf + (ModbusRespDataStart - 3 + 1)), *(readbuf + (ModbusRespDataStart - 3 + 2)), modbusStartAddress, currentModbusAddress, ModbusRespDataStart);
+    printf("\n ** S.Id : %d , Data Format : %d, F.Code : %d ,To.Bytes : %d, modbusStartAddress : %d , current modbus address : %d, ModbusRespDataStart : %d ", *(readbuf + ModbusRespDataStart - 3), dtype, *(readbuf + (ModbusRespDataStart - 3 + 1)), *(readbuf + (ModbusRespDataStart - 3 + 2)), modbusStartAddress, currentModbusAddress, ModbusRespDataStart);
 
     datatypeUnion modbusData;
 
