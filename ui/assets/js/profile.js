@@ -756,7 +756,11 @@ function update104SlaveTypesList(
 
             $(`#${formId} #modbusAddress`).attr({
                 min: +modbusData[5],
-                max: +modbusData[5] + +modbusData[6],
+                max:
+                    modbusData[4].includes('32') ||
+                    modbusData[4].includes('Float')
+                        ? +modbusData[5] + 2 * +modbusData[6]
+                        : +modbusData[5] + +modbusData[6],
             })
             //if Read Holding / Input Register
             if (modbusData[2].toLowerCase().includes('register')) {

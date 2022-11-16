@@ -736,7 +736,7 @@ function getModbusLastAddressAndRemainingPoints(
         noModbusAddrFound = true,
         consecutiveDiff = 1
     const slaveType = getSelected104SlaveType(formId)
-    const bitMaskingEnabled = isBitMaskingEnabled(formId)
+    let bitMaskingEnabled = isBitMaskingEnabled(formId)
     const rowidData = getModbusPointsByRowId('example1', 0, rowid)
     const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
     const mapid = formId.includes('add') ? -1 : +$(`#${formId} #mapid`).val()
@@ -825,6 +825,7 @@ function getModbusLastAddressAndRemainingPoints(
                 if (obj.modbus_addr == index && obj['mapid'] != mapid) {
                     if (obj['bit_no']) {
                         bitNoExist = true
+                        bitMaskingEnabled = true
                     }
                     return true
                 }
@@ -854,7 +855,8 @@ function getModbusLastAddressAndRemainingPoints(
                 /* If ASDU type is single point or if double point then remaining points mus bt in multiple of 2 */
                 if (
                     !isDoublePoint ||
-                    (isDoublePoint && returnRemainingPoints % 2 == 0)
+                    (isDoublePoint && returnRemainingPoints >= 2)
+                    // (isDoublePoint && returnRemainingPoints < 2 && returnRemainingPoints % 2 == 0)
                 ) {
                     noModbusAddrFound = false
                     break

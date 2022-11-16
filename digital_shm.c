@@ -1,3 +1,14 @@
+/**
+ * @file digital_shm.c
+ * @author your name (you@domain.com)
+ * @brief
+ * @version 0.1
+ * @date 2022-11-16
+ *
+ * @copyright Copyright (c) 2022
+ * Compile this program with user defined header 'modbusIEC104Common.c' . Command : 'arm-linux-gnueabihf-gcc digital_shm.c modbusIEC104Common.c -o digital_shm'
+ */
+
 #include <stdio.h> /* Standard input/output definitions */
 #include <stdlib.h>
 #include <stdbool.h>

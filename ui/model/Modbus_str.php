@@ -47,11 +47,18 @@ class modbus_str
         $re3 = $this->db->query($q3);
         while ($r3 = $re3->fetchArray(SQLITE3_ASSOC)) {
             $rowid = intval($r3['rowid']);
-            $addr = intval($r3['sadd']);
+            $addr = intval($r3['sadd']) - 1;
             $points = intval($r3['len']);
 
-            $mappedAddrList = $this->getMappedModbusAddressByRowId($rowid,$addr,$points);
-            $allAddrList = range($addr, ($addr + $points - 1));
+            if($r3['data_format'] == 3){
+                $mappedAddrList = $this->getMappedModbusAddressByRowId($rowid,true);
+                $allAddrList = range($addr, ($addr + $points - 1));
+            }else{
+                /* For data format except unsigned int 16 */
+                $mappedAddrList = $this->getMappedModbusAddressByRowId($rowid);
+                $allAddrList = range($addr, ($addr + $points - 1),2);
+            }
+
             $unmappedAddrList = array_diff($allAddrList,$mappedAddrList);
             if(count($unmappedAddrList) != 0){
                 array_push($slave_add, $r3['rowid'] . "-" . $r3['description']);
@@ -65,14 +72,17 @@ class modbus_str
 
     
 
-    public function getMappedModbusAddressByRowId($rowid){
+    public function getMappedModbusAddressByRowId($rowid,$considerBitCount = false){
         
         $mappedAddrList = array();
+
         $q3 = "SELECT DISTINCT(modbus_addr) AS modbus_addr, COUNT(bit_no) AS total_bits from modbus_iec104_map where rowid = '$rowid' GROUP BY modbus_addr HAVING COUNT(bit_no) = 16 OR COUNT(bit_no) = 0";
         // $q3 = "SELECT DISTINCT(modbus_addr) AS modbus_addr, COUNT(bit_no) AS total_bits from modbus_iec104_map where rowid = '$rowid' and (bit_no IS NULL or (bit_no IN (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15)))  GROUP BY modbus_addr HAVING COUNT(bit_no) = 16";
         $re3 = $this->db->query($q3);
         while ($r3 = $re3->fetchArray(SQLITE3_ASSOC)) {
-            $mappedAddrList[] = intval($r3["modbus_addr"]);
+            if(!$considerBitCount || ($considerBitCount && ($r3["total_bits"] == 16 || $r3["total_bits"] == 0))){
+                $mappedAddrList[] = intval($r3["modbus_addr"]);
+            }
             // $mappedAddrList[] = intval($r3["modbus_addr"]);
         }
         return $mappedAddrList;
