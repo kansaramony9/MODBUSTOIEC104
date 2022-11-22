@@ -6,7 +6,8 @@ Modbus to IEC104 Converter IOCL
 
 Device IP : 103.83.105.251
 DevicePage IP : 103.83.105.251:81\iec104\index.php
-
+Add route for SIMENS modbus TCP read to RTU IOCL. 
+> ip route add 140.80.172.0/24 via  192.168.2.130
 
 Features:-
 1. Analog Values
