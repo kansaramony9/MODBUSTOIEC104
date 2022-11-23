@@ -1,4 +1,5 @@
 <?php
+include_once "commonFunctions.php";
 
 //check if request method is POST
 if ($_SERVER["REQUEST_METHOD"] == "POST") 
@@ -35,13 +36,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
     $objAddIndex = 6;
     $mapIdIndex = 1;
 
-    shell_exec("echo `date`':$id,$para1,$para2,$para3,$para4,$para5,$para6,$para7,$para8,$para9,$para10' >> /www/pages/log.txt");
+//    shell_exec("echo `date`':$id,$para1,$para2,$para3,$para4,$para5,$para6,$para7,$para8,$para9,$para10' >> /www/pages/log.txt");
 
     $mappingDetails = getMappingDetails($id);
-    shell_exec("echo `date`:'".print_r($mappingDetails,true)."' >> /www/pages/log.txt");
+//    shell_exec("echo `date`:'".print_r($mappingDetails,true)."' >> /www/pages/log.txt");
     $rowid = count($mappingDetails) > 10 ? $mappingDetails[count($mappingDetails) - 2] : -1; //fetching rowid from array
     $mapid = count($mappingDetails) > 10 ? $mappingDetails[$mapIdIndex] : -1; //fetching mapid from array
     $objAddr = $mappingDetails[$objAddIndex];
+
+    /*Digital Mapping for given client Id */
+	$digitalMappingDetails = getDigitalInputMappingDetails($id);
+	$digitalRowId = count($digitalMappingDetails) > 10 ? $digitalMappingDetails[count($digitalMappingDetails) - 2] : -1; //fetching rowid from array
+	$digitalMapId = count($digitalMappingDetails) > 10 ? $digitalMappingDetails[$mapIdIndex] : -1; //fetching mapid from array
+	$digitalObjAddr = $digitalMappingDetails[$objAddIndex];
     if($id == "DR1505RTU06") // gpcl                              
     {                                                                               
         //$para1=$para1/1000;                                                             
@@ -59,13 +66,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
         shell_exec("echo -n '$para1|$para2|$para3|$para4|$para7|$para8|$para9|$para10|$para5|$para6' > /home/root/gpcl.txt");
         #exec("echo -n 1 > /home/root/dip16.txt");                                       
         #exec("echo -n 1 > /home/root/update16.txt");                                    
-        echo done;      
+        echo 'done';      
 
-        // shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=34'&'rtuid=1'&'p0=$para1'&'p1=$para2'&'p2=$para4'&'p3=$para3");
-        // shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=34'&'rtuid=2'&'p0=$para7'&'p1=$para8'&'p2=$para10'&'p3=$para9");
+        //shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=34'&'rtuid=1'&'p0=$para1'&'p1=$para2'&'p2=$para4'&'p3=$para3");
+        //shell_exec("curl -m 10 http://139.162.57.9/rtu/dataupload/rtudata.php?ssid=34'&'rtuid=2'&'p0=$para7'&'p1=$para8'&'p2=$para10'&'p3=$para9");
 
         shell_exec("echo -n '$dataStr' > /www/pages/iec104/data_text/id".$rowid.".txt"); //
         shell_exec("echo -n \"0\" > /www/pages/iec104/data_text/nt".$mapid.".txt");
+
+
+	/* Updating Digital modbus data and nt flag of iec104 for given client id*/
+	shell_exec("echo -n '1,0' > /www/pages/iec104/data_text/id" . $digitalRowId . ".txt");
+
         
     }
     else
@@ -74,28 +86,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
     }
 }
 
-/**
- * Returns mapping details for given rowid
- */
-function getMappingDetails($id)
-{
-	$output = shell_exec("sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.*,m_str.rowid,m_str.client_id as rowid FROM map INNER JOIN modbus_str AS m_str ON map.mapid = m_str.map WHERE m_str.client_id = '".$id."'\"");
-	// $output = shell_exec("sqlite3 /www/pages/iec104/db/iec104 \"Select * from map where description = '".$description."'\"");
-	shell_exec("echo `date`:'".$output."' >> /www/pages/log.txt");
-	// echo $output."\n";
-	// print_r(explode("\n",$output));
-
-	$lines = explode("\n",$output);
-	$mappedDevice = [];
-	foreach ($lines as $line) {
-			$colArr = explode("|",trim($line));
-			if(count($colArr) > 10){
-					
-					return $colArr;
-			}
-			return [];
-	}
-
-}
 
 ?>

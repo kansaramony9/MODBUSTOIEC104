@@ -56,9 +56,9 @@ void main(int argc, char *argv[])
 		i++;
 	}
 	pclose(fp);
-	//system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
-	//system("/home/root/spamconversatio &");
-	// pclose(fp);
+	// system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
+	// system("/home/root/spamconversatio &");
+	//  pclose(fp);
 	while (1)
 	{
 		i = 0;

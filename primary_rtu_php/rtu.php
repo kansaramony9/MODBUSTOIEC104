@@ -1,6 +1,7 @@
 <?php
 
 //shell_exec("echo `date`': File called. method = ".$_SERVER["REQUEST_METHOD"]." , url = ".$_SERVER[REQUEST_URI]." , request params = ".print_r($_REQUEST,true)."' >> /www/pages/test.txt");
+include_once "commonFunctions.php";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST")                                                                                                                                                                   
 {                                                                                                                                                                                                           
@@ -32,7 +33,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
 	$p11 = $d["KWH Import-2"];                                                                                                                                                                                
 	$p12 = $d["KWH Export-2"];  
 
-  shell_exec("echo `date`:'$id,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10,$p11,$p12' >> /www/pages/log.txt");
+//  shell_exec("echo `date`:'$id,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10,$p11,$p12' >> /www/pages/log.txt");
 
 	
 	
@@ -44,7 +45,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
 	$p4 = $_GET["p4"];
 	$p5 = $_GET["temp"];
 	$p6 = $_GET["ghi"];
-	shell_exec("echo `date`:'$id,$p1,$p2,$p3,$p4,$p5,$p6' >> /www/pages/log.txt");
+//	shell_exec("echo `date`:'$id,$p1,$p2,$p3,$p4,$p5,$p6' >> /www/pages/log.txt");
 }
 
 $locationId = [];
@@ -54,21 +55,24 @@ $objAddIndex = 6;
 $mapIdIndex = 1;
 
 $mappingDetails = getMappingDetails($id);
-shell_exec("echo `date`:'".print_r($mappingDetails,true)."' >> /www/pages/log.txt");
+//shell_exec("echo `date`:'".print_r($mappingDetails,true)."' >> /www/pages/log.txt");
 $rowid = count($mappingDetails) > 10 ? $mappingDetails[count($mappingDetails) - 2] : -1; //fetching rowid from array
 $mapid = count($mappingDetails) > 10 ? $mappingDetails[$mapIdIndex] : -1; //fetching mapid from array
 $objAddr = $mappingDetails[$objAddIndex];
 
-	switch ($id) {
-		case 1: //avtar
-			shell_exec("echo -n '".print_r($_GET,true)."' > avtar.txt");
+    /*Digital Mapping for given client Id */
+	$digitalMappingDetails = getDigitalInputMappingDetails($id);
+	$digitalRowId = count($digitalMappingDetails) > 10 ? $digitalMappingDetails[count($digitalMappingDetails) - 2] : -1; //fetching rowid from array
+	$digitalMapId = count($digitalMappingDetails) > 10 ? $digitalMappingDetails[$mapIdIndex] : -1; //fetching mapid from array
+	$digitalObjAddr = $digitalMappingDetails[$objAddIndex];
 
-			$p1 = $p1 * 0.007;
-			$p2 = $p2 * 0.007;
+switch ($id) {
+	case 1: //avtar
+			shell_exec("echo -n '".print_r($_GET,true)."' > avtar.txt");
 
 			$dataStr = "$p1,$p2";
 			$urlStr = "'p0=$p1'&'p1=$p2'&'p2=0'&'p3=0";
-			$ssid = 15;
+			$ssid = 0;
 			$rtuid = 1;
 			// shell_exec("echo -n '$p1|$p2|' > /www/pages/iec104/data_text/".$objAddr.".txt");
 			// shell_exec("echo -n \"0\" > /www/pages/iec104/data_text/nt".$rowid.".txt");
@@ -79,13 +83,11 @@ $objAddr = $mappingDetails[$objAddIndex];
 
 	case 2: //yantra
 			shell_exec("echo -n '".print_r($_GET,true)."' > yantra.txt");
-			$p1 = $p1 * 0.012;
-			$p2 = $p2 * 0.012;
 
 			$dataStr = "$p1,$p2";
 			$urlStr = "'p0=$p1'&'p1=$p2'&'p2=0'&'p3=0";
 
-			$ssid = 17;
+			$ssid = 0;
 			$rtuid = 1;
 			// shell_exec("echo -n '$p1,$p2,' > /www/pages/iec104/data_text/".$objAddr.".txt");
 			// shell_exec("echo -n \"0\" > /www/pages/iec104/data_text/nt".$rowid.".txt");
@@ -109,11 +111,11 @@ $objAddr = $mappingDetails[$objAddIndex];
 			exec("echo -n 1 >/home/root/update2.txt");
 			echo "\ndone";
 			break;
-	case 5: //universal
+	case 18: //universal
 			shell_exec("echo -n '".print_r($_GET,true)."' > universal.txt");
 
-			$dataStr = "$p1,$p2";
-			$urlStr = "'p0=$p1'&'p1=$p2'&'p2=0'&'p3=0";
+			$dataStr = "$p1,$p2,$p3,$p4,$p6,$p5";
+			//$urlStr = "'p0=$p1'&'p1=$p2'&'p2=0'&'p3=0";
 			$ssid = 18;
 			$rtuid = 1;
 			// shell_exec("echo -n '$p1,$p2,' > /www/pages/iec104/data_text/".$objAddr.".txt");
@@ -157,7 +159,7 @@ $objAddr = $mappingDetails[$objAddIndex];
 			
 			break;
 	case "DR00035": //arvind
-			shell_exec("echo -n '".print_r($_GET,true)."' > arvind.txt");
+			shell_exec("echo -n '".print_r($_POST,true)."' > arvind.txt");
 
 			$p1=0 - $p1/1000;
 			$p2=0 - $p2/1000;	
@@ -263,30 +265,7 @@ $objAddr = $mappingDetails[$objAddIndex];
 shell_exec("echo -n '$dataStr' > /www/pages/iec104/data_text/id".$rowid.".txt"); //
 shell_exec("echo -n \"0\" > /www/pages/iec104/data_text/nt".$mapid.".txt");
 
-/**
- * Returns mapping details for given rowid
- */
-function getMappingDetails($id)
-{
-	$output = shell_exec("sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.*,m_str.rowid,m_str.client_id as rowid FROM map INNER JOIN modbus_str AS m_str ON map.mapid = m_str.map WHERE m_str.client_id = '".$id."'\"");
-	// $output = shell_exec("sqlite3 /www/pages/iec104/db/iec104 \"Select * from map where description = '".$description."'\"");
-	shell_exec("echo `date`:'".$output."' >> /www/pages/log.txt");
-	// echo $output."\n";
-	// print_r(explode("\n",$output));
-
-	$lines = explode("\n",$output);
-	$mappedDevice = [];
-	foreach ($lines as $line) {
-			$colArr = explode("|",trim($line));
-			if(count($colArr) > 10){
-					
-					return $colArr;
-			}
-			return [];
-	}
-
-}
-
-
+/* Updating Digital modbus data and nt flag of iec104 for given client id*/
+shell_exec("echo -n '1,0' > /www/pages/iec104/data_text/id" . $digitalRowId . ".txt");
 ?>
 
