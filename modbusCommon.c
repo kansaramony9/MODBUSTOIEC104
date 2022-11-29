@@ -289,7 +289,7 @@ int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int 
     }
 
     /* Checking if ASDU type is Double point . Returns true if ASDU type is between 4 and 6*/
-    isDoublePoint = (mappingDetail->asdu >= 4) && (mappingDetail->asdu <= 6);
+    isDoublePoint = (mappingDetail->asdu >= 4) && (mappingDetail->asdu <= 6) && mappingDetail->double_pt_as_single_pt != 1;
 
     /* For Double point, modbus points is 2x*/
     if (isDoublePoint)
@@ -782,8 +782,33 @@ void spanConversation(mapDetailsStruct *mappingDetails, int iec104ObjectAddress,
     }
     else if (mappingDetails->asdu >= 4 && mappingDetails->asdu <= 6) // DOUBLE POINT
     {
+        /**
+         * @brief Considering single point as double point
+         *
+         */
+        if (mappingDetails->double_pt_as_single_pt == 1)
+        {
 
-        iec104Data.uc = getDoublePointValue(mdbusData0->uc, mdbusData1->uc);
+            if (mdbusData1->uc == 0)
+            {
+                /* For single point value 0(OFF) = Double point 1 (OFF) */
+                iec104Data.uc = 1;
+            }
+            else if (mdbusData1->uc == 1)
+            {
+                /* For single point value 1(ON) = Double point 2 (ON) */
+                iec104Data.uc = 2;
+            }
+            else
+            {
+                iec104Data.uc = 0;
+            }
+        }
+        else
+        {
+
+            iec104Data.uc = getDoublePointValue(mdbusData0->uc, mdbusData1->uc);
+        }
         // printf("\nIn spanconversation, Double point 4/5/6 point0 Val = %d, point1 Val = %d, iec104 Val = %d\n", mdbusData0->uc, mdbusData1->uc, iec104Data.uc);
         updateValueToShareMemory(iec104ObjectAddress, &iec104Data, position, TYPE_BINARY, points);
     }
@@ -815,7 +840,8 @@ void setUnstructuredMappingDetails(mapDetailsStruct *mappingDetail)
     int bit_no, modbusAddr;
 
     char command[220] = {0}, res[50] = {0};
-    bool isDoublePoint = mappingDetail->asdu >= 4 && mappingDetail->asdu <= 6;
+    /* If ASDU type is Double point and not to be considered as single point then assigns true else assigns false*/
+    bool isDoublePoint = mappingDetail->asdu >= 4 && mappingDetail->asdu <= 6 && mappingDetail->double_pt_as_single_pt != 1;
 
     /* If ASDU type is double point then total rows will be 2X of points */
     if (isDoublePoint)

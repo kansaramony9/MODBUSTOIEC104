@@ -17,7 +17,7 @@
 void insertToLog(char *text, int no)
 {
 
-	char command[500] = {0};
+		char command[500] = {0};
 
 	switch (no)
 	{

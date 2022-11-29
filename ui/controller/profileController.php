@@ -389,6 +389,7 @@ class profileController
         $device = $_POST['objslavedevice'];
         $desc = $_POST['objslavedesc'];
         $bitMasking = $_POST['bitMasking'];
+        $doubleAsSingle = $_POST['doubleAsSingleCheck'];
         $asduType = intval($_POST['objslavetype']);
         $secondDIInput = $_POST['objdoubleType'];
         $address_type = intval($_POST['objslaveaddtype']);
@@ -422,10 +423,10 @@ class profileController
              * */
             if( $address_type == 0){
                 /* Unstructured Address type getting mapping insert string */
-                $insertValuesStr = $this->pModel->getUnstructuredInsertMappingString($point,$device,$bitMasking,$modbusStartAddress,$asduType,$mapid);
+                $insertValuesStr = $this->pModel->getUnstructuredInsertMappingString($point,$device,$bitMasking,$doubleAsSingle,$modbusStartAddress,$asduType,$mapid);
             }else{
                 /* Structured Address type getting mapping insert string */
-                $insertValuesStr = $this->pModel->getStructuredInsertMappingString($point,$device,$bitMasking,$modbusStartBitNo,$modbusStartAddress,$asduType,$obj,$mapid);
+                $insertValuesStr = $this->pModel->getStructuredInsertMappingString($point,$device,$bitMasking,$doubleAsSingle,$modbusStartBitNo,$modbusStartAddress,$asduType,$obj,$mapid);
                 
             }
             if(!$insertValuesStr){
@@ -463,7 +464,7 @@ class profileController
         [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
 
         $mapDetails = array(
-            "mapid" => $mapid, "device" => $device, "description" => $desc, "bit_masking" => $bitMasking, "slave_type" => $asduType, "address_type" => $address_type, "object_address" => $obj,
+            "mapid" => $mapid, "device" => $device, "description" => $desc, "bit_masking" => $bitMasking, "double_as_single" => $doubleAsSingle, "slave_type" => $asduType, "address_type" => $address_type, "object_address" => $obj,
             "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, /*"short_time" => $short, "long_time" => $long,*/ "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
         );
 
@@ -491,6 +492,7 @@ class profileController
         $mapid = $_POST['mapid'];
         $device = $_POST['eslavedevice'];
         $bitMasking = $_POST['bitMasking'];
+        $doubleAsSingle = $_POST['doubleAsSingleCheck'];
         $description = $_POST['eslavedesc'];
         $asduType = $_POST['eslavetype'];
         $secondDIInput = $_POST['edoubleType'];
@@ -527,10 +529,10 @@ class profileController
              * */
             if( $address_type == 0){
                 /* Unstructured Address type getting mapping insert string */
-                $insertValuesStr = $this->pModel->getUnstructuredInsertMappingString($point,$device,$bitMasking,$modbusStartAddress,$asduType,$mapid);
+                $insertValuesStr = $this->pModel->getUnstructuredInsertMappingString($point,$device,$bitMasking,$doubleAsSingle,$modbusStartAddress,$asduType,$mapid);
             }else{
                 /* Structured Address type getting mapping insert string */
-                $insertValuesStr = $this->pModel->getStructuredInsertMappingString($point,$device,$bitMasking,$modbusStartBitNo,$modbusStartAddress,$asduType,$obj,$mapid);
+                $insertValuesStr = $this->pModel->getStructuredInsertMappingString($point,$device,$bitMasking,$doubleAsSingle,$modbusStartBitNo,$modbusStartAddress,$asduType,$obj,$mapid);
                 
             }
             $this->pModel->modbus_str->updateMap($mapid, $device);
@@ -556,7 +558,7 @@ class profileController
         /* Calculation slope and b_yintercept from ymin-max & xmin-max */
         [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
         $mapDetails = array(
-            "mapid" => $mapid, "device" => $device, "description" => $description, "device" => $device, "slave_type" => $asduType, "address_type" => $address_type, "object_address" => $obj,
+            "mapid" => $mapid, "device" => $device, "description" => $description,"bit_masking" => $bitMasking, "double_as_single" => $doubleAsSingle, "slave_type" => $asduType, "address_type" => $address_type, "object_address" => $obj,
             "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, /*"short_time" => $short, "long_time" => $long,*/ "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
         );
 

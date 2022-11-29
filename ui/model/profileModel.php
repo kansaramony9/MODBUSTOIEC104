@@ -107,10 +107,11 @@ class profileModel
     /**
      * Returns insert value string if no mapping found else returns false
      */
-    public function getUnstructuredInsertMappingString($points,$rowid,$bitMasking,$modbusStartAddr,$asduTypeNo,$mapid = -2){
+    public function getUnstructuredInsertMappingString($points,$rowid,$bitMasking,$doubleAsSingle,$modbusStartAddr,$asduTypeNo,$mapid = -2){
         $points = intval($points);
         $rowid = intval($rowid);
         $bitMasking = intval($bitMasking);
+        $doubleAsSingle = intval($doubleAsSingle);
         $modbusStartAddr = intval($modbusStartAddr) - 1;
         $asduTypeNo = intval($asduTypeNo);
         $mapid = intval($mapid);
@@ -124,7 +125,9 @@ class profileModel
         $objectAddr = 'null';
         $insertModbusAddr = 'null';
         $asduTypeNo = intval($asduTypeNo);
-        $isDoublePoint = $asduTypeNo >= 4 && $asduTypeNo<= 6 ? true : false;
+
+        /* Setting true if ASDU type is double point and not to be considered as single point */
+        $isDoublePoint = $asduTypeNo >= 4 && $asduTypeNo<= 6 && $doubleAsSingle != 1 ? true : false;
         // if($isDoublePoint){
         //     $points = $points * 2;
         // }
@@ -203,11 +206,12 @@ class profileModel
     /**
      * Returns insert value string if no mapping found else returns false
      */
-    public function getStructuredInsertMappingString($points,$rowid,$bitMasking,$bitStartNo,$modbusStartAddr,$asduTypeNo,$objectStartAddr,$mapid = -2){
+    public function getStructuredInsertMappingString($points,$rowid,$bitMasking,$doubleAsSingle,$bitStartNo,$modbusStartAddr,$asduTypeNo,$objectStartAddr,$mapid = -2){
         $points = intval($points);
         $rowid = intval($rowid);
         $bitMasking = intval($bitMasking);
         $bitStartNo = intval($bitStartNo);
+        $doubleAsSingle = intval($doubleAsSingle);
         $modbusStartAddr = intval($modbusStartAddr) - 1;
         $asduTypeNo = intval($asduTypeNo);
         $objectStartAddr = intval($objectStartAddr);
@@ -223,7 +227,9 @@ class profileModel
         $insertModbusAddr = 'null';
         $insertValueStr = "";
         $asduTypeNo = intval($asduTypeNo);
-        $isDoublePoint = $asduTypeNo >= 4 && $asduTypeNo<= 6 ? true : false;
+
+        /* Setting true if ASDU type is double point and not to be considered as single point */
+        $isDoublePoint = $asduTypeNo >= 4 && $asduTypeNo<= 6 && $doubleAsSingle != 1 ? true : false;
 
         $modbusTotalPoints = $points;
         if($isDoublePoint){

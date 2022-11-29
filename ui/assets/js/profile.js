@@ -32,6 +32,7 @@ $('#modbusDeviceAddModal, #addMapModal, #editMapModal').on(
     function (data) {
         PREV_SELECTED_ASDU = -1
 
+        console.log($(this).find('form')[0])
         $(this).find('form')[0].reset() // finds form element from modal and resets
         const formId = $(this).find('form').prop('id')
         console.log(formId)
@@ -44,6 +45,7 @@ $('#modbusDeviceAddModal, #addMapModal, #editMapModal').on(
             // $(`#${formId} #ipPortFieldDivGroup`).empty()
             // removeAllIPPortElements(formId)
         }
+        console.log($('#' + formId).find('input:checkbox'))
         $('#' + formId)
             .find('input:checkbox')
             .bootstrapToggle('off')
@@ -619,6 +621,38 @@ function isBitMaskingEnabled(formId) {
 }
 
 /**
+ * Returns true if the current selected slave type is of type modbus
+ * and bit masking and enabled and selected ASDU type is double point
+ * and to consider double point as single point.
+ * @param {String} formId
+ * @returns boolean
+ */
+function isDoubleAsSingle(formId) {
+    const slaveDevice = getSelected104SlaveDevice(formId)
+    const isModbusDevice =
+        !slaveDevice.includes(formId) && !slaveDevice.includes(formId)
+            ? true
+            : false
+
+    const slaveType = getSelected104SlaveType(formId)
+    const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
+    const isDoubleAsSingleEnabled = $(`#${formId} #doubleAsSingleCheck`)
+        .closest('div')
+        .hasClass('off')
+        ? false
+        : true
+
+    // console.log($(`#${formId} #bitMasking`))
+    // console.log($(`#${formId} #bitMasking`).closest('div'))
+    return isModbusDevice &&
+        isBitMaskingEnabled(formId) &&
+        isDoublePoint &&
+        isDoubleAsSingleEnabled
+        ? true
+        : false
+}
+
+/**
  * Returns row count present in unstructured block when address type is Unstructured
  * @param {String} formId
  * @returns
@@ -859,6 +893,13 @@ function toggleSinglePointTypes(formId, hide = false) {
         ? 'objslavetype'
         : 'eslavetype'
 
+    const slaveType = getSelected104SlaveType(formId)
+    const addressType = getSelectedAddressType(formId)
+
+    /* For address type structured and currently selected slave type is not Single point and hide flag is true stating hiding all double point ASDU types from dropdown selection then set Single point*/
+    if (addressType == 1 && slaveType > 3 && hide) {
+        $(`#${slaveTypeSelectId}`).val('1').trigger('change')
+    }
     $('#' + slaveTypeSelectId + ' option').each(function () {
         // console.log("inside objslavetype option eachh.......................");
         id = +$(this).val() //converting eg ('5') string  to number (5).
@@ -901,11 +942,18 @@ function setMapDefaultInputProperties(formId) {
     const modbusAddressId = 'modbusAddress'
     const startBitPointRowId = 'structuredBitMaskingStartPoint'
 
+    $(`#${formId} #${bitMaskingId}`).attr('disabled', false)
     /* Setting bitmasking disabled default*/
     $(`#${formId} #${bitMaskingId}`).bootstrapToggle('off')
 
     /*hide bitmasking row default */
     $(`#${formId} #${bitMaskingRowId}`).hide()
+
+    /* Setting double as single toggle disabled default*/
+    // $(`#${formId} #doubleAsSingleCheck`).bootstrapToggle('off')
+
+    /*hiding double as single toggle row default */
+    $(`#${formId} #doubleAsSingleCheckRow`).hide()
 
     /* Hiding Double Point Dropdown Row default */
     $(`#${doublePointRowId}`).hide()
@@ -921,6 +969,9 @@ function setMapDefaultInputProperties(formId) {
 
     /* Removing  required attribute from startbit no default */
     $(`#${formId} #modbusStartBitNo`).attr('required', false)
+
+    /* Removing disabled attribute from address type dropdown default*/
+    $(`#${addressTypeSelectId}`).attr('disabled', false)
 
     /* Hiding Unstructured Mapping block By default */
     $(`#${formId} #${unstructuredBlockDivId}`).hide()
@@ -1022,6 +1073,7 @@ function changeMapModalInputProperties(
             /* Coil Status (01) / Input Status (02) */
         }
     } else if (deviceName.includes('AI-') || deviceName.includes('DI-')) {
+        /* For analog / digital device */
         let aiOrDiNo = deviceName.split('-')[1].trim()
 
         let description = null
@@ -1048,6 +1100,8 @@ function changeMapModalInputProperties(
         mappedList.length == +modbusData[6]
     ) {
         $(`#${formId} #${bitMaskingId}`).bootstrapToggle('on')
+
+        $(`#${formId} #${bitMaskingId}`).attr('disabled', true)
     } else {
         /* Setting Default 'Structured' Address Type */
         $(`#${addressTypeSelectId}`).val(1).trigger('change')
@@ -1092,6 +1146,11 @@ function setEditModalMapData(res) {
         res['bit_masking'] == 1 ? 'on' : 'off'
     )
     $('#eslavetype').val(res['slave_type']).trigger('change')
+
+    $(`#${formId} #doubleAsSingleCheck`).bootstrapToggle(
+        res['double_as_single'] == 1 ? 'on' : 'off'
+    )
+
     $('#eslaveadd').val(res['address_type']).trigger('change')
 
     /* If device is modbus */
@@ -1302,6 +1361,7 @@ function getSlaveType(
     const formId = pointsID.toLowerCase().includes('obj')
         ? 'addMapModalForm'
         : 'editMapModalForm'
+
     const addressTypeSelectId = formId.includes('add')
         ? 'objslaveaddtype'
         : 'eslaveadd'
@@ -1365,7 +1425,20 @@ function getSlaveType(
 
     PREV_SELECTED_ASDU = +typee
 
+    if (!selectedDevice.includes('DI') && !selectedDevice.includes('DI')) {
+        /*hide bitmasking row default */
+
+        $(`#${formId} #doubleAsSingleCheck`).bootstrapToggle('off')
+
+        if (+typee >= 4 && +typee <= 6) {
+            $(`#${formId} #doubleAsSingleCheckRow`).show()
+        } else {
+            $(`#${formId} #doubleAsSingleCheckRow`).hide()
+        }
+    }
+
     $(`#${addressTypeSelectId}`).val(0).trigger('change')
+
     // clearAllMappings(formId)
     // setAllowedIEC104Points(formId)
 
@@ -1480,7 +1553,9 @@ function validateUnstructuredAddress() {
     /* Getting current unstructured row id */
     const rowid = +$(this).closest('div[data-row-id]').attr('data-row-id')
     const slaveType = getSelected104SlaveType(formId)
-    const isDoublePoint = slaveType >= 4 && slaveType <= 6
+    /* Returns false if ASDU type is Double point and is not to be considered as Single Point */
+    const isDoublePoint =
+        slaveType >= 4 && slaveType <= 6 && !isDoubleAsSingle(formId)
     let doublePointVal = null
 
     let addr = +$(this).val()
@@ -1511,7 +1586,7 @@ function validateUnstructuredAddress() {
     } else if (id.includes('iec104')) {
         /* For IEC104 Object Address */
         /* For Double point  */
-        if (slaveType >= 4 && slaveType <= 6) {
+        if (isDoublePoint) {
             /*total input required are 2 modbus address/bit no + 1 Object address where point no starts from  0*/
             point = 2
         } else {
@@ -1669,13 +1744,21 @@ $(function () {
         }
 
         clearAllMappings(formId)
-        $(`#${addressTypeId}`).val(1).trigger('change')
+
+        /* Setting double as single toggle disabled */
+        $(`#${formId} #doubleAsSingleCheck`).bootstrapToggle('off')
+        /* Hiding double As Single toggle Row */
+        $(`#${formId} #doubleAsSingleCheckRow`).hide()
 
         if (val === 'on') {
+            /* Showing double As Single toggle Row */
+            // $(`#${formId} #doubleAsSingleCheckRow`).show()
+
             /* Adding required attribute from startbit no */
             $(`#${formId} #modbusStartBitNo`).attr('required', true)
 
             console.log('BitMasking On')
+
             /* If Bit masking is enabled then show only single and double point tags */
             showIEC104ObjectTypes('', 'DI', formId)
 
@@ -1692,6 +1775,7 @@ $(function () {
             /* Removing  required attribute from startbit no */
             $(`#${formId} #modbusStartBitNo`).attr('required', false)
             console.log('BitMasking Off')
+
             /* If Bit masking is disable then hide single and double point tags */
             showIEC104ObjectTypes('', 'AI', formId)
             /* Setting Measured Float Value without time tag Type */
@@ -1703,8 +1787,29 @@ $(function () {
             $(`#${groupSelectId}`).val(3).trigger('change')
             // $(`#${formId} #${modbusAddrBlockDivId}`).hide() //hiding modbus field
         }
+        $(`#${addressTypeId}`).val(0).trigger('change')
 
-        console.log('Address type : ' + $(`#${addressTypeId}`).val())
+        $(`#${addressTypeId}`).attr('disabled', val === 'on')
+    })
+
+    /**
+     * Double as Single toggle on change event handler
+     * For Modbus Register address (03|04) with bit masking enabled and
+     * ASDU type is Double point it is used
+     */
+    $('form #doubleAsSingleCheck').on('change', function () {
+        const val = $(this).closest('div').hasClass('off') ? 'off' : 'on'
+        const formId = $(this).closest('form').attr('id')
+        const addressTypeId = formId.includes('add')
+            ? 'objslaveaddtype'
+            : 'eslaveadd'
+
+        console.log(`form #doubleAsSingleCheck value ${val}`)
+
+        $(`#${addressTypeId}`).val(0).trigger('change')
+        // clearAllMappings(formId)
+
+        // setAllowedIEC104Points(formId)
     })
 
     /**
@@ -1868,7 +1973,11 @@ $(function () {
         const bitMaskingEnabled = isBitMaskingEnabled(formId)
         const modbusAddr = +$(`#${formId} #modbusAddress`).val() - 1
         const slaveType = getSelected104SlaveType(formId)
-        const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
+        /* Returns false if ASDU type is Double point and is not to be considered as Single Point */
+        const isDoublePoint =
+            slaveType >= 4 && slaveType <= 6 && !isDoubleAsSingle(formId)
+                ? true
+                : false
 
         if (!bitMaskingEnabled && addressType != 1) {
             console.error(
@@ -1978,6 +2087,7 @@ $(function () {
         const formId = 'addMapModalForm'
         let eventLogKeyPresent = false
         let bitMaskingKeyPresent = false
+        let isDoubleAsSingleKeyPresent = false
         var formValues = $('#addMapModalForm').serializeArray()
         const slaveType = getSelected104SlaveType(formId)
         const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
@@ -2004,6 +2114,9 @@ $(function () {
             } else if (formValues[key].name.includes('bitMasking')) {
                 formValues[key].value = formValues[key].value === 'on' ? 1 : 0
                 isbitMasking = true
+            } else if (formValues[key].name.includes('doubleAsSingleCheck')) {
+                formValues[key].value = formValues[key].value === 'on' ? 1 : 0
+                isDoubleAsSingleKeyPresent = true
             } else if (
                 formValues[key].name.includes('objpoint') &&
                 addressType == 0
@@ -2036,8 +2149,19 @@ $(function () {
                     : 0,
             })
         }
+        if (!isDoubleAsSingleKeyPresent) {
+            formValues.push({
+                name: 'doubleAsSingleCheck',
+                value: $(
+                    '#addMapModalForm input[name="doubleAsSingleCheck"]'
+                ).prop('checked')
+                    ? 1
+                    : 0,
+            })
+        }
 
         console.log(formValues)
+
         $.ajax({
             type: 'post',
             data: formValues,
@@ -2069,6 +2193,8 @@ $(function () {
         const formId = 'editMapModalForm'
         let eventLogKeyPresent = false
         let bitMaskingKeyPresent = false
+        let isDoubleAsSingleKeyPresent = false
+
         const addressType = getSelectedAddressType(formId)
         let unstructuredRowCount = null
 
@@ -2076,6 +2202,7 @@ $(function () {
             unstructuredRowCount = getUnstructuredRowCount(formId)
         }
 
+        $('#eslaveadd').attr('disabled', false)
         var formValues = $('#editMapModalForm').serializeArray()
 
         //to differentiate ajax call for php
@@ -2092,8 +2219,11 @@ $(function () {
             } else if (formValues[key].name.includes('bitMasking')) {
                 formValues[key].value = formValues[key].value === 'on' ? 1 : 0
                 isbitMasking = true
+            } else if (formValues[key].name.includes('doubleAsSingleCheck')) {
+                formValues[key].value = formValues[key].value === 'on' ? 1 : 0
+                isDoubleAsSingleKeyPresent = true
             } else if (
-                formValues[key].name.includes('objpoint') &&
+                formValues[key].name.includes('enopoints') &&
                 addressType == 0
             ) {
                 formValues[key].value = unstructuredRowCount
@@ -2114,6 +2244,16 @@ $(function () {
             formValues.push({
                 name: 'bitMasking',
                 value: $(`#${formId} input[name="bitMasking"]`).prop('checked')
+                    ? 1
+                    : 0,
+            })
+        }
+        if (!isDoubleAsSingleKeyPresent) {
+            formValues.push({
+                name: 'doubleAsSingleCheck',
+                value: $(
+                    '#addMapModalForm input[name="doubleAsSingleCheck"]'
+                ).prop('checked')
                     ? 1
                     : 0,
             })

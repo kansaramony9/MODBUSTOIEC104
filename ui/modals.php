@@ -497,11 +497,13 @@
 						</tr>
 						<tr id="bitMaskingRow">
 							<td>Bit Masking</td>
-							<td><input type="checkbox" id="bitMasking" name="bitMasking" checked data-toggle="toggle"
+							<td><input type="checkbox" id="bitMasking" name="bitMasking" data-toggle="toggle"
 									data-on="Enabled" data-off="Disabled" data-onstyle="success" data-offstyle="danger"
 									data-width="100">
 							</td>
+							
 						</tr>
+						
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Select Slave type <span class="required">*</span></td>
@@ -518,6 +520,13 @@
 									}
 									?>
 								</select>
+							</td>
+						</tr>
+						<tr id="doubleAsSingleCheckRow">
+							<td>Single As Double</td>
+							<td><input type="checkbox" id="doubleAsSingleCheck" name="doubleAsSingleCheck" data-toggle="toggle"
+									data-on="Enabled" data-off="Disabled" data-onstyle="success" data-offstyle="danger"
+									data-width="100">
 							</td>
 						</tr>
 						<!--<tr>
@@ -735,7 +744,7 @@
 						</tr>
 						<tr id="bitMaskingRow">
 							<td>Bit Masking</td>
-							<td><input type="checkbox" id="bitMasking" name="bitMasking" checked data-toggle="toggle"
+							<td><input type="checkbox" id="bitMasking" name="bitMasking" data-toggle="toggle"
 									data-on="Enabled" data-off="Disabled" data-onstyle="success" data-offstyle="danger"
 									data-width="100">
 							</td>
@@ -761,6 +770,13 @@
 									}
 									?>
 								</select>
+							</td>
+						</tr>
+						<tr id="doubleAsSingleCheckRow">
+							<td>Single As Double</td>
+							<td><input type="checkbox" id="doubleAsSingleCheck" name="doubleAsSingleCheck" data-toggle="toggle"
+									data-on="Enabled" data-off="Disabled" data-onstyle="success" data-offstyle="danger"
+									data-width="100">
 							</td>
 						</tr>
 						<!--<tr>

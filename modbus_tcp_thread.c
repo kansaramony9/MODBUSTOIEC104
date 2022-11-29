@@ -31,7 +31,7 @@
 
 #pragma region function declarations
 
-void printResponseByte(unsigned char *buf);
+void printResponseByte(unsigned char *buf, int len);
 int getModbusStrCount();
 int getStrCountByIP(char *ip);
 int getIEC104CountByIP(char *ip);
@@ -125,7 +125,7 @@ void *modbusTCP(void *arg)
         modbusRowIdStatusSHMIdList[modbusStrCtr] = createModbusStringStatusShareMemAddress(rowid);
 
         /* Get mapped rows for current rowid */
-        sprintf(mapSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.mapid,map.object_address,map.bit_masking,map.slave_type,map.address_type,map.points,mod_iec.modbus_addr,IFNULL(mod_iec.bit_no,-1) as bit_no,map.b_yintercept,map.slope  FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY mod_iec.mapid HAVING MIN(mod_iec.modbus_addr);\";", rowid);
+        sprintf(mapSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.mapid,map.object_address,map.bit_masking,map.double_as_single,map.slave_type,map.address_type,map.points,mod_iec.modbus_addr,IFNULL(mod_iec.bit_no,-1) as bit_no,map.b_yintercept,map.slope  FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY mod_iec.mapid HAVING MIN(mod_iec.modbus_addr);\";", rowid);
 
         /* Resetting b_yintercept and slope */
         b_yintercept = 0;
@@ -146,7 +146,7 @@ void *modbusTCP(void *arg)
             float f1, f2;
 
             /* Setting data from mapping string by typecasting for given rowid to structure. For float type data, b_yintercept and slope, using external variable since it results into "Bus error (core dumped)" .*/
-            sscanf(iec104Str, "%d|%d|%d|%d|%d|%d|%d|%d|%f|%f", &map, &mappingDetails[iec104StrCtr].object_address, &mappingDetails[iec104StrCtr].bit_masking, &mappingDetails[iec104StrCtr].asdu, &mappingDetails[iec104StrCtr].address_type, &mappingDetails[iec104StrCtr].points, &mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr, &mappingDetails[iec104StrCtr].bit_no, &b_yintercept, &slope);
+            sscanf(iec104Str, "%d|%d|%d|%d|%d|%d|%d|%d|%d|%f|%f", &map, &mappingDetails[iec104StrCtr].object_address, &mappingDetails[iec104StrCtr].bit_masking, &mappingDetails[iec104StrCtr].double_pt_as_single_pt, &mappingDetails[iec104StrCtr].asdu, &mappingDetails[iec104StrCtr].address_type, &mappingDetails[iec104StrCtr].points, &mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr, &mappingDetails[iec104StrCtr].bit_no, &b_yintercept, &slope);
 
             mappingDetails[iec104StrCtr].mapid = map;
             mappingDetails[iec104StrCtr].rowid = rowid;
@@ -401,8 +401,8 @@ void *modbusTCP(void *arg)
                 // printf("Socket Error :: %d\n", so_error);
 
                 tcpWriteResp = write(sockfd, writebuf, 12);
-                printf("\nWrite Respone %d : %x %x %x", tcpWriteResp, writebuf[0], writebuf[1], writebuf[2]);
-                printResponseByte(writebuf);
+                printf("\nWrite Respone %d : ", tcpWriteResp);
+                printResponseByte(writebuf, tcpWriteResp);
 
                 // errno = 0;
                 // perror("Error printed by request : ");
@@ -412,7 +412,7 @@ void *modbusTCP(void *arg)
                 usleep(250000);
                 tcpReadRes = read(sockfd, readbuf, 249);
                 printf("\nRead Response %d : ", tcpReadRes);
-                printResponseByte(readbuf);
+                printResponseByte(readbuf, tcpReadRes);
 
                 if ((tcpReadRes == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0)
                 {
@@ -574,10 +574,10 @@ int main()
     return 0;
 }
 
-void printResponseByte(unsigned char *buf)
+void printResponseByte(unsigned char *buf, int len)
 {
 
-    for (int i = 0; *(buf + i) != '\0'; i++)
+    for (int i = 0; i < len; i++)
     {
         printf(" %x", *(buf + i));
     }

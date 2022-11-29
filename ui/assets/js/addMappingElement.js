@@ -74,6 +74,9 @@ $(function () {
             +$(this).attr('data-id') /* Getting Row id to delete*/
         const formId = $(this).closest('form').attr('id')
         const slaveType = getSelected104SlaveType(formId)
+        /* Returns false if ASDU type is Double point and is not to be considered as Single Point */
+        const isDoublePoint =
+            slaveType >= 4 && slaveType <= 6 && !isDoubleAsSingle(formId)
         const prevColId = +$(this)
             .closest('div[data-col-id]')
             .attr('data-col-id')
@@ -191,7 +194,7 @@ $(function () {
                     $(ele).find('span').text(newRowId)
                     console.log($(ele).find('span'))
 
-                    if (slaveType >= 4 && slaveType <= 6) {
+                    if (isDoublePoint) {
                         /* For Double Point */
 
                         /* Changing row no of second input element i.e. modbus point 2 */
@@ -286,7 +289,11 @@ function appendMappingAddressElement(
             : false
     const bitMaskingAvail = isBitMaskingEnabled(formId)
     const objAddrId = formId.includes('add') ? 'objadd' : 'eobjectadd'
-    const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
+    /* Returns false if ASDU type is Double point and is not to be considered as Single Point */
+    const isDoublePoint =
+        slaveType >= 4 && slaveType <= 6 && !isDoubleAsSingle(formId)
+            ? true
+            : false
 
     let colId = 1
 
@@ -333,8 +340,8 @@ function appendMappingAddressElement(
      */
     colId = Math.ceil(totalRows / ROWS_PER_COLUMN)
 
-    if (slaveType >= 1 && slaveType <= 3) {
-        /* Single Point */
+    if (isDoubleAsSingle(formId) || (slaveType >= 1 && slaveType <= 3)) {
+        /* Single Point / Double Point as Single Point*/
 
         /**
          * If points not available then get next address to be used as predifined value in input element */
@@ -449,8 +456,13 @@ function generateUnstrucuturedRowsForEditModal(res, formId) {
         obj => obj.rowid == res['device'] && obj.mapid == res['mapid']
     )
     const isBitMaskingEnabled = res['bit_masking'] == 1 ? true : false
+    /* Returns false if ASDU type is Double point and is not to be considered as Single Point */
     const isDoublePoint =
-        +res['slave_type'] >= 4 && +res['slave_type'] <= 6 ? true : false
+        +res['slave_type'] >= 4 &&
+        +res['slave_type'] <= 6 &&
+        !isDoubleAsSingle(formId)
+            ? true
+            : false
     const totalMappedPoints = +res['points']
 
     /* Getting starting modbus address/bit no if single/double point & iec104 address to be returned*/
@@ -471,8 +483,11 @@ function generateUnstrucuturedRowsForEditModal(res, formId) {
             iec104Index < totalMappedPoints;
             i++, iec104Index++
         ) {
-            if (isBitMaskingEnabled && !isDoublePoint) {
-                /* Single Point Adding New Row */
+            if (
+                isBitMaskingEnabled &&
+                (!isDoubleAsSingle(formId) || !isDoublePoint)
+            ) {
+                /*  Adding New Row for  Single Point / Double As Single */
                 appendMappingAddressElement(
                     formId,
                     +mappedData[iec104Index]['object_address'],
@@ -482,6 +497,7 @@ function generateUnstrucuturedRowsForEditModal(res, formId) {
                 /* Double Point Adding New Row */
 
                 if (isBitMaskingEnabled) {
+                    /* For Modbus Register's bit no as Double point */
                     appendMappingAddressElement(
                         formId,
                         +mappedData[i]['object_address'],
@@ -489,6 +505,7 @@ function generateUnstrucuturedRowsForEditModal(res, formId) {
                         +mappedData[i + 1]['bit_no']
                     )
                 } else {
+                    /* For Modbus Coil address as Double point */
                     appendMappingAddressElement(
                         formId,
                         +mappedData[i]['object_address'],
@@ -531,7 +548,11 @@ function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
     const slaveType = getSelected104SlaveType(formId)
     const selectedDevice = getSelected104SlaveDevice(formId)
     const iec104Points = getIEC104MaxPointsForSelectedType(formId)
+    const addressType = getSelectedAddressType(formId)
     const bitMaskingBitId = 'modbusStartBitNo'
+    /* Returns false if ASDU type is Double point and is not to be considered as Single Point */
+    const isDoublePoint =
+        slaveType >= 4 && slaveType <= 6 && !isDoubleAsSingle(formId)
     const modbusData = getModbusPointsByRowId('example1', 0, selectedDevice)
     const isRegister =
         modbusData.length && modbusData[2].toLowerCase().includes('register')
@@ -579,19 +600,20 @@ function setAllowedIEC104Points(formId, findModbusAddrPoints = null) {
             }
         }
 
-        /* For Double Point ASDU Type it requires 2 modbus bit so 1/2 of actual points */
-        if (slaveType >= 4 && slaveType <= 6) {
+        /* For Double Point  ASDU Type and not to be considered as single point, it requires 2 modbus bit so 1/2 of actual points */
+        if (isDoublePoint && !isDoubleAsSingle(formId)) {
             remainingModbusPoints = Math.floor(remainingModbusPoints / 2)
         }
 
-        /** Hiding Double point selection if point is 1
+        /** Hiding Double point selection if selected address type is 'Structured' and point is 1
          *  for register when bitmasking is enabled
-         *  & coil / input status
+         *  or coil / input status
          * */
         if ((isRegister && isBitMaskingEnabled(formId)) || !isRegister) {
             toggleSinglePointTypes(
                 formId,
                 remainingModbusPoints == 1 ? true : false
+                // addressType == 1 && remainingModbusPoints == 1 ? true : false
             )
         }
 
@@ -639,8 +661,12 @@ function getModbusLastBitPointAndRemainingPoints(
         remainingPoints
     const slaveType = getSelected104SlaveType(formId)
     const mapid = formId.includes('add') ? -1 : +$(`#${formId} #mapid`).val()
-
-    const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
+    /* Returns false if ASDU type is Double point and is not to be considered as Single Point */
+    const isDoublePoint =
+        slaveType >= 4 && slaveType <= 6 && !isDoubleAsSingle(formId)
+            ? true
+            : false
+    const addressType = getSelectedAddressType(formId)
 
     inSequence = false
     temp = checkStartBitNo
@@ -664,6 +690,7 @@ function getModbusLastBitPointAndRemainingPoints(
     }
 
     /* Returns array of bit nos in consecutive order */
+
     unmappedList = getConsecutiveArr(
         sortAscending(
             diffArray(
@@ -738,7 +765,12 @@ function getModbusLastAddressAndRemainingPoints(
     const slaveType = getSelected104SlaveType(formId)
     let bitMaskingEnabled = isBitMaskingEnabled(formId)
     const rowidData = getModbusPointsByRowId('example1', 0, rowid)
-    const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
+    /* Returns false if ASDU type is Double point and is not to be considered as Single Point */
+    const isDoubleAsSingleEnabled = isDoubleAsSingle(formId)
+    const isDoublePoint =
+        slaveType >= 4 && slaveType <= 6 && !isDoubleAsSingle(formId)
+            ? true
+            : false
     const mapid = formId.includes('add') ? -1 : +$(`#${formId} #mapid`).val()
     const isRegister = rowidData[2].toLowerCase().includes('register')
         ? true
@@ -823,9 +855,10 @@ function getModbusLastAddressAndRemainingPoints(
             /* Get no. of points mapped for a given modbus address. For Single/Double Point returns no. of bit mapped and for others ASDUs returns 1 for given modbus address */
             mappedPoints = MODBUS_MAPPED_DATA.filter(obj => {
                 if (obj.modbus_addr == index && obj['mapid'] != mapid) {
+                    /* Checking for bit no avaiable in mapped list for given modbus addr */
                     if (obj['bit_no']) {
                         bitNoExist = true
-                        bitMaskingEnabled = true
+                        // bitMaskingEnabled = true
                     }
                     return true
                 }
@@ -835,7 +868,12 @@ function getModbusLastAddressAndRemainingPoints(
             /**If Bit Masking is enabled for Holding Register and mapped points for current address is less than 16 (total data bits, as each modbus address comprised of 2-byte data)
              *
              * */
-            if (bitMaskingEnabled && bitNoExist && mappedPoints != 16) {
+            if (
+                (mappedList.length == +rowidData[6] || bitMaskingEnabled) &&
+                bitNoExist &&
+                mappedPoints != 16
+            ) {
+                // if (bitMaskingEnabled && bitNoExist && mappedPoints != 16) {
                 // if ((bitNoExist && mappedPoints != 16) || bitMaskingEnabled) {
                 getKeyByValue(
                     MODBUS_MAPPED_DATA.filter(
@@ -848,13 +886,14 @@ function getModbusLastAddressAndRemainingPoints(
 
                 /* modbus address that still has bits to be mapped */
                 returnModbusAddress = index
-                /* bits remaining after mapping*/
 
+                /* bits remaining after mapping*/
                 returnRemainingPoints = 16 - mappedPoints
 
-                /* If ASDU type is single point or if double point then remaining points mus bt in multiple of 2 */
+                /* If ASDU type is single point or if double point as single point or if double point then remaining points mus bt in multiple of 2 */
                 if (
                     !isDoublePoint ||
+                    !isDoubleAsSingleEnabled ||
                     (isDoublePoint && returnRemainingPoints >= 2)
                     // (isDoublePoint && returnRemainingPoints < 2 && returnRemainingPoints % 2 == 0)
                 ) {
@@ -885,6 +924,7 @@ function getModbusLastAddressAndRemainingPoints(
                 break
             }
         }
+
         if (noModbusAddrFound) {
             ;[returnModbusAddress, returnRemainingPoints] =
                 getModbusLastAddressAndRemainingPoints(formId, rowid)
@@ -906,7 +946,7 @@ function getModbusLastAddressAndRemainingPoints(
     return [returnModbusAddress, returnRemainingPoints]
 }
 
-/* filters array and returns elements that arein sequence */
+/* filters array and returns elements that are in sequence  */
 function getConsecutiveArr(
     dataArr,
     formId,
@@ -921,13 +961,14 @@ function getConsecutiveArr(
     if (startNo != null) {
         dataArr = dataArr.filter(n => n >= startNo)
     }
+
     if (addrType == 1) {
         consecutiveArr = []
         consecutiveArr.push(dataArr[0])
         dataArr.slice(1).map(function (n, i) {
-            console.log(
-                `index: ${i} ,current value : ${n}, previous value : ${dataArr[i]}, skipIndex : ${skipIndex}`
-            )
+            // console.log(
+            //     `index: ${i} ,current value : ${n}, previous value : ${dataArr[i]}, skipIndex : ${skipIndex}`
+            // )
             if (skipIndex) {
                 return
             }
@@ -1155,7 +1196,11 @@ function getNextAddress(
     const slaveDevice = getSelected104SlaveDevice(formId)
     const objectAddressId = formId.includes('add') ? 'objadd' : 'eobjectadd'
     const mapid = formId.includes('add') ? -1 : +$(`#${formId} #mapid`).val()
-    const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
+    /* Returns false if ASDU type is Double point and is not to be considered as Single Point */
+    const isDoublePoint =
+        slaveType >= 4 && slaveType <= 6 && !isDoubleAsSingle(formId)
+            ? true
+            : false
 
     let lastObjectAddress = +$(`#${objectAddressId}`).attr(
         'data-object-address'

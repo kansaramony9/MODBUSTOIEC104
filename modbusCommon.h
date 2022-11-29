@@ -7,6 +7,7 @@ typedef struct mapping_details
 {
     unsigned char modbus_data_format;
     unsigned char bit_masking;
+    unsigned char double_pt_as_single_pt;
     unsigned char asdu;
     unsigned char address_type;
     unsigned char points;
