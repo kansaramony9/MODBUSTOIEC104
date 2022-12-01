@@ -427,7 +427,7 @@ datatypeUnion getValueFromShareMemory(int key, int position, int asdu, int point
 	int shmid;
 	datatypeUnion data;
 
-	printf("\n Key : %d , position : %d , asdu : %d, points : %d", key, position, asdu, points);
+	// printf("\n Key : %d , position : %d , asdu : %d, points : %d", key, position, asdu, points);
 
 	/* Getting shared memory identifier for given key. */
 	if (asdu >= 1 && asdu <= 6)
@@ -1049,11 +1049,15 @@ static bool clockSyncHandler(void *parameter, IMasterConnection connection, CS10
 	char command[120] = {0};
 	printf("Process time sync command with time ");
 	printCP56Time2a(newTime);
-	printf("\n");
+	// printf("\n 20%02i-%02i-%02i %02i:%02i:%02i\n", CP56Time2a_getYear(newTime), CP56Time2a_getMonth(newTime), CP56Time2a_getDayOfMonth(newTime), CP56Time2a_getHour(newTime), CP56Time2a_getMinute(newTime), CP56Time2a_getSecond(newTime));
 
-	/* "$date MMDDhhmmYYYY" */
-	sprintf(command, "date %02i%02i%02i%02i20%02i", newTime->encodedValue[5], newTime->encodedValue[4], newTime->encodedValue[3], newTime->encodedValue[2], newTime->encodedValue[6]);
+	/* "date -s "YYYY-MM-dd hh:mm:ss" " */
+	sprintf(command, "date -s \"20%02i-%02i-%02i %02i:%02i:%02i\"", CP56Time2a_getYear(newTime), CP56Time2a_getMonth(newTime), CP56Time2a_getDayOfMonth(newTime), CP56Time2a_getHour(newTime), CP56Time2a_getMinute(newTime), CP56Time2a_getSecond(newTime));
+
+	// sprintf(command, "date -s \'%02i-%02i%02i%02i%02i%02i\'", newTime->encodedValue[5], newTime->encodedValue[4], newTime->encodedValue[3], newTime->encodedValue[2], newTime->encodedValue[6]);
+
 	// sprintf(command,"timedatectl set-time \"20%02i-%02i-%02i %02i:%02i:%02i\"",newTime->encodedValue[6],newTime->encodedValue[5],newTime->encodedValue[4],newTime->encodedValue[3],newTime->encodedValue[2],  CP56Time2a_getSecond(newTime));
+
 	printf("command=%s\n", command);
 	system(command);
 	return true;
@@ -1918,7 +1922,12 @@ int main(int argc, char **argv)
 	mapDetailsStruct mappingDetails[TOTAL_IEC104_MAPPINGS];
 
 	i = 0;
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid, mod_iec.object_address, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY mod_iec.mapid HAVING MIN(mod_iec.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
+
+	/* Updated with AI/DI rows set to below string if not working properly */
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid, CASE WHEN mod_iec.mapid IS NULL THEN map.object_address ELSE mod_iec.object_address END, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map LEFT OUTER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY map.mapid HAVING MIN(mod_iec.object_address) OR MIN(map.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
+
+	/* WIthout AI/DI only modbus mappings .*/
+	// fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid, mod_iec.object_address, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY mod_iec.mapid HAVING MIN(mod_iec.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
 	while (fgets(res, sizeof(res), fsql) != NULL)
 	{
 		printf("\n res = %s", res);

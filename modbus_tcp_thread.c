@@ -487,7 +487,8 @@ void *modbusTCP(void *arg)
 
                 break;
             }
-            sleep(1); // delay after sending all requests
+            usleep(100000); // delay after sending all requests
+            // sleep(1); // delay after sending all requests
 
         } /* end of while , reading all modbus str data for given ip*/
     }

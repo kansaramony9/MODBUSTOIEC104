@@ -1081,6 +1081,10 @@ function changeMapModalInputProperties(
             ? `Analog Input ${aiOrDiNo}`
             : `Digital Input ${aiOrDiNo}`
 
+        $(`#${addressTypeSelectId}`).attr('disabled', false)
+        $(`#${addressTypeSelectId}`).val(1).trigger('change')
+        $(`#${addressTypeSelectId}`).attr('disabled', true)
+
         if (isDoublePoint) {
             let secondDeviceNo = $(`#${doublePointSelectId}`)
                 .val()
@@ -1114,6 +1118,7 @@ function changeMapModalInputProperties(
  */
 function setEditModalMapData(res) {
     const formId = 'editMapModalForm'
+    const addressTypeSelectId = 'eslaveadd'
 
     let slaveDevice = null,
         modbusData = null
@@ -1136,6 +1141,12 @@ function setEditModalMapData(res) {
             /* For Modbus Register other than bit masking */
             slaveDevice = 'AI'
         }
+    } else {
+        /* If selected device is Analog/Digital Input */
+
+        $(`#${addressTypeSelectId}`).attr('disabled', false)
+        $(`#${addressTypeSelectId}`).val(1).trigger('change')
+        $(`#${addressTypeSelectId}`).attr('disabled', true)
     }
 
     /* Showing/hiding ASDU types according to device type as per Analog/Digital*/
@@ -1435,9 +1446,9 @@ function getSlaveType(
         } else {
             $(`#${formId} #doubleAsSingleCheckRow`).hide()
         }
-    }
 
-    $(`#${addressTypeSelectId}`).val(0).trigger('change')
+        $(`#${addressTypeSelectId}`).val(0).trigger('change')
+    }
 
     // clearAllMappings(formId)
     // setAllowedIEC104Points(formId)
@@ -2088,6 +2099,7 @@ $(function () {
         let eventLogKeyPresent = false
         let bitMaskingKeyPresent = false
         let isDoubleAsSingleKeyPresent = false
+        let isAddressTypePresent = false
         var formValues = $('#addMapModalForm').serializeArray()
         const slaveType = getSelected104SlaveType(formId)
         const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
@@ -2117,6 +2129,8 @@ $(function () {
             } else if (formValues[key].name.includes('doubleAsSingleCheck')) {
                 formValues[key].value = formValues[key].value === 'on' ? 1 : 0
                 isDoubleAsSingleKeyPresent = true
+            } else if (formValues[key].name.includes('objslaveaddtype')) {
+                isAddressTypePresent = true
             } else if (
                 formValues[key].name.includes('objpoint') &&
                 addressType == 0
@@ -2160,6 +2174,13 @@ $(function () {
             })
         }
 
+        if (!isAddressTypePresent) {
+            formValues.push({
+                name: 'objslaveaddtype',
+                value: getSelectedAddressType(formId),
+            })
+        }
+
         console.log(formValues)
 
         $.ajax({
@@ -2194,6 +2215,7 @@ $(function () {
         let eventLogKeyPresent = false
         let bitMaskingKeyPresent = false
         let isDoubleAsSingleKeyPresent = false
+        let isAddressTypePresent = false
 
         const addressType = getSelectedAddressType(formId)
         let unstructuredRowCount = null
@@ -2222,6 +2244,8 @@ $(function () {
             } else if (formValues[key].name.includes('doubleAsSingleCheck')) {
                 formValues[key].value = formValues[key].value === 'on' ? 1 : 0
                 isDoubleAsSingleKeyPresent = true
+            } else if (formValues[key].name.includes('eslaveadd')) {
+                isAddressTypePresent = true
             } else if (
                 formValues[key].name.includes('enopoints') &&
                 addressType == 0
@@ -2258,6 +2282,14 @@ $(function () {
                     : 0,
             })
         }
+
+        if (!isAddressTypePresent) {
+            formValues.push({
+                name: 'eslaveadd',
+                value: getSelectedAddressType(formId),
+            })
+        }
+
         console.log(formValues)
 
         $.ajax({
