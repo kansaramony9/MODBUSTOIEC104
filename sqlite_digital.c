@@ -40,7 +40,7 @@ void main(int argc, char *argv[])
 	char temp[100] = {0};
 
 	/* Reading count for each mapid */
-	fp = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map,COUNT(*) FROM card WHERE map != 0 AND card.rowid >= 3 GROUP BY map ORDER BY map \';", "r"); //returns count mapped device count for DI with asdu less than 6
+	fp = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map,COUNT(*) FROM card WHERE map != 0 AND card.rowid >= 3 GROUP BY map ORDER BY map \';", "r"); // returns count mapped device count for DI with asdu less than 6
 	while (fgets(temp, sizeof(temp), fp) != 0)
 	{
 		mapid = -1;
@@ -71,9 +71,9 @@ void main(int argc, char *argv[])
 	}
 	pclose(fp);
 
-	//system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
-	//system("/home/root/spamconversatio &");
-	// pclose(fp);
+	// system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
+	// system("/home/root/spamconversatio &");
+	//  pclose(fp);
 	while (1 && aidiMappedCount != 0)
 	{
 		prevmapid = -1;
@@ -100,7 +100,7 @@ void main(int argc, char *argv[])
 				sscanf(modbusStr[j], "%5[^|]|%d", channelName, &gpio_no);
 				point2 = mread(channelName, gpio_no);
 
-				finalValue = getDoublePointValue(point1, point2);
+				finalValue = getDoublePointValue(point2, point1);
 				printf("\nPoint 2 = %d", point2);
 			}
 
@@ -127,8 +127,8 @@ void main(int argc, char *argv[])
 			slope = 0;
 		}
 
-		usleep(1000000); //in sec
-						 // usleep(300000); //300 millisec
+		usleep(1000000); // in sec
+						 //  usleep(300000); //300 millisec
 	}
 }
 
@@ -148,7 +148,7 @@ int mread(char channelName[], int gpio_no)
 	fscanf(fp, "%d", &gpio_value);
 	pclose(fp);
 
-	printf("\ngpiovalue = %d", gpio_value);
+	printf("\n GPIO %d, Original gpiovalue = %d , Inverted value = %d", gpio_no, gpio_value, !gpio_value);
 	return !gpio_value;
 
 	// 	sprintf(command,"echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt",rowidd);
@@ -166,16 +166,16 @@ int mread(char channelName[], int gpio_no)
 int getDoublePointValue(int gpiovalue1, int gpiovalue2)
 {
 
-	//here value received is inverse of actual value. i.e. if led ON then gpio value is 0 and if led OFF then gpio value is 1
+	// here value received is inverse of actual value. i.e. if led ON then gpio value is 0 and if led OFF then gpio value is 1
 	if (gpiovalue1 == 0 && gpiovalue2 == 0) // 0 INTERMEDIATE
 	{
 		return 0;
 	}
-	else if (gpiovalue1 == 0 && gpiovalue2 == 1) // 1 OFF
+	else if (gpiovalue1 == 1 && gpiovalue2 == 0) // 1 OFF
 	{
 		return 1;
 	}
-	else if (gpiovalue1 == 1 && gpiovalue2 == 0) // 2 ON
+	else if (gpiovalue1 == 0 && gpiovalue2 == 1) // 2 ON
 	{
 		return 2;
 	}

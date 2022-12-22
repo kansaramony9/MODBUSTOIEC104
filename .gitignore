@@ -20,3 +20,6 @@ sqlite_digital
 sqlite_text
 defaultrun
 settings.json
+multi_server_shm
+sqlite_digital
+sqlite_digital
