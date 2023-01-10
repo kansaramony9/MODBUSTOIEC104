@@ -199,10 +199,10 @@ int main()
     {
 
         // setting all mapping flag to 1;
-        resetNTFlagList(ntSHMIdList, iec104StrCount);
+        // resetNTFlagList(ntSHMIdList, iec104StrCount);
 
         // setting all modbus string flag to 0
-        resetAllModbusStatus(modbusRowIdStatusSHMIdList, modStrCount);
+        // resetAllModbusStatus(modbusRowIdStatusSHMIdList, modStrCount);
 
         while (1)
         {
@@ -237,7 +237,7 @@ int main()
                 printf("\nWrite Respone %d : ", serialWriteResp);
                 printf("%x %x %x %x %x %x %x %x\n", writebuf[0], writebuf[1], writebuf[2], writebuf[3], writebuf[4], writebuf[5], writebuf[6], writebuf[7]);
 
-                usleep(200000);
+                usleep(300000);
 
                 /* Reading bytes received from slave device */
                 read(fd, readbuf, 255);
@@ -253,14 +253,17 @@ int main()
 
                 if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
                 {
-                    // printf("Breaking from main send/receive while loop.\n");
+                    printf("Breaking from main send/receive while loop.\n");
 
-                    // reconnect with tcp so breaking loop
-                    break;
+                    // reconnect with serial so breaking loop
+                    datatypeUnion ntData;
+                    ntData.uc = 1;
+                    updateValueToShareMemory(NT_SHMEM_START_ADDR + mappingDetails[iec104StrCtr].mapid, &ntData, 0, TYPE_BINARY, 1);
+
+                    // break;
                 }
-
                 // comparing only slave id([6]) and function code[7], BUT NOT NO. OF DATABYTES
-                if (readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1])
+                else if (readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1])
                 {
                     if (iec104StrCount != 0)
                     {
@@ -296,6 +299,7 @@ int main()
 
                 memset(readbuf, 0, sizeof(readbuf));
                 memset(writebuf, 0, sizeof(writebuf));
+                usleep(100000);
             }
 
             if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)

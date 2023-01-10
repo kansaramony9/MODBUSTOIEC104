@@ -56,7 +56,9 @@ class modbus_str
             }else{
                 /* For data format except unsigned int 16 */
                 $mappedAddrList = $this->getMappedModbusAddressByRowId($rowid);
-                $allAddrList = range($addr, ($addr + $points - 1),2);
+
+                
+                $allAddrList = ($points == 1 && $r3['data_format'] == 2) || ($points == 2 && $r3['data_format'] > 3) ? [$addr] : range($addr, ($addr + $points - 1),2);
             }
 
             $unmappedAddrList = array_diff($allAddrList,$mappedAddrList);

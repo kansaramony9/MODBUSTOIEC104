@@ -40,7 +40,7 @@ class TrafficMonitorController
                 /* For double point */
                 $diNames = explode('|',$deviceName);
                 foreach ($diNames as $di) {
-                    array_push($diAddrList,["input_name" => $di,"value" => 0]);
+                    array_push($diAddrList,["input_name" => trim($di),"value" => 0]);
                 }
                 $finalOutput["DI_Table"] =  array_values($diAddrList);
                 
@@ -219,7 +219,7 @@ class TrafficMonitorController
                         foreach ($lnArr as $addrValue) {
     
                             $addrValueSplit = explode("=",trim($addrValue));
-                            $didata[$addrValueSplit[0]+1] = intval($addrValueSplit[1]);
+                            $didata[$addrValueSplit[0]] = intval($addrValueSplit[1]);
                         }
 
                         continue;

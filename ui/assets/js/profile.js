@@ -1162,6 +1162,8 @@ function setEditModalMapData(res) {
         res['double_as_single'] == 1 ? 'on' : 'off'
     )
 
+    $(`#edoubleType`).attr('required', false)
+    $(`#edoubleTypeRow`).hide()
     $('#eslaveadd').val(res['address_type']).trigger('change')
 
     /* If device is modbus */

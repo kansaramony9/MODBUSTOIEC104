@@ -495,7 +495,7 @@ function updateDITableData(diValues) {
         let d = this.data()
 
         // console.log(d.input_name.trim())
-        // console.log(diValues['DI-1'])
+        // console.log(diValues[`${d.input_name.trim()}`])
         d.value = diValues[`${d.input_name.trim()}`]
 
         this.invalidate()
