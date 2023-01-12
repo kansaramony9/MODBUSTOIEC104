@@ -3,41 +3,41 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 /**
- * @brief inserts text to log file for given program no:- 
+ * @brief inserts text to log file for given program no:-
  *	1: sqlite modbus serial
  *	2: sqlite modbus tcp
  *	3: sqlite digital input
  *	4: sqlite analog input
  *	5: iec104 multi server
- * -1: log.txt 
+ * -1: log.txt
  * @param text string to be logged
- * @param no program no to which string to be stored 
- * @return function 
+ * @param no program no to which string to be stored
+ * @return function
  */
 void insertToLog(char *text, int no)
 {
 
-		char command[500] = {0};
+	char command[500] = {0};
 
 	switch (no)
 	{
-	case 1: //sqlite modbus serial
+	case 1: // sqlite modbus serial
 		sprintf(command, "echo `date`' : %s' >> modbus_serial_log.txt", text);
 		break;
 
-	case 2: //sqlite modbus tcp
+	case 2: // sqlite modbus tcp
 		sprintf(command, "echo `date`' : %s' >> modbus_tcp_thread_log.txt", text);
 		break;
 
-	case 3: //sqlite digital input
+	case 3: // sqlite digital input
 		sprintf(command, "echo `date`' : %s' >> digital_shm_log.txt", text);
 		break;
 
-	case 4: //sqlite analog input
+	case 4: // sqlite analog input
 		sprintf(command, "echo `date`' : %s' >> sqlite_analog_log.txt", text);
 		break;
 
-	case 5: //iec104 multi server
+	case 5: // iec104 multi server
 		sprintf(command, "echo `date`' : %s' >> multi_server_log.txt", text);
 		break;
 
@@ -65,7 +65,7 @@ int main()
 	if (response > 2)
 	{
 		printf("its running..\n");
-		// fp = popen("cat /home/root/runnning.txt", "r");
+		// fp = popen("cat /home/ps110/runnning.txt", "r");
 		// fscanf(fp, "%d", &mid);
 		// pclose(fp);
 		// printf("mid=%d\n", mid);
@@ -79,19 +79,19 @@ int main()
 		// 	if (mapDeviceCount > 0)
 		// 	{
 		// 		system("echo `date`''");
-		// 		system("/home/root/multi_server_shm &");
+		// 		system("/home/ps110/multi_server_shm &");
 		// 		insertToLog("Process is killed.So starting again.", 5);
 		// 	}
 		// }
 		// else /* Set running status to 0 every minute for multi_server_shm iec104 */
 		// {
-		// 	system("echo \"0\" > /home/root/runnning.txt");
+		// 	system("echo \"0\" > /home/ps110/runnning.txt");
 		// }
 	}
 	else if (mapDeviceCount > 0)
 	{
 		insertToLog("Program is stopped ! So starting again.", 5);
-		system("/home/root/multi_server_shm &");
+		system("/home/ps110/multi_server_shm &");
 	}
 	response = 0;
 	/////////////////////////////////////////////////
@@ -115,9 +115,9 @@ int main()
 			printf("its running..\n");
 		}
 	}
-	else if (serialDeviceCount > 0) //if modbus_tcp is not running and devices are present then run again
+	else if (serialDeviceCount > 0) // if modbus_tcp is not running and devices are present then run again
 	{
-		system("/home/root/modbus_serial &");
+		system("/home/ps110/modbus_serial &");
 	}
 	response = 0;
 	////////////////////////////////////////////////
@@ -141,9 +141,9 @@ int main()
 			printf("its running..\n");
 		}
 	}
-	else if (tcpDeviceCount > 0) //if modbus_tcp is not running and devices are present then run again
+	else if (tcpDeviceCount > 0) // if modbus_tcp is not running and devices are present then run again
 	{
-		system("/home/root/modbus_tcp_thread &");
+		system("/home/ps110/modbus_tcp_thread &");
 	}
 	response = 0;
 	//////////////////////////////////////////
@@ -167,9 +167,9 @@ int main()
 			printf("its running..\n");
 		}
 	}
-	else if (analogInMappedCount > 0) //if modbus_tcp is not running and devices are present then run again
+	else if (analogInMappedCount > 0) // if modbus_tcp is not running and devices are present then run again
 	{
-		system("/home/root/sqlite_analog &");
+		system("/home/ps110/sqlite_analog &");
 	}
 	response = 0;
 	//////////////////////////////////////////
@@ -193,9 +193,9 @@ int main()
 			printf("its running..\n");
 		}
 	}
-	else if (digitalInMappedCount > 0) //if modbus_tcp is not running and devices are present then run again
+	else if (digitalInMappedCount > 0) // if modbus_tcp is not running and devices are present then run again
 	{
-		system("/home/root/digital_shm &");
+		system("/home/ps110/digital_shm &");
 	}
 	response = 0;
 }

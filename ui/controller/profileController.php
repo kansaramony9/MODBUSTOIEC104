@@ -39,9 +39,9 @@ class profileController
 
     public function getAllUnmappedDeviceList()
     {
-        $this->aidi_unmappedList = $this->pModel->card->getAIDIUnmappedList();
+        // $this->aidi_unmappedList = $this->pModel->card->getAIDIUnmappedList();
         $this->mdbus_unmappedDeviceList = $this->pModel->modbus_str->getModbusUnmappedDeviceList();
-        return array_merge($this->aidi_unmappedList, $this->mdbus_unmappedDeviceList);
+        return array_merge( $this->mdbus_unmappedDeviceList);
     }
     public function render()
     {
@@ -592,7 +592,7 @@ class profileController
             $this->mdbus_DeviceList = $this->pModel->modbus_str->getAllModbusDevice();
             $this->iec104_mappedList = $this->pModel->map->getAllMappedList();
             $this->mdbus_unmappedDeviceList = $this->pModel->modbus_str->getModbusUnmappedDeviceList();
-            $this->aidi_unmappedList = $this->pModel->card->getAIDIUnmappedList();
+            // $this->aidi_unmappedList = $this->pModel->card->getAIDIUnmappedList();
         }
         return $status;
     }

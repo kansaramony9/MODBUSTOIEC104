@@ -278,7 +278,7 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
         </div>
 
         <!--------------------AI/DI-------------------------->
-        <div class="row">
+        <!-- <div class="row">
             <div class="col-md-12">
                 <div class="box">
                     <div class="box-header with-border">
@@ -299,7 +299,7 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
 
         <!-----  Mapping start ----->
 
@@ -341,6 +341,7 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
 <?php
 include 'scrollupp.php';
 ?>
+<!-- <script src="assets/js/extra.js"></script> -->
 <script src="assets/js/addMappingElement.js"></script>
 <!-- <script src="assets/js/addFormElement.js"></script> -->
 <script src="assets/js/profile.js"></script>

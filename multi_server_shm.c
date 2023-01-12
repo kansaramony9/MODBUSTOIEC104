@@ -1358,7 +1358,7 @@ static bool connectionRequestHandler(void *parameter, const char *ipAddress)
 		}
 	#else
 		return true;*/
-	//#endi
+	// #endi
 }
 
 static void connectionEventHandler(void *parameter, IMasterConnection con, CS104_PeerConnectionEvent event)

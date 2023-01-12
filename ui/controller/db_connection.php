@@ -11,6 +11,7 @@ class MyDB_IEC104 extends SQLite3
 {
     public function __construct()
     {
+        
         $this->open(constant("currentDirectory") . '/db/iec104');
     }
 }

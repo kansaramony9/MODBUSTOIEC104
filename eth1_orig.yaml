@@ -1,0 +1,8 @@
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+   eth1:
+    optional: true
+    dhcp4: yes
+    macaddress: 00:D7:7E:BE:40:24

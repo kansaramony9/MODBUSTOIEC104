@@ -1,6 +1,145 @@
 <?php
 define("HOME_USER_PATH", "/home/" . get_current_user() . "/");
 
+define("ETH_1_CONFIG_PATH", "eth0.yaml");
+define("ETH_2_CONFIG_PATH", "eth1.yaml");
+
+function isDHCPEnabled($configPath){
+    $tt = "cat $configPath | grep 'dhcp4: yes' | cut -d ':' -f2";
+    $tt = shell_exec("cat $configPath | grep 'dhcp4: yes' | cut -d ':' -f2");
+    echo $tt."\n";
+    $tt = shell_exec("date");
+    sleep(1);
+    $res = trim(shell_exec("cat $configPath | grep 'dhcp4: yes' | cut -d ':' -f2"));
+    if(strpos($res,'yes') !== false){
+        return true;
+    }
+    
+    return false;
+}
+
+function getIPv4Details($configPath){
+    $keyValPair = array();
+
+    $ipAddress = "";
+    $gateway = "";
+    $netmask = "";
+    $ipMethod = "dhcp";
+    $dnsDetails = [];
+
+
+    if(!isDHCPEnabled($configPath))
+    {
+        $ipMethod = "manual";
+        $fp = fopen($configPath, "r");//open file in read mode  
+        $contents = fread($fp, filesize($configPath));//read file   
+        $lines = explode($contents,"\n");
+        for ($i=0; $i < sizeof($lines) ; $i++) { 
+            $line = $lines[$i];
+
+            if(strpos($line,'addresses') !== false){
+                $i++;
+                $data1 = explode("/",explode("-",$line[$i])[1]);
+
+                $ipaddress = trim($data1[0]);
+                $netmask = trim($data1[1]);
+
+                continue;
+            }
+
+            if(strpos($line,'gateway4') !== false){
+                
+                $data1 = explode(":",$line[$i]);
+
+                $gateway = trim($data1[1]);
+                
+                continue;
+            }
+
+            if(strpos($line,'nameservers') !== false){
+                $i++;
+
+                $data1 = explode(",",rtrim(ltrim(explode(":",$line[$i])[1],"["),"]"));
+
+                $dnsDetails[] = trim($data1[0]);
+                $dnsDetails[] = trim($data1[1]);
+
+                continue;
+            }
+
+
+        }
+
+        fclose($fp);//close file 
+    }
+
+    $keyValPair['Address'] = $ipAddress;
+    $keyValPair['Gateway'] = $gateway;
+    $keyValPair['Method'] = $ipMethod;
+    $keyValPair['Netmask'] = $netmask;
+    $keyValPair['DNS'] = $dnsDetails;
+}
+
+/* Ethernet 1  */
+
+function getEth1Details(){
+    return getIPv4Details(ETH_1_CONFIG_PATH);
+}
+
+function updateEth1Details($POST){
+    $ipMethod = $POST['ip'];
+    if(strtolower($ipMethod) === "dhcp"){
+        $execCommand = 'sed -n -i \'/ethernets/{p;:a;N;/macaddress/!ba;s/.*\n/    eth0:\n   dhcp4: yes\n/};p\' '.ETH_1_CONFIG_PATH;
+    }else{
+
+        $ipaddress = $POST['ipaddress'];
+        $ipsubnetmask = ltrim($POST['ipsubnetmask'],"/");
+        $defaultgateway = $POST['defaultgateway'];
+        $dns1 = $POST['prednsaddress'];
+        $dns2 = $POST['altdnsaddress'];
+        
+        $execCommand = 'sed -n -i \'/ethernets/{p;:a;N;/macaddress/!ba;s/.*\n/  eth0:\n   dhcp4: no\n   addresse:\n     - '.$ipaddress.'\/'.$ipsubnetmask.'\n   gateway4: '.$defaultgateway.'\n   nameservers:\n           addresses: ['.$dns1.','.$dns2.']\n/};p\' '.ETH_1_CONFIG_PATH;
+    }
+    shell_exec($execCommand);
+    return "success";
+
+}
+
+
+
+/* Ethernet 1 Section Ends */
+
+$POST = ["ip" => "manual", "ipaddress" => "172.16.16.251","ipsubnetmask" => "/24","defaultgateway" => "172.16.16.1",  "prednsaddress" => "8.8.8.8" , "altdnsaddress" => "1.1.1.1"];
+print_r(updateEth1Details($POST));
+return;
+/* Ethernet 2  */
+
+function getEth2Details(){
+    return getIPv4Details(ETH_2_CONFIG_PATH);
+}
+
+function updateEth2Details(){
+    $ipMethod = $_POST['ip'];
+    if(strtolower($ipMethod) === "dhcp"){
+        $execCommand = "sed -n -i '/ethernets/{p;:a;N;/macaddress/!ba;s/.*\n/    eth1:\n   dhcp4: yes\n/};p' ".ETH_2_CONFIG_PATH;
+    }else{
+
+       
+        $ipaddress = $_POST['ipaddress'];
+        $ipsubnetmask = $_POST['ipsubnetmask'];
+        $defaultgateway = $_POST['defaultgateway'];
+        $dns1 = $_POST['prednsaddress'];
+        $dns2 = $_POST['altdnsaddress'];
+        
+        $execCommand = "sed -n -i '/ethernets/{p;:a;N;/macaddress/!ba;s/.*\n/  eth1:\n   dhcp4: no\n   addresse:\n     - $ipaddress\/$ipsubnetmask\n   gateway4: $defaultgateway\n   nameservers:\n           addresses: [$dns1,$dns2]\n/};p' ".ETH_2_CONFIG_PATH;
+    }
+    shell_exec($execCommand);
+    return "success";
+
+}
+/* Ethernet 2 Section Ends */
+
+
 function uptime()
 {
     $uptime = shell_exec("uptime"); //returns  "11:34:52 up 18 days, 20:15,  1 user,  load average: 0.10, 0.14, 0.14"
