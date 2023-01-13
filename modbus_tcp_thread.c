@@ -595,6 +595,7 @@ int getModbusStrCount()
     FILE *fsql;
     int count = 0;
     fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(DISTINCT m_tcp.ip) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2\';", "r");
+    printf("SQL : sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(DISTINCT m_tcp.ip) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2\'");
     fscanf(fsql, "%d", &count);
     pclose(fsql);
     printf("Count : %d \n", count);

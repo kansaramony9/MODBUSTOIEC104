@@ -4,14 +4,15 @@ function getNTPStatus()
     $out = shell_exec('timedatectl | grep "Network time on"');
 
     if (empty($out)) {
-        $out = shell_exec('timedatectl | grep "NTP enabled"');
+        $out = shell_exec('timedatectl | grep "NTP service"');
+        // $out = shell_exec('timedatectl | grep "NTP enabled"');
 
     }
     $ntpStatus = trim(explode(":", trim($out))[1]);
-    if ($ntpStatus === "yes") {
-        return "true";
+    if ($ntpStatus === "inactive") {
+        return "false";
     }
-    return "false";
+    return "true";
 }
 function updateNTPStatus($ntpStatus)
 {
