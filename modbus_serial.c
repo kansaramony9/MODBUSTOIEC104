@@ -221,6 +221,7 @@ int main()
                 printf("\n modbusSerialStrArr[%d] = %s", modbusStrCtr, modbusSerialStrArr[modbusStrCtr]);
 
                 sscanf(modbusSerialStrArr[modbusStrCtr], "%d|%x|%x|%d|%x|%x|%d|%d|%d|%x|%x", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte, &modbusDataPoints, &dtype, &crc1, &crc2);
+
                 sadd--;
 
                 writebuf[0] = sid;
@@ -234,20 +235,20 @@ int main()
 
                 /* Sending modbus serial bytes to slave device */
                 serialWriteResp = write(fd, writebuf, 8);
-                printf("\nWrite Respone %d : ", serialWriteResp);
-                printf("%x %x %x %x %x %x %x %x\n", writebuf[0], writebuf[1], writebuf[2], writebuf[3], writebuf[4], writebuf[5], writebuf[6], writebuf[7]);
 
-                usleep(300000);
+                usleep(350000); // Default : 350000 (ms)
 
                 /* Reading bytes received from slave device */
                 read(fd, readbuf, 255);
+
+                printf("\na.Write Respone %d : ", serialWriteResp);
+                printf("%x %x %x %x %x %x %x %x\n", writebuf[0], writebuf[1], writebuf[2], writebuf[3], writebuf[4], writebuf[5], writebuf[6], writebuf[7]);
 
                 // serialReadResp = read(fd, readbuf, 249);
 
                 /* Using strlen returns character received until null character and not entire length i.e. 255.Since read() function does not provide correct value of received bytes from slave device so using strlen() then reseting entire buffer. */
                 serialReadResp = strlen(readbuf);
-
-                printf("Read Response %d : ", serialReadResp);
+                printf("b.Read Response %d : ", serialReadResp);
                 printResponseByte(readbuf);
                 // printf("%x %x %x %x %x %x %x %x %x %x\n", readbuf[0], readbuf[1], readbuf[2], readbuf[3], readbuf[4], readbuf[5], readbuf[6], readbuf[7], readbuf[8], readbuf[9]);
 
@@ -299,7 +300,7 @@ int main()
 
                 memset(readbuf, 0, sizeof(readbuf));
                 memset(writebuf, 0, sizeof(writebuf));
-                usleep(100000);
+                usleep(200000);
             }
 
             if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
@@ -331,7 +332,7 @@ int open_port()
     printf("Connecting to serial port %s\n", port);
 
     sprintf(portPath, "/dev/%s", port);
-    fd = open(portPath, O_RDWR | O_NOCTTY | O_EXCL);
+    fd = open(portPath, O_RDWR | O_NOCTTY | O_NDELAY | O_EXCL);
     // fd = open("/dev/ttyLP3", O_RDWR | O_NOCTTY | O_EXCL);
     printf("Opening port %s\n", portPath);
     if (fd == -1)
@@ -340,7 +341,9 @@ int open_port()
     }
     else
         printf("Port Opened.\n");
+
     fcntl(fd, F_SETFL, 0);
+
     struct termios options;
     // tcgetattr(fd, &options);
     memset(&options, 0, sizeof(struct termios));
@@ -449,18 +452,44 @@ int open_port()
     }
     printf("\nPARITY = %d, PARENB = %d, PARITYON = %d\n", PARITY, PARENB, PARITYON);
 
-    options.c_cflag |= (CLOCAL | CREAD);
-    options.c_cflag &= ~CSIZE;
-    options.c_cflag |= CS8;
-    options.c_cflag &= ~CSTOPB;
-    // options.c_cflag &= ~PARENB;
-    options.c_iflag &= ICANON | ECHO | ECHOE | ISIG; /* Non Cannonical mode */
-    options.c_iflag &= ~INPCK;
-    options.c_iflag &= ~(IXON | IXOFF | IXANY);
+    /*TEST*/
+    options.c_cflag &= ~CSTOPB;        // Clear stop field, only one stop bit used in communication (most common)
+    options.c_cflag &= ~CSIZE;         // Clear all bits that set the data size
+    options.c_cflag |= CS8;            // 8 bits per byte (most common)
+    options.c_cflag &= ~CRTSCTS;       // Disable RTS/CTS hardware flow control (most common)
+    options.c_cflag |= CREAD | CLOCAL; // Turn on READ & ignore ctrl lines (CLOCAL = 1)
+
+    options.c_lflag &= ~ICANON;
+    options.c_lflag &= ~ECHO;                                                        // Disable echo
+    options.c_lflag &= ~ECHOE;                                                       // Disable erasure
+    options.c_lflag &= ~ECHONL;                                                      // Disable new-line echo
+    options.c_lflag &= ~ISIG;                                                        // Disable interpretation of INTR, QUIT and SUSP
+    options.c_iflag &= ~(IXON | IXOFF | IXANY);                                      // Turn off s/w flow ctrl
+    options.c_iflag &= ~(IGNBRK | BRKINT | PARMRK | ISTRIP | INLCR | IGNCR | ICRNL); // Disable any special handling of received bytes
+
+    options.c_oflag &= ~OPOST; // Prevent special interpretation of output bytes (e.g. newline chars)
+    options.c_oflag &= ~ONLCR; // Prevent conversion of newline to carriage return/line feed
+    // options.c_oflag &= ~OXTABS; // Prevent conversion of tabs to spaces (NOT PRESENT ON LINUX)
+    // options.c_oflag &= ~ONOEOT; // Prevent removal of C-d chars (0x004) in output (NOT PRESENT ON LINUX)
+
+    options.c_cc[VTIME] = 0; // Wait for up to 1s (10 deciseconds), returning as soon as any data is received.
     options.c_cc[VMIN] = 0;
-    options.c_cc[VTIME] = 10;
-    // options.c_cflag |= BAUD | DATABITS | STOPBITS | PARITYON | PARITY | CLOCA| CREAD;
-    options.c_iflag |= IGNBRK; /* Disable XON/XOFF flow control both i/p and o/p */
+    /* TEST ENDS */
+
+    /* OLD */
+    // options.c_cflag |= (CLOCAL | CREAD);
+    // options.c_cflag &= ~CSIZE;
+    // options.c_cflag |= CS8;
+    // options.c_cflag &= ~CSTOPB;
+    // // options.c_cflag &= ~PARENB;
+    // options.c_iflag &= ICANON | ECHO | ECHOE | ISIG; /* Non Cannonical mode */
+    // options.c_iflag &= ~INPCK;
+    // options.c_iflag &= ~(IXON | IXOFF | IXANY);
+    // options.c_cc[VMIN] = 0;
+    // options.c_cc[VTIME] = 1;
+    // // options.c_cflag |= BAUD | DATABITS | STOPBITS | PARITYON | PARITY | CLOCA| CREAD;
+    // options.c_iflag |= IGNBRK; /* Disable XON/XOFF flow control both i/p and o/p */
+    /*OLD ENDS */
     if (tcsetattr(fd, TCSANOW, &options) < 0)
     {
         return -1;

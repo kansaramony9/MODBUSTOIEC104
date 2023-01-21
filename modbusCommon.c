@@ -57,8 +57,7 @@ void resetAllRowidConnectionStatus()
     while (fgets(res, sizeof(res), fsql) != NULL)
     {
         sscanf(res, "%d", &rowid);
-
-        updateValueToShareMemory(MODBUS_STATUS_START_ADDR + rowid, &modbusResponseStatus, 0, TYPE_BINARY, 1);
+        printf("\n Resetting rowid : %d", rowid);
 
         /* Setting 0 to current rowid connection state*/
         updateValueToShareMemory(MODBUS_STATUS_START_ADDR + rowid, &modbusResponseStatus, 0, TYPE_BINARY, 1);
@@ -71,9 +70,9 @@ void resetAllRowidConnectionStatus()
         while (fgets(sqlRes, sizeof(sqlRes), fmapSql) != NULL)
         {
             sscanf(sqlRes, "%d", &mapid);
-
+            printf(", Resetting mapid : %d", mapid);
             /* Setting NT flag 1 to current mapid */
-            updateValueToShareMemory(NT_SHMEM_START_ADDR + rowid, &modbusResponseStatus, 0, TYPE_BINARY, 1);
+            updateValueToShareMemory(NT_SHMEM_START_ADDR + mapid, &iec104ResponseStatus, 0, TYPE_BINARY, 1);
         }
 
         rowid = 0;
