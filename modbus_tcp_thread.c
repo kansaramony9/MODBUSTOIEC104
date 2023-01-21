@@ -97,7 +97,7 @@ void *modbusTCP(void *arg)
 
     sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.points,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.device = m_str.rowid where m_str.connection_type = 2 AND m_tcp.ip = '%s' GROUP BY m_str.rowid ORDER BY m_str.rowid; \";", tempIP);
     // sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid INNER JOIN map ON map.device = m_str.rowid where m_str.connection_type = 2 AND m_tcp.ip = '%s' ORDER BY m_str.rowid; \";", tempIP);
-    // printf("\n\nCommand %s\n", command);
+    printf("\n\nCommand %s\n", command);
     // printf("In thread for ip %s\n", ip);
     // printf("\n3\n");
 
@@ -125,7 +125,7 @@ void *modbusTCP(void *arg)
         modbusRowIdStatusSHMIdList[modbusStrCtr] = createModbusStringStatusShareMemAddress(rowid);
 
         /* Get mapped rows for current rowid */
-        sprintf(mapSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.mapid,map.object_address,map.bit_masking,map.double_as_single,map.slave_type,map.address_type,map.points,mod_iec.modbus_addr,IFNULL(mod_iec.bit_no,-1) as bit_no,map.b_yintercept,map.slope  FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY mod_iec.mapid HAVING MIN(mod_iec.modbus_addr);\";", rowid);
+        sprintf(mapSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.mapid,map.object_address,map.bit_masking,map.double_as_single,map.slave_type,map.address_type,map.points,mod_iec.modbus_addr,IFNULL(mod_iec.bit_no,-1) as bit_no,map.b_yintercept,map.slope  FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY mod_iec.mapid HAVING mod_iec.modbus_addr=0 OR MIN(mod_iec.modbus_addr);\";", rowid);
 
         /* Resetting b_yintercept and slope */
         b_yintercept = 0;
@@ -133,7 +133,7 @@ void *modbusTCP(void *arg)
 
         prevModbusAddress = -2;
 
-        // printf("\n 1map sql : %s", mapSqlCommand);
+        printf("\n map sql : %s", mapSqlCommand);
 
         fmapSql = popen(mapSqlCommand, "r");
         while (fgets(iec104Str, sizeof(iec104Str), fmapSql) != NULL)
@@ -253,9 +253,12 @@ void *modbusTCP(void *arg)
     /* Creating array with size equal to sum of all modbus unmapped  for all rowids */
     int unmappedModbusAddressList[totalModbusAddress - totalMappedModbusAddress];
     // printf("\n6.1");
-
+    printf("\n Unmapped modbus points before connecting %d\n", totalModbusAddress - totalMappedModbusAddress);
     /* Setting all unmapped modbus address for all rowids into array */
-    setUnmappedModbusAddress(modbusTCPStrArr[0], modbusStrCount, unmappedModbusAddressList, mappingDetails, totalModbusAddress - totalMappedModbusAddress);
+    if ((totalModbusAddress - totalMappedModbusAddress) != 0)
+    {
+        setUnmappedModbusAddress(modbusTCPStrArr[0], modbusStrCount, unmappedModbusAddressList, mappingDetails, totalModbusAddress - totalMappedModbusAddress);
+    }
 
     // printf("\n7\n");
 
@@ -451,7 +454,11 @@ void *modbusTCP(void *arg)
                     // printf("\n rowid : %d ,Data format : %d, start address : %d, points : %d, unmapped modbus counter : %d, total unmapped points : %d \t", rowid, dtype, sadd - 1, pointsLowerByte, unmappedModbusAddressCtr, pointsLowerByte - rowidWiseMappedModbusCountList[modbusStrCtr]);
 
                     /* Setting modbusData for all unmapped modbus address for current rowid */
-                    unmappedModbusAddressCtr = setUnmappedModbusAddressData(readbuf, rowid, dtype, sadd, modbusDataPoints, unmappedModbusAddressList, unmappedModbusAddressCtr, modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    printf("\n Unmapped modbus points for rowid %d : %d\n", rowid, modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    if ((modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]) != 0)
+                    {
+                        unmappedModbusAddressCtr = setUnmappedModbusAddressData(readbuf, rowid, dtype, sadd, modbusDataPoints, unmappedModbusAddressList, unmappedModbusAddressCtr, modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    }
                 }
 
                 printf("\n Setting modbus status of rowid : %d \n", rowid);

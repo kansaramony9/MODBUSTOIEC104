@@ -483,10 +483,7 @@ function generateUnstrucuturedRowsForEditModal(res, formId) {
             iec104Index < totalMappedPoints;
             i++, iec104Index++
         ) {
-            if (
-                isBitMaskingEnabled &&
-                (!isDoubleAsSingle(formId) || !isDoublePoint)
-            ) {
+            if (isBitMaskingEnabled && !isDoublePoint) {
                 /*  Adding New Row for  Single Point / Double As Single */
                 appendMappingAddressElement(
                     formId,
