@@ -179,7 +179,7 @@ void printRowIdData(int rowid)
             /* IEC104 Data Print */
             printf("\nIEC104=");
 
-            sprintf(mapSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid,mod_iec.object_address,map.slave_type,map.address_type,map.points FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY map.mapid HAVING MIN(mod_iec.modbus_addr) ORDER BY map.address_type DESC,map.slave_type\';", rowid);
+            sprintf(mapSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid,mod_iec.object_address,map.slave_type,map.address_type,map.points FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY map.mapid HAVING mod_iec.modbus_addr=0 OR MIN(mod_iec.modbus_addr) ORDER BY map.address_type DESC,map.slave_type\';", rowid);
 
             // printf("\nmapSqlCommand : %s", mapSqlCommand);
 
