@@ -291,9 +291,26 @@ $(function () {
     $('#editModbusModalForm').on('submit', function (event) {
         event.preventDefault()
 
+        console.log($('#editModbusModalForm #eftype').attr('disabled'))
+        const isAlreadyDisabled =
+            $('#editModbusModalForm #eftype').attr('disabled') &&
+            $('#editModbusModalForm #eftype')
+                .attr('disabled')
+                .includes('disabled')
+                ? true
+                : false
+        if (isAlreadyDisabled) {
+            $('#editModbusModalForm #eftype').attr('disabled', false)
+            $('#editModbusModalForm #edtype').attr('disabled', false)
+        }
+
         var formValues = $(this).serializeArray()
         const formId = $(this).prop('id')
 
+        if (isAlreadyDisabled) {
+            $('#editModbusModalForm #eftype').attr('disabled', true)
+            $('#editModbusModalForm #edtype').attr('disabled', true)
+        }
         //to differentiate ajax call for phpmo
         formValues.push({
             name: 'ajaxModbusCall',
@@ -1174,11 +1191,11 @@ function setEditModalMapData(res) {
         const [startModbusAddress, startBitNo] =
             generateUnstrucuturedRowsForEditModal(res, formId)
 
+        /* Setting Modbus start address by incrementing 1 as for UI modbus address is incremented by 1 */
+        $(`#${formId} #modbusAddress`).val(startModbusAddress + 1)
+
         /* For Structured type setting modbus values */
         if (res['address_type'] == 1) {
-            /* Setting Modbus start address by incrementing 1 as for UI modbus address is incremented by 1 */
-            $(`#${formId} #modbusAddress`).val(startModbusAddress + 1)
-
             if (res['bit_masking'] == 1) {
                 /* If bit masking is enabled then setting mapped starting bit no  */
                 $(`#${formId} #modbusStartBitNo`).val(startBitNo)

@@ -1358,7 +1358,7 @@ static bool connectionRequestHandler(void *parameter, const char *ipAddress)
 		}
 	#else
 		return true;*/
-	//#endi
+	// #endi
 }
 
 static void connectionEventHandler(void *parameter, IMasterConnection con, CS104_PeerConnectionEvent event)
@@ -1555,7 +1555,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 
 						if ((oldDataPtr + oldDataPtrCtr)->uc != iec104Data.uc)
 						{
-							printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
+							printf("In spontaneous, double point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
 							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
 							io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, sendObjectAddress, iec104Data.uc, IEC60870_QUALITY_GOOD, &newTime);
 							CS101_ASDU_addInformationObject(newAsdu, io);
@@ -2001,8 +2001,8 @@ int main(int argc, char **argv)
 	/* Set server mode to allow multiple clients using the application layer
 	 * NOTE: library has to be compiled with CONFIG_CS104_SUPPORT_SERVER_MODE_CONNECTION_IS_REDUNDANCY_GROUP enabled (=1)
 	 */
-	CS104_Slave_setServerMode(slave, CS104_MODE_CONNECTION_IS_REDUNDANCY_GROUP);
-	// CS104_Slave_setServerMode(slave, CS104_MODE_MULTIPLE_REDUNDANCY_GROUPS);
+	// CS104_Slave_setServerMode(slave, CS104_MODE_CONNECTION_IS_REDUNDANCY_GROUP);
+	CS104_Slave_setServerMode(slave, CS104_MODE_MULTIPLE_REDUNDANCY_GROUPS);
 
 	CS104_RedundancyGroup redGroup1 = CS104_RedundancyGroup_create("red-group-1");
 	CS104_RedundancyGroup_addAllowedClient(redGroup1, ip1);
