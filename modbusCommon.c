@@ -49,7 +49,16 @@ void resetAllRowidConnectionStatus()
 
     printf("\n ============================================>Resetting all rowid for connection type : %d\n", ModbusConnectionType);
 
-    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid FROM modbus_str as m_str where m_str.connection_type = %d ORDER BY m_str.rowid; \";", ModbusConnectionType);
+    if (ModbusConnectionType == 2)
+    {
+        // printf("\nFor winsol Modbus tcp program, there is separate program which sets nt flag(modbus_tcp_meter_status).");
+        // return;
+        sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid FROM modbus_str as m_str WHERE m_str.description NOT LIKE '%%STATUS%%' AND m_str.connection_type = %d ORDER BY m_str.rowid; \";", ModbusConnectionType);
+    }
+    else
+    {
+        sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid FROM modbus_str as m_str WHERE m_str.description NOT LIKE '%%STATUS%%' AND m_str.connection_type = %d ORDER BY m_str.rowid; \";", ModbusConnectionType);
+    }
 
     fsql = popen(command, "r");
 
@@ -63,18 +72,23 @@ void resetAllRowidConnectionStatus()
         updateValueToShareMemory(MODBUS_STATUS_START_ADDR + rowid, &modbusResponseStatus, 0, TYPE_BINARY, 1);
 
         /* Get mapped rows for current rowid */
+
         sprintf(mapSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT mapid  FROM map WHERE map.device = '%d' ORDER BY mapid;\";", rowid);
 
-        fmapSql = popen(mapSqlCommand, "r");
-
-        while (fgets(sqlRes, sizeof(sqlRes), fmapSql) != NULL)
+        /* For winsol Modbus tcp program, there is separate program which sets nt flag. */
+        if (ModbusConnectionType != 2)
         {
-            sscanf(sqlRes, "%d", &mapid);
-            printf(", Resetting mapid : %d", mapid);
-            /* Setting NT flag 1 to current mapid */
-            updateValueToShareMemory(NT_SHMEM_START_ADDR + mapid, &iec104ResponseStatus, 0, TYPE_BINARY, 1);
-        }
 
+            fmapSql = popen(mapSqlCommand, "r");
+
+            while (fgets(sqlRes, sizeof(sqlRes), fmapSql) != NULL)
+            {
+                sscanf(sqlRes, "%d", &mapid);
+                printf(", Resetting mapid : %d", mapid);
+                /* Setting NT flag 1 to current mapid */
+                updateValueToShareMemory(NT_SHMEM_START_ADDR + mapid, &iec104ResponseStatus, 0, TYPE_BINARY, 1);
+            }
+        }
         rowid = 0;
         mapid = 0;
     }
@@ -380,7 +394,13 @@ int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int 
 
     /* Updating nt flag for current mapping string to shared memory */
     ntData.uc = 0;
-    updateValueToShareMemory(NT_SHMEM_START_ADDR + mappingDetail->mapid, &ntData, 0, TYPE_BINARY, 1);
+
+    /* For winsol, modbus meter status are updated bitwise in single holding register and is used to update iec104 NT flag(for that separate program is created). So for modbus serial only we will update NT flag*/
+    if (ModbusConnectionType == 1)
+    {
+
+        updateValueToShareMemory(NT_SHMEM_START_ADDR + mappingDetail->mapid, &ntData, 0, TYPE_BINARY, 1);
+    }
 }
 // int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int rowidModbusCount)
 // {
@@ -581,6 +601,7 @@ int setUnmappedModbusAddressData(unsigned char *readbuf, int rowid, int dtype, i
 
 datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAddress, int currentModbusAddress, int bit_masking)
 {
+    printf("\n Inside getModbus data");
     int i = 0, dataByteCtr = 0;
 
     /* diff is the difference between the modbus start address and modbus address whose value is to be found*/
@@ -588,7 +609,6 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
     int start, bit_no, dataByte = 0;
 
     printf("\n ** S.Id : %d , Data Format : %d, F.Code : %d ,To.Bytes : %d, modbusStartAddress : %d , current modbus address : %d, ModbusRespDataStart : %d ", *(readbuf + ModbusRespDataStart - 3), dtype, *(readbuf + (ModbusRespDataStart - 3 + 1)), *(readbuf + (ModbusRespDataStart - 3 + 2)), modbusStartAddress, currentModbusAddress, ModbusRespDataStart);
-
     datatypeUnion modbusData;
 
     memset(modbusData.c, '\0', sizeof(modbusData.c));
