@@ -248,7 +248,7 @@ function getModbusDeviceInfo(rwid) {
             console.log(result)
 
             /* Checking if current rowid is mapped with iec104 */
-            if (result['map'] != 0) {
+            if (getMappedRowsByRowId(1, rwid) != 0) {
                 /* Closing form if mapping is available to avoid mapping issues */
                 // alert('First delete mapping before editing')
                 // $('#modbusDeviceEditModal').modal('hide')
@@ -1335,6 +1335,20 @@ function deleteMapping(mapid, device) {
             }
         },
     })
+}
+
+function getMappedRowsByRowId(columnId, rowid) {
+    let mappedRows = 0
+    $(`#example3`)
+        .DataTable()
+        .rows()
+        .every(function (rowIdx, tableLoop, rowLoop) {
+            const d = this.data()
+            if (+rowid === +d[columnId]) {
+                mappedRows++
+            }
+        })
+    return mappedRows
 }
 
 /**
