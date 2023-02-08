@@ -190,7 +190,10 @@ int main()
     int unmappedModbusAddressList[totalModbusAddress - totalMappedModbusAddress];
 
     /* Setting all unmapped modbus address for all rowids into array */
-    setUnmappedModbusAddress(modbusSerialStrArr[0], modStrCount, unmappedModbusAddressList, mappingDetails, totalModbusAddress - totalMappedModbusAddress);
+    if ((totalModbusAddress - totalMappedModbusAddress) != 0)
+    {
+        setUnmappedModbusAddress(modbusSerialStrArr[0], modStrCount, unmappedModbusAddressList, mappingDetails, totalModbusAddress - totalMappedModbusAddress);
+    }
 
     /*Connecting to serial port*/
     open_port();
@@ -234,14 +237,14 @@ int main()
 
                 /* Sending modbus serial bytes to slave device */
                 serialWriteResp = write(fd, writebuf, 8);
-                printf("\nWrite Respone %d : ", serialWriteResp);
-                printf("%x %x %x %x %x %x %x %x\n", writebuf[0], writebuf[1], writebuf[2], writebuf[3], writebuf[4], writebuf[5], writebuf[6], writebuf[7]);
 
-                usleep(300000);
+                usleep(350000);
 
                 /* Reading bytes received from slave device */
                 read(fd, readbuf, 255);
 
+                printf("\nWrite Respone %d : ", serialWriteResp);
+                printf("%x %x %x %x %x %x %x %x\n", writebuf[0], writebuf[1], writebuf[2], writebuf[3], writebuf[4], writebuf[5], writebuf[6], writebuf[7]);
                 // serialReadResp = read(fd, readbuf, 249);
 
                 /* Using strlen returns character received until null character and not entire length i.e. 255.Since read() function does not provide correct value of received bytes from slave device so using strlen() then reseting entire buffer. */
@@ -280,7 +283,10 @@ int main()
                     }
 
                     /* Setting modbusData for all unmapped modbus address for current rowid */
-                    unmappedModbusAddressCtr = setUnmappedModbusAddressData(readbuf, rowid, dtype, sadd, modbusDataPoints, unmappedModbusAddressList, unmappedModbusAddressCtr, modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    if ((modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]) != 0)
+                    {
+                        unmappedModbusAddressCtr = setUnmappedModbusAddressData(readbuf, rowid, dtype, sadd, modbusDataPoints, unmappedModbusAddressList, unmappedModbusAddressCtr, modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    }
                 }
 
                 /* Updating current modbus string rowid status to 1 indicating data received successfully to shared memory.*/
@@ -299,7 +305,7 @@ int main()
 
                 memset(readbuf, 0, sizeof(readbuf));
                 memset(writebuf, 0, sizeof(writebuf));
-                usleep(100000);
+                usleep(200000);
             }
 
             if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
@@ -449,15 +455,27 @@ int open_port()
     }
     printf("\nPARITY = %d, PARENB = %d, PARITYON = %d\n", PARITY, PARENB, PARITYON);
 
-    options.c_cflag |= (CLOCAL | CREAD);
-    options.c_cflag &= ~CSIZE;
-    options.c_cflag |= CS8;
-    options.c_cflag &= ~CSTOPB;
-    // options.c_cflag &= ~PARENB;
-    options.c_iflag &= ICANON | ECHO | ECHOE | ISIG; /* Non Cannonical mode */
-    options.c_iflag &= ~INPCK;
-    options.c_iflag &= ~(IXON | IXOFF | IXANY);
-    options.c_cc[VMIN] = 0;
+    /*TEST*/
+    options.c_cflag &= ~CSTOPB;        // Clear stop field, only one stop bit used in communication (most common)
+    options.c_cflag &= ~CSIZE;         // Clear all bits that set the data size
+    options.c_cflag |= CS8;            // 8 bits per byte (most common)
+    options.c_cflag &= ~CRTSCTS;       // Disable RTS/CTS hardware flow control (most common)
+    options.c_cflag |= CREAD | CLOCAL; // Turn on READ & ignore ctrl lines (CLOCAL = 1)
+
+    options.c_lflag &= ~ICANON;
+    options.c_lflag &= ~ECHO;                                                        // Disable echo
+    options.c_lflag &= ~ECHOE;                                                       // Disable erasure
+    options.c_lflag &= ~ECHONL;                                                      // Disable new-line echo
+    options.c_lflag &= ~ISIG;                                                        // Disable interpretation of INTR, QUIT and SUSP
+    options.c_iflag &= ~(IXON | IXOFF | IXANY);                                      // Turn off s/w flow ctrl
+    options.c_iflag &= ~(IGNBRK | BRKINT | PARMRK | ISTRIP | INLCR | IGNCR | ICRNL); // Disable any special handling of received bytes
+
+    options.c_oflag &= ~OPOST; // Prevent special interpretation of output bytes (e.g. newline chars)
+    options.c_oflag &= ~ONLCR; // Prevent conversion of newline to carriage return/line feed
+    // options.c_oflag &= ~OXTABS; // Prevent conversion of tabs to spaces (NOT PRESENT ON LINUX)
+    // options.c_oflag &= ~ONOEOT; // Prevent removal of C-d chars (0x004) in output (NOT PRESENT ON LINUX)
+
+    options.c_cc[VTIME] = 0; // Wait for up to 1s (10 deciseconds), returning as soon as any data is received.
     options.c_cc[VTIME] = 10;
     // options.c_cflag |= BAUD | DATABITS | STOPBITS | PARITYON | PARITY | CLOCA| CREAD;
     options.c_iflag |= IGNBRK; /* Disable XON/XOFF flow control both i/p and o/p */

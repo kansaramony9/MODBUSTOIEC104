@@ -6,7 +6,7 @@ $th2 = "<tr>
 	<th>Description</th>
 	<th>ASDU Type</th>
 	<th>Address Type</th>
-	<th>Object Address</th>
+	<!-- <th>Object Address</th> -->
 	<th>No of Point</th>
 	<th>Value Lower Limit</th>
 	<th>Value Upper Limit</th>

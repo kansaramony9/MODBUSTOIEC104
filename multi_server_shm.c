@@ -2001,8 +2001,8 @@ int main(int argc, char **argv)
 	/* Set server mode to allow multiple clients using the application layer
 	 * NOTE: library has to be compiled with CONFIG_CS104_SUPPORT_SERVER_MODE_CONNECTION_IS_REDUNDANCY_GROUP enabled (=1)
 	 */
-	CS104_Slave_setServerMode(slave, CS104_MODE_CONNECTION_IS_REDUNDANCY_GROUP);
-	// CS104_Slave_setServerMode(slave, CS104_MODE_MULTIPLE_REDUNDANCY_GROUPS);
+	// CS104_Slave_setServerMode(slave, CS104_MODE_CONNECTION_IS_REDUNDANCY_GROUP);
+	CS104_Slave_setServerMode(slave, CS104_MODE_MULTIPLE_REDUNDANCY_GROUPS);
 
 	CS104_RedundancyGroup redGroup1 = CS104_RedundancyGroup_create("red-group-1");
 	CS104_RedundancyGroup_addAllowedClient(redGroup1, ip1);

@@ -255,8 +255,10 @@ void *modbusTCP(void *arg)
     // printf("\n6.1");
 
     /* Setting all unmapped modbus address for all rowids into array */
-    setUnmappedModbusAddress(modbusTCPStrArr[0], modbusStrCount, unmappedModbusAddressList, mappingDetails, totalModbusAddress - totalMappedModbusAddress);
-
+    if ((totalModbusAddress - totalMappedModbusAddress) != 0)
+    {
+        setUnmappedModbusAddress(modbusTCPStrArr[0], modbusStrCount, unmappedModbusAddressList, mappingDetails, totalModbusAddress - totalMappedModbusAddress);
+    }
     // printf("\n7\n");
 
     // printf("\n++++++++++++++++++++++++++++++\n");
@@ -451,7 +453,11 @@ void *modbusTCP(void *arg)
                     // printf("\n rowid : %d ,Data format : %d, start address : %d, points : %d, unmapped modbus counter : %d, total unmapped points : %d \t", rowid, dtype, sadd - 1, pointsLowerByte, unmappedModbusAddressCtr, pointsLowerByte - rowidWiseMappedModbusCountList[modbusStrCtr]);
 
                     /* Setting modbusData for all unmapped modbus address for current rowid */
-                    unmappedModbusAddressCtr = setUnmappedModbusAddressData(readbuf, rowid, dtype, sadd, modbusDataPoints, unmappedModbusAddressList, unmappedModbusAddressCtr, modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    printf("\n Unmapped modbus points for rowid %d : %d\n", rowid, modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    if ((modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]) != 0)
+                    {
+                        unmappedModbusAddressCtr = setUnmappedModbusAddressData(readbuf, rowid, dtype, sadd, modbusDataPoints, unmappedModbusAddressList, unmappedModbusAddressCtr, modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    }
                 }
 
                 printf("\n Setting modbus status of rowid : %d \n", rowid);

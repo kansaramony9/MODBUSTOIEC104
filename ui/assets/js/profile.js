@@ -281,7 +281,7 @@ function getModbusDeviceInfo(rwid) {
                 .val(result['connection_type'])
                 .trigger('change')
 
-            //onFunctionTypeChange('eftype', 'edtype', 'ellimit', 'eulimit')
+            //onFuncti294onTypeChange('eftype', 'edtype', 'ellimit', 'eulimit')
         },
     })
 }
@@ -291,8 +291,26 @@ $(function () {
     $('#editModbusModalForm').on('submit', function (event) {
         event.preventDefault()
 
+        console.log($('#editModbusModalForm #eftype').attr('disabled'))
+        const isAlreadyDisabled =
+            $('#editModbusModalForm #eftype').attr('disabled') &&
+            $('#editModbusModalForm #eftype')
+                .attr('disabled')
+                .includes('disabled')
+                ? true
+                : false
+        if (isAlreadyDisabled) {
+            $('#editModbusModalForm #eftype').attr('disabled', false)
+            $('#editModbusModalForm #edtype').attr('disabled', false)
+        }
+
         var formValues = $(this).serializeArray()
         const formId = $(this).prop('id')
+
+        if (isAlreadyDisabled) {
+            $('#editModbusModalForm #eftype').attr('disabled', true)
+            $('#editModbusModalForm #edtype').attr('disabled', true)
+        }
 
         //to differentiate ajax call for phpmo
         formValues.push({
