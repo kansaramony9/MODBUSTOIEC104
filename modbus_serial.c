@@ -190,7 +190,10 @@ int main()
     int unmappedModbusAddressList[totalModbusAddress - totalMappedModbusAddress];
 
     /* Setting all unmapped modbus address for all rowids into array */
-    setUnmappedModbusAddress(modbusSerialStrArr[0], modStrCount, unmappedModbusAddressList, mappingDetails, totalModbusAddress - totalMappedModbusAddress);
+    if ((totalModbusAddress - totalMappedModbusAddress) != 0)
+    {
+        setUnmappedModbusAddress(modbusSerialStrArr[0], modStrCount, unmappedModbusAddressList, mappingDetails, totalModbusAddress - totalMappedModbusAddress);
+    }
 
     /*Connecting to serial port*/
     open_port();
@@ -281,7 +284,10 @@ int main()
                     }
 
                     /* Setting modbusData for all unmapped modbus address for current rowid */
-                    unmappedModbusAddressCtr = setUnmappedModbusAddressData(readbuf, rowid, dtype, sadd, modbusDataPoints, unmappedModbusAddressList, unmappedModbusAddressCtr, modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    if ((modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]) != 0)
+                    {
+                        unmappedModbusAddressCtr = setUnmappedModbusAddressData(readbuf, rowid, dtype, sadd, modbusDataPoints, unmappedModbusAddressList, unmappedModbusAddressCtr, modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    }
                 }
 
                 /* Updating current modbus string rowid status to 1 indicating data received successfully to shared memory.*/
