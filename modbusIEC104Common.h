@@ -6,6 +6,10 @@
 #define IEC104_CLIENT2_SHEM_ADDR 200002       /* iec104 client 2 connection status shared memory address  */
 #define IEC104_CLIENT3_SHEM_ADDR 200003       /* iec104 client 3 connection status shared memory address  */
 #define IEC104_CLIENT4_SHEM_ADDR 200004       /* iec104 client 4 connection status shared memory address  */
+#define IEC104_CLIENT5_SHEM_ADDR 200005       /* iec104 client 5 connection status shared memory address  */
+#define IEC104_CLIENT6_SHEM_ADDR 200006       /* iec104 client 6 connection status shared memory address  */
+#define IEC104_CLIENT7_SHEM_ADDR 200007       /* iec104 client 7 connection status shared memory address  */
+#define IEC104_CLIENT8_SHEM_ADDR 200008       /* iec104 client 8 connection status shared memory address  */
 #define NT_SHMEM_START_ADDR 80000             /* NT flag start address */
 #define SQLITE_RESULT_SIZE 100
 
@@ -34,7 +38,7 @@ enum modbusDataTypeIndex
     TYPE_FLOAT_INVERSE
 };
 
-char IP_LIST[4][20];
+char IP_LIST[8][20];
 
 int createIEC104ClientConnStateShareMemAddress(int key);
 

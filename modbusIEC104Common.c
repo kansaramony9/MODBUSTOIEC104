@@ -23,8 +23,8 @@ int createIEC104ClientConnStateShareMemAddress(int key)
 void setIPLIST()
 {
     FILE *fip;
-    fip = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,p1 from iecConfig\'", "r");
-    fscanf(fip, "%20[^|]|%20[^|]|%20[^|]|%20[^|]", IP_LIST[0], IP_LIST[1], IP_LIST[2], IP_LIST[3]);
+    fip = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,ip5,ip6,ip7,ip8,p1 from iecConfig\'", "r");
+    fscanf(fip, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", IP_LIST[0], IP_LIST[1], IP_LIST[2], IP_LIST[3], IP_LIST[4], IP_LIST[5], IP_LIST[6], IP_LIST[7]);
     pclose(fip);
 
     /* Create shared memory block for holding each iec104 client ip connection status */
@@ -32,6 +32,10 @@ void setIPLIST()
     createIEC104ClientConnStateShareMemAddress(IEC104_CLIENT2_SHEM_ADDR);
     createIEC104ClientConnStateShareMemAddress(IEC104_CLIENT3_SHEM_ADDR);
     createIEC104ClientConnStateShareMemAddress(IEC104_CLIENT4_SHEM_ADDR);
+    createIEC104ClientConnStateShareMemAddress(IEC104_CLIENT5_SHEM_ADDR);
+    createIEC104ClientConnStateShareMemAddress(IEC104_CLIENT6_SHEM_ADDR);
+    createIEC104ClientConnStateShareMemAddress(IEC104_CLIENT7_SHEM_ADDR);
+    createIEC104ClientConnStateShareMemAddress(IEC104_CLIENT8_SHEM_ADDR);
 }
 
 #pragma endregion

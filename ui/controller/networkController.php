@@ -1,7 +1,7 @@
 <?php
 
 define("ETH_1_CONFIG_PATH", "/etc//eth0.yaml");
-define("ETH_2_CONFIG_PATH", "/www/pages/iec104/eth1.yaml");
+define("ETH_2_CONFIG_PATH", "/var/www/html/iec104/eth1.yaml");
 define("ETH_1_NAME", "eth0");
 define("ETH_2_NAME", "eth1");
 

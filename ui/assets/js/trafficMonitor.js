@@ -283,6 +283,30 @@ function updateConnectionProgramState() {
                     ? greenBadge('Connected')
                     : redBadge('Disconnected')
             )
+            ip = $('#ip5State').closest('th').text().trim()
+            $('#ip5State').html(
+                +IEC104ClientConnection['Client5']
+                    ? greenBadge('Connected')
+                    : redBadge('Disconnected')
+            )
+            ip = $('#ip6State').closest('th').text().trim()
+            $('#ip6State').html(
+                +IEC104ClientConnection['Client6']
+                    ? greenBadge('Connected')
+                    : redBadge('Disconnected')
+            )
+            ip = $('#ip7State').closest('th').text().trim()
+            $('#ip7State').html(
+                +IEC104ClientConnection['Client7']
+                    ? greenBadge('Connected')
+                    : redBadge('Disconnected')
+            )
+            ip = $('#ip8State').closest('th').text().trim()
+            $('#ip8State').html(
+                +IEC104ClientConnection['Client8']
+                    ? greenBadge('Connected')
+                    : redBadge('Disconnected')
+            )
 
             /* Program State update */
             $('#modbusTCPProgState').html(

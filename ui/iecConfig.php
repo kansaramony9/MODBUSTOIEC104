@@ -105,11 +105,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 											<th>Server IP Address 2 :</td>
 											<td><input type="text" name="ip2" id="ip2" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4" value="<?php echo $configDetails['ip2']; ?>" required></td>
 										</tr>
-									</table>
-								</div>
-								<div class="col-md-6">
 
-									<table class="table table-bordered table-striped">
 										<tr>
 											<th>Server IP Address 3 :</td>
 											<td><input type="text" name="ip3" id="ip3" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4" value="<?php echo $configDetails['ip3']; ?>" required></td>
@@ -118,6 +114,30 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 										<tr>
 											<th>Server IP Address 4 :</th>
 											<td><input type="text" name="ip4" id="ip4" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4" value="<?php echo $configDetails['ip4']; ?>" required></td>
+										</tr>
+									</table>
+								</div>
+								<div class="col-md-6">
+
+									<table class="table table-bordered table-striped">
+										<tr>
+											<th>Server IP Address 5 :</td>
+											<td><input type="text" name="ip5" id="ip5" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4" value="<?php echo $configDetails['ip5']; ?>" required></td>
+										</tr>
+
+										<tr>
+											<th>Server IP Address 6 :</th>
+											<td><input type="text" name="ip6" id="ip6" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4" value="<?php echo $configDetails['ip6']; ?>" required></td>
+										</tr>
+
+										<tr>
+											<th>Server IP Address 7 :</td>
+											<td><input type="text" name="ip7" id="ip7" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4" value="<?php echo $configDetails['ip7']; ?>" required></td>
+										</tr>
+
+										<tr>
+											<th>Server IP Address 8 :</th>
+											<td><input type="text" name="ip8" id="ip8" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" title="IPv4" value="<?php echo $configDetails['ip8']; ?>" required></td>
 										</tr>
 									</table>
 								</div>

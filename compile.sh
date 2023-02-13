@@ -23,6 +23,6 @@ make TARGET=LINUX-ARM
 
 scp modbus_tcp_thread modbus_serial digital_shm  multi_server_shm connectionAndProgramStatus clearShareMem trafficMonitor checking_cron root@$IP:/home/root
 
-scp -r ui/* root@$IP:/www/pages/iec104/
+scp -r ui/* root@$IP:/var/www/html/iec104/
 
 scp lighttpd.conf root@$IP:/etc/

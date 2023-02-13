@@ -53,7 +53,7 @@ function uploadFirmware($file_array)
     $t = shell_exec('eval echo ~$USER') . "/";
     $targetFile = basename($file_array["name"]);
     $file_extension = strtolower(pathinfo($targetFile, PATHINFO_EXTENSION));
-    // $targetDirectory = "/www/pages/iec104/";
+    // $targetDirectory = "/var/www/html/iec104/";
     $targetDirectory = constant("CURRENT_DIRECTORY");
     $tmpUploadedFileName = $file_array["tmp_name"];
     $fileType = $file_array["type"];

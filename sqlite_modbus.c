@@ -166,8 +166,8 @@ void main(int argc, char *argv[])
 	FILE *fp;
 	char data[150]={0};
 	int sid, ftype, str1, str2, pt1, pt2, crc1, crc2, frm, rowid,u_limit,l_limit,map;
-	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'select rowid,sid,fun,sadd_H,sadd_L,len,crc_H,crc_L,data_format,lower_limit,upper_limit,map from modbus_str\';";
-	fp = popen("sqlite3 /www/pages/iec104/db/iec104 \' select baudrate,databits,stopbits,parity from modbusconfig\';" ,"r");
+	char *command = "sqlite3 /var/www/html/iec104/db/iec104 \'select rowid,sid,fun,sadd_H,sadd_L,len,crc_H,crc_L,data_format,lower_limit,upper_limit,map from modbus_str\';";
+	fp = popen("sqlite3 /var/www/html/iec104/db/iec104 \' select baudrate,databits,stopbits,parity from modbusconfig\';" ,"r");
 	fscanf(fp, "%d|%d|%d|%d", &Baud_Rate, &Data_Bits, &Stop_Bits, &Parity);
 	fclose(fp);
 	printf("%d %d %d %d\n", Baud_Rate, Data_Bits, Stop_Bits, Parity);
@@ -183,7 +183,7 @@ void main(int argc, char *argv[])
 			mread(sid, ftype, str1, str2,(int)0,pt1, crc1, crc2, frm, rowid,l_limit,u_limit,map);
 			memset(data, 0, sizeof(data));
 		}
-		//system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
+		//system("cp /var/www/html/iec104/data_text/master1.txt /var/www/html/iec104/data_text/master.txt");
 		//system("/home/root/spamconversatio &");
 		pclose(fp);
 		usleep(300000);
@@ -263,12 +263,12 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			{
 				if (a == 0) 
 				{
-					sprintf(command,"echo -n \"%c\" > /www/pages/iec104/data_text/id%d.txt",bin_buf[a],rowidd);
+					sprintf(command,"echo -n \"%c\" > /var/www/html/iec104/data_text/id%d.txt",bin_buf[a],rowidd);
 					system(command);
 				} 
 				else 
 				{
-					sprintf(command,"echo -n \",%c\" >> /www/pages/iec104/data_text/id%d.txt",bin_buf[a],rowidd);
+					sprintf(command,"echo -n \",%c\" >> /var/www/html/iec104/data_text/id%d.txt",bin_buf[a],rowidd);
 					system(command);
 				}		
 			}
@@ -288,12 +288,12 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				printf("\r\nvalue got for Case 2::%d\r\n", u2.short_data_signed);
 				if (a == 0) 
 				{
-					sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt",u2.short_data_signed, rowidd);
+					sprintf(command,"echo -n \"%d\" > /var/www/html/iec104/data_text/id%d.txt",u2.short_data_signed, rowidd);
 					system(command);
 				}
 				else
 				{
-					sprintf(command,"echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt",u2.short_data_signed, rowidd);
+					sprintf(command,"echo -n \",%d\" >> /var/www/html/iec104/data_text/id%d.txt",u2.short_data_signed, rowidd);
 					system(command);
 				}
 			}
@@ -312,12 +312,12 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				printf("\r\nvalue got for Case 3::%d\r\n", u2.short_data_unsigned);
 				if (a == 0) 
 				{
-					sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt",u2.short_data_unsigned, rowidd);
+					sprintf(command,"echo -n \"%d\" > /var/www/html/iec104/data_text/id%d.txt",u2.short_data_unsigned, rowidd);
 					system(command);
 				}
 				else
 				{
-					sprintf(command,"echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt",u2.short_data_unsigned, rowidd);
+					sprintf(command,"echo -n \",%d\" >> /var/www/html/iec104/data_text/id%d.txt",u2.short_data_unsigned, rowidd);
 					system(command);
 				}
 			}
@@ -338,12 +338,12 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				printf("\r\nvalue got for Case 4::%d\r\n", u2.big_data_signed);
 				if (a == 0) 
 				{
-					sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt",u2.big_data_signed, rowidd);
+					sprintf(command,"echo -n \"%d\" > /var/www/html/iec104/data_text/id%d.txt",u2.big_data_signed, rowidd);
 					system(command);
 				}
 				else
 				{
-					sprintf(command,"echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt",u2.big_data_signed, rowidd);
+					sprintf(command,"echo -n \",%d\" >> /var/www/html/iec104/data_text/id%d.txt",u2.big_data_signed, rowidd);
 					system(command);
 				}
 			}
@@ -364,12 +364,12 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				printf("\r\nvalue got for Case 5::%d\r\n", u2.big_data_unsigned);
 				if (a == 0) 
 				{
-					sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/id%d.txt",u2.big_data_unsigned, rowidd);
+					sprintf(command,"echo -n \"%d\" > /var/www/html/iec104/data_text/id%d.txt",u2.big_data_unsigned, rowidd);
 					system(command);
 				}
 				else
 				{
-					sprintf(command,"echo -n \",%d\" >> /www/pages/iec104/data_text/id%d.txt",u2.big_data_unsigned, rowidd);
+					sprintf(command,"echo -n \",%d\" >> /var/www/html/iec104/data_text/id%d.txt",u2.big_data_unsigned, rowidd);
 					system(command);
 				}
 			}
@@ -390,12 +390,12 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				printf("\r\nvalue got for Case 6::%f\r\n", u.f);
 				if (a == 0) 
 				{
-					sprintf(command,"echo -n \"%f\" > /www/pages/iec104/data_text/id%d.txt",u.f, rowidd);
+					sprintf(command,"echo -n \"%f\" > /var/www/html/iec104/data_text/id%d.txt",u.f, rowidd);
 					system(command);
 				} 
 				else 
 				{
-					sprintf(command,"echo -n \",%f\" >> /www/pages/iec104/data_text/id%d.txt",u.f, rowidd);
+					sprintf(command,"echo -n \",%f\" >> /var/www/html/iec104/data_text/id%d.txt",u.f, rowidd);
 					system(command);
 				}
 			}
@@ -420,12 +420,12 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				printf("\r\nvalue got for Case 7::%f\r\n", u.f);
 				if (a == 0) 
 				{
-					sprintf(command,"echo -n \"%f\" > /www/pages/iec104/data_text/id%d.txt",u.f, rowidd);
+					sprintf(command,"echo -n \"%f\" > /var/www/html/iec104/data_text/id%d.txt",u.f, rowidd);
 					system(command);
 				} 
 				else 
 				{
-					sprintf(command,"echo -n \",%f\" >> /www/pages/iec104/data_text/id%d.txt",u.f, rowidd);
+					sprintf(command,"echo -n \",%f\" >> /var/www/html/iec104/data_text/id%d.txt",u.f, rowidd);
 					system(command);
 				}
 			}
@@ -437,13 +437,13 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 			printf("dont know what to do\n");
 			break;
 		}
-		sprintf(command,"echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt",rowidd);
+		sprintf(command,"echo -n \"0\" > /var/www/html/iec104/data_text/nt%d.txt",rowidd);
 		system(command);
 
 	}
 	else
 	{
-		sprintf(command,"echo -n \"1\" > /www/pages/iec104/data_text/nt%d.txt",rowidd);
+		sprintf(command,"echo -n \"1\" > /var/www/html/iec104/data_text/nt%d.txt",rowidd);
 		system(command);
 	}
 	tcflush(fd, TCIOFLUSH);

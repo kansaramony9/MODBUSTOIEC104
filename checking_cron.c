@@ -1,3 +1,15 @@
+/**
+ * @file multi_thread_client.c
+ * @author digireach (you@domain.com)
+ * @brief
+ * @version 1.1
+ * @date 2022-07-29
+ *
+ * @copyright Copyright (c) 2022
+ *
+ * Compile this program with user defined header 'modbusCommon.c' . Command : 'arm-linux-gnueabihf-gcc checking_cron.c -o checking_cron'
+ *
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/ioctl.h>
@@ -53,7 +65,7 @@ int main()
 	int response = 0, mid, mapDeviceCount = 0, tcpDeviceCount = 0, serialDeviceCount = 0, analogInMappedCount = 0, digitalInMappedCount = 0;
 	char command[100];
 
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as map_count from map'", "r");
+	fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 'SELECT COUNT(*) as map_count from map'", "r");
 	fscanf(fsql, "%d", &mapDeviceCount);
 	printf(" Total mapped devices = %d \n", mapDeviceCount);
 	pclose(fsql);
@@ -95,7 +107,7 @@ int main()
 	}
 	response = 0;
 	/////////////////////////////////////////////////
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as serial_device from modbus_str where connection_type = 1'", "r");
+	fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 'SELECT COUNT(*) as serial_device from modbus_str where connection_type = 1'", "r");
 	fscanf(fsql, "%d", &serialDeviceCount);
 	printf(" Total serial devices = %d \n", serialDeviceCount);
 	pclose(fsql);
@@ -121,7 +133,7 @@ int main()
 	}
 	response = 0;
 	////////////////////////////////////////////////
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as tcp_device from modbus_str where connection_type = 2'", "r");
+	fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 'SELECT COUNT(*) as tcp_device from modbus_str where connection_type = 2'", "r");
 	fscanf(fsql, "%d", &tcpDeviceCount);
 	printf(" Total tcp devices = %d \n", tcpDeviceCount);
 	pclose(fsql);
@@ -147,7 +159,7 @@ int main()
 	}
 	response = 0;
 	//////////////////////////////////////////
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) FROM card WHERE map!=0 AND rowid <= 2;'", "r");
+	fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 'SELECT COUNT(*) FROM card WHERE map!=0 AND rowid <= 2;'", "r");
 	fscanf(fsql, "%d", &analogInMappedCount);
 	printf(" \n Total analog input mapped devices = %d \n", analogInMappedCount);
 	pclose(fsql);
@@ -173,7 +185,7 @@ int main()
 	}
 	response = 0;
 	//////////////////////////////////////////
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) FROM card WHERE map!=0 AND rowid >= 3;'", "r");
+	fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 'SELECT COUNT(*) FROM card WHERE map!=0 AND rowid >= 3;'", "r");
 	fscanf(fsql, "%d", &digitalInMappedCount);
 	printf(" \n Total digital input mapped devices = %d \n", digitalInMappedCount);
 	pclose(fsql);

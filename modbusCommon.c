@@ -49,7 +49,7 @@ void resetAllRowidConnectionStatus()
 
     printf("\n ============================================>Resetting all rowid for connection type : %d\n", ModbusConnectionType);
 
-    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid FROM modbus_str as m_str where m_str.connection_type = %d ORDER BY m_str.rowid; \";", ModbusConnectionType);
+    sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \"SELECT m_str.rowid FROM modbus_str as m_str where m_str.connection_type = %d ORDER BY m_str.rowid; \";", ModbusConnectionType);
 
     fsql = popen(command, "r");
 
@@ -65,7 +65,8 @@ void resetAllRowidConnectionStatus()
         updateValueToShareMemory(MODBUS_STATUS_START_ADDR + rowid, &modbusResponseStatus, 0, TYPE_BINARY, 1);
 
         /* Get mapped rows for current rowid */
-        sprintf(mapSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT mapid  FROM map WHERE map.device = '%d' ORDER BY mapid;\";", rowid);
+
+        sprintf(mapSqlCommand, "sqlite3 /var/www/html/iec104/db/iec104 \"SELECT mapid  FROM map WHERE map.device = '%d' ORDER BY mapid;\";", rowid);
 
         fmapSql = popen(mapSqlCommand, "r");
 
@@ -517,7 +518,9 @@ void setUnmappedModbusAddress(char *modbusStrArr, int totalModbusStr, int *unmap
         printf("\n In setUnmappedModbusAddress, start address : %d, end address : %d ", modbusStartAddress, modbusEndAddress);
 
         /* Getting all mapped modbus address for given rowid */
-        sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT modbus_addr FROM modbus_iec104_map WHERE rowid = '%d' GROUP BY modbus_addr ORDER BY modbus_addr;\"", rowid);
+
+        sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \"SELECT modbus_addr FROM modbus_iec104_map WHERE rowid = '%d' GROUP BY modbus_addr ORDER BY modbus_addr;\"", rowid);
+
         // printf("\n-----====== setUnmappedModbusAddress() command : %s", command);
 
         fmapSql = popen(command, "r");
@@ -871,8 +874,10 @@ void setUnstructuredMappingDetails(mapDetailsStruct *mappingDetail)
     // unsigned char bitNoList[points];
 
     /* Getting unstructured rows of modbus to iec104 object address mapping for given mapid */
-    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT modbus_addr,IFNULL(bit_no,-1),object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' ORDER BY  mod_iec.srno;\';", mapid);
-    // sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT modbus_addr,IFNULL(bit_no,-1),object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' ORDER BY mod_iec.modbus_addr, mod_iec.object_address;\';", mapid);
+
+    sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT modbus_addr,IFNULL(bit_no,-1),object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' ORDER BY  mod_iec.srno;\';", mapid);
+
+    // sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT modbus_addr,IFNULL(bit_no,-1),object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' ORDER BY mod_iec.modbus_addr, mod_iec.object_address;\';", mapid);
     fsql = popen(command, "r");
 
     // printf("\n In setUnstructuredMappingDetails, sql : %s \n", command);

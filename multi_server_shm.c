@@ -12,6 +12,8 @@
 #include "hal_time.h"
 #include "modbusIEC104Common.h"
 
+#include "/home/cisco/iec104_c/lib60870/lib60870-C/config/lib60870_config.h"
+
 #pragma pack(1)
 typedef struct mapping_details
 {
@@ -346,6 +348,30 @@ void updateIEC104ClientState(char *ipAddress, int connectionState)
 
 		updateValueToShareMemory(IEC104_CLIENT4_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
 	}
+	else if (strstr(ipAddress, IP_LIST[4]) != NULL)
+	// if ( strcmp(ipAddress, IP_LIST[0]) == 0)
+	{
+		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
+		updateValueToShareMemory(IEC104_CLIENT5_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
+	}
+	else if (strstr(ipAddress, IP_LIST[5]) != NULL)
+	{
+		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
+
+		updateValueToShareMemory(IEC104_CLIENT6_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
+	}
+	else if (strstr(ipAddress, IP_LIST[6]) != NULL)
+	{
+		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
+
+		updateValueToShareMemory(IEC104_CLIENT7_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
+	}
+	else if (strstr(ipAddress, IP_LIST[7]) != NULL)
+	{
+		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
+
+		updateValueToShareMemory(IEC104_CLIENT8_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
+	}
 }
 
 /**
@@ -367,7 +393,7 @@ void setUnstructuredMappingDetails(mapDetailsStruct *mappingDetail)
 	printf("\n Attaching size to mapid  %d : %d", mapid, mappingDetail->points * sizeof(int));
 
 	/* Getting unstructured rows of modbus to iec104 object address mapping for given mapid */
-	sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' GROUP BY object_address ORDER BY object_address;\';", mapid);
+	sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' GROUP BY object_address ORDER BY object_address;\';", mapid);
 	fsql = popen(command, "r");
 
 	/* Iterating to each row for getting mapped modbus address, its bit_no and object address */
@@ -393,7 +419,7 @@ void setSHMIdList()
 	int mapid, masdu, objadd, points, grp, period, rowid, i = 0;
 	int key;
 
-	fp = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
+	fp = fopen("/var/www/html/iec104/data_text/iec104string.txt", "r");
 	if (fp == NULL)
 	{
 		printf("data fetching is not done..\n");
@@ -1004,7 +1030,7 @@ void sigalarm_handler(int sig)
 	newTime1.encodedValue[2] = newTime.encodedValue[2];
 
 	readValueFromSharedMemory(CS101_COT_PERIODIC, NULL);
-	// fperiodic1 = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
+	// fperiodic1 = fopen("/var/www/html/iec104/data_text/iec104string.txt", "r");
 	// if (fperiodic1 == NULL)
 	// {
 	// 	printf("In periodic, no data available in 'iec104string.txt' or doesn't exists. \n");
@@ -1108,7 +1134,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 		newTime1.encodedValue[1] = newTime.encodedValue[1];
 		newTime1.encodedValue[2] = newTime.encodedValue[2];
 
-		// fintero1 = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
+		// fintero1 = fopen("/var/www/html/iec104/data_text/iec104string.txt", "r");
 		// if (fintero1 == NULL)
 		// {
 		// 	printf("data fetching is not done..\n");
@@ -1307,14 +1333,14 @@ static bool asduHandler(void *parameter, IMasterConnection connection, CS101_ASD
 
 static bool connectionRequestHandler(void *parameter, const char *ipAddress)
 {
-	char ip1[20], ip2[20], ip3[20], ip4[20], p1[5], p2[5], p3[5], p4[5], peanble[5];
+	char ip1[20], ip2[20], ip3[20], ip4[20], ip5[20] = {0}, ip6[20] = {0}, ip7[20] = {0}, ip8[20] = {0}, p1[5], p2[5], p3[5], p4[5], peanble[5];
 	printf("New connection from %s\n", ipAddress);
 	FILE *fip;
-	fip = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,p1,p2,p3,p4,penable from iecConfig\'", "r");
-	fscanf(fip, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, p1, p2, p3, p4, peanble);
+	fip = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,ip5,ip6,ip7,ip8,p1,p2,p3,p4,penable from iecConfig\'", "r");
+	fscanf(fip, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, ip5, ip6, ip7, ip8, p1, p2, p3, p4, peanble);
 	pclose(fip);
-	printf("%s %s %s %s %s %s %s %s %s ", ip1, ip2, ip3, ip4, p1, p2, p3, p4, peanble);
-	if ((!strcmp(ipAddress, ip1) || !strcmp(ipAddress, ip2) || !strcmp(ipAddress, ip3) || !strcmp(ipAddress, ip4)) || !strcmp(ip1, "127.0.0.1"))
+	printf("%s %s %s %s %s %s %s %s %s %s %s %s %s ", ip1, ip2, ip3, ip4, ip5, ip6, ip7, ip8, p1, p2, p3, p4, peanble);
+	if ((!strcmp(ipAddress, ip1) || !strcmp(ipAddress, ip2) || !strcmp(ipAddress, ip3) || !strcmp(ipAddress, ip4)) || (!strcmp(ipAddress, ip5) || !strcmp(ipAddress, ip6) || !strcmp(ipAddress, ip7) || !strcmp(ipAddress, ip8)) || !strcmp(ip1, "127.0.0.1"))
 	{
 		if (peanble[0] == '0')
 		{
@@ -1436,7 +1462,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 	printf("spontaneous time : %02i %02i %02i %02i %02i %02i %02i \n", newTime.encodedValue[0], newTime.encodedValue[1], newTime.encodedValue[2], newTime.encodedValue[3], newTime.encodedValue[4], newTime.encodedValue[5], newTime.encodedValue[6]);
 	// system("echo \"1\" > /home/root/runnning.txt");
 
-	// fmain = fopen("/www/pages/iec104/data_text/perofchange.txt", "r");
+	// fmain = fopen("/var/www/html/iec104/data_text/perofchange.txt", "r");
 	// if (fmain == NULL)
 	// {
 	// 	printf("In spontaneous, no data available in 'perofchange.txt' \n");
@@ -1831,7 +1857,7 @@ int getTotalIEC104Str()
 
 	FILE *fsql;
 	int count = 0;
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) FROM map\';", "r");
+	fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select COUNT(*) FROM map\';", "r");
 	fscanf(fsql, "%d", &count);
 	fclose(fsql);
 	printf("Total 104 string : %d \n", count);
@@ -1847,7 +1873,7 @@ int getTotal104Tags()
 {
 	FILE *fsql;
 	int count = 0;
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select SUM(points) FROM map\';", "r");
+	fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select SUM(points) FROM map\';", "r");
 	fscanf(fsql, "%d", &count);
 	fclose(fsql);
 	printf("Total 104 tags : %d \n", count);
@@ -1877,13 +1903,14 @@ int main(int argc, char **argv)
 	int PORT;
 	int ret, i = 0, mapid = -1, temp = -1;
 	char res[SQLITE_RESULT_SIZE];
-	char ip1[20] = {0}, ip2[20] = {0}, ip3[20] = {0}, ip4[20] = {0};
+	char ip1[20] = {0}, ip2[20] = {0}, ip3[20] = {0}, ip4[20] = {0}, ip5[20] = {0}, ip6[20] = {0}, ip7[20] = {0}, ip8[20] = {0};
 	char port1[7], surpress_time[6], excute_timeout[6], command_type[2], t0[5], t1[5], t2[5], t3[5], k1[5], w[5], asdu1[4], tout[7];
 	float f1;
 
 	/* Sets all ip list. Function defined in header file */
 	setIPLIST();
 
+	printf("\nMAX CLIENT CONNECTIONS ALLOWED %d\n", CONFIG_CS104_MAX_CLIENT_CONNECTIONS);
 	datatypeUnion connectionValue;
 	connectionValue.uc = 0;
 
@@ -1899,8 +1926,20 @@ int main(int argc, char **argv)
 	/* Updating iec104 client 4 connection status to 0 */
 	updateValueToShareMemory(IEC104_CLIENT4_SHEM_ADDR, &connectionValue, 0, TYPE_BINARY, 1);
 
-	fnew = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,port,stime,outtime,ctype,t0,t1,t2,t3,k,w,asdu,ctime,srno from iecConfig\'", "r");
-	fscanf(fnew, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%7[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout);
+	/* Updating iec104 client 4 connection status to 0 */
+	updateValueToShareMemory(IEC104_CLIENT5_SHEM_ADDR, &connectionValue, 0, TYPE_BINARY, 1);
+
+	/* Updating iec104 client 4 connection status to 0 */
+	updateValueToShareMemory(IEC104_CLIENT6_SHEM_ADDR, &connectionValue, 0, TYPE_BINARY, 1);
+
+	/* Updating iec104 client 4 connection status to 0 */
+	updateValueToShareMemory(IEC104_CLIENT7_SHEM_ADDR, &connectionValue, 0, TYPE_BINARY, 1);
+
+	/* Updating iec104 client 4 connection status to 0 */
+	updateValueToShareMemory(IEC104_CLIENT8_SHEM_ADDR, &connectionValue, 0, TYPE_BINARY, 1);
+
+	fnew = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,ip5,ip6,ip7,ip8,port,stime,outtime,ctype,t0,t1,t2,t3,k,w,asdu,ctime,srno from iecConfig\'", "r");
+	fscanf(fnew, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%7[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, ip5, ip6, ip7, ip8, port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout);
 	pclose(fnew);
 	printf("port =%s,surpress_time=%s excute_timeout=%s command_type=%s t0=%s,t1=%s,t2=%s,t3=%s,k=%s,w=%s,asdu1=%s,tout=%s  \n", port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout);
 	PORT = atoi(port1);
@@ -1924,10 +1963,10 @@ int main(int argc, char **argv)
 	i = 0;
 
 	/* Updated with AI/DI rows set to below string if not working properly */
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid, CASE WHEN mod_iec.mapid IS NULL THEN map.object_address ELSE mod_iec.object_address END, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map LEFT OUTER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY map.mapid HAVING MIN(mod_iec.object_address) OR MIN(map.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
+	fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 \'SELECT map.mapid, CASE WHEN mod_iec.mapid IS NULL THEN map.object_address ELSE mod_iec.object_address END, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map LEFT OUTER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY map.mapid HAVING MIN(mod_iec.object_address) OR MIN(map.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
 
 	/* WIthout AI/DI only modbus mappings .*/
-	// fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid, mod_iec.object_address, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY mod_iec.mapid HAVING MIN(mod_iec.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
+	// fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 \'SELECT map.mapid, mod_iec.object_address, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY mod_iec.mapid HAVING MIN(mod_iec.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
 	while (fgets(res, sizeof(res), fsql) != NULL)
 	{
 		printf("\n res = %s", res);
@@ -1967,11 +2006,13 @@ int main(int argc, char **argv)
 
 	/* create a new slave/server instance with default connection parameters and
 	 * default message queue size */
-	slave = CS104_Slave_create(100, 100);
+	slave = CS104_Slave_create(200, 200);
 
 	CS104_Slave_setLocalAddress(slave, "0.0.0.0");
 
 	CS104_Slave_setLocalPort(slave, PORT);
+
+	CS104_Slave_setMaxOpenConnections(slave, 8);
 
 	/* get the connection parameters - we need them to create correct ASDUs */
 	appLayerParameters = CS104_Slave_getAppLayerParameters(slave);
@@ -2001,8 +2042,8 @@ int main(int argc, char **argv)
 	/* Set server mode to allow multiple clients using the application layer
 	 * NOTE: library has to be compiled with CONFIG_CS104_SUPPORT_SERVER_MODE_CONNECTION_IS_REDUNDANCY_GROUP enabled (=1)
 	 */
-	// CS104_Slave_setServerMode(slave, CS104_MODE_CONNECTION_IS_REDUNDANCY_GROUP);
-	CS104_Slave_setServerMode(slave, CS104_MODE_MULTIPLE_REDUNDANCY_GROUPS);
+	CS104_Slave_setServerMode(slave, CS104_MODE_CONNECTION_IS_REDUNDANCY_GROUP);
+	// CS104_Slave_setServerMode(slave, CS104_MODE_MULTIPLE_REDUNDANCY_GROUPS);
 
 	CS104_RedundancyGroup redGroup1 = CS104_RedundancyGroup_create("red-group-1");
 	CS104_RedundancyGroup_addAllowedClient(redGroup1, ip1);
@@ -2016,10 +2057,26 @@ int main(int argc, char **argv)
 	CS104_RedundancyGroup redGroup4 = CS104_RedundancyGroup_create("red-group-4");
 	CS104_RedundancyGroup_addAllowedClient(redGroup4, ip4);
 
+	CS104_RedundancyGroup redGroup5 = CS104_RedundancyGroup_create("red-group-5");
+	CS104_RedundancyGroup_addAllowedClient(redGroup5, ip5);
+
+	CS104_RedundancyGroup redGroup6 = CS104_RedundancyGroup_create("red-group-6");
+	CS104_RedundancyGroup_addAllowedClient(redGroup6, ip6);
+
+	CS104_RedundancyGroup redGroup7 = CS104_RedundancyGroup_create("red-group-7");
+	CS104_RedundancyGroup_addAllowedClient(redGroup7, ip7);
+
+	CS104_RedundancyGroup redGroup8 = CS104_RedundancyGroup_create("red-group-8");
+	CS104_RedundancyGroup_addAllowedClient(redGroup8, ip8);
+
 	CS104_Slave_addRedundancyGroup(slave, redGroup1);
 	CS104_Slave_addRedundancyGroup(slave, redGroup2);
 	CS104_Slave_addRedundancyGroup(slave, redGroup3);
 	CS104_Slave_addRedundancyGroup(slave, redGroup4);
+	CS104_Slave_addRedundancyGroup(slave, redGroup5);
+	CS104_Slave_addRedundancyGroup(slave, redGroup6);
+	CS104_Slave_addRedundancyGroup(slave, redGroup7);
+	CS104_Slave_addRedundancyGroup(slave, redGroup8);
 
 	CS104_Slave_start(slave);
 

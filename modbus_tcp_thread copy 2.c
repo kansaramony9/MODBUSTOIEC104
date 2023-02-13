@@ -104,7 +104,7 @@ int main()
     int modStrCount = getModbusStrCount(), i = 0;
     pthread_t thread_id_list[modStrCount];
     int rowidArr[modStrCount], mapidArr[modStrCount];
-    char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT DISTINCT m_tcp.ip FROM modbus_str as m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2 ORDER BY m_str.rowid\';";
+    char *command = "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT DISTINCT m_tcp.ip FROM modbus_str as m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2 ORDER BY m_str.rowid\';";
 
     char res[20] = {0}, ipList[modStrCount][15];
 
@@ -223,8 +223,8 @@ void *modbusTCP(void *arg)
     tempRowid = rowid;
     // printf("\n 1. IP is %s\n", ip);
 
-    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.device = m_str.rowid where m_str.connection_type = 2 AND m_tcp.ip = '%s' GROUP BY m_str.rowid ORDER BY m_str.rowid; \";", tempIP);
-    // sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid INNER JOIN map ON map.device = m_str.rowid where m_str.connection_type = 2 AND m_tcp.ip = '%s' ORDER BY m_str.rowid; \";", tempIP);
+    sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \"SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid LEFT OUTER JOIN map ON map.device = m_str.rowid where m_str.connection_type = 2 AND m_tcp.ip = '%s' GROUP BY m_str.rowid ORDER BY m_str.rowid; \";", tempIP);
+    // sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \"SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.data_format,m_str.map,m_tcp.ip,m_tcp.port,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM modbus_str as m_str INNER JOIN modbusconfig_tcp as m_tcp ON m_str.rowid = m_tcp.rowid INNER JOIN map ON map.device = m_str.rowid where m_str.connection_type = 2 AND m_tcp.ip = '%s' ORDER BY m_str.rowid; \";", tempIP);
     // printf("\n\nCommand %s\n", command);
     // printf("In thread for ip %s\n", ip);
     printf("\n3\n");
@@ -248,7 +248,7 @@ void *modbusTCP(void *arg)
         createModbusShareMemAddress(rowid, pointsLowerByte, dtype);
 
         /* Get mapped rows for current rowid */
-        sprintf(mapSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.mapid,map.object_address,map.bit_masking,map.slave_type,map.address_type,map.points,mod_iec.modbus_addr,IFNULL(mod_iec.bit_no,-1) as bit_no,map.b_yintercept,map.slope  FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' ORDER BY mod_iec.modbus_addr, mod_iec.bit_no LIMIT 1;\";", rowid);
+        sprintf(mapSqlCommand, "sqlite3 /var/www/html/iec104/db/iec104 \"SELECT map.mapid,map.object_address,map.bit_masking,map.slave_type,map.address_type,map.points,mod_iec.modbus_addr,IFNULL(mod_iec.bit_no,-1) as bit_no,map.b_yintercept,map.slope  FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' ORDER BY mod_iec.modbus_addr, mod_iec.bit_no LIMIT 1;\";", rowid);
 
         /* Resetting b_yintercept and slope */
         b_yintercept = 0;
@@ -1092,7 +1092,7 @@ int getModbusStrCount()
 {
     FILE *fsql;
     int count = 0;
-    fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(DISTINCT m_tcp.ip) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2\';", "r");
+    fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select COUNT(DISTINCT m_tcp.ip) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2\';", "r");
     fscanf(fsql, "%d", &count);
     pclose(fsql);
     printf("Count : %d \n", count);
@@ -1111,7 +1111,7 @@ int getStrCountByIP(char *ip)
     FILE *fsql;
     int count = 0;
     char strCountCommand[220] = {0};
-    sprintf(strCountCommand, "sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2 AND m_tcp.ip = \"%s\"\';", ip);
+    sprintf(strCountCommand, "sqlite3 /var/www/html/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.connection_type = 2 AND m_tcp.ip = \"%s\"\';", ip);
     fsql = popen(strCountCommand, "r");
     fscanf(fsql, "%d", &count);
     // printf("\n Total Modbus Strings : %d", count);
@@ -1131,7 +1131,7 @@ int getIEC104CountByIP(char *ip)
     FILE *fsql;
     int count = 0;
     char strCountCommand[300] = {0};
-    sprintf(strCountCommand, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT COUNT(*) FROM modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid INNER JOIN map ON m_str.rowid = map.device WHERE m_str.connection_type = 2 AND m_tcp.ip = \"%s\"\';", ip);
+    sprintf(strCountCommand, "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT COUNT(*) FROM modbus_str m_str INNER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid INNER JOIN map ON m_str.rowid = map.device WHERE m_str.connection_type = 2 AND m_tcp.ip = \"%s\"\';", ip);
     // printf("\nCommand : %s", strCountCommand);
     fsql = popen(strCountCommand, "r");
     fscanf(fsql, "%d", &count);
@@ -1164,7 +1164,7 @@ void setUnstructuredMappingDetails(mapDetailsStruct *mappingDetail)
     unsigned char bitNoList[points];
 
     /* Getting unstructured rows of modbus to iec104 object address mapping for given mapid */
-    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT modbus_addr,bit_no,object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' ORDER BY mod_iec.modbus_addr, mod_iec.bit_no;\';", mapid);
+    sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT modbus_addr,bit_no,object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' ORDER BY mod_iec.modbus_addr, mod_iec.bit_no;\';", mapid);
     fsql = popen(command, "r");
 
     /* Iterating to each row for getting mapped modbus address, its bit_no and object address */
@@ -1257,7 +1257,7 @@ void setUnmappedModbusAddress(char *modbusTCPStrArr, int *unmappedModbusAddressL
         // printf("\n In setUnmappedModbusAddress, start address : %d, end address : %d ", modbusStartAddress, modbusEndAddress);
 
         /* Getting all mapped modbus address for given rowid */
-        sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT modbus_addr FROM modbus_iec104_map WHERE rowid = '%d' GROUP BY modbus_addr ORDER BY modbus_addr;\"", rowid);
+        sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \"SELECT modbus_addr FROM modbus_iec104_map WHERE rowid = '%d' GROUP BY modbus_addr ORDER BY modbus_addr;\"", rowid);
         // printf("\n-----====== setUnmappedModbusAddress() command : %s", command);
 
         fmapSql = popen(command, "r");

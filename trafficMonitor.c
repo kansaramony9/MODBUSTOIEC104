@@ -153,7 +153,7 @@ void printRowIdData(int rowid)
     totalIEC104StrCount = getIEC104StrCount(rowid);
     // totalModbusStrCount = getModbusStrCount();
 
-    sprintf(modbusStrSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sadd-1,m_str.points,m_str.data_format FROM modbus_str as m_str WHERE m_str.rowid = '%d' \';", rowid);
+    sprintf(modbusStrSqlCommand, "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sadd-1,m_str.points,m_str.data_format FROM modbus_str as m_str WHERE m_str.rowid = '%d' \';", rowid);
 
     // printf("\nmodbusStrSqlCommand : %s ", modbusStrSqlCommand);
 
@@ -179,7 +179,7 @@ void printRowIdData(int rowid)
             /* IEC104 Data Print */
             printf("\nIEC104=");
 
-            sprintf(mapSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid,mod_iec.object_address,map.slave_type,map.address_type,map.points FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY map.mapid HAVING mod_iec.modbus_addr=0 OR MIN(mod_iec.modbus_addr) ORDER BY map.address_type DESC,map.slave_type\';", rowid);
+            sprintf(mapSqlCommand, "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT map.mapid,mod_iec.object_address,map.slave_type,map.address_type,map.points FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY map.mapid HAVING mod_iec.modbus_addr=0 OR MIN(mod_iec.modbus_addr) ORDER BY map.address_type DESC,map.slave_type\';", rowid);
 
             // printf("\nmapSqlCommand : %s", mapSqlCommand);
 
@@ -263,7 +263,7 @@ void printDigitalData(char *firstDIName, char const *secondDIName)
 
     if (secondDIName != NULL)
     {
-        sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT card1.rowid,card1.gpio_no,card2.rowid,card2.gpio_no,map.mapid,map.object_address,map.slave_type FROM card as card1 INNER JOIN card as card2 ON card2.map = card1.map INNER JOIN map ON card1.map = map.mapid WHERE card1.map != 0 AND card1.rowid >= 3 AND card1.channel LIKE \"%s\" AND card2.channel LIKE \"%s\";\';", firstDIName, secondDIName);
+        sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT card1.rowid,card1.gpio_no,card2.rowid,card2.gpio_no,map.mapid,map.object_address,map.slave_type FROM card as card1 INNER JOIN card as card2 ON card2.map = card1.map INNER JOIN map ON card1.map = map.mapid WHERE card1.map != 0 AND card1.rowid >= 3 AND card1.channel LIKE \"%s\" AND card2.channel LIKE \"%s\";\';", firstDIName, secondDIName);
 
         // printf("\n di command : %s ", command);
         fp = popen(command, "r");
@@ -288,7 +288,7 @@ void printDigitalData(char *firstDIName, char const *secondDIName)
     }
     else
     {
-        sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT card.rowid,card.gpio_no,map.mapid,map.object_address,map.slave_type FROM card INNER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid >= 3 AND card.channel LIKE \"%s\" ORDER BY map;\';", firstDIName);
+        sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT card.rowid,card.gpio_no,map.mapid,map.object_address,map.slave_type FROM card INNER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid >= 3 AND card.channel LIKE \"%s\" ORDER BY map;\';", firstDIName);
 
         fp = popen(command, "r");
 
@@ -319,7 +319,7 @@ void printAnalogData(char *deviceName)
     int rowId, mapid, asdu, gpioNo, objectAddress;
     FILE *fp;
 
-    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT card.channel,card.gpio_no,map.mapid,map.object_address,map.slave_type FROM card INNER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid < 3 AND card.channel LIKE \"%s\" ORDER BY map;\';", deviceName);
+    sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT card.channel,card.gpio_no,map.mapid,map.object_address,map.slave_type FROM card INNER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid < 3 AND card.channel LIKE \"%s\" ORDER BY map;\';", deviceName);
 
     fp = popen(command, "r");
     if (fgets(res, sizeof(res), fp) != NULL)
@@ -344,7 +344,7 @@ int printUnstructuredData(int mapid, int asdu)
 
     // printf("\n In printUnstructuredData , mapid : %d, asdu : %d", mapid, asdu);
 
-    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' GROUP BY object_address ORDER BY object_address;\';", mapid);
+    sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' GROUP BY object_address ORDER BY object_address;\';", mapid);
 
     // printf("\n In unstructured sql : %s", command);
     fsql = popen(command, "r");
@@ -770,7 +770,7 @@ int getModbusStrCount()
 {
     FILE *fsql;
     int count = 0;
-    fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str \';", "r");
+    fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select COUNT(*) from modbus_str \';", "r");
     fscanf(fsql, "%d", &count);
     fclose(fsql);
     return count;
@@ -787,7 +787,7 @@ int getIEC104StrCount(int rowid)
     FILE *fsql;
     int count = 0;
     char command[200] = {0};
-    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT COUNT(*) from map WHERE device = '%d' \';", rowid);
+    sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT COUNT(*) from map WHERE device = '%d' \';", rowid);
 
     fsql = popen(command, "r");
     fscanf(fsql, "%d", &count);

@@ -1,0 +1,19 @@
+ 1997  apt-get install lighttpd
+ 2004  apt-get install php php-cgi
+ 2006  apt install php php-cgi
+ 2007  apt install php
+ 2008  apt install php7.4
+ 2009  sudo apt update
+ 2010  systemctl start lighttpd
+ 2011  systemctl enable lighttpd
+ 2012  systemctl status lighttpd
+ 2013  apt install php
+ 2014  apt install php-cgi
+ 2017  sudo lighty-enable-mod fastcgi 
+ 2018  sudo lighty-enable-mod fastcgi-php
+ 2022  chmod 777 iec104/db/
+ 2023  chmod 777 iec104/db/*
+ 2037  apt install sqlite3
+ 2044  apt install php-xml
+ 2045  systemctl restart lighttpd
+

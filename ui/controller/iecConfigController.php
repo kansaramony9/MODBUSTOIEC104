@@ -22,6 +22,10 @@ class IECConfigController
         $ip2 = $_POST['ip2'];
         $ip3 = $_POST['ip3'];
         $ip4 = $_POST['ip4'];
+        $ip5 = $_POST['ip5'];
+        $ip6 = $_POST['ip6'];
+        $ip7 = $_POST['ip7'];
+        $ip8 = $_POST['ip8'];
         $time1 = $_POST['stime'];
         $time2 = $_POST['outtime'];
         $command = $_POST['ctype'];
@@ -36,7 +40,7 @@ class IECConfigController
         $penable = $_POST['penable'];
         $timeout = $_POST['ctime'];
 
-        $deviceDetails = array('port' => $port, 'ip1' => $ip1, 'ip2' => $ip2, 'ip3' => $ip3, 'ip4' => $ip4, 'stime' => $time1, 'outtime' => $time2, 'ctype' => $command, 't0' => $to,
+        $deviceDetails = array('port' => $port, 'ip1' => $ip1, 'ip2' => $ip2, 'ip3' => $ip3, 'ip4' => $ip4, 'ip5' => $ip5, 'ip6' => $ip6, 'ip7' => $ip7, 'ip8' => $ip8,'stime' => $time1, 'outtime' => $time2, 'ctype' => $command, 't0' => $to,
             't1' => $t1, 't2' => $t2, 't3' => $t3, 'k' => $k, 'w' => $w, 'asdu' => $asdu, 'p1' => $p1, 'penable' => $penable, 'ctime' => $timeout);
 
         $status = $this->iecConfigModel->updateConfig($deviceDetails);

@@ -35,7 +35,7 @@ void main(int argc, char *argv[])
 	char channelName[5]={0};
 	float slope = 0,b_yintercept = 0;
 	int rowid = 0,map = 0,objAdd=0,asdu=0,point=0,aidiMappedCount = 0,i = 0;
-	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT card.channel,map.mapid,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM card LEFT OUTER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid <= 2;\';";
+	char *command = "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT card.channel,map.mapid,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM card LEFT OUTER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid <= 2;\';";
 	
 	
 	aidiMappedCount = getMappedDeviceCount();
@@ -51,7 +51,7 @@ void main(int argc, char *argv[])
 	}
 	pclose(fp);
 	
-	//system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
+	//system("cp /var/www/html/iec104/data_text/master1.txt /var/www/html/iec104/data_text/master.txt");
 	//system("/home/root/spamconversatio &");
 	// pclose(fp);
 	while (1)
@@ -117,8 +117,8 @@ int mread(char channelName[],int map,int objAdd,int asdu,int point,float b_yinte
 
 	memset(command, 0, sizeof(command));
 	
-	sprintf(command,"echo -n \"%f\" > /www/pages/iec104/data_text/%s.txt",x,channelName);
-	// sprintf(command,"echo -n \"%f,\" > /www/pages/iec104/data_text/%s.txt",result,channelName);
+	sprintf(command,"echo -n \"%f\" > /var/www/html/iec104/data_text/%s.txt",x,channelName);
+	// sprintf(command,"echo -n \"%f,\" > /var/www/html/iec104/data_text/%s.txt",result,channelName);
 	printf("\ncommand after %s",command);
 	system(command);
 
@@ -129,15 +129,15 @@ int mread(char channelName[],int map,int objAdd,int asdu,int point,float b_yinte
 		printf("\n Entering spamconversatio");
 		sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f %s &",rowidd,objAdd,asdu,point,b_yintercept,slope,channelName);
 		system(command);
-		sprintf(command,"echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt",map); 
-		// sprintf(command,"echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt",rowidd); //original
+		sprintf(command,"echo -n \"0\" > /var/www/html/iec104/data_text/nt%d.txt",map); 
+		// sprintf(command,"echo -n \"0\" > /var/www/html/iec104/data_text/nt%d.txt",rowidd); //original
 		system(command);
 	}
 
 	// }
 	// else
 	// {
-	// 	sprintf(command,"echo -n \"1\" > /www/pages/iec104/data_text/nt%d.txt",rowidd);
+	// 	sprintf(command,"echo -n \"1\" > /var/www/html/iec104/data_text/nt%d.txt",rowidd);
 	// 	system(command);
 	// }
 	return 0;
@@ -147,7 +147,7 @@ int mread(char channelName[],int map,int objAdd,int asdu,int point,float b_yinte
 int getMappedDeviceCount(){
 	FILE *fsql;
 	int count = 0;
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT COUNT(*) FROM card INNER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid <= 2; \';", "r");
+	fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 \'SELECT COUNT(*) FROM card INNER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid <= 2; \';", "r");
 	
 	fscanf(fsql, "%d", &count);
 	fclose(fsql);

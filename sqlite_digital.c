@@ -36,11 +36,11 @@ void main(int argc, char *argv[])
 	float slope = 0, b_yintercept = 0;
 	int mapIdCountArr[10];
 	int gpio_no = 0, mapid = 0, prevmapid = -1, objAdd = 0, asdu = 0, point = 0, mapIdTotal = 0, aidiMappedCount = 0, i = 0, j = 0, count = 0, finalValue = -1, point1 = -1, point2 = -1;
-	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT card.channel,card.gpio_no,map.mapid,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM card INNER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid >= 3 ORDER BY map;\';";
+	char *command = "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT card.channel,card.gpio_no,map.mapid,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM card INNER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid >= 3 ORDER BY map;\';";
 	char temp[100] = {0};
 
 	/* Reading count for each mapid */
-	fp = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map,COUNT(*) FROM card WHERE map != 0 AND card.rowid >= 3 GROUP BY map ORDER BY map \';", "r"); //returns count mapped device count for DI with asdu less than 6
+	fp = popen("sqlite3 /var/www/html/iec104/db/iec104 \'SELECT map,COUNT(*) FROM card WHERE map != 0 AND card.rowid >= 3 GROUP BY map ORDER BY map \';", "r"); //returns count mapped device count for DI with asdu less than 6
 	while (fgets(temp, sizeof(temp), fp) != 0)
 	{
 		mapid = -1;
@@ -71,7 +71,7 @@ void main(int argc, char *argv[])
 	}
 	pclose(fp);
 
-	//system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
+	//system("cp /var/www/html/iec104/data_text/master1.txt /var/www/html/iec104/data_text/master.txt");
 	//system("/home/root/spamconversatio &");
 	// pclose(fp);
 	while (1 && aidiMappedCount != 0)
@@ -108,11 +108,11 @@ void main(int argc, char *argv[])
 
 			// memset(data, 0, sizeof(data));
 
-			sprintf(temp, "echo  -n \"%d\" > /www/pages/iec104/data_text/%d.txt", finalValue, objAdd);
+			sprintf(temp, "echo  -n \"%d\" > /var/www/html/iec104/data_text/%d.txt", finalValue, objAdd);
 			system(temp);
 
 			memset(temp, 0, sizeof(temp));
-			sprintf(temp, "echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt", mapid);
+			sprintf(temp, "echo -n \"0\" > /var/www/html/iec104/data_text/nt%d.txt", mapid);
 			system(temp);
 
 			i++;
@@ -151,13 +151,13 @@ int mread(char channelName[], int gpio_no)
 	printf("\ngpiovalue = %d", gpio_value);
 	return !gpio_value;
 
-	// 	sprintf(command,"echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt",rowidd);
+	// 	sprintf(command,"echo -n \"0\" > /var/www/html/iec104/data_text/nt%d.txt",rowidd);
 	// 	system(command);
 
 	// }
 	// else
 	// {
-	// 	sprintf(command,"echo -n \"1\" > /www/pages/iec104/data_text/nt%d.txt",rowidd);
+	// 	sprintf(command,"echo -n \"1\" > /var/www/html/iec104/data_text/nt%d.txt",rowidd);
 	// 	system(command);
 	// }
 	// return 0;
@@ -190,7 +190,7 @@ int getDoublePointValue(int gpiovalue1, int gpiovalue2)
 // 	int totalMappedDevice = 0,i=0,mapid=-1,count=0;
 // 	int mapIdCountArr[10];
 // 	char temp[100];
-// 	fp = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map,COUNT(*) FROM card WHERE map != 0 GROUP BY map ORDER BY map \';", "r"); //returns count mapped device count for DI with asdu less than 6
+// 	fp = popen("sqlite3 /var/www/html/iec104/db/iec104 \'SELECT map,COUNT(*) FROM card WHERE map != 0 GROUP BY map ORDER BY map \';", "r"); //returns count mapped device count for DI with asdu less than 6
 // 	while (fgets(temp, sizeof(temp), fp) != 0)
 // 	{
 // 		mapid=-1;

@@ -192,7 +192,7 @@ open_port();
 while(1)
 {
 ab=0;
-fp=popen("cat /www/pages/iec104/model/masterstring.txt","r");
+fp=popen("cat /var/www/html/iec104/model/masterstring.txt","r");
 while(fgets(data,sizeof(data),fp)!=0)
 {
 printf("data=%s\n",data);
@@ -208,7 +208,7 @@ ab++;
 memset(data,0,sizeof(data));
 }
 ab=0;
-system("cp /www/pages/iec104/controller/master1.txt /www/pages/iec104/controller/master.txt");	
+system("cp /var/www/html/iec104/controller/master1.txt /var/www/html/iec104/controller/master.txt");	
 pclose(fp);
 sleep(1);
 }
@@ -283,12 +283,12 @@ int mread(int sid1,int fty1,int hadd,int ladd,int poit1,int poit2,int crc11,int 
     			i2[a]=u2.f2;
 			if(no==0 && a==0)
 				{
-				sprintf(command,"echo -n \"%d\" > /www/pages/iec104/controller/master1.txt",i2[a]);
+				sprintf(command,"echo -n \"%d\" > /var/www/html/iec104/controller/master1.txt",i2[a]);
 				system(command); 
 				}
 				else
 				{
-				sprintf(command,"echo -n \",%d\" >> /www/pages/iec104/controller/master1.txt",i2[a]);
+				sprintf(command,"echo -n \",%d\" >> /var/www/html/iec104/controller/master1.txt",i2[a]);
 				system(command);	
 				}	
 			}
@@ -307,12 +307,12 @@ int mread(int sid1,int fty1,int hadd,int ladd,int poit1,int poit2,int crc11,int 
     			i3[a]=u3.f3;
 				if(no==0 && a==0)
 				{
-				sprintf(command,"echo -n \"%d\" > /www/pages/iec104/controller/master1.txt",i3[a]);
+				sprintf(command,"echo -n \"%d\" > /var/www/html/iec104/controller/master1.txt",i3[a]);
 				system(command); 
 				}
 				else
 				{
-				sprintf(command,"echo -n \",%d\" >> /www/pages/iec104/controller/master1.txt",i3[a]);
+				sprintf(command,"echo -n \",%d\" >> /var/www/html/iec104/controller/master1.txt",i3[a]);
 				system(command);	
 				}	
 			}
@@ -331,12 +331,12 @@ int mread(int sid1,int fty1,int hadd,int ladd,int poit1,int poit2,int crc11,int 
     			num[a]=u.f;
 				if(no==0 && a==0)
 				{
-				sprintf(command,"echo -n \"%f,0\" > /www/pages/iec104/controller/master1.txt",num[a]);
+				sprintf(command,"echo -n \"%f,0\" > /var/www/html/iec104/controller/master1.txt",num[a]);
 				system(command); 
 				}
 				else
 				{
-				sprintf(command,"echo -n \",%f,0\" >> /www/pages/iec104/controller/master1.txt",num[a]);
+				sprintf(command,"echo -n \",%f,0\" >> /var/www/html/iec104/controller/master1.txt",num[a]);
 				system(command);	
 				}	
 			}
@@ -344,12 +344,12 @@ int mread(int sid1,int fty1,int hadd,int ladd,int poit1,int poit2,int crc11,int 
 			{
 				if(a==0)
 				{
-				sprintf(command,"echo -n \"%f\" > /www/pages/iec104/controller/%d.txt",num[a],rowid);
+				sprintf(command,"echo -n \"%f\" > /var/www/html/iec104/controller/%d.txt",num[a],rowid);
 				system(command); 
 				}
 				else
 				{
-				sprintf(command,"echo -n \",%f\" >> /www/pages/iec104/controller/%d.txt",num[a],rowid);
+				sprintf(command,"echo -n \",%f\" >> /var/www/html/iec104/controller/%d.txt",num[a],rowid);
 				system(command);	
 				}		
 			}
@@ -372,12 +372,12 @@ int mread(int sid1,int fty1,int hadd,int ladd,int poit1,int poit2,int crc11,int 
     				num[a]=u.f;
 				if(no==0 && a==0)
 				{
-				sprintf(command,"echo -n \"%f,0\" > /www/pages/iec104/controller/master1.txt",num[a]);
+				sprintf(command,"echo -n \"%f,0\" > /var/www/html/iec104/controller/master1.txt",num[a]);
 				system(command); 
 				}
 				else
 				{
-				sprintf(command,"echo -n \",%f,0\" >> /www/pages/iec104/controller/master1.txt",num[a]);
+				sprintf(command,"echo -n \",%f,0\" >> /var/www/html/iec104/controller/master1.txt",num[a]);
 				system(command);	
 				}
 				//sleep(5);	
@@ -386,12 +386,12 @@ int mread(int sid1,int fty1,int hadd,int ladd,int poit1,int poit2,int crc11,int 
 			{
 				if(a==0)
 				{
-				sprintf(command,"echo -n \"%f\" > /www/pages/iec104/controller/%d.txt",num[a],rowid);
+				sprintf(command,"echo -n \"%f\" > /var/www/html/iec104/controller/%d.txt",num[a],rowid);
 				system(command); 
 				}
 				else
 				{
-				sprintf(command,"echo -n \",%f\" >> /www/pages/iec104/controller/%d.txt",num[a],rowid);
+				sprintf(command,"echo -n \",%f\" >> /var/www/html/iec104/controller/%d.txt",num[a],rowid);
 				system(command);	
 				}		
 			}

@@ -442,7 +442,7 @@ try
 
 $targetFile = "export.tar.gz";
 $file_extension = strtolower(pathinfo($targetFile, PATHINFO_EXTENSION));
-// $targetDirectory = "/www/pages/iec104/";
+// $targetDirectory = "/var/www/html/iec104/";
 $targetDirectory = constant("currentDirectory");
 $importSettingsPath = $targetDirectory . "import_settings/";
 

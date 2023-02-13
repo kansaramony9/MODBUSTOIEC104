@@ -55,7 +55,7 @@ void sigalarm_handler(int sig)
 	newTime1.encodedValue[1] = newTime.encodedValue[1];
 	newTime1.encodedValue[2] = newTime.encodedValue[2];
 
-	fperiodic1 = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
+	fperiodic1 = fopen("/var/www/html/iec104/data_text/iec104string.txt", "r");
 	if (fperiodic1 == NULL)
 	{
 		printf("In periodic, no data available in 'iec104string.txt' or doesn't exists. \n");
@@ -70,8 +70,8 @@ void sigalarm_handler(int sig)
 
 			sscanf(data, "%d|%d|%d|%d|%d|%d|%s", &mapid, &masdu, &objadd, &points, &grp, &period, rowid);
 			printf("%d|%d|%d|%d|%d|%d|%s\n", mapid, masdu, objadd, points, grp, period, rowid);
-			sprintf(command2, "/www/pages/iec104/data_text/nt%d.txt", mapid); //updated
-			// sprintf(command2,"/www/pages/iec104/data_text/nt%d.txt",device); //device is same as  rowid . Original
+			sprintf(command2, "/var/www/html/iec104/data_text/nt%d.txt", mapid); //updated
+			// sprintf(command2,"/var/www/html/iec104/data_text/nt%d.txt",device); //device is same as  rowid . Original
 			fperiodic = fopen(command2, "r");
 			if (fperiodic != NULL)
 			{
@@ -88,7 +88,7 @@ void sigalarm_handler(int sig)
 			case 1: //single point with out time tag
 				printf("\nsingle point with out time tag PERIODIC\n");
 
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -148,7 +148,7 @@ void sigalarm_handler(int sig)
 
 				printf("\nsingle point with cp56time time tag PERIODIC\n");
 
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -208,7 +208,7 @@ void sigalarm_handler(int sig)
 			case 3: //single point with cp24time time tag
 				printf("\nsingle point with cp24time time tag PERIODIC\n");
 
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -269,7 +269,7 @@ void sigalarm_handler(int sig)
 			case 4: //double point with out time tag
 				printf("\n double point with out time tag PERIODIC\n");
 
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -327,7 +327,7 @@ void sigalarm_handler(int sig)
 			case 5: //double point with cp56time time tag
 				printf("\n double point with cp56time time tag PERIODIC\n");
 
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -385,7 +385,7 @@ void sigalarm_handler(int sig)
 				break;
 			case 6: //double point with cp24time time tag
 				printf("\n double point with cp24time time tag PERIODIC\n");
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -443,7 +443,7 @@ void sigalarm_handler(int sig)
 				break;
 			case 7: //Mesasurd scaled point with out time tag
 				printf("\n measured scale point with out time tag PERIODIC\n");
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -501,7 +501,7 @@ void sigalarm_handler(int sig)
 				break;
 			case 8: //Mesasurd scaled point with cp56time time tag
 				printf("\n measured scale point with cp56time time tag PERIODIC\n");
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -560,7 +560,7 @@ void sigalarm_handler(int sig)
 			case 9: //Mesasurd scaled point with cp24time time tag
 
 				printf("\n measured scale point with cp24time time tag PERIODIC\n");
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -618,7 +618,7 @@ void sigalarm_handler(int sig)
 			case 10: //Mesasurd short (float) point with out time tag
 
 				printf("\n Mesasured short (float) point with out time tag PERIODIC\n");
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -683,7 +683,7 @@ void sigalarm_handler(int sig)
 
 				printf("\nMesasurd short (float) point with cp56time time tag PERIODIC\n");
 
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -741,7 +741,7 @@ void sigalarm_handler(int sig)
 
 				printf("\nMesasurd short (float) point with cp24time time tag PERIODIC\n");
 
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -798,7 +798,7 @@ void sigalarm_handler(int sig)
 
 				printf("\nMesasured normalized point without time tag PERIODIC\n");
 
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -856,7 +856,7 @@ void sigalarm_handler(int sig)
 			case 14: //Mesasurd normalized point with cp56time time tag
 				printf("\nMesasured normalized point with cp56time time tag PERIODIC\n");
 
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -915,7 +915,7 @@ void sigalarm_handler(int sig)
 
 				printf("\nMesasured normalized point with cp24time time tag PERIODIC\n");
 
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -974,7 +974,7 @@ void sigalarm_handler(int sig)
 
 				printf("\nMesasured bitstring32 point with out time tag PERIODIC\n");
 
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -1032,7 +1032,7 @@ void sigalarm_handler(int sig)
 
 				printf("\n Mesasured bitstring32 point with cp56time time tag PERIODIC\n");
 
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -1092,7 +1092,7 @@ void sigalarm_handler(int sig)
 
 				printf("\n Mesasured bitstring32 point with cp24time time tag PERIODIC\n");
 
-				sprintf(command2, "/www/pages/iec104/data_text/%d.txt", objadd);
+				sprintf(command2, "/var/www/html/iec104/data_text/%d.txt", objadd);
 				fperiodic = fopen(command2, "r");
 				if (fperiodic == NULL)
 				{
@@ -1232,7 +1232,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 		newTime1.encodedValue[1] = newTime.encodedValue[1];
 		newTime1.encodedValue[2] = newTime.encodedValue[2];
 
-		fintero1 = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
+		fintero1 = fopen("/var/www/html/iec104/data_text/iec104string.txt", "r");
 		if (fintero1 == NULL)
 		{
 			printf("data fetching is not done..\n");
@@ -1252,8 +1252,8 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 				grp = grp + 20;
 				k = 0;
 
-				sprintf(command1, "/www/pages/iec104/data_text/nt%d.txt", mapid);
-				// sprintf(command1,"/www/pages/iec104/data_text/nt%d.txt",rowid);
+				sprintf(command1, "/var/www/html/iec104/data_text/nt%d.txt", mapid);
+				// sprintf(command1,"/var/www/html/iec104/data_text/nt%d.txt",rowid);
 				fintero = fopen(command1, "r");
 				if (fintero != NULL)
 				{
@@ -1275,7 +1275,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 					printf("\nsingle point without time INTERROGATION\n");
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -1340,7 +1340,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -1411,7 +1411,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 					printf("\nsingle point with cp24time time tag INTERROGATION\n");
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -1481,7 +1481,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 					printf("\n double point without time tag INTERROGATION\n");
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -1552,7 +1552,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -1622,7 +1622,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 					printf("\ndouble point with cp24time time tag INTERROGATION\n");
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -1692,7 +1692,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 					printf("\n measured scale point without time INTERROGATION\n");
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -1757,7 +1757,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 					printf("\n measured Mesasurd value scaled with cp56time time INTERROGATION\n");
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -1823,7 +1823,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 					printf("\n Mesasurd value scaled with cp24time time INTERROGATION\n");
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -1888,7 +1888,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 					printf("\n Mesasurd short(float) point without time INTERROGATION\n");
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -1965,7 +1965,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 					printf("\n Mesasurd short(float) point with cp56time time INTERROGATION\n");
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -2031,7 +2031,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 					printf("\n Mesasurd short(float) point with cp24time time INTERROGATION\n");
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -2095,7 +2095,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 					printf("\n Mesasurd normalized point without time INTERROGATION\n");
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -2161,7 +2161,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 					printf("\n Mesasurd normalized point with cp56time time INTERROGATION\n");
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -2227,7 +2227,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 					printf("\n Mesasurd normalized point with cp24time time INTERROGATION\n");
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -2292,7 +2292,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 					printf("\n bitstring32 point with ou time INTERROGATION\n");
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -2358,7 +2358,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -2423,7 +2423,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 
 					if (qoi == grp || qoi == 20)
 					{
-						sprintf(command1, "/www/pages/iec104/data_text/%d.txt", objadd);
+						sprintf(command1, "/var/www/html/iec104/data_text/%d.txt", objadd);
 						fintero = fopen(command1, "r");
 						if (fintero == NULL)
 						{
@@ -2640,7 +2640,7 @@ static bool connectionRequestHandler(void *parameter, const char *ipAddress)
 	char ip1[20], ip2[20], ip3[20], ip4[20], p1[5], p2[5], p3[5], p4[5], peanble[5];
 	printf("New connection from %s\n", ipAddress);
 	FILE *fip;
-	fip = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,p1,p2,p3,p4,penable from iecConfig\'", "r");
+	fip = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,p1,p2,p3,p4,penable from iecConfig\'", "r");
 	fscanf(fip, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, p1, p2, p3, p4, peanble);
 	pclose(fip);
 	printf("%s %s %s %s %s %s %s %s %s ", ip1, ip2, ip3, ip4, p1, p2, p3, p4, peanble);
@@ -2753,7 +2753,7 @@ int spontaneousData(int ret)
 	printf("spontaneous time : %02i %02i %02i %02i %02i %02i %02i \n", newTime.encodedValue[0], newTime.encodedValue[1], newTime.encodedValue[2], newTime.encodedValue[3], newTime.encodedValue[4], newTime.encodedValue[5], newTime.encodedValue[6]);
 	system("echo \"1\" > /home/root/runnning.txt");
 
-	fmain = fopen("/www/pages/iec104/data_text/perofchange.txt", "r");
+	fmain = fopen("/var/www/html/iec104/data_text/perofchange.txt", "r");
 	if (fmain == NULL)
 	{
 		printf("In spontaneous, no data available in 'perofchange.txt' \n");
@@ -2772,7 +2772,7 @@ int spontaneousData(int ret)
 			{
 				if (event_log == 1 || Activeconnection >= 1)
 				{
-					sprintf(command, "/www/pages/iec104/data_text/%d.txt", newadd);
+					sprintf(command, "/var/www/html/iec104/data_text/%d.txt", newadd);
 					flocal = fopen(command, "r");
 					if (flocal == NULL)
 					{
@@ -2794,7 +2794,7 @@ int spontaneousData(int ret)
 						memset(command, 0, sizeof(command));
 
 						//old value
-						sprintf(command, "/www/pages/iec104/data_text/%d_old_data.txt", newadd);
+						sprintf(command, "/var/www/html/iec104/data_text/%d_old_data.txt", newadd);
 						flocal = fopen(command, "r");
 						if (flocal != NULL)
 						{
@@ -2803,7 +2803,7 @@ int spontaneousData(int ret)
 							}
 							fclose(flocal);
 							//adding new data to old data file for reference for next data [spontaneous]
-							sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt", data1, addr);
+							sprintf(command, "echo -n \"%s\" > /var/www/html/iec104/data_text/%d_old_data.txt", data1, addr);
 							system(command);
 							// olddata[strlen(olddata)] = ',';
 							// printf("oldvalue=%s\n",olddata);
@@ -2826,7 +2826,7 @@ int spontaneousData(int ret)
 
 									//printf("temp=%s\n",temp);
 									// sscanf(temp,"%hd",&single1);
-									// sprintf(command,"/www/pages/iec104/data_text/%d.txt",newadd);
+									// sprintf(command,"/var/www/html/iec104/data_text/%d.txt",newadd);
 									// flocal=fopen(command,"r");
 									// fscanf(flocal,"%hd",&single);
 									// fclose(flocal);
@@ -2842,7 +2842,7 @@ int spontaneousData(int ret)
 									}
 									else
 									{
-										sprintf(command, "echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt", svalue, newadd);
+										sprintf(command, "echo -n \"%hd\" > /var/www/html/iec104/data_text/%d.txt", svalue, newadd);
 										//	  printf("command=%s\n",command);
 										//  system(command);
 									}
@@ -2860,7 +2860,7 @@ int spontaneousData(int ret)
 							printf("In spontaneous, single point old data is null for file %d_old_data.txt\n", newadd);
 
 							//adding new data to old data file for reference for next data [spontaneous]
-							sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt", data1, addr);
+							sprintf(command, "echo -n \"%s\" > /var/www/html/iec104/data_text/%d_old_data.txt", data1, addr);
 							system(command);
 						}
 					}
@@ -2870,7 +2870,7 @@ int spontaneousData(int ret)
 			{
 				if (event_log == 1 || Activeconnection >= 1)
 				{
-					sprintf(command, "/www/pages/iec104/data_text/%d.txt", newadd);
+					sprintf(command, "/var/www/html/iec104/data_text/%d.txt", newadd);
 					flocal = fopen(command, "r");
 					if (flocal == NULL)
 					{
@@ -2893,7 +2893,7 @@ int spontaneousData(int ret)
 
 						printf("\n%d**", addr);
 						//old value
-						sprintf(command, "/www/pages/iec104/data_text/%d_old_data.txt", newadd);
+						sprintf(command, "/var/www/html/iec104/data_text/%d_old_data.txt", newadd);
 
 						flocal = fopen(command, "r");
 						if (flocal != NULL)
@@ -2904,7 +2904,7 @@ int spontaneousData(int ret)
 							fclose(flocal);
 
 							//adding new data to old data file for reference for next data [spontaneous]
-							sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt", data1, addr);
+							sprintf(command, "echo -n \"%s\" > /var/www/html/iec104/data_text/%d_old_data.txt", data1, addr);
 							system(command);
 
 							// printf("oldvalue=%s\n",olddata);
@@ -2927,7 +2927,7 @@ int spontaneousData(int ret)
 									sscanf(oldValTemp, "%hd", &doldValue);
 
 									// sscanf(temp,"%hd",&single1);
-									// sprintf(command,"/www/pages/iec104/data_text/%d.txt",newadd);
+									// sprintf(command,"/var/www/html/iec104/data_text/%d.txt",newadd);
 									// flocal=fopen(command,"r");
 									// fscanf(flocal,"%hd",&single);
 									// fclose(flocal);
@@ -2936,7 +2936,7 @@ int spontaneousData(int ret)
 										// printf("\n===========value changed..\n");
 										printf("In spontaneous, double point VALUE CHANGED. Old Value = %hd , new value = %d\n", soldvalue, svalue);
 
-										// sprintf(command,"echo -n \"%d\" > /www/pages/iec104/data_text/%d.txt",single1,newadd);
+										// sprintf(command,"echo -n \"%d\" > /var/www/html/iec104/data_text/%d.txt",single1,newadd);
 										//printf("command=%s\n",command);
 										//  system(command);
 										newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
@@ -2948,7 +2948,7 @@ int spontaneousData(int ret)
 									}
 									else
 									{
-										sprintf(command, "echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt", dvalue, newadd);
+										sprintf(command, "echo -n \"%hd\" > /var/www/html/iec104/data_text/%d.txt", dvalue, newadd);
 										//  printf("command=%s\n",command);
 										//  system(command);
 									}
@@ -2965,7 +2965,7 @@ int spontaneousData(int ret)
 							printf("In spontaneous, double point old data is null for file %d_old_data.txt\n", addr);
 
 							//adding new data to old data file for reference for next data [spontaneous]
-							sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt", data1, addr);
+							sprintf(command, "echo -n \"%s\" > /var/www/html/iec104/data_text/%d_old_data.txt", data1, addr);
 							system(command);
 						}
 						//printf(" data[%d]=%c\n",lenght,data1[lenght-1]);
@@ -2976,7 +2976,7 @@ int spontaneousData(int ret)
 			{
 				if (event_log == 1 || Activeconnection >= 1)
 				{
-					sprintf(command, "/www/pages/iec104/data_text/%d.txt", newadd);
+					sprintf(command, "/var/www/html/iec104/data_text/%d.txt", newadd);
 					flocal = fopen(command, "r");
 					if (flocal == NULL)
 					{
@@ -2997,7 +2997,7 @@ int spontaneousData(int ret)
 						printf("In spontaneous, measured value scaled new values = %s \n", data1);
 
 						//old value
-						// sprintf(command, "/www/pages/iec104/data_text/%d_old_data.txt", newadd);
+						// sprintf(command, "/var/www/html/iec104/data_text/%d_old_data.txt", newadd);
 						// flocal = fopen(command, "r");
 
 						if (flocal != NULL)
@@ -3009,7 +3009,7 @@ int spontaneousData(int ret)
 							memset(command, 0, sizeof(command));
 
 							//adding new data to old data file for reference for next data [spontaneous]
-							sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt", data1, addr);
+							sprintf(command, "echo -n \"%s\" > /var/www/html/iec104/data_text/%d_old_data.txt", data1, addr);
 							system(command);
 
 							printf("In spontaneous,  measured value scaled old values = %s \n", olddata);
@@ -3041,7 +3041,7 @@ int spontaneousData(int ret)
 											printf("In spontaneous, measured value scaled VALUE CHANGED where value <= 0.0f. old value = %d, new value = %d ,spam oldvalue low=%d spam oldvalue high= %d\n", soldvalue, svalue, tvalue, tvalue1);
 
 											// printf("value changed..\n");
-											sprintf(command, "echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt", svalue, newadd);
+											sprintf(command, "echo -n \"%hd\" > /var/www/html/iec104/data_text/%d.txt", svalue, newadd);
 											//  printf("command=%s\n",command);
 											//   system(command);
 											newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
@@ -3053,7 +3053,7 @@ int spontaneousData(int ret)
 										}
 										else
 										{
-											sprintf(command, "echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt", svalue, newadd);
+											sprintf(command, "echo -n \"%hd\" > /var/www/html/iec104/data_text/%d.txt", svalue, newadd);
 											//  printf("command=%s\n",command);
 											//   system(command);
 										}
@@ -3066,7 +3066,7 @@ int spontaneousData(int ret)
 											printf("In spontaneous, measured value scaled VALUE CHANGED where value <= 0.0f. old value = %d, new value = %d ,spam oldvalue low=%d spam oldvalue high= %d\n", soldvalue, svalue, tvalue, tvalue1);
 
 											// printf("value changed..\n");
-											sprintf(command, "echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt", svalue, newadd);
+											sprintf(command, "echo -n \"%hd\" > /var/www/html/iec104/data_text/%d.txt", svalue, newadd);
 											//  printf("command=%s\n",command);
 											//   system(command);
 											newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
@@ -3078,7 +3078,7 @@ int spontaneousData(int ret)
 										}
 										else
 										{
-											sprintf(command, "echo -n \"%hd\" > /www/pages/iec104/data_text/%d.txt", svalue, newadd);
+											sprintf(command, "echo -n \"%hd\" > /var/www/html/iec104/data_text/%d.txt", svalue, newadd);
 											//  printf("command=%s\n",command);
 											//   system(command);
 										}
@@ -3097,7 +3097,7 @@ int spontaneousData(int ret)
 							printf("In spontaneous, measured value float old data is null for file %d_old_data.txt\n", addr);
 
 							//adding new data to old data file for reference for next data [spontaneous]
-							sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt", data1, addr);
+							sprintf(command, "echo -n \"%s\" > /var/www/html/iec104/data_text/%d_old_data.txt", data1, addr);
 							system(command);
 						}
 						//  printf("data1=%s\n",data1);
@@ -3109,8 +3109,8 @@ int spontaneousData(int ret)
 			{
 				if (event_log == 1 || Activeconnection >= 1)
 				{
-					sprintf(command, "/www/pages/iec104/data_text/%d.txt", newadd);
-					//   sprintf(command,"/www/pages/iec104/data_text/%d.txt",objadd);
+					sprintf(command, "/var/www/html/iec104/data_text/%d.txt", newadd);
+					//   sprintf(command,"/var/www/html/iec104/data_text/%d.txt",objadd);
 					flocal = fopen(command, "r");
 					if (flocal == NULL)
 					{
@@ -3132,7 +3132,7 @@ int spontaneousData(int ret)
 						memset(command, 0, sizeof(command));
 
 						//old value
-						sprintf(command, "/www/pages/iec104/data_text/%d_old_data.txt", newadd);
+						sprintf(command, "/var/www/html/iec104/data_text/%d_old_data.txt", newadd);
 						flocal = fopen(command, "r");
 
 						if (flocal != NULL)
@@ -3146,7 +3146,7 @@ int spontaneousData(int ret)
 							memset(command, 0, sizeof(command));
 
 							//adding new data to old data file for reference for next data [spontaneous]
-							sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt", data1, addr);
+							sprintf(command, "echo -n \"%s\" > /var/www/html/iec104/data_text/%d_old_data.txt", data1, addr);
 							system(command);
 
 							// olddata[strlen(olddata)] = ',';
@@ -3186,7 +3186,7 @@ int spontaneousData(int ret)
 										{
 											printf("In spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 
-											sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
+											sprintf(command, "echo -n \"%f\" > /var/www/html/iec104/data_text/%d.txt", value, newadd);
 											//	  printf("command=%s\n",command);
 											//   system(command);
 											newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
@@ -3199,7 +3199,7 @@ int spontaneousData(int ret)
 										else
 										{
 
-											sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
+											sprintf(command, "echo -n \"%f\" > /var/www/html/iec104/data_text/%d.txt", value, newadd);
 											//  printf("command=%s\n",command);
 											//   system(command);
 										}
@@ -3211,7 +3211,7 @@ int spontaneousData(int ret)
 										{
 											printf("In spontaneous, measured value float VALUE CHANGED where value <= 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 
-											sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
+											sprintf(command, "echo -n \"%f\" > /var/www/html/iec104/data_text/%d.txt", value, newadd);
 											//	  printf("command=%s\n",command);
 											//   system(command);
 											newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
@@ -3223,7 +3223,7 @@ int spontaneousData(int ret)
 										}
 										else
 										{
-											sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
+											sprintf(command, "echo -n \"%f\" > /var/www/html/iec104/data_text/%d.txt", value, newadd);
 											//  printf("command=%s\n",command);
 											//   system(command);
 										}
@@ -3242,11 +3242,11 @@ int spontaneousData(int ret)
 							printf("In spontaneous, measured value float old data is null for file %d_old_data.txt\n", addr);
 
 							//adding new data to old data file for reference for next data [spontaneous]
-							sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt", data1, addr);
+							sprintf(command, "echo -n \"%s\" > /var/www/html/iec104/data_text/%d_old_data.txt", data1, addr);
 							system(command);
 						}
 
-						// sprintf(command,"echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt",data1,newadd);
+						// sprintf(command,"echo -n \"%s\" > /var/www/html/iec104/data_text/%d_old_data.txt",data1,newadd);
 						// system(command);
 					}
 				}
@@ -3256,8 +3256,8 @@ int spontaneousData(int ret)
 
 				if (event_log == 1 || Activeconnection >= 1)
 				{
-					sprintf(command, "/www/pages/iec104/data_text/%d.txt", newadd);
-					//   sprintf(command,"/www/pages/iec104/data_text/id%d.txt",mapid);
+					sprintf(command, "/var/www/html/iec104/data_text/%d.txt", newadd);
+					//   sprintf(command,"/var/www/html/iec104/data_text/id%d.txt",mapid);
 					flocal = fopen(command, "r");
 					if (flocal == NULL)
 					{
@@ -3280,7 +3280,7 @@ int spontaneousData(int ret)
 						memset(command, 0, sizeof(command));
 
 						//old value
-						sprintf(command, "/www/pages/iec104/data_text/%d_old_data.txt", newadd);
+						sprintf(command, "/var/www/html/iec104/data_text/%d_old_data.txt", newadd);
 						flocal = fopen(command, "r");
 
 						if (flocal != NULL)
@@ -3294,7 +3294,7 @@ int spontaneousData(int ret)
 							memset(command, 0, sizeof(command));
 
 							//adding new data to old data file for reference for next data [spontaneous]
-							sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt", data1, addr);
+							sprintf(command, "echo -n \"%s\" > /var/www/html/iec104/data_text/%d_old_data.txt", data1, addr);
 							system(command);
 
 							// olddata[strlen(olddata)] = ',';
@@ -3334,7 +3334,7 @@ int spontaneousData(int ret)
 										{
 											printf("In spontaneous, measured value normalized VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 
-											sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
+											sprintf(command, "echo -n \"%f\" > /var/www/html/iec104/data_text/%d.txt", value, newadd);
 											//	  printf("command=%s\n",command);
 											//   system(command);
 											newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
@@ -3347,7 +3347,7 @@ int spontaneousData(int ret)
 										else
 										{
 
-											sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
+											sprintf(command, "echo -n \"%f\" > /var/www/html/iec104/data_text/%d.txt", value, newadd);
 											//  printf("command=%s\n",command);
 											//   system(command);
 										}
@@ -3359,7 +3359,7 @@ int spontaneousData(int ret)
 										{
 											printf("In spontaneous, measured value normalized VALUE CHANGED where value < 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 
-											sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
+											sprintf(command, "echo -n \"%f\" > /var/www/html/iec104/data_text/%d.txt", value, newadd);
 											//	  printf("command=%s\n",command);
 											//   system(command);
 											newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
@@ -3371,7 +3371,7 @@ int spontaneousData(int ret)
 										}
 										else
 										{
-											sprintf(command, "echo -n \"%f\" > /www/pages/iec104/data_text/%d.txt", value, newadd);
+											sprintf(command, "echo -n \"%f\" > /var/www/html/iec104/data_text/%d.txt", value, newadd);
 											//  printf("command=%s\n",command);
 											//   system(command);
 										}
@@ -3390,11 +3390,11 @@ int spontaneousData(int ret)
 							printf("In spontaneous, measured value normalized old data is null for file %d_old_data.txt\n", newadd);
 
 							//adding new data to old data file for reference for next data [spontaneous]
-							sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt", data1, addr);
+							sprintf(command, "echo -n \"%s\" > /var/www/html/iec104/data_text/%d_old_data.txt", data1, addr);
 							system(command);
 						}
 
-						// sprintf(command,"echo -n \"%s\" > /www/pages/iec104/data_text/%d_old_data.txt",data1,newadd);
+						// sprintf(command,"echo -n \"%s\" > /var/www/html/iec104/data_text/%d_old_data.txt",data1,newadd);
 						// system(command);
 					}
 				}
@@ -3420,7 +3420,7 @@ int main(int argc, char **argv)
 	int ret;
 	char ip1[20] = {0}, ip2[20] = {0}, ip3[20] = {0}, ip4[20] = {0};
 	char port1[7], surpress_time[6], excute_timeout[6], command_type[2], t0[5], t1[5], t2[5], t3[5], k1[5], w[5], asdu1[4], tout[7];
-	fnew = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,port,stime,outtime,ctype,t0,t1,t2,t3,k,w,asdu,ctime,srno from iecConfig\'", "r");
+	fnew = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,port,stime,outtime,ctype,t0,t1,t2,t3,k,w,asdu,ctime,srno from iecConfig\'", "r");
 	fscanf(fnew, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%7[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout);
 	pclose(fnew);
 	printf("port =%s,surpress_time=%s excute_timeout=%s command_type=%s t0=%s,t1=%s,t2=%s,t3=%s,k=%s,w=%s,asdu1=%s,tout=%s  \n", port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout);

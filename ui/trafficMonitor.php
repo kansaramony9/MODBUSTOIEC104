@@ -158,6 +158,22 @@ if (isset($_POST) && !empty($_POST['ajaxTrafficMonitor'])) {
                                     <th><?php  echo $configDetails['ip4']; ?></th>
                                     <td id="ip4State"></td>
                                 </tr>
+                                <tr>
+                                    <th><?php  echo $configDetails['ip5']; ?></th>
+                                    <td id="ip5State"></td>
+                                </tr>
+                                <tr>
+                                    <th><?php  echo $configDetails['ip6']; ?></th>
+                                    <td id="ip6State"></td>
+                                </tr>
+                                <tr>
+                                    <th><?php  echo $configDetails['ip7']; ?></th>
+                                    <td id="ip7State"></td>
+                                </tr>
+                                <tr>
+                                    <th><?php  echo $configDetails['ip8']; ?></th>
+                                    <td id="ip8State"></td>
+                                </tr>
                             </table>
                         </div>
 							

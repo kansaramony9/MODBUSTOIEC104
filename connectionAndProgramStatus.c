@@ -24,7 +24,7 @@ void main()
     char res[10] = {0};
     setIPLIST();
 
-    fp = popen("sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid FROM modbus_str as m_str ORDER BY m_str.rowid; \";", "r");
+    fp = popen("sqlite3 /var/www/html/iec104/db/iec104 \"SELECT m_str.rowid FROM modbus_str as m_str ORDER BY m_str.rowid; \";", "r");
 
     while (fgets(res, sizeof(res), fp) != NULL)
     {
@@ -46,6 +46,14 @@ void main()
     printConnectionStateFromSharedMem(IEC104_CLIENT3_SHEM_ADDR);
     printf("\nClient4=%s=", IP_LIST[3]);
     printConnectionStateFromSharedMem(IEC104_CLIENT4_SHEM_ADDR);
+    printf("\nClient5=%s=", IP_LIST[0]);
+    printConnectionStateFromSharedMem(IEC104_CLIENT5_SHEM_ADDR);
+    printf("\nClient6=%s=", IP_LIST[1]);
+    printConnectionStateFromSharedMem(IEC104_CLIENT6_SHEM_ADDR);
+    printf("\nClient7=%s=", IP_LIST[2]);
+    printConnectionStateFromSharedMem(IEC104_CLIENT7_SHEM_ADDR);
+    printf("\nClient8=%s=", IP_LIST[3]);
+    printConnectionStateFromSharedMem(IEC104_CLIENT8_SHEM_ADDR);
 
     memset(res, '\0', sizeof(res));
 

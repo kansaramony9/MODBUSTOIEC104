@@ -26,9 +26,9 @@ int main(int argc, char const *argv[])
     char rowSqlRes[50] = {0}, command[300] = {0}, mapSqlRes[50] = {0};
     FILE *frowSQL, *fmapSQL;
 
-    // sqlite3 /www/pages/iec104/db/iec104 "SELECT m_str.rowid,m_str.map,map.object_address FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map ORDER BY m_str.rowid"
+    // sqlite3 /var/www/html/iec104/db/iec104 "SELECT m_str.rowid,m_str.map,map.object_address FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map ORDER BY m_str.rowid"
 
-    frowSQL = popen(" sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.points,m_str.data_format FROM modbus_str AS m_str ORDER BY m_str.rowid\'", "r");
+    frowSQL = popen(" sqlite3 /var/www/html/iec104/db/iec104 \'SELECT m_str.rowid,m_str.points,m_str.data_format FROM modbus_str AS m_str ORDER BY m_str.rowid\'", "r");
     while (fgets(rowSqlRes, sizeof(rowSqlRes), frowSQL) != 0)
     {
         printf(" \nStr %d : %s", i, rowSqlRes);
@@ -45,7 +45,7 @@ int main(int argc, char const *argv[])
         }
 
         /* Clearing iec104 share memory */
-        sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.mapid,map.object_address,map.slave_type,map.address_type,map.points FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY mod_iec.mapid HAVING MIN(mod_iec.modbus_addr);\";", rowid);
+        sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \"SELECT map.mapid,map.object_address,map.slave_type,map.address_type,map.points FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY mod_iec.mapid HAVING MIN(mod_iec.modbus_addr);\";", rowid);
         fmapSQL = popen(command, "r");
 
         while (fgets(mapSqlRes, sizeof(mapSqlRes), fmapSQL) != NULL)
@@ -100,7 +100,7 @@ int getModbusStrCount()
 {
     FILE *fsql;
     int count = 0;
-    fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(rowid) from modbus_str \';", "r");
+    fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select COUNT(rowid) from modbus_str \';", "r");
     fscanf(fsql, "%d", &count);
     fclose(fsql);
     printf("Count : %d \n", count);
@@ -122,7 +122,7 @@ void clearUnstructuredMappingDetails(int mapid, int asdu)
     }
 
     /* Getting unstructured rows of modbus to iec104 object address mapping for given mapid */
-    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' GROUP BY object_address ORDER BY mod_iec.modbus_addr\';", mapid);
+    sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' GROUP BY object_address ORDER BY mod_iec.modbus_addr\';", mapid);
     fsql = popen(command, "r");
     printf("\n In clearUnstructuredMappingDetails, sqlcommand : %s ", command);
     /* Iterating to each row for clearing object address */
