@@ -853,7 +853,7 @@ function getModbusLastAddressAndRemainingPoints(
             mappedPoints = MODBUS_MAPPED_DATA.filter(obj => {
                 if (obj.modbus_addr == index && obj['mapid'] != mapid) {
                     /* Checking for bit no avaiable in mapped list for given modbus addr */
-                    if (obj['bit_no']) {
+                    if (obj['bit_no'] == 0 || +obj['bit_no']) {
                         bitNoExist = true
                         // bitMaskingEnabled = true
                     }
