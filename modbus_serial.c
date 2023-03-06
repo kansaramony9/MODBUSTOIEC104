@@ -129,9 +129,10 @@ int main()
             }
             else
             {
-                /* If bitmasking disable then adding current rowid to total modbus points and current row id available points. Calculating total modbus mapped for all rowids and for individual row id */
-                totalMappedModbusAddress += mappingDetails[iec104StrCtr].points;
-                rowidTotalMappedModbusAddr += mappingDetails[iec104StrCtr].points;
+                /* If bitmasking disable then adding current rowid to total modbus points and current row id available points. Calculating total modbus mapped for all rowids and for individual row id. */
+
+                totalMappedModbusAddress += (ftype <= 2) && (mappingDetails[iec104StrCtr].asdu >= 4 && mappingDetails[iec104StrCtr].asdu <= 6) ? mappingDetails[iec104StrCtr].points * 2 : mappingDetails[iec104StrCtr].points;
+                rowidTotalMappedModbusAddr += (ftype <= 2) && (mappingDetails[iec104StrCtr].asdu >= 4 && mappingDetails[iec104StrCtr].asdu <= 6) ? mappingDetails[iec104StrCtr].points * 2 : mappingDetails[iec104StrCtr].points;
             }
 
             if (mappingDetails[iec104StrCtr].address_type == 0)
@@ -170,6 +171,7 @@ int main()
             iec104StrCtr++;
         } /* end of while, reading all mapped rows for given row id */
 
+        printf("\n Rowid %d has total mapped points %d \n", rowid, rowidTotalMappedModbusAddr);
         /* Setting current row id mapped modbus address count */
         rowidWiseMappedModbusCountList[modbusStrCtr] = rowidTotalMappedModbusAddr;
 
@@ -189,6 +191,7 @@ int main()
 
     int unmappedModbusAddressList[totalModbusAddress - totalMappedModbusAddress];
 
+    printf("\n Total modbus address : %d , Total mapped modbus address %d , Total unmapped modbus address : %d \n ", totalModbusAddress, totalMappedModbusAddress, totalModbusAddress - totalMappedModbusAddress);
     /* Setting all unmapped modbus address for all rowids into array */
     if ((totalModbusAddress - totalMappedModbusAddress) != 0)
     {
@@ -256,8 +259,9 @@ int main()
                 /* Using strlen returns character received until null character and not entire length i.e. 255.Since read() function does not provide correct value of received bytes from slave device so using strlen() then reseting entire buffer. */
                 // serialReadResp = strlen(readbuf);
                 printf("b.Read Response %d : ", serialReadResp);
+
+                printf("\n Print the all byte \n");
                 printResponseByte(readbuf);
-                // printf("%x %x %x %x %x %x %x %x %x %x\n", readbuf[0], readbuf[1], readbuf[2], readbuf[3], readbuf[4], readbuf[5], readbuf[6], readbuf[7], readbuf[8], readbuf[9]);
 
                 if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
                 {
@@ -655,9 +659,10 @@ int open_port()
 void printResponseByte(unsigned char *buf)
 {
 
-    for (int i = 0; *(buf + i) != '\0'; i++)
+    //    for (int i = 0; *(buf + i) != '\0'; i++)
+    for (int i = 0; i < 10; i++)
     {
-        printf(" %x", *(buf + i));
+        printf("%02X ", *(buf + i));
     }
     printf("\n");
 }

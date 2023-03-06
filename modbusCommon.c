@@ -493,7 +493,7 @@ int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int 
 
 void setUnmappedModbusAddress(char *modbusStrArr, int totalModbusStr, int *unmappedModbusAddressList, mapDetailsStruct *mappingDetailsList, int totalUnmappedModbusAddress)
 {
-    int i = 0, modStrCtr = 0, modbusDataPoints = 0, unmappedModbusAddressCtr = 0, prevRowId = -1, modbusStartAddress = 0, modbusEndAddress = 0, currentModbusMappedAddr = -1, dtype = 0;
+    int modStrCtr = 0, modbusDataPoints = 0, unmappedModbusAddressCtr = 0, prevRowId = -1, modbusStartAddress = 0, modbusEndAddress = 0, currentModbusMappedAddr = -1, dtype = 0;
     char command[200] = {0}, res[5] = {0};
     FILE *fsql, *fmapSql;
 
@@ -511,7 +511,7 @@ void setUnmappedModbusAddress(char *modbusStrArr, int totalModbusStr, int *unmap
         sadd--;
         modbusStartAddress = sadd;
 
-        printf("\n In setUnmappedModbusAddress, start address : %d, end address : %d ", modbusStartAddress, modbusEndAddress);
+        printf("\n In setUnmappedModbusAddress, rowid : %d, start address : %d, end address : %d ", rowid, modbusStartAddress, modbusEndAddress);
 
         /* Getting all mapped modbus address for given rowid */
         sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT modbus_addr FROM modbus_iec104_map WHERE rowid = '%d' GROUP BY modbus_addr ORDER BY modbus_addr;\"", rowid);
@@ -519,8 +519,9 @@ void setUnmappedModbusAddress(char *modbusStrArr, int totalModbusStr, int *unmap
 
         fmapSql = popen(command, "r");
 
-        for (size_t i = modbusStartAddress, j = 0; j < modbusDataPoints; i++, j++)
+        for (int i = modbusStartAddress, j = 0; j < modbusDataPoints; i++, j++)
         {
+            printf("\n&& i = %d , modbusStartAddress = %d\n", i, modbusStartAddress);
             /* for 32 bit type data format skipping the next address except the start address.E.g. for start address 101 and total points 5, the 1st address will 101(it will not be incremented), 2nd will be 103,... */
             if (dtype > 3 && j != 0)
             {
@@ -528,18 +529,18 @@ void setUnmappedModbusAddress(char *modbusStrArr, int totalModbusStr, int *unmap
             }
 
             /* iterating to each mapped modbus address */
-            while ((currentModbusMappedAddr < 1 || i > currentModbusMappedAddr) && fgets(res, sizeof(res), fmapSql) != NULL)
+            while ((currentModbusMappedAddr < 0 || i > currentModbusMappedAddr) && fgets(res, sizeof(res), fmapSql) != NULL)
             {
-                // printf("\n mapped addr : %s`", res);
+                printf("\n mapped addr : %s`", res);
                 sscanf(res, "%d", &currentModbusMappedAddr);
             }
 
-            // printf("\n i : %d, checkModbusaddress : %d, current mapped modbus : %d", unmappedModbusAddressCtr, i, currentModbusMappedAddr);
+            printf("\n i : %d, checkModbusaddress : %d, current mapped modbus : %d", i, unmappedModbusAddressCtr, currentModbusMappedAddr);
 
             /* Copying all unmapped modbus address to array which are less than currently mapped modbus address. */
             if (i != currentModbusMappedAddr)
             {
-                // printf("\n --if i : %d, unmapped modbus address : %d", unmappedModbusAddressCtr, i);
+                printf("\n --if i : %d, unmapped modbus address : %d", unmappedModbusAddressCtr, i);
 
                 *(unmappedModbusAddressList + unmappedModbusAddressCtr) = i;
                 unmappedModbusAddressCtr++;
@@ -563,7 +564,7 @@ int setUnmappedModbusAddressData(unsigned char *readbuf, int rowid, int dtype, i
     for (i = unmappedModbusListCtr, j = 0; i < (unmappedModbusListCtr + unmappedCount); i++, j++)
     {
 
-        // printf("\n i = %d, unmapped modbus address %d ,", i, *(unmappedModbusListPtr + i));
+        printf("\n i = %d, unmapped modbus address %d ,", i, *(unmappedModbusListPtr + i));
 
         currentModbusAddress = *(unmappedModbusListPtr + i);
 
@@ -632,12 +633,14 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
         // printf("\t TYPE UINT 16 : %d | %x %x | ", modbusData.big_data_unsigned, modbusData.c[0], modbusData.c[1]);
         break;
     case TYPE_SIGN_INT32: // Signed Int32
+        printf("\n Signed Int32 |  diff: %d | %x %x %x %x |  %d \n", diff, modbusData.c[0], modbusData.c[1], modbusData.c[2], modbusData.c[3], modbusData.big_data_signed);
         start = ModbusRespDataStart + (diff * 2);
         for (i = 3; i >= 0; i--, start++)
         {
             // printf("%d \t", *(readbuf + i));
             modbusData.c[i] = *(readbuf + start);
         }
+
         break;
     case TYPE_UNSIGN_INT32: // Unsigned Int32
         start = ModbusRespDataStart + (diff * 2);
@@ -686,7 +689,7 @@ int updateValueToShareMemory(int key, datatypeUnion *val, int position, int dtyp
 
     int shmid;
 
-    // printf("\n In updateValueToShareMemory, Key : %d , position : %d , points : %d , dtype : %d", key, position, points, dtype);
+    printf("\n In updateValueToShareMemory, Key : %d , position : %d , points : %d , dtype : %d", key, position, points, dtype);
 
     /* Getting shared memory identifier for given key. */
     if (dtype == TYPE_BINARY)

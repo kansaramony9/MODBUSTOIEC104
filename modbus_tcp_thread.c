@@ -177,8 +177,10 @@ void *modbusTCP(void *arg)
                 // printf("\n Inside else()>>>>");
 
                 /* If bitmasking disable then adding current rowid to total modbus points and current row id available points. Calculating total modbus mapped for all rowids and for individual row id */
-                totalMappedModbusAddress += mappingDetails[iec104StrCtr].points;
-                rowidTotalMappedModbusAddr += mappingDetails[iec104StrCtr].points;
+                totalMappedModbusAddress += (ftype <= 2) && (mappingDetails[iec104StrCtr].asdu >= 4 && mappingDetails[iec104StrCtr].asdu <= 6) ? mappingDetails[iec104StrCtr].points * 2 : mappingDetails[iec104StrCtr].points;
+                ;
+                rowidTotalMappedModbusAddr += (ftype <= 2) && (mappingDetails[iec104StrCtr].asdu >= 4 && mappingDetails[iec104StrCtr].asdu <= 6) ? mappingDetails[iec104StrCtr].points * 2 : mappingDetails[iec104StrCtr].points;
+                ;
             }
             // printf("\n5.3\n");
 
