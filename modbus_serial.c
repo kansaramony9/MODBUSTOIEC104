@@ -246,7 +246,7 @@ int main()
                 /* Sending modbus serial bytes to slave device */
                 serialWriteResp = write(fd, writebuf, 8);
 
-                usleep(350000); // Default : 350000 (ms)
+                usleep(400000); // Default : 350000 (ms)
 
                 /* Reading bytes received from slave device */
                 serialReadResp = read(fd, readbuf, 255);

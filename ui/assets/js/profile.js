@@ -647,13 +647,27 @@ function isBitMaskingEnabled(formId) {
 function isDoubleAsSingle(formId) {
     const slaveDevice = getSelected104SlaveDevice(formId)
     const isModbusDevice =
-        !slaveDevice.includes(formId) && !slaveDevice.includes(formId)
+        !slaveDevice.includes('AI') && !slaveDevice.includes('DI')
             ? true
             : false
+    let modbusData = null,
+        isCoilOrInputRegister = false
+    if (isModbusDevice) {
+        modbusData = getModbusPointsByRowId(
+            'example1',
+            0,
+            slaveDevice.split('-')[0]
+        )
 
+        isCoilOrInputRegister =
+            modbusData[2].toLowerCase().includes('coil') ||
+            modbusData[2].toLowerCase().includes('input')
+                ? true
+                : false
+    }
     const slaveType = getSelected104SlaveType(formId)
     const isDoublePoint = slaveType >= 4 && slaveType <= 6 ? true : false
-    const isDoubleAsSingleEnabled = $(`#${formId} #doubleAsSingleCheck`)
+    const isDoubleAsSingleEnabled = $(`#${formId} #singleAsDoubleCheck`)
         .closest('div')
         .hasClass('off')
         ? false
@@ -662,7 +676,7 @@ function isDoubleAsSingle(formId) {
     // console.log($(`#${formId} #bitMasking`))
     // console.log($(`#${formId} #bitMasking`).closest('div'))
     return isModbusDevice &&
-        isBitMaskingEnabled(formId) &&
+        (isCoilOrInputRegister || isBitMaskingEnabled(formId)) &&
         isDoublePoint &&
         isDoubleAsSingleEnabled
         ? true
@@ -866,6 +880,7 @@ function showIEC104ObjectTypes(slaveType, deviceName, formId) {
     doubleTypeOptionLength = $('#' + doubleTypeInputID + ' > option').length
     deviceSplit = deviceName.split('-')
     console.log(`showIEC104ObjectTypes(), deviceSplit[0] : ${deviceSplit[0]}`)
+    console.log($('#' + slaveTypeSelectId + ' option'))
     $('#' + slaveTypeSelectId + ' option').each(function () {
         // console.log("inside objslavetype option eachh.......................");
         id = +$(this).val() //converting eg ('5') string  to number (5).
@@ -967,10 +982,10 @@ function setMapDefaultInputProperties(formId) {
     $(`#${formId} #${bitMaskingRowId}`).hide()
 
     /* Setting double as single toggle disabled default*/
-    // $(`#${formId} #doubleAsSingleCheck`).bootstrapToggle('off')
+    // $(`#${formId} #singleAsDoubleCheck`).bootstrapToggle('off')
 
     /*hiding double as single toggle row default */
-    $(`#${formId} #doubleAsSingleCheckRow`).hide()
+    $(`#${formId} #singleAsDoubleCheckRow`).hide()
 
     /* Hiding Double Point Dropdown Row default */
     $(`#${doublePointRowId}`).hide()
@@ -1175,7 +1190,7 @@ function setEditModalMapData(res) {
     )
     $('#eslavetype').val(res['slave_type']).trigger('change')
 
-    $(`#${formId} #doubleAsSingleCheck`).bootstrapToggle(
+    $(`#${formId} #singleAsDoubleCheck`).bootstrapToggle(
         res['double_as_single'] == 1 ? 'on' : 'off'
     )
 
@@ -1472,12 +1487,12 @@ function getSlaveType(
     if (!selectedDevice.includes('DI') && !selectedDevice.includes('DI')) {
         /*hide bitmasking row default */
 
-        $(`#${formId} #doubleAsSingleCheck`).bootstrapToggle('off')
+        $(`#${formId} #singleAsDoubleCheck`).bootstrapToggle('off')
 
         if (+typee >= 4 && +typee <= 6) {
-            $(`#${formId} #doubleAsSingleCheckRow`).show()
+            $(`#${formId} #singleAsDoubleCheckRow`).show()
         } else {
-            $(`#${formId} #doubleAsSingleCheckRow`).hide()
+            $(`#${formId} #singleAsDoubleCheckRow`).hide()
         }
 
         $(`#${addressTypeSelectId}`).val(0).trigger('change')
@@ -1767,7 +1782,8 @@ $(function () {
         const addressDivId = 'structuredBlockAddr'
         const modbusAddrBlockDivId = 'modbusBlockAddr'
         const deviceName = getSelected104SlaveDevice(formId)
-        let modbusData = null
+        let modbusData = getModbusPointsByRowId('example1', 0, deviceName)
+
         const bitMaskingBitNoDivId = 'unstructuredBitMaskingStartPoint'
         const bitMaskingBitId = 'modbusStartBitNo'
 
@@ -1780,9 +1796,8 @@ $(function () {
             !deviceName ||
             deviceName.includes('AI-') ||
             deviceName.includes('DI-') ||
-            getModbusPointsByRowId('example1', 0, deviceName)[2]
-                .toLowerCase()
-                .includes('coil')
+            modbusData[2].toLowerCase().includes('coil') ||
+            modbusData[2].toLowerCase().includes('input')
         ) {
             return
         }
@@ -1790,13 +1805,13 @@ $(function () {
         clearAllMappings(formId)
 
         /* Setting double as single toggle disabled */
-        $(`#${formId} #doubleAsSingleCheck`).bootstrapToggle('off')
+        $(`#${formId} #singleAsDoubleCheck`).bootstrapToggle('off')
         /* Hiding double As Single toggle Row */
-        $(`#${formId} #doubleAsSingleCheckRow`).hide()
+        $(`#${formId} #singleAsDoubleCheckRow`).hide()
 
         if (val === 'on') {
             /* Showing double As Single toggle Row */
-            // $(`#${formId} #doubleAsSingleCheckRow`).show()
+            // $(`#${formId} #singleAsDoubleCheckRow`).show()
 
             /* Adding required attribute from startbit no */
             $(`#${formId} #modbusStartBitNo`).attr('required', true)
@@ -1841,14 +1856,14 @@ $(function () {
      * For Modbus Register address (03|04) with bit masking enabled and
      * ASDU type is Double point it is used
      */
-    $('form #doubleAsSingleCheck').on('change', function () {
+    $('form #singleAsDoubleCheck').on('change', function () {
         const val = $(this).closest('div').hasClass('off') ? 'off' : 'on'
         const formId = $(this).closest('form').attr('id')
         const addressTypeId = formId.includes('add')
             ? 'objslaveaddtype'
             : 'eslaveadd'
 
-        console.log(`form #doubleAsSingleCheck value ${val}`)
+        console.log(`form #singleAsDoubleCheck value ${val}`)
 
         $(`#${addressTypeId}`).val(0).trigger('change')
         // clearAllMappings(formId)
@@ -2159,7 +2174,7 @@ $(function () {
             } else if (formValues[key].name.includes('bitMasking')) {
                 formValues[key].value = formValues[key].value === 'on' ? 1 : 0
                 isbitMasking = true
-            } else if (formValues[key].name.includes('doubleAsSingleCheck')) {
+            } else if (formValues[key].name.includes('singleAsDoubleCheck')) {
                 formValues[key].value = formValues[key].value === 'on' ? 1 : 0
                 isDoubleAsSingleKeyPresent = true
             } else if (formValues[key].name.includes('objslaveaddtype')) {
@@ -2198,9 +2213,9 @@ $(function () {
         }
         if (!isDoubleAsSingleKeyPresent) {
             formValues.push({
-                name: 'doubleAsSingleCheck',
+                name: 'singleAsDoubleCheck',
                 value: $(
-                    '#addMapModalForm input[name="doubleAsSingleCheck"]'
+                    '#addMapModalForm input[name="singleAsDoubleCheck"]'
                 ).prop('checked')
                     ? 1
                     : 0,
@@ -2274,7 +2289,7 @@ $(function () {
             } else if (formValues[key].name.includes('bitMasking')) {
                 formValues[key].value = formValues[key].value === 'on' ? 1 : 0
                 isbitMasking = true
-            } else if (formValues[key].name.includes('doubleAsSingleCheck')) {
+            } else if (formValues[key].name.includes('singleAsDoubleCheck')) {
                 formValues[key].value = formValues[key].value === 'on' ? 1 : 0
                 isDoubleAsSingleKeyPresent = true
             } else if (formValues[key].name.includes('eslaveadd')) {
@@ -2307,9 +2322,9 @@ $(function () {
         }
         if (!isDoubleAsSingleKeyPresent) {
             formValues.push({
-                name: 'doubleAsSingleCheck',
+                name: 'singleAsDoubleCheck',
                 value: $(
-                    '#addMapModalForm input[name="doubleAsSingleCheck"]'
+                    '#addMapModalForm input[name="singleAsDoubleCheck"]'
                 ).prop('checked')
                     ? 1
                     : 0,

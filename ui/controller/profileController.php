@@ -389,7 +389,7 @@ class profileController
         $device = $_POST['objslavedevice'];
         $desc = $_POST['objslavedesc'];
         $bitMasking = $_POST['bitMasking'];
-        $doubleAsSingle = $_POST['doubleAsSingleCheck'];
+        $doubleAsSingle = $_POST['singleAsDoubleCheck'];
         $asduType = intval($_POST['objslavetype']);
         $secondDIInput = $_POST['objdoubleType'];
         $address_type = intval($_POST['objslaveaddtype']);
@@ -492,7 +492,7 @@ class profileController
         $mapid = $_POST['mapid'];
         $device = $_POST['eslavedevice'];
         $bitMasking = $_POST['bitMasking'];
-        $doubleAsSingle = $_POST['doubleAsSingleCheck'];
+        $doubleAsSingle = $_POST['singleAsDoubleCheck'];
         $description = $_POST['eslavedesc'];
         $asduType = $_POST['eslavetype'];
         $secondDIInput = $_POST['edoubleType'];

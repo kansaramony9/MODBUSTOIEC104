@@ -522,9 +522,9 @@
 								</select>
 							</td>
 						</tr>
-						<tr id="doubleAsSingleCheckRow">
+						<tr id="singleAsDoubleCheckRow">
 							<td>Single As Double</td>
-							<td><input type="checkbox" id="doubleAsSingleCheck" name="doubleAsSingleCheck" data-toggle="toggle"
+							<td><input type="checkbox" id="singleAsDoubleCheck" name="singleAsDoubleCheck" data-toggle="toggle"
 									data-on="Enabled" data-off="Disabled" data-onstyle="success" data-offstyle="danger"
 									data-width="100">
 							</td>
@@ -772,9 +772,9 @@
 								</select>
 							</td>
 						</tr>
-						<tr id="doubleAsSingleCheckRow">
+						<tr id="singleAsDoubleCheckRow">
 							<td>Single As Double</td>
-							<td><input type="checkbox" id="doubleAsSingleCheck" name="doubleAsSingleCheck" data-toggle="toggle"
+							<td><input type="checkbox" id="singleAsDoubleCheck" name="singleAsDoubleCheck" data-toggle="toggle"
 									data-on="Enabled" data-off="Disabled" data-onstyle="success" data-offstyle="danger"
 									data-width="100">
 							</td>
