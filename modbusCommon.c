@@ -302,7 +302,7 @@ int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int 
 
     for (int i = 0; i < points; i++)
     {
-
+        printf("\n In setMappingData, i : %d , points : %d", i, points);
         if (mappingDetail->address_type == 1)
         {
             /* If Structured Type */
@@ -351,7 +351,7 @@ int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int 
         /* Getting Modbus Data */
         modbusData1 = getModbusData(readbuf, dtype, modbusRowStartAddr, currentModbusAddress, mappingDetail->bit_masking);
 
-        // printf("\n %d : value : %d , address type : %d , modbus address : %d, iec104 address : %d \n", i, modbusData1.uc, mappingDetail->address_type, currentModbusAddress, iec104CurrentObjectAddress);
+        printf("\n %d : value : %d , address type : %d , modbus address : %d, iec104 address : %d \n", i, modbusData1.uc, mappingDetail->address_type, currentModbusAddress, iec104CurrentObjectAddress);
 
         /* Updating modbus value to shared memory if bitmasking not available as in this loop modbus data contains bit value of single modbus address that is updated already before for loop */
         if (mappingDetail->bit_masking != 1)
