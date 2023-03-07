@@ -1,0 +1,9 @@
+#!/bin/bash
+PATH=/usr/sbin:/usr/bin:/sbin:/bin:/home/root
+
+        echo 1 > /sys/class/gpio/gpio11/value
+ 
+sleep 3
+
+        echo 0 > /sys/class/gpio/gpio11/value
+

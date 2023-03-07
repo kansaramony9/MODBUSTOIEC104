@@ -1,0 +1,765 @@
+<!-- Add Modbus Device -->
+<div class="modal fade" id="modbusDeviceAddModal">
+	<div class="modal-dialog">
+		<div class="modal-content" style="width:150%;">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;Add Modbus
+						Device&nbsp;&nbsp;</span></h4>
+			</div>
+			<div class="modal-body">
+				<form id="addModbusModalForm" method="get">
+					<table class="table table-bordered">
+						<tr>
+							<td>1.</td>
+							<td>Slave Address <span class="required">*</span></td>
+							<td>
+								<input type="number" name="sadd" id="sadd" min="1" max="255" class="slider form-control"
+									required>
+							</td>
+						</tr>
+						<tr>
+							<td>2.</td>
+							<td>Description<span class="required">*</span></td>
+							<td><input type="text" name="desc" id="desc" maxlength="20" class="slider form-control"
+									required>
+							</td>
+						</tr>
+						<tr>
+							<td>3.</td>
+							<td>Function Type<span class="required">*</span></td>
+							<td>
+								<select class="form-control select2" id="ftype" name="ftype"
+									onchange="onFunctionTypeChange('ftype','dtype','llimit','ulimit')" required>
+									<option value="">Select</option>
+									<?php
+// for ($i = 0; $i < sizeof($); $i++) {
+//     echo "<option value='$sid[$i]' > $stype[$i] </option>";
+// }
+
+foreach ($profileController->mdbus_functionTypeList as $id => $type) {
+    echo "<option value='$id' > $type </option>";
+
+}
+?>
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<td>4.</td>
+							<td>Data Format<span class="required">*</span></td>
+							<td>
+								<select class="form-control select2" id="dtype" name="dtype" required>
+									<option value="">Select</option>
+									<?php
+// for ($iw = 0; $iw < sizeof($did); $iw++) {
+
+//     echo "<option value='$did[$iw]' > $dtype[$iw] </option>";
+
+// }
+foreach ($profileController->mdbus_dataFormatList as $id => $format) {
+
+    echo "<option value='$id' > $format </option>";
+
+}
+?>
+								</select>
+							</td>
+						</tr>
+
+						<tr>
+							<td>5.</td>
+							<td>Start Address<span class="required">*</span></td>
+							<td><input type="number" name="startadd" id="startadd" min="1" max="65535"
+									class="slider form-control" required>
+							</td>
+						</tr>
+						<tr>
+							<td>6.</td>
+							<td>No. of Points<span class="required">*</span></td>
+							<td><input type="number" name="point" id="point" min="0" max="50"
+									class="slider form-control" required>
+							</td>
+						</tr>
+						<tr>
+							<td>7.</td>
+							<td>value lower limit<span class="required">*</span></td>
+							<td><input type="number" id="llimit" name="llimit" class="slider form-control"
+									value="-100000" required>
+							</td>
+						</tr>
+						<tr>
+							<td>8.</td>
+							<td>value upper limit<span class="required">*</span></td>
+							<td><input type="number" id="ulimit" name="ulimit" class="slider form-control"
+									value="100000" required>
+							</td>
+						</tr>
+					</table>
+			</div>
+			<div class="modal-footer">
+				<button class="btn btn-success pull-right" type='Submit' name='save' value='save'>Save</button>
+				</form>
+				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal">Cancel</button>
+			</div>
+
+		</div>
+	</div>
+</div>
+
+<!--------------------Edit Modbus Device ---------------------->
+<div class="modal fade" id="modbusDeviceEditModal">
+	<div class="modal-dialog">
+		<div class="modal-content" style="width:150%;">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;Edit Modbus
+						Master Settings
+						&nbsp;&nbsp;</span></h4>
+			</div>
+			<div class="modal-body">
+
+				<form id="editModbusModalForm" method="get">
+					<table class="table table-bordered">
+						<tr>
+							<td>1.</td>
+							<td>Slave Address <span class="required">*</span></td>
+							<td>
+								<input type="number" name="esadd" min="1" max="255" class="slider form-control"
+									id="esadd" required>
+							</td>
+						</tr>
+						<tr>
+							<td>2.</td>
+							<td>Description<span class="required">*</span></td>
+							<td><input type="text" name="edesc" maxlength="20" class="slider form-control" id="edesc"
+									required></td>
+						</tr>
+						<tr>
+							<td>3.</td>
+							<td>Function Type<span class="required">*</span></td>
+							<td>
+								<select class="form-control select2" name="eftype" id="eftype"
+									onchange="onFunctionTypeChange('eftype','edtype','ellimit','eulimit')" required>
+									<option value="">Select</option>
+									<?php
+// for ($i = 0; $i < sizeof($sid); $i++) {
+//     echo "<option value='$sid[$i]' > $stype[$i] </option>";
+// }
+
+foreach ($profileController->mdbus_functionTypeList as $id => $type) {
+    echo "<option value='$id' > $type </option>";
+
+}
+?>
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<td>4.</td>
+							<td>Data Format<span class="required">*</span></td>
+							<td>
+								<select class="form-control select2" name="edtype" id="edtype" required>
+									<option value="">Select</option>
+									<?php
+// for ($iw = 0; $iw < sizeof($did); $iw++) {
+//     echo "<option value='$did[$iw]' > $dtype[$iw] </option>";
+// }
+foreach ($profileController->mdbus_dataFormatList as $id => $format) {
+
+    echo "<option value='$id' > $format </option>";
+
+}
+?>
+								</select>
+							</td>
+						</tr>
+
+						<tr>
+							<td>5.</td>
+							<td>Start Address<span class="required">*</span></td>
+							<td><input type="number" name="estartadd" min="1" max="65535" id="estartadd"
+									class="slider form-control" required>
+							</td>
+						</tr>
+						<tr>
+							<td>6.</td>
+							<td>No. of Points<span class="required">*</span></td>
+							<td><input type="number" name="epoint" min="0" max="50" id="epoint"
+									class="slider form-control" required></td>
+						</tr>
+						<tr>
+							<td>7.</td>
+							<td>value lower limit<span class="required">*</span></td>
+							<td><input type="number" name="ellimit" id="ellimit" class="slider form-control" required>
+							</td>
+						</tr>
+						<tr>
+							<td>8.</td>
+							<td>value upper limit<span class="required">*</span></td>
+							<td><input type="number" name="eulimit" id="eulimit" class="slider form-control" required>
+							</td>
+						</tr>
+					</table>
+					<input type='hidden' class='form-control' name='rowid' id="rowid">
+			</div>
+			<div class="modal-footer">
+				<button class="btn btn-success pull-right" type='Submit' name='esave' value='esave'>Save</button>
+				</form>
+				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal">Cancel</button>
+			</div>
+
+		</div>
+	</div>
+</div>
+<!---------------------Edit DO----------------------------->
+
+<div class="modal fade" id="editDOModal">
+	<div class="modal-dialog">
+		<div class="modal-content" style="width:150%;">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;Edit
+						Digital Out &nbsp;&nbsp;</span></h4>
+			</div>
+			<div class="modal-body">
+				<form id="editDOModalForm" method="post">
+					<table class="table table-bordered">
+					<tr>
+							<td>Status</td>
+							<td>
+							<input type="checkbox" name="estatus" id="estatus" checked data-toggle="toggle"
+											data-onstyle="success" data-offstyle="danger">
+
+							</td>
+						</tr>
+						<tr>
+							<td>GPIO No<span class="required">*</span></td>
+							<td>
+								<input type="number" name="egpio" id="egpio" class="slider form-control" value=""
+									>
+							</td>
+						</tr>
+						<tr>
+							<td>Digital Out Address<span class="required">*</span></td>
+							<td>
+								<input type="number" name="eaddress" id="eaddress" min="1" max="65535"class="slider form-control" value=""
+									>
+							</td>
+						</tr>
+						<tr>
+							<td>Description</td>
+							<td>
+								<input type="text" name="edescription" id="edescription" maxlength="20"
+									class="slider form-control" value="Analog Input Module">
+							</td>
+						</tr>
+						
+
+					</table>
+					<input type='hidden' class='form-control' name='erowid' id="erowid">
+			</div>
+			<div class="modal-footer">
+				<button class="btn btn-success pull-right" type='Submit' name='save3' value='save'>Save</button>
+				</form>
+				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal"
+					aria-label="Close">Cancel</button>
+			</div>
+
+		</div>
+	</div>
+</div>
+<!---------------------Edit AI/DI----------------------------->
+
+<div class="modal fade" id="editaidiModal">
+	<div class="modal-dialog">
+		<div class="modal-content" style="width:150%;">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;Edit
+						Analog/Digital Input&nbsp;&nbsp;</span></h4>
+			</div>
+			<div class="modal-body">
+				<form id="editaidiModalForm" method="post">
+					<table class="table table-bordered">
+						<tr>
+							<td>Channel<span class="required">*</span></td>
+							<td>
+								<input type="text" name="echannel" id="echannel" class="slider form-control" value=""
+									readonly>
+							</td>
+						</tr>
+						<tr>
+							<td>Type<span class="required">*</span></td>
+							<td>
+								<select class="form-control select2" name="etype" id="etype"
+									onchange="onChangeAIDIType('etype')">
+									<option value="1">1</option>
+									<option value="2">2</option>
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<td>Description</td>
+							<td>
+								<input type="text" name="edescription" id="edescription" maxlength="20"
+									class="slider form-control" value="Analog Input Module" readonly>
+							</td>
+						</tr>
+					</table>
+					<input type='hidden' class='form-control' name='erowid' id="erowid">
+			</div>
+			<div class="modal-footer">
+				<button class="btn btn-success pull-right" type='Submit' name='save3' value='save'>Save</button>
+				</form>
+				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal"
+					aria-label="Close">Cancel</button>
+			</div>
+
+		</div>
+	</div>
+</div>
+<!--------------------------Add map-------------------------------------->
+<div class="modal fade" id="addMapModal">
+	<div class="modal-dialog">
+		<div class="modal-content" style="width:150%;">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;IEC104
+						Slave&nbsp;&nbsp;</span></h4>
+			</div>
+			<div class="modal-body">
+				<form id="addMapModalForm" method="post">
+					<table class="table table-bordered">
+						<!--<tr>
+							<td>Card Name <span class="required">*</span></td>
+							<td><select  class="form-control select2"  name="cardname" onchange="getcard(this.value)"  >
+								<option value="0">AI</option>
+								<option value="1">DI</option>
+								</select></td>
+							</tr>
+							<tr>
+							<td>Card type <span class="required">*</span></td>
+							<td><div id="cardtype"></div></td>
+							</tr>-->
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Select Device <span class="required">*</span></td>
+							<td>
+								<!-- <select class="form-control select2" name="objslavedevice" id="objslavedevice"
+									onchange="getslave(this.value);" required> -->
+								<select class="form-control select2" name="objslavedevice" id="objslavedevice" required>
+									<option value=''> Select </option>
+
+									<?php
+// for ($n = 0; $n < sizeof($aidi_add); $n++) {
+//     echo "<option value='$aidi_add[$n]' > $aidi_add[$n] </option>";
+// }
+
+// for ($n = 0; $n < sizeof($slave_add); $n++) {
+//     echo "<option value='$slave_add[$n]' > $slave_add[$n] </option>";
+// }
+
+foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
+
+    echo "<option value='$aidiName' > $aidiName </option>";
+
+}
+foreach ($profileController->mdbus_unmappedDeviceList as $id => $mdbusDeviceName) {
+
+    echo "<option value='$mdbusDeviceName' > $mdbusDeviceName </option>";
+
+}
+
+?>
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Description</td>
+							<td><input type="text" id="objslavedesc" name="objslavedesc" class="slider form-control"
+									maxlength="20" required></td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Select Slave type <span class="required">*</span></td>
+							<td>
+								<!-- <div id="sltypee"></div> -->
+								<select class="form-control select2" id="objslavetype" name="objslavetype"
+									onchange="getSlaveType(this.value,'#objslavedevice','#objdoubleType','#doubleTypeRow');"
+									required>
+									<option value=''>Select</option>
+									<?php
+foreach ($profileController->asdu_typeList as $id => $asdu_type) {
+
+    echo "<option value='$id' > $asdu_type </option>";
+
+}
+?>
+								</select>
+							</td>
+						</tr>
+						<!--<tr>
+							<td>Select Block</td>
+							<?php
+for ($l = 0; $l < 4; $l++) {
+    echo '<td><input type="checkbox" name="b' . $l . '" id="b' . $l . '"></input></td>';
+}
+?>
+							</tr>
+							<tr>
+							<td>Range</td>
+							<td><div id="crange"></div></td>
+							</tr>
+							<tr>
+							<td>Scan Rate(ms)</td>
+							<td><input type="text" name="scanrate"  class="slider form-control" required></td>
+							</tr>-->
+						<tr id="doubleTypeRow">
+							<!--<td>1.</td>-->
+							<td style="color:red;">Select second digital input point</td>
+							<td>
+								<select class="form-control select2" name="objdoubleType" id="objdoubleType">
+									<option value=''> Select </option>
+
+									<?php
+// for ($n = 0; $n < sizeof($di_add); $n++) {
+
+//     echo "<option value='$di_add[$n]' > $di_add[$n] </option>";
+// }
+foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
+    if (explode("-", $aidiName)[0] === "DI") {
+        echo "<option value='$aidiName' > $aidiName </option>";
+
+    }
+
+}
+
+?>
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Address Type</td>
+							<td>
+								<select class="form-control select2" name="objslaveaddtype" id="objslaveaddtype">
+									<option value="0">Structured</option>
+									<option value="1">Unstructured</option>
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Object Address</td>
+							<td><input type="number" name="objadd" id="objadd" min="0" max="65535"
+									class="slider form-control" required></td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>No. of Points</td>
+							<td><input type="number" name="objpoint" id="objpoint" min="0" max="50" value="0"
+									class="slider form-control" required></td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Value Lower Limit</td>
+							<td>
+								<input type="number" name="objlower" id="objlower" value="0" class="slider form-control"
+									required>
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Value Upper Limit</td>
+							<td>
+								<input type="number" name="objupper" id="objupper" value="0" class="slider form-control"
+									required>
+
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Group</td>
+							<td>
+								<select class="form-control select2" name="objgroup" id="objgroup">
+									<option value="0">0</option>
+									<?php
+for ($n2 = 1; $n2 < 17; $n2++) {
+    echo "<option value='$n2' > $n2 </option>";
+}
+?>
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Periodic Intervel</td>
+							<td>
+								<select class="form-control select2" name="objperiodic" id="objperiodic">
+									<option value="0">No periodic</option>
+									<option value="1">Periodic 1</option>
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Percentage of Change(%)</td>
+							<td>
+								<input type="number" name="objpercentage" id="objpercentage" class="slider form-control"
+									min="0" max="100" step="any" required>
+
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Short pulse time(ms)</td>
+							<td>
+								<input type="number" name="objshort" id="objshort" value="3000"
+									class="slider form-control" readonly>
+
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Long pulse time(ms)</td>
+							<td>
+								<input type="number" name="objlong" id="objlong" value="5000"
+									class="slider form-control" readonly>
+
+							</td>
+						</tr>
+					</table>
+			</div>
+			<div class="modal-footer">
+				<button class="btn btn-success pull-right" type='Submit' name='msave' value='msave'>Save</button>
+				</form>
+				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal">Cancel</button>
+			</div>
+
+		</div>
+	</div>
+</div>
+
+
+<!----------------------edit map---------------------------->
+<div class="modal fade" id="editMapModal">
+	<div class="modal-dialog">
+		<div class="modal-content" style="width:150%;">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;IEC104
+						Slave&nbsp;&nbsp;</span></h4>
+			</div>
+			<div class="modal-body">
+				<form id="editMapModalForm" method="post">
+					<table class="table table-bordered">
+						<!--<tr>
+							<td>Card Name <span class="required">*</span></td>
+							<td><select  class="form-control select2"  name="ecardname" id="ecardname" onchange="getcard1(this.value)"  >
+								<option value="0">AI</option>
+								<option value="1">DI</option>
+								</select></td>
+							</tr>
+							<tr>
+							<td>Card type <span class="required">*</span></td>
+							<td><div id="ecardtype"></div></td>
+							</tr>-->
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Select Device <span class="required">*</span></td>
+							<td>
+								<input type="text" name="eslavedevice" id="eslavedevice" class="slider form-control"
+									readonly>
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Description</td>
+							<td><input type="text" name="eslavedesc" id="eslavedesc" maxlength="20"
+									class="slider form-control" required></td>
+						</tr>
+
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Select Slave type <span class="required">*</span></td>
+							<td>
+								<!-- <div id="esltypee"></div> -->
+								<select class="form-control select2" name="eslavetype" id="eslavetype"
+									onchange="getSlaveType(this.value,'#eslavedevice','#edoubleType','#edoubleTypeRow');"
+									required>
+									<option value="">Select</option>
+									<?php
+// for ($n12 = 0; $n12 < sizeof($slaveid); $n12++) {
+
+//     echo "<option value='$slaveid[$n12]' > $slavetype[$n12] </option>";
+// }
+
+foreach ($profileController->asdu_typeList as $id => $asdu_type) {
+
+    echo "<option value='$id' > $asdu_type </option>";
+
+}
+?>
+								</select>
+							</td>
+						</tr>
+						<!--<tr>
+							<td>Select Block</td>
+							<?php
+for ($l1 = 0; $l1 < 4; $l1++) {
+    echo '<td><input type="checkbox" name="eb' . $l1 . '" id="eb' . $l1 . '"></input></td>';
+}
+//<td><input type='checkbox' ></input></td>
+?>
+							</tr>
+							<tr>
+							<td>Range</td>
+							<td><div id="ecardrange"></div></td>
+							</tr>
+							<tr>
+							<td>Scan Rate(ms)</td>
+							<td><input type="text" name="escanrate" id="escanrate"  class="slider form-control" required></td>
+							</tr>-->
+						<tr id="edoubleTypeRow">
+							<!--<td>1.</td>-->
+							<td style="color:red;">Select second digital input point</td>
+							<td>
+								<select class="form-control select2" name="edoubleType" id="edoubleType">
+									<option value=''> Select </option>
+
+									<?php
+// for ($n = 0; $n < sizeof($di_add); $n++) {
+
+//     echo "<option value='$di_add[$n]' > $di_add[$n] </option>";
+// }
+
+foreach ($profileController->aidi_unmappedList as $id => $aidiName) {
+    if (explode("-", $aidiName)[0] === "DI") {
+        echo "<option value='$id' > $aidiName </option>";
+    }
+}
+?>
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Address Type</td>
+							<td>
+								<select class="form-control select2" name="eslaveadd" id="eslaveadd">
+									<option value="0">Structured</option>
+									<option value="1">Unstructured</option>
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Object Address</td>
+							<td><input type="number" name="eobjectadd" id="eobjectadd" min="0" max="65535"
+									class="slider form-control" required></td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>No. of Points</td>
+							<td><input type="number" name="enopoints" min="0" max="50" id="enopoints"
+									class="slider form-control" required></td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Value Lower Limit</td>
+							<td>
+								<!-- <div id="elower"></div> -->
+								<input type="number" name="elower" id="elower" class="slider form-control" required>
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Value Upper Limit</td>
+							<td>
+								<!-- <div id="eupper"></div> -->
+								<input type="number" name="eupper" id="eupper" class="slider form-control" required>
+
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Group</td>
+							<td>
+								<select class="form-control select2" name="egroup" id="egroup">
+									<option value="0">0</option>
+									<?php
+for ($n21 = 1; $n21 < 17; $n21++) {
+    echo "<option value='$n21' > $n21 </option>";
+}
+?>
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Periodic Intervel</td>
+							<td>
+								<select class="form-control select2" name="eperiodic" id="eperiodic">
+									<option value="0">No periodic</option>
+									<option value="1">Periodic 1</option>
+
+
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Percentage of Change(%)</td>
+							<td>
+								<!-- <div id="epercentage"></div> -->
+								<input type="number" name="epercentage" id="epercentage" class="slider form-control"
+									min="0" max="100" step="any" required>
+
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Short pulse time(ms)</td>
+							<td>
+								<!-- <div id="eshort"></div> -->
+								<input type="number" name="eshort" id="eshort" value="3000" class="slider form-control"
+									required>
+
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Long pulse time(ms)</td>
+							<td>
+								<!-- <div id="elong"></div> -->
+								<input type="number" name="elong" id="elong" value="5000" class="slider form-control"
+									required>
+
+							</td>
+						</tr>
+					</table>
+					<input type='hidden' class='form-control' name='mapid' id="mapid">
+			</div>
+			<div class="modal-footer">
+				<button class="btn btn-success pull-right" type='Submit' name='mesave' value='mesave'>Save</button>
+				</form>
+				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal">Cancel</button>
+			</div>
+
+		</div>
+	</div>
+</div>

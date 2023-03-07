@@ -1,0 +1,24 @@
+#!/bin/bash
+PATH=/usr/sbin:/usr/bin:/sbin:/bin:/home/root
+
+d1=`cat /sys/class/gpio/gpio127/value`
+d2=`cat /sys/class/gpio/gpio117/value`
+d3=`cat /sys/class/gpio/gpio121/value`
+d4=`cat /sys/class/gpio/gpio123/value`
+d5=`cat /sys/class/gpio/gpio112/value`
+d6=`cat /sys/class/gpio/gpio115/value`
+d7=`cat /sys/class/gpio/gpio55/value`
+d8=`cat /sys/class/gpio/gpio50/value`
+d9=`cat /sys/class/gpio/gpio147/value`
+d10=`cat /sys/class/gpio/gpio175/value`
+d11=`cat /sys/class/gpio/gpio82/value`
+d12=`cat /sys/class/gpio/gpio51/value`
+d13=`cat /sys/class/gpio/gpio113/value`
+d14=`cat /sys/class/gpio/gpio114/value`
+d15=`cat /sys/class/gpio/gpio10/value`
+d16=`cat /sys/class/gpio/gpio56/value`
+d17=`cat /sys/class/gpio/gpio160/value`
+d18=`cat /sys/class/gpio/gpio53/value`
+fd=`cat /sys/class/gpio/gpio107/value`
+
+echo `date` "di1=$d1---di2=$d2---di3=$d3---di4=$d4---di5=$d5---di6=$d6---di7=$d7---di8=$d8---di9=$d9---di10=$d10---di11=$d11---di12=$d12---di13=$d13---di14=$d14---di15=$d15---di16=$d16---di17=$d17---di18=$d18---fd=$fd" >> /home/root/distat2.txt

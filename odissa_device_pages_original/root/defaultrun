@@ -1,0 +1,9 @@
+sleep 2
+/home/root/sqlite_text 
+sleep 2
+/home/root/export_p1
+sleep 2
+/home/root/export_p2
+sleep 2
+/home/root/di_set
+echo -n "0" > /home/root/eth1count.txt

@@ -1,0 +1,4 @@
+PATH=/usr/bin:/bin:/sbin
+*/1 * * * * /home/root/checking_cron > /dev/null
+@reboot /home/root/defaultrun
+*/2 * * * * /home/root/route_check > /dev/null

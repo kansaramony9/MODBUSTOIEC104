@@ -1,0 +1,53 @@
+#!/bin/bash
+PATH=/usr/sbin:/usr/bin:/sbin:/bin:/home/root
+
+        echo 1 > /sys/class/gpio/gpio11/value
+        echo 1 > /sys/class/gpio/gpio84/value
+        echo 1 > /sys/class/gpio/gpio135/value
+        echo 1 > /sys/class/gpio/gpio166/value
+        echo 1 > /sys/class/gpio/gpio106/value
+        echo 1 > /sys/class/gpio/gpio42/value
+        echo 1 > /sys/class/gpio/gpio118/value
+        echo 1 > /sys/class/gpio/gpio15/value
+        echo 1 > /sys/class/gpio/gpio111/value
+        echo 1 > /sys/class/gpio/gpio90/value
+        echo 1 > /sys/class/gpio/gpio12/value
+
+d1=`cat /sys/class/gpio/gpio11/value`
+d2=`cat /sys/class/gpio/gpio84/value`
+d3=`cat /sys/class/gpio/gpio135/value`
+d4=`cat /sys/class/gpio/gpio166/value`
+d5=`cat /sys/class/gpio/gpio106/value`
+d6=`cat /sys/class/gpio/gpio42/value`
+d7=`cat /sys/class/gpio/gpio118/value`
+d8=`cat /sys/class/gpio/gpio15/value`
+d9=`cat /sys/class/gpio/gpio111/value`
+ge=`cat /sys/class/gpio/gpio90/value`
+er=`cat /sys/class/gpio/gpio12/value`
+ 
+sleep 3
+
+        echo 0 > /sys/class/gpio/gpio11/value
+        echo 0 > /sys/class/gpio/gpio84/value
+        echo 0 > /sys/class/gpio/gpio135/value
+        echo 0 > /sys/class/gpio/gpio166/value
+        echo 0 > /sys/class/gpio/gpio106/value
+        echo 0 > /sys/class/gpio/gpio42/value
+        echo 0 > /sys/class/gpio/gpio118/value
+        echo 0 > /sys/class/gpio/gpio15/value
+        echo 0 > /sys/class/gpio/gpio111/value
+        echo 0 > /sys/class/gpio/gpio90/value
+        echo 0 > /sys/class/gpio/gpio12/value
+
+d1=`cat /sys/class/gpio/gpio11/value`
+d2=`cat /sys/class/gpio/gpio84/value`
+d3=`cat /sys/class/gpio/gpio135/value`
+d4=`cat /sys/class/gpio/gpio166/value`
+d5=`cat /sys/class/gpio/gpio106/value`
+d6=`cat /sys/class/gpio/gpio42/value`
+d7=`cat /sys/class/gpio/gpio118/value`
+d8=`cat /sys/class/gpio/gpio15/value`
+d9=`cat /sys/class/gpio/gpio111/value`
+ge=`cat /sys/class/gpio/gpio90/value`
+er=`cat /sys/class/gpio/gpio12/value`
+

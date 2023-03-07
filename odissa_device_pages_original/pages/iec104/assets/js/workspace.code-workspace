@@ -1,0 +1,12 @@
+{
+  "folders": [
+	{
+		"path": "../.."
+	},
+	{
+		"name": "MODBUSTOIEC104",
+		"path": "../../MODBUSTOIEC104"
+	}
+],
+  "settings": {}
+}
