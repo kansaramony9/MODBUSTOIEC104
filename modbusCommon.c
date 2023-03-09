@@ -597,7 +597,7 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
 
     datatypeUnion modbusData;
 
-    memset(modbusData.c, '\0', sizeof(modbusData.c));
+    // memset(modbusData.c, '\0', sizeof(modbusData.c));
     // printf("\n Slave id : %d", readbuf + 6);
     switch (dtype)
     {
@@ -676,7 +676,7 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
             // printf("\n%x %x\t", *(readbuf + start), modbusData.c[i]);
         }
 
-        // printf("\n diff: %d | %x %x %x %x |  %f \n", diff, modbusData.c[0], modbusData.c[1], modbusData.c[2], modbusData.c[3], modbusData.f);
+        printf(" \t TYPE_FLOAT_INVERSE,  diff: %d | %x %x %x %x |  %f \n", diff, modbusData.c[0], modbusData.c[1], modbusData.c[2], modbusData.c[3], modbusData.f);
         break;
     default:
         printf("No matching data format found!\n");

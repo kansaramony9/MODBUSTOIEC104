@@ -34,7 +34,7 @@ int fd;
 
 int open_port();
 void modbusSerial(char *arg);
-void printResponseByte(unsigned char *buf);
+void printResponseByte(unsigned char *buf, int size);
 int getModbusStrCount();
 int getTotalMappings();
 
@@ -254,7 +254,7 @@ int main()
                 /* Using strlen returns character received until null character and not entire length i.e. 255.Since read() function does not provide correct value of received bytes from slave device so using strlen() then reseting entire buffer. */
                 // serialReadResp = strlen(readbuf);
                 printf("b.Read Response %d : ", serialReadResp);
-                printResponseByte(readbuf);
+                printResponseByte(readbuf, serialReadResp);
                 // printf("%x %x %x %x %x %x %x %x %x %x\n", readbuf[0], readbuf[1], readbuf[2], readbuf[3], readbuf[4], readbuf[5], readbuf[6], readbuf[7], readbuf[8], readbuf[9]);
 
                 if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
@@ -636,10 +636,10 @@ int open_port()
 //     // pthread_exit(NULL);
 // }
 
-void printResponseByte(unsigned char *buf)
+void printResponseByte(unsigned char *buf, int size)
 {
 
-    for (int i = 0; *(buf + i) != '\0'; i++)
+    for (int i = 0; i < size; i++)
     {
         printf(" %x", *(buf + i));
     }
