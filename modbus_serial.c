@@ -35,7 +35,7 @@ int fd;
 
 int open_port();
 void modbusSerial(char *arg);
-void printResponseByte(unsigned char *buf);
+void printResponseByte(unsigned char *buf, int size);
 int getModbusStrCount();
 int getTotalMappings();
 
@@ -261,7 +261,7 @@ int main()
                 printf("b.Read Response %d : ", serialReadResp);
 
                 printf("\n Print the all byte \n");
-                printResponseByte(readbuf);
+                printResponseByte(readbuf, serialReadResp);
 
                 if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
                 {
@@ -656,11 +656,11 @@ int open_port()
 //     // pthread_exit(NULL);
 // }
 
-void printResponseByte(unsigned char *buf)
+void printResponseByte(unsigned char *buf, int size)
 {
 
     //    for (int i = 0; *(buf + i) != '\0'; i++)
-    for (int i = 0; i < 10; i++)
+    for (int i = 0; i < size; i++)
     {
         printf("%02X ", *(buf + i));
     }

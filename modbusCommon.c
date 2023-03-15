@@ -633,22 +633,42 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
         // printf("\t TYPE UINT 16 : %d | %x %x | ", modbusData.big_data_unsigned, modbusData.c[0], modbusData.c[1]);
         break;
     case TYPE_SIGN_INT32: // Signed Int32
-        printf("\n Signed Int32 |  diff: %d | %x %x %x %x |  %d \n", diff, modbusData.c[0], modbusData.c[1], modbusData.c[2], modbusData.c[3], modbusData.big_data_signed);
+        /* Satec Config*/
         start = ModbusRespDataStart + (diff * 2);
-        for (i = 3; i >= 0; i--, start++)
-        {
-            // printf("%d \t", *(readbuf + i));
-            modbusData.c[i] = *(readbuf + start);
-        }
+        modbusData.c[1] = *(readbuf + start++);
+        modbusData.c[0] = *(readbuf + start++);
+        modbusData.c[3] = *(readbuf + start++);
+        modbusData.c[2] = *(readbuf + start++);
+
+        printf("\n => Signed Int32 |  diff: %d | %x %x %x %x |  %d \n", diff, modbusData.c[0], modbusData.c[1], modbusData.c[2], modbusData.c[3], modbusData.big_data_signed);
+
+        /* Original */
+        // start = ModbusRespDataStart + (diff * 2);
+        // for (i = 3; i >= 0; i--, start++)
+        // {
+        //     // printf("%d \t", *(readbuf + i));
+        //     modbusData.c[i] = *(readbuf + start);
+        // }
+        // printf("\n Signed Int32 |  diff: %d | %x %x %x %x |  %d \n", diff, modbusData.c[0], modbusData.c[1], modbusData.c[2], modbusData.c[3], modbusData.big_data_signed);
 
         break;
     case TYPE_UNSIGN_INT32: // Unsigned Int32
+        /* Satec Config*/
         start = ModbusRespDataStart + (diff * 2);
-        for (i = 3; i >= 0; i--, start++)
-        {
-            // printf("%d \t", *(readbuf + i));
-            modbusData.c[i] = *(readbuf + start);
-        }
+        modbusData.c[1] = *(readbuf + start++);
+        modbusData.c[0] = *(readbuf + start++);
+        modbusData.c[3] = *(readbuf + start++);
+        modbusData.c[2] = *(readbuf + start++);
+
+        /* original */
+        // start = ModbusRespDataStart + (diff * 2);
+        // for (i = 3; i >= 0; i--, start++)
+        // {
+        //     // printf("%d \t", *(readbuf + i));
+        //     modbusData.c[i] = *(readbuf + start);
+        // }
+        printf("\n Unsigned Int32 |  diff: %d | %x %x %x %x |  %d \n", diff, modbusData.c[0], modbusData.c[1], modbusData.c[2], modbusData.c[3], modbusData.big_data_unsigned);
+
         break;
     case TYPE_FLOAT: // Float
         start = ModbusRespDataStart + (diff * 2);
@@ -657,7 +677,7 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
             // printf("%d \t", *(readbuf + i));
             modbusData.c[i] = *(readbuf + start);
         }
-        // printf(" \t TYPE_FLOAT diff: %d | %x %x %x %x |  %f", diff, modbusData.c[0], modbusData.c[1], modbusData.c[2], modbusData.c[3], modbusData.f);
+        printf(" \t TYPE_FLOAT diff: %d | %x %x %x %x |  %f", diff, modbusData.c[0], modbusData.c[1], modbusData.c[2], modbusData.c[3], modbusData.f);
         break;
     case TYPE_FLOAT_INVERSE: // Float Inverse Mid-Big Endian (BADC)
         start = ModbusRespDataStart + (diff * 2);
@@ -673,7 +693,7 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
             // printf("\n%x %x\t", *(readbuf + start), modbusData.c[i]);
         }
 
-        // printf("\n diff: %d | %x %x %x %x |  %f \n", diff, modbusData.c[0], modbusData.c[1], modbusData.c[2], modbusData.c[3], modbusData.f);
+        printf("\t diff: %d | %x %x %x %x |  %f \n", diff, modbusData.c[0], modbusData.c[1], modbusData.c[2], modbusData.c[3], modbusData.f);
         break;
     default:
         printf("No matching data format found!\n");
