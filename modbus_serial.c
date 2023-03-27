@@ -118,14 +118,15 @@ int main()
             if (mappingDetails[iec104StrCtr].bit_masking == 1)
             {
 
+                printf("Bit masking is enabled for rowid : %d , mapping id : %d , previous Modbus AddresS: %d , current modbus address : %d", rowid, map, prevModbusAddress, (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr);
                 if ((prevModbusAddress != (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr))
                 {
-
                     /* If bitmasking enable then modbus address used is only 1. Calculating total modbus mapped for all rowids and for individual row id */
                     prevModbusAddress = (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr;
                     totalMappedModbusAddress += 1;
                     rowidTotalMappedModbusAddr += 1;
                 }
+                printf("\ttotal mapped rows : %d\n", rowidTotalMappedModbusAddr);
             }
             else
             {
@@ -169,6 +170,7 @@ int main()
             /* Clearing iec104 mapping string buffer */
             memset(iec104Str, 0, sizeof(iec104Str));
             iec104StrCtr++;
+
         } /* end of while, reading all mapped rows for given row id */
 
         printf("\n Rowid %d has total mapped points %d \n", rowid, rowidTotalMappedModbusAddr);
@@ -179,6 +181,9 @@ int main()
 
         /* Setting current row id modbus address to 0 to count next row id mapped modbus addres.*/
         rowidTotalMappedModbusAddr = 0;
+
+        /* Setting previous modbus address to -ve since it used in comparison between two iec104 mapping string of same rowid where bit_masking is enabled and also since modbus address maybe 0 so assigning -ve value to avoid clash.*/
+        prevModbusAddress = -2;
 
         /* modbus string counter */
         modbusStrCtr++;

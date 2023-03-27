@@ -1650,7 +1650,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 		}
 		else if (asduadd == 10 || asduadd == 11 || asduadd == 12)
 		{
-			printf("\n In spontaneous, ASDU - 10/11/12 \n");
+			printf("\n In spontaneous, ASDU - 10/11/12 ::-\n");
 
 			if (isOldDataEmpty || event_log == 1 || Activeconnection >= 1)
 			{

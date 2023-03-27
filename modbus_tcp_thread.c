@@ -237,6 +237,9 @@ void *modbusTCP(void *arg)
         /* Setting current row id modbus address to 0 to count next row id mapped modbus addres.*/
         rowidTotalMappedModbusAddr = 0;
 
+        /* Setting previous modbus address to -ve since it used in comparison between two iec104 mapping string of same rowid where bit_masking is enabled and also since modbus address maybe 0 so assigning -ve value to avoid clash.*/
+        prevModbusAddress = -2;
+
         /* modbus string counter */
         modbusStrCtr++;
 
@@ -406,6 +409,9 @@ void *modbusTCP(void *arg)
                 // printf("Socket Error :: %d\n", so_error);
 
                 tcpWriteResp = write(sockfd, writebuf, 12);
+                usleep(250000);
+                tcpReadRes = read(sockfd, readbuf, 249);
+
                 printf("\nWrite Respone %d : ", tcpWriteResp);
                 printResponseByte(writebuf, tcpWriteResp);
 
@@ -414,8 +420,6 @@ void *modbusTCP(void *arg)
                 // printf("%s\n", strerror(errno));
 
                 // sleep(1);
-                usleep(250000);
-                tcpReadRes = read(sockfd, readbuf, 249);
                 printf("\nRead Response %d : ", tcpReadRes);
                 printResponseByte(readbuf, tcpReadRes);
 
