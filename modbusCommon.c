@@ -80,13 +80,15 @@ void resetAllRowidConnectionStatus()
     }
 }
 
-extern int createModbusShareMemAddress(int rowid, int len, int dtype)
+int createModbusShareMemAddress(int rowid, int len, int dtype)
 {
     char keyName[20] = {0};
     int key, shmid;
     sprintf(keyName, "m_%d", rowid);
 
     key = MODBUS_SHMEM_START_ADDR + rowid;
+
+    printf("Inside createModbusShareMemAddress, rowid : %d , len : %d, data type : %d", rowid, len, dtype);
 
     /*For binary required byte is 1 else for other datatypes using 4 bytes*/
     if (dtype == 1)
