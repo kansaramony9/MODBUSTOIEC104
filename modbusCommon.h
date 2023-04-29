@@ -1,7 +1,7 @@
 
 #include "modbusIEC104Common.h"
 
-//#pragma pack(1)
+// #pragma pack(1)
 
 typedef struct mapping_details
 {

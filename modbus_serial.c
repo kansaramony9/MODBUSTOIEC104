@@ -232,12 +232,30 @@ int main()
 
                 serialReadResp = 0;
                 serialWriteResp = 0;
+                uint8_t expectedModbusBytes = 0;
 
                 printf("\n modbusSerialStrArr[%d] = %s", modbusStrCtr, modbusSerialStrArr[modbusStrCtr]);
 
                 sscanf(modbusSerialStrArr[modbusStrCtr], "%d|%x|%x|%d|%x|%x|%d|%d|%d|%x|%x", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte, &modbusDataPoints, &dtype, &crc1, &crc2);
 
                 sadd--;
+
+                if (ftype >= 3)
+                {
+                    /**
+                     * @brief Calculating total response bytes the slave device should return for holding (03)/ input register (04)
+                     *  where 5 = slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte) + crc (2 bytes)
+                     **/
+                    expectedModbusBytes = 5 + (pointsLowerByte * 2);
+                }
+                else
+                {
+                    /**
+                     * @brief Calculating total response bytes the slave device should return for coil (01)/ input status (02)
+                     *  where 5 = slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte) + crc (2 bytes)
+                     **/
+                    expectedModbusBytes = 5 + (pointsLowerByte / 8) + 1;
+                }
 
                 writebuf[0] = sid;
                 writebuf[1] = ftype;
@@ -251,7 +269,7 @@ int main()
                 /* Sending modbus serial bytes to slave device */
                 serialWriteResp = write(fd, writebuf, 8);
 
-                usleep(400000); // Default : 350000 (ms)
+                usleep(500000); // Default : 350000 (ms)
 
                 /* Reading bytes received from slave device */
                 serialReadResp = read(fd, readbuf, 255);
@@ -268,7 +286,7 @@ int main()
                 printf("\n Print the all byte \n");
                 printResponseByte(readbuf, serialReadResp);
 
-                if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
+                if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0 || !(readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1] && expectedModbusBytes == serialReadResp))
                 {
                     // printf("Breaking from main send/receive while loop.\n");
                     printf("Incorrect data received !\n");
@@ -293,7 +311,6 @@ int main()
                     }
                     // break;
                 }
-                // comparing only slave id([6]) and function code[7], BUT NOT NO. OF DATABYTES
                 else
                 {
                     if (iec104StrCount != 0)
@@ -314,11 +331,11 @@ int main()
                             printf("\n Inside else---while, rowid : %d, mapid : %d", mappingDetails[iec104StrCtr].rowid, mappingDetails[iec104StrCtr].mapid);
 
                             /* Comparing received bytes with sent bytes to verify data */
-                            if (readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1])
-                            {
-                                modbusResponseStatus.uc = 1;
-                                setMappingData(&mappingDetails[iec104StrCtr], readbuf, modbusDataPoints);
-                            }
+                            // if ()
+                            // {
+                            modbusResponseStatus.uc = 1;
+                            setMappingData(&mappingDetails[iec104StrCtr], readbuf, modbusDataPoints);
+                            // }
 
                             iec104StrCtr++;
                         }
