@@ -45,6 +45,8 @@ int main()
 {
     FILE *fp, *fmapSql;
 
+    RS485_ECHO_ON = 8;
+
     int modStrCount = getModbusStrCount(), modbusStrCtr = 0, prevModbusAddress = -2, iec104StrCount = getTotalMappings(), iec104StrCtr = 0, unmappedModbusAddressCtr = 0;
     int modbusRowIdStatusSHMIdList[modStrCount], ntSHMIdList[iec104StrCount], rowidWiseMappedModbusCountList[modStrCount];
     char modbusSerialStrArr[modStrCount][SQLITE_RESULT_SIZE], iec104StrArr[iec104StrCount][SQLITE_RESULT_SIZE], iec104Str[SQLITE_RESULT_SIZE], res[SQLITE_RESULT_SIZE] = {0}, mapSqlCommand[400] = {0};
@@ -244,17 +246,19 @@ int main()
                 {
                     /**
                      * @brief Calculating total response bytes the slave device should return for holding (03)/ input register (04)
+                     * RS485_ECHO_ON is used in addition as response received from RS485 contains request i.e. total 8 bytes
                      *  where 5 = slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte) + crc (2 bytes)
                      **/
-                    expectedModbusBytes = 5 + (pointsLowerByte * 2);
+                    expectedModbusBytes = RS485_ECHO_ON + 5 + (pointsLowerByte * 2);
                 }
                 else
                 {
                     /**
-                     * @brief Calculating total response bytes the slave device should return for coil (01)/ input status (02)
+                     * @brief Calculating total response bytes the slave device should return for coil (01)/ input status (02).
+                     * RS485_ECHO_ON is used in addition as response received from RS485 contains request i.e. total 8 bytes
                      *  where 5 = slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte) + crc (2 bytes)
                      **/
-                    expectedModbusBytes = 5 + (pointsLowerByte / 8) + 1;
+                    expectedModbusBytes = RS485_ECHO_ON + 5 + (pointsLowerByte / 8) + 1;
                 }
 
                 writebuf[0] = sid;

@@ -1,6 +1,9 @@
 
 #include "modbusIEC104Common.h"
 
+// set to 0 for no echo in RS485 responce , set to 8 for RS485
+extern int RS485_ECHO_ON;
+
 // #pragma pack(1)
 
 typedef struct mapping_details

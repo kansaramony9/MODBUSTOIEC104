@@ -1,6 +1,6 @@
 # MODBUSTOIEC104
 
-Modbus to IEC104 Converter Dhule Maharashtra SCADA.
+Modbus to IEC104 Converter for Old Toradex Telit Board. Here we have added ECHO ON feature since this board echo's requested string in response over RS485 connection.
 
 IEC104 Software
 
