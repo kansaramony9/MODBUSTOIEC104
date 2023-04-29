@@ -377,17 +377,35 @@ void *modbusTCP(void *arg)
 
             modbusStrCtr = 0;
             iec104StrCtr = 0;
-
+            uint8_t expectedModbusBytes = 0;
             /* Resetting unmapped list modbus counter to be updated again */
             unmappedModbusAddressCtr = 0;
 
             /* Send/Received modbus over tcp for each row id */
             while (modbusStrCtr < modbusStrCount)
             {
+
                 printf("\n modbusTCPStrArr[%d] = %s", modbusStrCtr, modbusTCPStrArr[modbusStrCtr]);
                 sscanf(modbusTCPStrArr[modbusStrCtr], "%d|%x|%x|%d|%x|%x|%d|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte, &modbusDataPoints, &dtype, &map, tempIP, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
                 /* Start Address starts from given - 1 */
                 sadd--;
+
+                if (ftype >= 3)
+                {
+                    /**
+                     * @brief Calculating total response bytes the slave device should return for holding (03)/ input register (04)
+                     *  where 9 = TCP Header (6 byte) + slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte)
+                     **/
+                    expectedModbusBytes = 9 + (pointsLowerByte * 2);
+                }
+                else
+                {
+                    /**
+                     * @brief Calculating total response bytes the slave device should return for coil (01)/ input status (02)
+                     *  where 9 = TCP Header (6 byte) + slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte)
+                     **/
+                    expectedModbusBytes = 9 + (pointsLowerByte / 8) + 1;
+                }
 
                 // printf("%d|%x|%x|%x|%x|%d|%d|%d|%d|%d|%d|%f|%f|%d|%s\n", mappingDetails[iec104StrCtr].rowid, sid, ftype, hadd, ladd, pointsLowerByte, dtype, map, objAdd, asdu, point, b_yintercept, slope, port, ip);
                 // perror("Error printed by perror");
@@ -423,7 +441,7 @@ void *modbusTCP(void *arg)
                 printf("\nRead Response %d : ", tcpReadRes);
                 printResponseByte(readbuf, tcpReadRes);
 
-                if ((tcpReadRes == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0)
+                if ((tcpReadRes == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0 || !(readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1] && expectedModbusBytes == tcpReadRes))
                 {
                     // printf("Breaking from main send/receive while loop.\n");
 
@@ -492,7 +510,7 @@ void *modbusTCP(void *arg)
                 memset(writebuf, 0, sizeof(writebuf));
 
             } /* end of while, reading modbus str */
-            if ((tcpReadRes == 9 && readbuf[8] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0)
+            if ((tcpReadRes == 9 && readbuf[8] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0 || !(readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1] && expectedModbusBytes == tcpReadRes))
             {
                 // reconnect with tcp so breaking loop
                 printf("%s:%d disconnected. So breaking from outer send/receive while loop.\n", ip, port);

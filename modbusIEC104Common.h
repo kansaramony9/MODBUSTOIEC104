@@ -1,12 +1,12 @@
-#define DIGITAL_STATUS_SHEM_START_ADDR 100000 /* Digital Input shared memory start address */
-#define ANALOG_STATUS_SHEM_START_ADDR 100100  /* Analog Input shared memory start address */
-#define MODBUS_SHMEM_START_ADDR 70000         /* Modbus start address */
-#define MODBUS_STATUS_START_ADDR 90000        /* Modbus string rowid wise status start address  */
-#define IEC104_CLIENT1_SHEM_ADDR 200001       /* iec104 client 1 connection status shared memory address  */
-#define IEC104_CLIENT2_SHEM_ADDR 200002       /* iec104 client 2 connection status shared memory address  */
-#define IEC104_CLIENT3_SHEM_ADDR 200003       /* iec104 client 3 connection status shared memory address  */
-#define IEC104_CLIENT4_SHEM_ADDR 200004       /* iec104 client 4 connection status shared memory address  */
-#define NT_SHMEM_START_ADDR 80000             /* NT flag start address */
+#define DIGITAL_STATUS_SHEM_START_ADDR 10020000 /* Digital Input shared memory start address */
+#define ANALOG_STATUS_SHEM_START_ADDR 10030000  /* Analog Input shared memory start address */
+#define MODBUS_SHMEM_START_ADDR 20000000        /* Modbus start address */
+#define MODBUS_STATUS_START_ADDR 20090000       /* Modbus string rowid wise status start address  */
+#define IEC104_CLIENT1_SHEM_ADDR 20000001       /* iec104 client 1 connection status shared memory address  */
+#define IEC104_CLIENT2_SHEM_ADDR 20000002       /* iec104 client 2 connection status shared memory address  */
+#define IEC104_CLIENT3_SHEM_ADDR 20000003       /* iec104 client 3 connection status shared memory address  */
+#define IEC104_CLIENT4_SHEM_ADDR 20000004       /* iec104 client 4 connection status shared memory address  */
+#define NT_SHMEM_START_ADDR 20010000            /* NT flag start address */
 #define SQLITE_RESULT_SIZE 100
 
 #pragma region datatype unions / structures

@@ -568,11 +568,11 @@ void printResponseByte(unsigned char *buf)
 
 /**
  * @brief Create a Modbus Share Mem Address object
- * 
- * @param rowid rowid for wh  ich   
+ *
+ * @param rowid rowid for wh  ich
  * @param len number of points
  * @param dtype data format of the data received
- * @return int 
+ * @return int
  */
 int createModbusShareMemAddress(int rowid, int len, int dtype)
 {
@@ -689,7 +689,7 @@ int createNTFlagShareMemAddress(int map)
  * from slave device
  * @param idListPtr address of array consisting shared memory identifier list of all mapping string for the given ip in which this function is called.
  * @param len Total mappings of the ip
- * @return int 
+ * @return int
  */
 int resetNTFlagList(int *idListPtr, int len)
 {
@@ -712,11 +712,11 @@ int resetNTFlagList(int *idListPtr, int len)
 
 /**
  * @brief Set the modbus address to shared memory as well as to its mapped modbus address.
- * 
+ *
  * @param mappingDetail current row id's iec104 mapped details
  * @param readbuf received buffer from slave device
  * @param rowidModbusCount total modbus count for given rowid.
- * @return int 
+ * @return int
  */
 int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int rowidModbusCount)
 {
@@ -827,7 +827,7 @@ int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int 
 
 /**
  * @brief Set the Unmapped Modbus Address Data to shared memory block
- * 
+ *
  * @param readbuf modbus data buffer in bytes read from slave
  * @param rowid rowid whose modbus data is to be updated
  * @param dtype data type in which data is to be set
@@ -836,7 +836,7 @@ int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int 
  * @param unmappedModbusListPtr all unmapped list for given ip array pointer
  * @param unmappedModbusListCtr all unmapped list counter. It will be the starting index indicating start of current rowid unmapped data incremented by previous rowid unmapped modbus count.
  * @param unmappedCount current rowid unmapped modbus address count
- * @return int 
+ * @return int
  */
 int setUnmappedModbusAddressData(unsigned char *readbuf, int rowid, int dtype, int modbusStartAddress, int totalModbusPoints, int *unmappedModbusListPtr, int unmappedModbusListCtr, int unmappedCount)
 {
@@ -858,12 +858,12 @@ int setUnmappedModbusAddressData(unsigned char *readbuf, int rowid, int dtype, i
 
 /**
  * @brief Get the Modbus Data from buffer received from the slave device for given  modbus address.
- * 
+ *
  * @param readbuf address of array consisting of bytes received from slave device.
  * @param dtype data format in which the data is to be converted.
  * @param modbusStartAddress modbus starting address to which the data is requested to be read from.
  * @param currentModbusAddress current modbus address whose value is to be fetched from received buffer and returned.
- * @return modbusDatatypeUnion 
+ * @return modbusDatatypeUnion
  */
 modbusDatatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAddress, int currentModbusAddress)
 {
@@ -952,13 +952,13 @@ modbusDatatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusS
 
 /**
  * @brief Writes value to shared memory block for given key.
- * 
+ *
  * @param key key will be the modbus address,object address or nt flag id
  * @param val union holding value to be converted to given data format and store to shared memory.
  * @param position position at which given value is to be stored in shared memory block.
  * @param dtype data format to which the given value is to be converted.
  * @param points Number of points a given key contains.
- * @return int 
+ * @return int
  */
 int updateValueToShareMemory(int key, union modbus_dataType_union *val, int position, int dtype, int points)
 {
@@ -1037,7 +1037,7 @@ int updateValueToShareMemory(int key, union modbus_dataType_union *val, int posi
 
 /**
  * @brief Calculates spanning value from modbus value for iec104
- * for given slope and b_yintercept. Writes this converted value to 
+ * for given slope and b_yintercept. Writes this converted value to
  * shared memory.
  * @param mappingDetails struct containing all mapping details for given modbus address and iec104 address
  * @param iec104ObjectAddress object address acts as key to which the iec104 value is to be written in shared memory block. If Address type is Structured then object address will be the start address or Unstructured then actual object address.
@@ -1085,8 +1085,8 @@ void spanConversation(mapDetailsStruct *mappingDetails, int iec104ObjectAddress,
 
 /**
  * @brief Get count of all modbus string for modbus connection type TCP i.e. 2 (1: Modbus Serial, 2: Modbus TCP)
- * 
- * @return int 
+ *
+ * @return int
  */
 int getModbusStrCount()
 {
@@ -1101,9 +1101,9 @@ int getModbusStrCount()
 
 /**
  * @brief Gets count of all modbus string for given ip
- * 
+ *
  * @param ip Modbus TCP IP address
- * @return int 
+ * @return int
  */
 int getStrCountByIP(char *ip)
 {
@@ -1121,9 +1121,9 @@ int getStrCountByIP(char *ip)
 
 /**
  * @brief Gets number of mapped string available for given ip
- * 
+ *
  * @param ip Modbus tcp IP address whose total iec104 string is to be found
- * @return int 
+ * @return int
  */
 int getIEC104CountByIP(char *ip)
 {
@@ -1195,13 +1195,13 @@ void setUnstructuredMappingDetails(mapDetailsStruct *mappingDetail)
 
 /**
  * @brief Get the Double Point Value
- * 
+ *
  * @param point0 Bit 0 Value.
  * @param point1 Bit 1 Value
- * @return int 0 if bit-0 is 0 & bit-1 is 0 = INDETERMINATE 
- * 1 if bit-0 is 1 & bit-1 is 0 = OFF 
- * 2 if bit-0 is 0 & bit-1 is 1 = ON 
- * 3 if bit-0 is 1 & bit-1 is 1 = INDETERMINATE 
+ * @return int 0 if bit-0 is 0 & bit-1 is 0 = INDETERMINATE
+ * 1 if bit-0 is 1 & bit-1 is 0 = OFF
+ * 2 if bit-0 is 0 & bit-1 is 1 = ON
+ * 3 if bit-0 is 1 & bit-1 is 1 = INDETERMINATE
  */
 int getDoublePointValue(int point0, int point1)
 {
@@ -1231,8 +1231,8 @@ int getDoublePointValue(int point0, int point1)
 
 /**
  * @brief Set the Unmapped Modbus Address object
- * 
- * @param modbusTCPStrArr all modbus tcp string 
+ *
+ * @param modbusTCPStrArr all modbus tcp string
  * @param unmappedModbusAddressList pointer requiring address of array initialized with count same as sum of all unmapped modbus address of each rowid
  * @param mappingDetailsList mapping details pointer pointing to all mapped struct
  * @param totalUnmappedModbusAddress unmapped modbus count

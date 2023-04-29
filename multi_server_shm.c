@@ -38,6 +38,7 @@ static CS104_Slave slave;
 int SHM_IDLIST[100];
 int NT_FLAG_SHM_IDLIST[100];
 int TOTAL_IEC104_MAPPINGS;
+int COMMON_ASDU = -1;
 typedef struct sMasterConnection *MasterConnection;
 
 int getMAXAllowedPoints(int slaveType, int addressType)
@@ -554,7 +555,7 @@ int readNTFlag(int map)
 // 		 * For interrogation, cot will be from 20 (CS101_COT_INTERROGATED_BY_STATION) to 36 (CS101_COT_INTERROGATED_BY_GROUP_16)
 // 		 * 2nd argument is 'isSequence' boolean flag ASDU contains a sequence of consecutive information object address (if true) or one or more independent information object address(if false)
 // 		 */
-// 	newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, 1, false, false);
+// 	newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0,COMMON_ASDU, false, false);
 
 // 	if (ntValue == 0)
 // 	{
@@ -893,12 +894,12 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 				if (mappingDetail.address_type == 1)
 				{
 
-					newAsdu = CS101_ASDU_create(appLayerParameters, true, cot, 0, 1, false, false);
+					newAsdu = CS101_ASDU_create(appLayerParameters, true, cot, 0, COMMON_ASDU, false, false);
 				}
 				else
 				{
 
-					newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, 1, false, false);
+					newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, COMMON_ASDU, false, false);
 				}
 			}
 			if (mappingDetail.address_type == 1)
@@ -1066,19 +1067,23 @@ static bool clockSyncHandler(void *parameter, IMasterConnection connection, CS10
 static bool interrogationHandler(void *parameter, IMasterConnection connection, CS101_ASDU asdu, uint8_t qoi)
 {
 	printf("\n * INTERROGATION HANDLER * \n");
+
 	float value;
 	signed short int svalue;
 	unsigned int bitStringVal = 0, bitStringOldVal = 0;
 	mapDetailsStruct mappingDetail;
 
-	short unsigned int i = 0, j = 0, k = 0, mapDetailCtr = 0, prevASDU = 0, maxAllowedPoints = 0, unstructuredPointsCtr = 0;
+	short unsigned int i = 0, j = 0, k = 0, mapDetailCtr = 0, prevASDU = 0, maxAllowedPoints = 0, unstructuredPointsCtr = 0, receivedCommonASDU = -1;
 	int mapid = 0, masdu = 0, objadd = 0, points = 0, grp = 0, dvalue = 0, period, msvalue, msOldValue, rowid = 0;
 	InformationObject io;
 	CS101_ASDU newAsdu;
 	struct sCP56Time2a newTime;
 	struct sCP24Time2a newTime1;
 
-	printf("In interrogation, received interrogation for group %i\n", qoi);
+	/* Getting common asdu */
+	receivedCommonASDU = CS101_ASDU_getCA(asdu);
+
+	printf("In interrogation, received interrogation for group %i , asdu : %d\n", qoi, receivedCommonASDU);
 	if (qoi >= 20 && qoi <= 36)
 	{
 		// printf("\n Inside if (qoi>=20 && qoi <=36) \n");
@@ -1504,7 +1509,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 						if ((oldDataPtr + oldDataPtrCtr)->uc != iec104Data.uc)
 						{
 							printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
-							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
 							io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, sendObjectAddress, iec104Data.uc, IEC60870_QUALITY_GOOD, &newTime);
 							CS101_ASDU_addInformationObject(newAsdu, io);
 							InformationObject_destroy(io);
@@ -1556,7 +1561,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 						if ((oldDataPtr + oldDataPtrCtr)->uc != iec104Data.uc)
 						{
 							printf("In spontaneous, double point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
-							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
 							io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, sendObjectAddress, iec104Data.uc, IEC60870_QUALITY_GOOD, &newTime);
 							CS101_ASDU_addInformationObject(newAsdu, io);
 							InformationObject_destroy(io);
@@ -1610,7 +1615,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 								{
 									printf("In spontaneous, measured value scaled VALUE CHANGED where value <= 0.0f. old value = %d, new value = %d ,spam oldvalue low=%d spam oldvalue high= %d\n", soldvalue, svalue, tvalue, tvalue1);
 
-									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
 									io = (InformationObject)MeasuredValueScaledWithCP56Time2a_create(NULL, sendObjectAddress, svalue, IEC60870_QUALITY_GOOD, &newTime);
 									CS101_ASDU_addInformationObject(newAsdu, io);
 									InformationObject_destroy(io);
@@ -1628,7 +1633,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 								{
 									printf("In spontaneous, measured value scaled VALUE CHANGED where value <= 0.0f. old value = %d, new value = %d ,spam oldvalue low=%d spam oldvalue high= %d\n", soldvalue, svalue, tvalue, tvalue1);
 
-									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
 									io = (InformationObject)MeasuredValueScaledWithCP56Time2a_create(NULL, sendObjectAddress, svalue, IEC60870_QUALITY_GOOD, &newTime);
 									CS101_ASDU_addInformationObject(newAsdu, io);
 									InformationObject_destroy(io);
@@ -1694,7 +1699,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 							{
 								printf("In... spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 
-								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
 								io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, sendObjectAddress, value, IEC60870_QUALITY_GOOD, &newTime);
 								CS101_ASDU_addInformationObject(newAsdu, io);
 								InformationObject_destroy(io);
@@ -1713,7 +1718,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 							{
 								printf("In spontaneous, measured value float VALUE CHANGED where value <= 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 
-								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
 								io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, sendObjectAddress, value, IEC60870_QUALITY_GOOD, &newTime);
 								CS101_ASDU_addInformationObject(newAsdu, io);
 								InformationObject_destroy(io);
@@ -1773,7 +1778,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 							{
 								printf("In spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 
-								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
 								io = (InformationObject)MeasuredValueNormalizedWithCP56Time2a_create(NULL, sendObjectAddress, value, IEC60870_QUALITY_GOOD, &newTime);
 								CS101_ASDU_addInformationObject(newAsdu, io);
 								InformationObject_destroy(io);
@@ -1791,7 +1796,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 							{
 								printf("In spontaneous, measured value float VALUE CHANGED where value <= 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 
-								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
 								io = (InformationObject)MeasuredValueNormalizedWithCP56Time2a_create(NULL, sendObjectAddress, value, IEC60870_QUALITY_GOOD, &newTime);
 								CS101_ASDU_addInformationObject(newAsdu, io);
 								InformationObject_destroy(io);
@@ -1904,6 +1909,7 @@ int main(int argc, char **argv)
 	pclose(fnew);
 	printf("port =%s,surpress_time=%s excute_timeout=%s command_type=%s t0=%s,t1=%s,t2=%s,t3=%s,k=%s,w=%s,asdu1=%s,tout=%s  \n", port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout);
 	PORT = atoi(port1);
+	COMMON_ASDU = atoi(asdu1);
 
 	/* Enable/Disable iec104 Communication Debugging */
 	Lib60870_enableDebugOutput(false);

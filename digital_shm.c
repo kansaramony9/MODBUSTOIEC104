@@ -46,7 +46,7 @@ void main(int argc, char *argv[])
 	// char data[150]={0};
 	char channelName[5] = {0};
 	float slope = 0, b_yintercept = 0;
-	int mapIdCountArr[10];
+	int mapIdCountArr[100];
 	int gpio_no = 0, rowid = 0, mapid = 0, prevmapid = -1, objAdd = 0, asdu = 0, point = 0, mapIdTotal = 0, aidiMappedCount = 0, i = 0, j = 0, count = 0, finalValue = -1, point1 = -1, point2 = -1;
 	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT card.channel,card.rowid,card.gpio_no,map.mapid,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM card INNER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid >= 3 ORDER BY map;\';";
 	char temp[100] = {0};
