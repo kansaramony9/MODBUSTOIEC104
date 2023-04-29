@@ -7,9 +7,6 @@
 #include <signal.h>
 #include "modbusCommon.h"
 
-// set to 0 for no echo in RS485 responce , set to 8 for RS485
-int RS485_ECHO_ON = 0;
-
 void setGlobalModbusRespDataStart()
 {
     if (ModbusConnectionType == 1)
@@ -604,12 +601,12 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
         {
 
             /* start is the index number of databyte. For Bitmasking index number will be out of 2 byte since bit masking is done on single register of 2-bytes.Here, 1 byte consists of 8 individual coil status, so dividing diff by 8 gives index position of data byte in which current bit value is present  */
-            start = diff / 8 + RS485_ECHO_ON;
+            start = diff / 8;
         }
         else
         {
             /* start is the index number of databyte. ModbusRespDataStart contains the position at which data byte starts in received buffer.For coil, 1 byte consists of 8 individual coil status, so dividing diff by 8 gives index position of data byte in which current modbus address coil value is present  */
-            start = ModbusRespDataStart + (diff / 8) + RS485_ECHO_ON;
+            start = ModbusRespDataStart + (diff / 8);
         }
         /* Getting remaining from difference gets actual bit position at which coil status is present */
         bit_no = diff % 8;
@@ -619,7 +616,7 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
         break;
 
     case TYPE_SIGN_INT16: // Signed Int16
-        start = ModbusRespDataStart + (diff * 2) + RS485_ECHO_ON;
+        start = ModbusRespDataStart + (diff * 2);
         for (i = 1; i >= 0; i--, start++)
         {
             modbusData.c[i] = *(readbuf + start);
@@ -627,7 +624,7 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
 
         break;
     case TYPE_UNSIGN_INT16: // Unsigned Int16
-        start = ModbusRespDataStart + (diff * 2) + RS485_ECHO_ON;
+        start = ModbusRespDataStart + (diff * 2);
         for (i = 1; i >= 0; i--, start++)
         {
             // printf("%d \t", *(readbuf + i));
@@ -637,7 +634,7 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
         break;
     case TYPE_SIGN_INT32: // Signed Int32
         /* Satec Config*/
-        start = ModbusRespDataStart + (diff * 2) + RS485_ECHO_ON;
+        start = ModbusRespDataStart + (diff * 2);
         modbusData.c[1] = *(readbuf + start++);
         modbusData.c[0] = *(readbuf + start++);
         modbusData.c[3] = *(readbuf + start++);
@@ -657,7 +654,7 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
         break;
     case TYPE_UNSIGN_INT32: // Unsigned Int32
         /* Satec Config*/
-        start = ModbusRespDataStart + (diff * 2) + RS485_ECHO_ON;
+        start = ModbusRespDataStart + (diff * 2);
         modbusData.c[1] = *(readbuf + start++);
         modbusData.c[0] = *(readbuf + start++);
         modbusData.c[3] = *(readbuf + start++);
@@ -674,7 +671,7 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
 
         break;
     case TYPE_FLOAT: // Float
-        start = ModbusRespDataStart + (diff * 2) + RS485_ECHO_ON;
+        start = ModbusRespDataStart + (diff * 2);
         for (i = 3; i >= 0; i--, start++)
         {
             // printf("%d \t", *(readbuf + i));
@@ -683,7 +680,7 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
         printf(" \t TYPE_FLOAT diff: %d | %x %x %x %x |  %f", diff, modbusData.c[0], modbusData.c[1], modbusData.c[2], modbusData.c[3], modbusData.f);
         break;
     case TYPE_FLOAT_INVERSE: // Float Inverse Mid-Big Endian (BADC)
-        start = ModbusRespDataStart + (diff * 2) + RS485_ECHO_ON;
+        start = ModbusRespDataStart + (diff * 2);
         printf("\n Float Inverse start : %d , difference : %d \n", start, diff);
         for (i = 1; i >= 0; i--, start++)
         {
