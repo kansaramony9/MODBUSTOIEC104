@@ -9,13 +9,15 @@
 
 void setGlobalModbusRespDataStart()
 {
-    if (ModbusConnectionType == 1)
+    if (ModbusConnectionType == 3)
     {
-        ModbusRespDataStart = 3;
+        /* For modbus tcp*/
+        ModbusRespDataStart = 9;
     }
     else
     {
-        ModbusRespDataStart = 9;
+        /* For modbus serial*/
+        ModbusRespDataStart = 3;
     }
 }
 
