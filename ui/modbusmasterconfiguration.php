@@ -69,17 +69,18 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 			</div>
 		</div>
 
-		<!-- ======================= Modbus RTU Row ================================ -->
-		<div class="row">
-			<div class="col-md-3">
-			</div>
-			<div class="col-md-6">
-				<div class="box">
-					<div class="box-header with-border">
-						<h3 class="box-title">Modbus RTU Settings</h3>
+		<form id="modbusMasterRTUConfigForm" method="get">
+			<div class="row">
+				<div class="col-md-2">
 					</div>
-					<form id="modbusMasterRTUConfigForm" method="get">
+				<!-- ======================= Modbus RTU Serial 1 Row ================================ -->
+				<div class="col-md-4">
+					<div class="box">
+						<div class="box-header with-border">
+							<h3 class="box-title">Modbus RTU Serial 1 Settings</h3>
+						</div>
 						<div class="box-body with-border">
+							<input type="hidden" name="connection_type1" id="connection_type1" value="">
 							<table class="table table-bordered table-striped">
 								<!-- <tr>
 									<td>1.</td>
@@ -91,18 +92,19 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 								<tr>
 									<th>Serial Port :</th>
 									<td>
-										<select class="slider form-control" style="cursor: pointer;" name="serial_port" id="serial_port" required>
+										<input type="text" class="slider form-control" name="serial_port1" id="serial_port1" value="" readonly />
+										<!-- <select class="slider form-control" style="cursor: pointer;" name="serial_port" id="serial_port" required>
 											<option value="">Select</option>
 											<option value="ttymxc4">ttymxc4</option>
 											<option value="ttymxc1">ttymxc1</option>
 											<option value="ttymxc2">ttymxc2</option>
-										</select>
+										</select> -->
 									</td>
 								</tr>
 								<tr>
 									<th>Baud Rate :</th>
 									<td>
-										<select class="slider form-control" style="cursor: pointer;" name="baudrate" id="baudrate" required>
+										<select class="slider form-control" style="cursor: pointer;" name="baudrate1" id="baudrate1" required>
 											<option value="">Select</option>
 											<option value="300">300</option>
 											<option value="600">600</option>
@@ -118,18 +120,18 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 								<tr>
 									<th>Data Bits :</th>
 									<td>
-										<input type="text" class="slider form-control" name="databits" id="databits" value="8" readonly />
+										<input type="text" class="slider form-control" name="databits1" id="databits1" value="8" readonly />
 
 										<!-- <select class="slider form-control" style="cursor: pointer;" id="databit">
 											<option value="7">7</option>
-											 <option value="8">8</option>
+											<option value="8">8</option>
 										</select> -->
 									</td>
 								</tr>
 								<tr>
 									<th>Stop Bits :</th>
 									<td>
-										<input type="text" class="slider form-control" name="stopbits" id="stopbits" value="1" readonly />
+										<input type="text" class="slider form-control" name="stopbits1" id="stopbits1" value="1" readonly />
 										<!-- <select class="slider form-control" style="cursor: pointer;" id="stopbit" readonly>
 											<option value="1">1</option>
 											<option value="2">2</option>
@@ -140,7 +142,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 									<th>Parity :</th>
 									<td>
 										<!-- <input type="text" class="slider form-control" name="parity" id="parity" value="none" readonly /> -->
-										<select class="slider form-control" style="cursor: pointer;" name="parity" id="parity">
+										<select class="slider form-control" style="cursor: pointer;" name="parity1" id="parity1">
 											<option value="0">None</option>
 											<option value="1">Odd</option>
 											<option value="2">Even</option>
@@ -150,16 +152,100 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 
 							</table>
 						</div>
-						<div>
-							<center><button class="btn  btn-success btn-lg" style="width: 11%;" type='Submit' name='save' value='save'><i class="fa fa-save"></i>&nbsp;&nbsp; Save</button></center>
+						<br />
+					</div>
+				</div>
+				<!-- ======================= Modbus RTU Serial 1Row Ends ================================ -->
+				<!-- ======================= Modbus RTU Serial 2 Row ================================ -->
+				<div class="col-md-4">
+					<div class="box">
+						<div class="box-header with-border">
+							<h3 class="box-title">Modbus RTU Serial 2 Settings</h3>
+						</div>
+						<div class="box-body with-border">
+						<input type="hidden" name="connection_type2" id="connection_type2" value="">
 
+							<table class="table table-bordered table-striped">
+								<!-- <tr>
+									<td>1.</td>
+									<td>Device ID :</td>
+									<td><input type="text" class="slider form-control" id="description" value=""
+											maxlength="30" required /></td>
+								</tr> -->
+
+								<tr>
+									<th>Serial Port :</th>
+									<td>
+										<input type="text" class="slider form-control" name="serial_port2" id="serial_port2" value="" readonly />
+										<!-- <select class="slider form-control" style="cursor: pointer;" name="serial_port" id="serial_port" required>
+											<option value="">Select</option>
+											<option value="ttymxc4">ttymxc4</option>
+											<option value="ttymxc1">ttymxc1</option>
+											<option value="ttymxc2">ttymxc2</option>
+										</select> -->
+									</td>
+								</tr>
+								<tr>
+									<th>Baud Rate :</th>
+									<td>
+										<select class="slider form-control" style="cursor: pointer;" name="baudrate2" id="baudrate2" required>
+											<option value="">Select</option>
+											<option value="300">300</option>
+											<option value="600">600</option>
+											<option value="1200">1200</option>
+											<option value="2400">2400</option>
+											<option value="4800">4800</option>
+											<option value="9600">9600</option>
+											<option value="19200">19200</option>
+											<option value="38400">38400</option>
+										</select>
+									</td>
+								</tr>
+								<tr>
+									<th>Data Bits :</th>
+									<td>
+										<input type="text" class="slider form-control" name="databits2" id="databits2" value="8" readonly />
+
+										<!-- <select class="slider form-control" style="cursor: pointer;" id="databit">
+											<option value="7">7</option>
+											<option value="8">8</option>
+										</select> -->
+									</td>
+								</tr>
+								<tr>
+									<th>Stop Bits :</th>
+									<td>
+										<input type="text" class="slider form-control" name="stopbits2" id="stopbits2" value="1" readonly />
+										<!-- <select class="slider form-control" style="cursor: pointer;" id="stopbit" readonly>
+											<option value="1">1</option>
+											<option value="2">2</option>
+										</select> -->
+									</td>
+								</tr>
+								<tr>
+									<th>Parity :</th>
+									<td>
+										<!-- <input type="text" class="slider form-control" name="parity" id="parity" value="none" readonly /> -->
+										<select class="slider form-control" style="cursor: pointer;" name="parity2" id="parity2">
+											<option value="0">None</option>
+											<option value="1">Odd</option>
+											<option value="2">Even</option>
+										</select>
+									</td>
+								</tr>
+
+							</table>
 						</div>
 						<br />
-					</form>
+					</div>
 				</div>
+				<!-- ======================= Modbus RTU Serial 2 Row Ends ================================ -->
 			</div>
-		</div>
-		<!-- ======================= Modbus RTU Row Ends ================================ -->
+			<div class="row">
+				<center><button class="btn  btn-success btn-lg" style="width: 11%;" type='Submit' name='save' value='save'><i class="fa fa-save"></i>&nbsp;&nbsp; Save</button></center>
+
+			</div>
+		</form>
 
 	</section>
 	<!-- /.content -->

@@ -171,17 +171,10 @@ function onConnectionTypeChange(connectionType, modalId) {
         : 'editModbusModalForm'
 
     console.log(formId)
-    //hides if selected connection type is modbus serial
-    if (+connectionType === 1) {
+    //hides if selected connection type is modbus tcp
+    if (+connectionType === 3) {
         // $(`#${formId} #ipPortFieldDivGroup`).empty() //removes all ip&port fields from modbus add/edit form
         // removeAllIPPortElements(formId)
-        $(`#${modalId} #modbusTcpIPField`).hide()
-        $(`#${modalId} #modbusTcpPortField`).hide()
-        $(`#${modalId} #modbusTcpIPField input`).val('')
-        $(`#${modalId} #modbusTcpPortField input`).val('')
-        $(`#${modalId} #modbusTcpIPField input`).attr('required', false)
-        $(`#${modalId} #modbusTcpPortField input`).attr('required', false)
-    } else {
         $(`#${modalId} #modbusTcpIPField`).show()
         $(`#${modalId} #modbusTcpPortField`).show()
         $(`#${modalId} #modbusTcpIPField input`).attr('required', true)
@@ -193,6 +186,14 @@ function onConnectionTypeChange(connectionType, modalId) {
         ) {
             appendIPPortElement(formId)
         }
+    } else {
+        //hides if selected connection type is modbus serial
+        $(`#${modalId} #modbusTcpIPField`).hide()
+        $(`#${modalId} #modbusTcpPortField`).hide()
+        $(`#${modalId} #modbusTcpIPField input`).val('')
+        $(`#${modalId} #modbusTcpPortField input`).val('')
+        $(`#${modalId} #modbusTcpIPField input`).attr('required', false)
+        $(`#${modalId} #modbusTcpPortField input`).attr('required', false)
     }
 }
 
@@ -258,7 +259,7 @@ function getModbusDeviceInfo(rwid) {
                 setModbusInputReadOnly(formId, false)
             }
 
-            if (+result['connection_type'] == 2) {
+            if (+result['connection_type'] == 3) {
                 result['ipPortList'].forEach((ipPort, ipPortId) => {
                     console.log(ipPortId)
                     console.log($(`#${formId} #ip${ipPortId + 1}`))

@@ -16,7 +16,8 @@
         "iec60870_slave.h": "c",
         "modbuscommon.h": "c",
         "inet.h": "c",
-        "modbusiec104common.h": "c"
+        "modbusiec104common.h": "c",
+        "pthread.h": "c"
     },
    "C_Cpp.default.browse.path": ["${workspaceFolder}/../../"],
    "workbench.colorCustomizations": {

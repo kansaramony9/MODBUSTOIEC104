@@ -7,7 +7,7 @@
  *
  * @copyright Copyright (c) 2022
  *
- * Compile this program with user defined header 'modbusCommon.c' . Command : 'arm-linux-gnueabihf-gcc modbus_serial.c modbusCommon.c -o modbus_serial'
+ * Compile this program with user defined header 'modbusCommon.c' . Command : 'arm-linux-gnueabihf-gcc modbus_serial2.c modbusCommon.c -o modbus_serial2'
  * To remove shared memory using cli created use command 'ipcrm -M <keyInDecimal>'
  *
  */
@@ -24,8 +24,6 @@
 #include <sys/ipc.h>
 #include <sys/shm.h>
 #include <termios.h> /* POSIX terminal control definitions */
-
-// #define MODBUS_CONNECTION_TYPE 1 /* 1 = Modbus Serial, 2 = Modbus TCP.This must be defined before modbusCommon.h */
 
 #include "modbusCommon.h"
 
@@ -57,15 +55,16 @@ int main()
 
     float slope, b_yintercept;
 
-    /* Setting global value defined in modbusCommon.h.1 = Modbus Serial, 2 = Modbus TCP. */
-    ModbusConnectionType = 1;
+    /* Setting global value defined in modbusCommon.h.1 = Modbus Serial 1, 2 = Modbus Serial 2, 3 = Modbus TCP. */
+    ModbusConnectionType = 2;
+
     setGlobalModbusRespDataStart();
 
     /* Setting signal alarm handler in case of segmentation fault or killed to reset all */
     setSignalAlarmHandler();
 
     printf("Connection type : %d , response start byte index : %d", ModbusConnectionType, ModbusRespDataStart);
-    char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.points,m_str.data_format,m_str.crc_H,m_str.crc_L FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 1 \';";
+    char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.points,m_str.data_format,m_str.crc_H,m_str.crc_L FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 2 \';";
 
     mapDetailsStruct *mappingDetails = (mapDetailsStruct *)malloc(iec104StrCount * sizeof(mapDetailsStruct));
 
@@ -386,7 +385,7 @@ int open_port()
     int PARITYON, PARITY, Parity;
     unsigned char portPath[200] = {0};
     char port[50] = {0};
-    FILE *fp = popen("sqlite3 /www/pages/iec104/db/iec104 \' select baudrate,databits,stopbits,parity,serial_port from modbusconfig_rtu\';", "r");
+    FILE *fp = popen("sqlite3 /www/pages/iec104/db/iec104 \' select baudrate,databits,stopbits,parity,serial_port from modbusconfig_rtu WHERE connection_type = 2\';", "r");
     fscanf(fp, "%d|%d|%d|%d|%s", &Baud_Rate, &Data_Bits, &Stop_Bits, &Parity, port);
     fclose(fp);
     printf("Connecting to serial port %s\n", port);
@@ -693,7 +692,7 @@ int getModbusStrCount()
 {
     FILE *fsql;
     int count = 0;
-    fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str where connection_type = 1 \';", "r");
+    fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str where connection_type = 2 \';", "r");
 
     fscanf(fsql, "%d", &count);
     fclose(fsql);

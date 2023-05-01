@@ -5,7 +5,9 @@ IP="$1"
 
 arm-linux-gnueabihf-gcc modbus_tcp_thread.c modbusCommon.c -o modbus_tcp_thread -lpthread
 
-arm-linux-gnueabihf-gcc modbus_serial.c modbusCommon.c -o modbus_serial
+arm-linux-gnueabihf-gcc modbus_serial1.c modbusCommon.c -o modbus_serial1
+
+arm-linux-gnueabihf-gcc modbus_serial2.c modbusCommon.c -o modbus_serial2
 
 arm-linux-gnueabihf-gcc connectionAndProgramStatus.c modbusIEC104Common.c -o connectionAndProgramStatus
 

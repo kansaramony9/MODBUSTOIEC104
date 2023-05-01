@@ -22,7 +22,7 @@ void insertToLog(char *text, int no)
 	switch (no)
 	{
 	case 1: // sqlite modbus serial
-		sprintf(command, "echo `date`' : %s' >> modbus_serial_log.txt", text);
+		sprintf(command, "echo `date`' : %s' >> modbus_serial1_log.txt", text);
 		break;
 
 	case 2: // sqlite modbus tcp
@@ -54,12 +54,13 @@ int main()
 	char command[100];
 
 	/////////////////////////////////////////////////
+	/* Modbus Serial 1*/
 	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as serial_device from modbus_str where connection_type = 1'", "r");
 	fscanf(fsql, "%d", &serialDeviceCount);
-	printf(" Total serial devices = %d \n", serialDeviceCount);
+	printf(" Total devices for Modbus Serial 1 = %d \n", serialDeviceCount);
 	pclose(fsql);
 
-	fp = popen("pidof modbus_serial", "r");
+	fp = popen("pidof modbus_serial1", "r");
 	fscanf(fp, "%d", &response);
 	pclose(fp);
 	printf("pid=%d\n", response);
@@ -67,7 +68,7 @@ int main()
 	{
 		if (serialDeviceCount == 0)
 		{
-			system("killall modbus_serial");
+			system("killall modbus_serial1");
 		}
 		else
 		{
@@ -76,11 +77,38 @@ int main()
 	}
 	else if (serialDeviceCount > 0) // if modbus_tcp is not running and devices are present then run again
 	{
-		system("/home/root/modbus_serial &");
+		system("/home/root/modbus_serial1 &");
+	}
+	response = 0;
+	/////////////////////////////////////////////////
+	/* Modbus Serial 2*/
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as serial_device from modbus_str where connection_type = 2'", "r");
+	fscanf(fsql, "%d", &serialDeviceCount);
+	printf(" Total devices for Modbus Serial 2 = %d \n", serialDeviceCount);
+	pclose(fsql);
+
+	fp = popen("pidof modbus_serial2", "r");
+	fscanf(fp, "%d", &response);
+	pclose(fp);
+	printf("pid=%d\n", response);
+	if (response > 2)
+	{
+		if (serialDeviceCount == 0)
+		{
+			system("killall modbus_serial2");
+		}
+		else
+		{
+			printf("its running..\n");
+		}
+	}
+	else if (serialDeviceCount > 0) // if modbus_tcp is not running and devices are present then run again
+	{
+		system("/home/root/modbus_serial2 &");
 	}
 	response = 0;
 	////////////////////////////////////////////////
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as tcp_device from modbus_str where connection_type = 2'", "r");
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as tcp_device from modbus_str where connection_type = 3'", "r");
 	fscanf(fsql, "%d", &tcpDeviceCount);
 	printf(" Total tcp devices = %d \n", tcpDeviceCount);
 	pclose(fsql);

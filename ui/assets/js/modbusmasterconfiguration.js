@@ -7,11 +7,20 @@ $(function () {
         success: function (result) {
             console.log(result)
             if (result !== 'fail') {
-                $('#serial_port').val(result['serial_port'])
-                $('#baudrate').val(result['baudrate'])
-                $('#databits').val(result['databits'])
-                $('#stopbits').val(result['stopbits'])
-                $('#parity').val(result['parity'])
+                $('#connection_type1').val(result['1']['connection_type'])
+                $('#serial_port1').val(result['1']['serial_port'])
+                $('#baudrate1').val(result['1']['baudrate'])
+                $('#databits1').val(result['1']['databits'])
+                $('#stopbits1').val(result['1']['stopbits'])
+                $('#parity1').val(result['1']['parity'])
+
+                $('#connection_type2').val(result['2']['connection_type'])
+                $('#serial_port2').val(result['2']['serial_port'])
+                $('#baudrate2').val(result['2']['baudrate'])
+                $('#databits2').val(result['2']['databits'])
+                $('#stopbits2').val(result['2']['stopbits'])
+                $('#parity2').val(result['2']['parity'])
+
                 // $('#ip').val(result['ip'])
                 // $('#port').val(result['port'])
 
@@ -40,7 +49,7 @@ $(function () {
             data: formValues,
             success: function (result) {
                 if (result !== 'fail') {
-                    $('#baudrate').val(result['baudrate'])
+                    // $('#baudrate').val(result['baudrate'])
                     // $('#databits').val(result['databit'])
                     // $('#stopbit').val(result['stopbit'])
                     // $('#parity').val(result['ip4'])
