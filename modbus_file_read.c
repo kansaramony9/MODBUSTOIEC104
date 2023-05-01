@@ -596,7 +596,6 @@ int setUnmappedCSVData(int rowid, int dtype, int modbusStartAddress, int totalMo
 
         /* Getting modbus data from received data . Passing bit masking 0 as it is used in case of iec104.*/
         setCSVData(&modbusData, i);
-
         int sharedMemPoints = totalModbusPoints;
         // printf("\n Position : %d : sharedMemPoints : %d\n", position, sharedMemPoints);
         updateValueToShareMemory(MODBUS_SHMEM_START_ADDR + rowid, &modbusData, i, dtype, sharedMemPoints);
@@ -631,11 +630,11 @@ void setCSVData(datatypeUnion *csvData, int dataIndex)
     int minutes = 0;
 
     char strCountCommand[300] = {0};
-    int colId = dataIndex + 2; /* Leaving 2 where 1 for name and 1 for datetime*/
+    int colId = dataIndex + 3; /* Leaving 2 where 1 for name and 1 for datetime*/
 
     sprintf(strCountCommand, "tail /home/root/TorrentCharnaka.csv -n 1 | cut -d ',' -f%d", colId);
 
-    // printf("\n In setCSVData, cmd = %s", strCountCommand);
+    printf("\n In setCSVData, cmd = %s", strCountCommand);
     fcmd = popen(strCountCommand, "r");
     fscanf(fcmd, "%f", &csvData->f);
     pclose(fcmd);
