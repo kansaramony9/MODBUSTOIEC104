@@ -869,6 +869,11 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 				continue;
 			}
 		}
+		else
+		{
+			/* For periodic Cause of transmission*/
+			cot = receivedCOT;
+		}
 
 		objAddrKey = (int)mappingDetail.object_address;
 
