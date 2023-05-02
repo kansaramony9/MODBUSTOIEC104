@@ -870,6 +870,11 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 				continue;
 			}
 		}
+		else
+		{
+			/* For periodic Cause of transmission*/
+			cot = receivedCOT;
+		}
 
 		objAddrKey = (int)mappingDetail.object_address;
 
@@ -962,6 +967,225 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 	// InformationObject_destroy(io);
 }
 
+void readValueFromSharedMemoryBackgroundScan(int receivedCOT, IMasterConnection connection)
+{
+	uint_fast16_t mapDetailCtr = 0, prevASDU = -1, maxAllowedPoints = 0, unstructuredPointsCtr = 0, cot = 0, ntValue = 0, sendObjectAddress = 0, objAddrKey = 0, sharedMemPoints = 1;
+	mapDetailsStruct mappingDetail;
+
+	/* IEC104 Declaration */
+	CS101_ASDU newAsdu;
+	InformationObject io;
+	QualityDescriptor qualityDesc;
+
+	if (receivedCOT != CS101_COT_BACKGROUND_SCAN && (receivedCOT < CS101_COT_INTERROGATED_BY_STATION) && (receivedCOT > CS101_COT_INTERROGATED_BY_GROUP_16))
+	{
+		printf("\n **WRONG CAUSE OF TRANSMISSION RECEIVED **\n");
+		return;
+	}
+
+	for (mapDetailCtr = 0; mapDetailCtr < TOTAL_IEC104_MAPPINGS; mapDetailCtr++)
+	{
+
+		/* Getting mapping details reference */
+		mappingDetail = *(MAP_DETAILS_LIST_PTR + mapDetailCtr);
+
+		if (mappingDetail.address_type == 1)
+		{
+			/* If address type is Structured, then memory block size will be equal to number of points  */
+			sharedMemPoints = mappingDetail.points;
+		}
+		else
+		{
+			/* If Address type is Untructured, then set memory points to 1 , as for unstructured each object address has its own memory space with unique identifier */
+			sharedMemPoints = 1;
+		}
+
+		printf("\n->In readValueFromSharedMemory, Str %d : mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", mapDetailCtr, mappingDetail.mapid, mappingDetail.object_address, mappingDetail.bit_masking, mappingDetail.asdu, mappingDetail.address_type, mappingDetail.points, mappingDetail.group, mappingDetail.periodic_interval, mappingDetail.event_log, mappingDetail.percentage_of_Change);
+
+		/* Skipping current mapping if periodic is disabled */
+		if (receivedCOT == CS101_COT_BACKGROUND_SCAN && mappingDetail.periodic_interval == 0)
+		{
+			continue;
+		}
+
+		/* Skipping if address type is unstrucutured . Testing */
+		// if (mappingDetail.address_type == 0)
+		// {
+		// 	printf("\n TEST. Skipping interrogation for mapid %d address type %d \n", mappingDetail.mapid, mappingDetail.address_type);
+		// 	continue;
+		// }
+
+		/* Skipping if address type is unstrucutured . Testing ends*/
+
+		/* Getting Maximum Information Objects allowed for a given ASDU type */
+		maxAllowedPoints = getMAXAllowedPoints(mappingDetail.asdu, mappingDetail.address_type);
+
+		/* Reading NT Value for given mapid */
+		ntValue = readNTFlag(mappingDetail.mapid);
+
+		/* Setting Quality descriptor as per NT value received */
+		if (ntValue == 0)
+		{
+			qualityDesc = IEC60870_QUALITY_GOOD;
+		}
+		else
+		{
+			qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
+		}
+
+		/* If Address type is Unstructured AND prev ASDU is not same as current mapping asdu , in that case send ASDU with already attached  Information Objectsand destroy */
+		if (mappingDetail.address_type == 0 && prevASDU != mappingDetail.asdu)
+		{
+
+			if (prevASDU != -1)
+			{
+				/* If current iteration of mapping strings is not first (prevASDU = -1) for address type Unstructured then send current ASDU and destroy as ASDU type is changed. */
+
+				prevASDU = mappingDetail.asdu;
+
+				/* If there is atleast 1 unstructured point added in ASDU then only send. In some case like requesting for specific group interrogation and only 1 matching iec104 unstructured mapping available in that case no previously added points will be present and throws Segmentation fault on sending.*/
+				if (unstructuredPointsCtr != 0)
+				{
+
+					if (receivedCOT == CS101_COT_BACKGROUND_SCAN)
+					{
+						CS104_Slave_enqueueASDU(slave, newAsdu);
+					}
+					else
+					{
+						printf("\n Before for, sending aSDu \n");
+						IMasterConnection_sendASDU(connection, newAsdu);
+					}
+
+					printf("\n Before for, Destroying ASDU\n");
+					/* Destroy ASDU */
+					CS101_ASDU_destroy(newAsdu);
+				}
+
+				unstructuredPointsCtr = 0;
+			}
+
+			prevASDU = mappingDetail.asdu;
+		}
+
+		/* IF COT is of type Group interrogation  */
+		if (receivedCOT != CS101_COT_BACKGROUND_SCAN)
+		{
+
+			/* Getting group interrogation requested for current mapping string */
+			cot = mappingDetail.group;
+
+			/* adding group interrogation of mapping string by 20 as group interrogation starts from 20,21,... . For e.g. in mapping string if group 3 is present then group 3 interrogation value will be equal to 23 w*/
+			cot = cot + 20;
+
+			/* If requested COT is GENERAL INTERROGATION then setting cause of transmission equal to 20 and will send all mapping data*/
+			if (receivedCOT == 20)
+			{
+				cot = 20;
+			}
+			else if (receivedCOT != cot)
+			{
+				/* Disallowing all the mapped string whose group does not match with received group request from master. It will skip entire loop and will shift to next mapping string */
+				continue;
+			}
+		}
+		else
+		{
+			/* For periodic Cause of transmission*/
+			cot = receivedCOT;
+		}
+
+		objAddrKey = (int)mappingDetail.object_address;
+
+		for (int i = 0; i < mappingDetail.points; i++)
+		{
+
+			/**
+			 * @brief IF Address type is Structured and it is first iteration
+			 * OR if Address type is structured and unstructured information object Counter is set to 0
+			 *
+			 */
+			if (((mappingDetail.address_type == 1) && (i == 0)) || ((mappingDetail.address_type == 0) && (unstructuredPointsCtr == 0)))
+			{
+				printf("\n Creating ASDU . Address type : %d", mappingDetail.address_type);
+				/* Creating ASDU */
+
+				/**
+				 * @brief  For periodic, cot value will be 1 which is equivalent to using enum  CS101_COT_BACKGROUND_SCAN flag
+				 * For interrogation, cot will be from 20  (CS101_COT_INTERROGATED_BY_STATION) to 36 (CS101_COT_INTERROGATED_BY_GROUP_16)
+				 * 2nd argument is 'isSequence' boolean flag ASDU contains a sequence of consecutive information object address (if true) or one or more independent information object address(if false)
+				 */
+				if (mappingDetail.address_type == 1)
+				{
+
+					newAsdu = CS101_ASDU_create(appLayerParameters, true, cot, 0, COMMON_ASDU, false, false);
+				}
+				else
+				{
+
+					newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, COMMON_ASDU, false, false);
+				}
+			}
+			if (mappingDetail.address_type == 1)
+			{
+				printf("\n ---if----");
+
+				/* If Address type is Structured */
+
+				sendObjectAddress = objAddrKey + i;
+			}
+			else
+			{
+				printf("\n ---else----");
+				/* If Address type is Unstructure */
+				objAddrKey = *(mappingDetail.object_address + i);
+				sendObjectAddress = objAddrKey;
+
+				// printf("\n ---else after----");
+				unstructuredPointsCtr++;
+			}
+
+			InformationObject io = getMappedInformationObject(objAddrKey, i, mappingDetail.points, sendObjectAddress, mappingDetail.asdu, qualityDesc, mappingDetail.address_type);
+
+			/* Attaching information object to ASDU */
+			bool ioCreationStatus = CS101_ASDU_addInformationObject(newAsdu, io);
+
+			printf("\n Addr : %d, IO Created Status : %d, unstructured Points' index : %d, map details index : %d, totalmapped points : %d\n", sendObjectAddress, ioCreationStatus, unstructuredPointsCtr, mapDetailCtr, TOTAL_IEC104_MAPPINGS);
+
+			/* Destroying Information object */
+			// InformationObject_destroy(io);
+
+			/**
+			 * @brief Destroy ASDU If Address type is Structured AND it has reached maximum mapped points
+			 * OR If address type is Unstructured AND ASDU has reached its limit OR current mapping string is last and the iteration of the loop is last one.
+			 */
+			if (((mappingDetail.address_type == 1) && (i + 1 == mappingDetail.points)) || ((mappingDetail.address_type == 0) && ((unstructuredPointsCtr == maxAllowedPoints) || ((mapDetailCtr + 1 == TOTAL_IEC104_MAPPINGS) && (i + 1 == mappingDetail.points)))))
+			{
+				printf("\n In readValueFromSharedMemory, MAX LIMIT Reached. Sending data. ");
+
+				InformationObject_destroy(io);
+
+				if (receivedCOT == CS101_COT_BACKGROUND_SCAN)
+				{
+					CS104_Slave_enqueueASDU(slave, newAsdu);
+				}
+				else
+				{
+					IMasterConnection_sendASDU(connection, newAsdu);
+				}
+				printf("\n Destoying ASDU.\n");
+
+				/* Destroy ASDU */
+				CS101_ASDU_destroy(newAsdu);
+
+				/* Resetting Unstructured object counter to 0 */
+				unstructuredPointsCtr = 0;
+			}
+		}
+	}
+	// InformationObject_destroy(io);
+}
+
 void sigint_handler(int signalId)
 {
 	running = false;
@@ -1005,6 +1229,7 @@ void sigalarm_handler(int sig)
 	newTime1.encodedValue[2] = newTime.encodedValue[2];
 
 	readValueFromSharedMemory(CS101_COT_PERIODIC, NULL);
+	// readValueFromSharedMemoryBackgroundScan(CS101_COT_BACKGROUND_SCAN, NULL);
 	// fperiodic1 = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
 	// if (fperiodic1 == NULL)
 	// {
@@ -1182,6 +1407,8 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 
 static bool asduHandler(void *parameter, IMasterConnection connection, CS101_ASDU asdu)
 {
+	printf("\n*ASDU HANDLER *\n");
+
 	if (CS101_ASDU_getTypeID(asdu) == C_SC_NA_1 || CS101_ASDU_getTypeID(asdu) == C_SC_TA_1)
 	{
 		printf("received single command\n");
