@@ -41,6 +41,78 @@ int TOTAL_IEC104_MAPPINGS;
 int COMMON_ASDU = -1;
 typedef struct sMasterConnection *MasterConnection;
 
+int getIEC104ConvertionASDUType(int asduType)
+{
+	int iec104ConvertionASDUType = -1;
+	switch (asduType)
+	{
+	case 1: // single point with out time tag
+		printf("\n ================M_SP_NA_1  : %d===================\n", M_SP_NA_1);
+		iec104ConvertionASDUType = M_SP_NA_1;
+		break;
+
+	case 2: // single point with cp56time time tag
+		iec104ConvertionASDUType = M_SP_TB_1;
+		break;
+
+	case 3: // single point with cp24time time tag
+		iec104ConvertionASDUType = M_SP_TA_1;
+		break;
+
+	case 4: // double point with out time tag
+		iec104ConvertionASDUType = M_DP_NA_1;
+		break;
+
+	case 5: // double point with cp56time time tag
+		iec104ConvertionASDUType = M_DP_TB_1;
+		break;
+
+	case 6: // double point with cp24time time tag
+		iec104ConvertionASDUType = M_DP_TA_1;
+		break;
+
+	case 7: // Mesasurd scaled point with out time tag
+		iec104ConvertionASDUType = M_ME_NB_1;
+		break;
+
+	case 8: // Mesasurd scaled point with cp56time time tag
+		iec104ConvertionASDUType = M_ME_TE_1;
+		break;
+
+	case 9: // Mesasurd scaled point with cp24time time tag
+		iec104ConvertionASDUType = M_ME_TB_1;
+		break;
+
+	case 10: // Mesasurd short (float) point with out time tag
+		iec104ConvertionASDUType = M_ME_NC_1;
+		break;
+
+	case 11: // Mesasurd short (float) point with cp56time time tag
+		iec104ConvertionASDUType = M_ME_TF_1;
+		break;
+
+	case 12: // Mesasurd short (float) point with cp24time time tag
+		iec104ConvertionASDUType = M_ME_TC_1;
+		break;
+
+	case 13: // Mesasurd normalized point with out time tag
+		iec104ConvertionASDUType = M_ME_NA_1;
+		break;
+
+	case 14: // Mesasurd normalized point with cp56time time tag
+		iec104ConvertionASDUType = M_ME_TD_1;
+		break;
+
+	case 15: // Mesasurd normalized point with cp24time time tag
+		iec104ConvertionASDUType = M_ME_TA_1;
+		break;
+	default:
+		iec104ConvertionASDUType = 22;
+		break;
+	}
+	return iec104ConvertionASDUType;
+}
+
 int getMAXAllowedPoints(int slaveType, int addressType)
 {
 
@@ -479,169 +551,23 @@ int readNTFlag(int map)
 	int *ptr;
 	int val = -1;
 
+	// printf("\n In readNTFlag, mapid : %d , shm key : %d\n", map, NT_SHMEM_START_ADDR + map);
 	int shmid = shmget(NT_SHMEM_START_ADDR + map, sizeof(unsigned char), 0666 | IPC_EXCL);
 
 	ptr = shmat(shmid, NULL, 0);
 	if (ptr == (void *)-1)
 	{
-		perror("Error physical memory not available in readNTFlag() ");
-		printf("for key '%d'", NT_SHMEM_START_ADDR + map);
+		perror("\nError physical memory not available in readNTFlag() ");
+		printf("for key '%d'\n", NT_SHMEM_START_ADDR + map);
 		return -1;
 	}
 	val = *ptr;
+
 	shmdt((void *)ptr);
+	printf("\nIn readNTFlag, nt value : %d\n", val);
+
 	return val;
 }
-
-#pragma region old
-// CS101_ASDU readValueFromSharedMemory(int asdu, int objAddr, int points, int map, int cot)
-// {
-// 	int i = 0, tmpAddr = -1, ntValue = -1;
-
-// 	/* SHM Declaration */
-// 	void *ptr;
-// 	int shmid;
-
-// 	/* IEC104 Declaration */
-// 	CS101_ASDU newAsdu;
-// 	InformationObject io;
-// 	struct sCP56Time2a newTime;
-// 	struct sCP24Time2a newTime1;
-// 	QualityDescriptor qualityDesc;
-// 	CP56Time2a_createFromMsTimestamp(&newTime, Hal_getTimeInMs());
-
-// 	/* CP56 Time tag calculation */
-// 	newTime.encodedValue[2] = newTime.encodedValue[2] + 30;
-// 	if (newTime.encodedValue[2] >= 60)
-// 	{
-// 		newTime.encodedValue[2] = newTime.encodedValue[2] - 60;
-// 		newTime.encodedValue[3] = newTime.encodedValue[3] + 1;
-// 	}
-// 	newTime.encodedValue[3] = newTime.encodedValue[3] + 5;
-// 	if (newTime.encodedValue[3] >= 24)
-// 	{
-// 		newTime.encodedValue[3] = newTime.encodedValue[3] - 24;
-// 		newTime.encodedValue[4] = newTime.encodedValue[4] + 1;
-// 	}
-
-// 	/* CP24 Time tag calculation */
-// 	newTime1.encodedValue[0] = newTime.encodedValue[0];
-// 	newTime1.encodedValue[1] = newTime.encodedValue[1];
-// 	newTime1.encodedValue[2] = newTime.encodedValue[2];
-
-// 	// shmid = shmget(objAddr, sizeof(signed short int) , 0666 | IPC_EXCL);
-// 	if (asdu >= 1 && asdu <= 6)
-// 	{
-// 		shmid = shmget(objAddr, sizeof(unsigned char) * points, 0666 | IPC_EXCL);
-// 	}
-// 	else
-// 	{
-// 		shmid = shmget(objAddr, 4 * points, 0666 | IPC_EXCL);
-// 	}
-
-// 	ptr = shmat(shmid, NULL, 0);
-// 	if (ptr == (void *)-1)
-// 	{
-// 		perror("Error physical memory not available in readValueFromSharedMemory() ");
-// 		printf("for object address '%d'", objAddr);
-// 	}
-
-// 	ntValue = readNTFlag(map);
-
-// 	tmpAddr = objAddr;
-
-// 	/**
-// 		 * @brief  For periodic, cot value will be 1 which is equivalent to using enum  CS101_COT_PERIODIC flag
-// 		 * For interrogation, cot will be from 20 (CS101_COT_INTERROGATED_BY_STATION) to 36 (CS101_COT_INTERROGATED_BY_GROUP_16)
-// 		 * 2nd argument is 'isSequence' boolean flag ASDU contains a sequence of consecutive information object address (if true) or one or more independent information object address(if false)
-// 		 */
-// 	newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0,COMMON_ASDU, false, false);
-
-// 	if (ntValue == 0)
-// 	{
-// 		qualityDesc = IEC60870_QUALITY_GOOD;
-// 	}
-// 	else
-// 	{
-// 		qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
-// 	}
-
-// 	for (i = 0; i < points; i++)
-// 	{
-// 		switch (asdu)
-// 		{
-// 		case 1: //single point with out time tag
-// 			io = (InformationObject)SinglePointInformation_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc);
-// 			break;
-
-// 		case 2: //single point with cp56time time tag
-// 			io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc, &newTime);
-// 			break;
-
-// 		case 3: //single point with cp24time time tag
-// 			io = (InformationObject)SinglePointWithCP24Time2a_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc, &newTime1);
-// 			break;
-
-// 		case 4: //double point with out time tag
-// 			printf("\n In interrogation, double point with out time tag addr = %d , value = %d", tmpAddr, *((unsigned char *)ptr + i));
-// 			io = (InformationObject)DoublePointInformation_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc);
-// 			break;
-
-// 		case 5: //double point with cp56time time tag
-// 			io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc, &newTime);
-// 			break;
-
-// 		case 6: //double point with cp24time time tag
-// 			io = (InformationObject)DoublePointWithCP24Time2a_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc, &newTime1);
-// 			break;
-
-// 		case 7: //Mesasurd scaled point with out time tag
-// 			io = (InformationObject)MeasuredValueScaled_create(NULL, tmpAddr, *((signed int *)ptr + i), qualityDesc);
-// 			break;
-
-// 		case 8: //Mesasurd scaled point with cp56time time tag
-// 			io = (InformationObject)MeasuredValueScaledWithCP56Time2a_create(NULL, tmpAddr, *((signed int *)ptr + i), qualityDesc, &newTime);
-// 			break;
-
-// 		case 9: //Mesasurd scaled point with cp24time time tag
-// 			io = (InformationObject)MeasuredValueScaledWithCP24Time2a_create(NULL, tmpAddr, *((signed int *)ptr + i), qualityDesc, &newTime1);
-// 			break;
-
-// 		case 10: //Mesasurd short (float) point with out time tag
-// 			io = (InformationObject)MeasuredValueShort_create(NULL, tmpAddr, *((float *)ptr + i), qualityDesc);
-// 			break;
-
-// 		case 11: //Mesasurd short (float) point with cp56time time tag
-// 			io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, tmpAddr, *((float *)ptr + i), qualityDesc, &newTime);
-// 			break;
-
-// 		case 12: //Mesasurd short (float) point with cp24time time tag
-// 			io = (InformationObject)MeasuredValueShortWithCP24Time2a_create(NULL, tmpAddr, *((float *)ptr + i), qualityDesc, &newTime1);
-// 			break;
-
-// 		case 13: //Mesasurd normalized point with out time tag
-// 			io = (InformationObject)MeasuredValueNormalized_create(NULL, tmpAddr, *((float *)ptr + i), qualityDesc);
-// 			break;
-
-// 		case 14: //Mesasurd normalized point with cp56time time tag
-// 			io = (InformationObject)MeasuredValueNormalizedWithCP56Time2a_create(NULL, tmpAddr, *((float *)ptr + i), qualityDesc, &newTime);
-// 			break;
-
-// 		case 15: //Mesasurd normalized point with cp24time time tag
-// 			io = (InformationObject)MeasuredValueNormalizedWithCP24Time2a_create(NULL, tmpAddr, *((float *)ptr + i), qualityDesc, &newTime1);
-
-// 		default:
-// 			break;
-// 		}
-// 		CS101_ASDU_addInformationObject(newAsdu, io);
-// 		tmpAddr++;
-// 	}
-// 	shmdt(ptr);
-
-// 	InformationObject_destroy(io);
-// 	return newAsdu;
-// }
-#pragma endregion
 
 InformationObject getMappedInformationObject(uint_fast16_t objAddrKey, uint_fast16_t position, uint_fast16_t points, uint_fast16_t attachInfoObjectAddr, uint_fast16_t asdu, QualityDescriptor qualityDesc, uint_fast16_t addressType)
 {
@@ -675,9 +601,10 @@ InformationObject getMappedInformationObject(uint_fast16_t objAddrKey, uint_fast
 	newTime1.encodedValue[1] = newTime.encodedValue[1];
 	newTime1.encodedValue[2] = newTime.encodedValue[2];
 
+	printf("\n In getMappedInformationObject, asdu : %d, key : %d, position : %d, points : %d, actual object addr : %d\n", asdu, objAddrKey, position, points, attachInfoObjectAddr);
+
 	datatypeUnion iec104Data = getValueFromShareMemory(objAddrKey, position, asdu, sharedMemPoints);
 
-	// printf("\n In getMappedInformationObject, asdu : %d, key : %d, position : %d, points : %d, actual object addr : %d", asdu, objAddrKey, sharedMemPos, points, attachInfoObjectAddr);
 	switch (asdu)
 	{
 	case 1: // single point with out time tag
@@ -797,7 +724,7 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 		// }
 
 		/* Skipping if address type is unstrucutured . Testing ends*/
-
+		printf("\n (((((((((((((TEST)))))))))))))");
 		/* Getting Maximum Information Objects allowed for a given ASDU type */
 		maxAllowedPoints = getMAXAllowedPoints(mappingDetail.asdu, mappingDetail.address_type);
 
@@ -1186,6 +1113,68 @@ void readValueFromSharedMemoryBackgroundScan(int receivedCOT, IMasterConnection 
 	// InformationObject_destroy(io);
 }
 
+bool searchAndSetObjectAddressVal(CS101_ASDU asdu)
+{
+
+	FILE *fsql;
+	char command[500] = {0}, res1[20] = {0};
+
+	int mapid = -1, mappedObjectAddress = -1, mappedASDUType = -1, mappedPoints = -1, mappedAddressType = -1, ntValue = -1;
+	int requestedOjectAddress = InformationObject_getObjectAddress(CS101_ASDU_getElement(asdu, 0));
+	InformationObject io;
+	QualityDescriptor qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
+
+	sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.mapid, CASE WHEN mod_iec.mapid IS NULL THEN map.object_address ELSE mod_iec.object_address END, map.slave_type, map.points, map.address_type FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid AND mod_iec.mapid = (SELECT mapid FROM modbus_iec104_map WHERE object_address=%d) GROUP BY map.mapid HAVING MIN(mod_iec.object_address) OR MIN(map.object_address) ORDER BY map.address_type DESC,map.slave_type\"", requestedOjectAddress);
+
+	fsql = popen(command, "r");
+
+	if (fgets(res1, sizeof(res1), fsql) != NULL)
+	{
+		CS101_ASDU_removeAllElements(asdu);
+
+		printf("\nIn searchAndSetObjectAddressVal, sql res = %s\n", res1);
+		sscanf(res1, "%d|%d|%d|%d|%d", &mapid, &mappedObjectAddress, &mappedASDUType, &mappedPoints, &mappedAddressType);
+		pclose(fsql);
+		printf("\nIn searchAndSetObjectAddressVal, mapid = %d, obj addre : %d, asdu type : %d, points : %d, address type : %d, requestedOjectAddress : %d\n", mapid, mappedObjectAddress, mappedASDUType, mappedPoints, mappedAddressType, requestedOjectAddress);
+
+		printf("\n 1 \n");
+		/* Reading NT Value for given mapid */
+		ntValue = readNTFlag(mapid);
+
+		// printf("\n 1.1 %d", ntValue);
+
+		/* Setting Quality descriptor as per NT value received */
+		if (ntValue == 0)
+		{
+			qualityDesc = IEC60870_QUALITY_GOOD;
+		}
+		else
+		{
+			qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
+		}
+
+		if (mappedAddressType == 1)
+		{
+			io = getMappedInformationObject(mappedObjectAddress, requestedOjectAddress - mappedObjectAddress, mappedPoints, requestedOjectAddress, mappedASDUType, qualityDesc, mappedAddressType);
+		}
+		else
+		{
+			io = getMappedInformationObject(requestedOjectAddress, 0, 1, requestedOjectAddress, mappedASDUType, qualityDesc, mappedAddressType);
+		}
+
+		CS101_ASDU_addInformationObject(asdu, io);
+
+		printf("\n In searchAndSetObjectAddressVal, user asdu type : %d , iec104 asdu type : %d \n", mappedASDUType, getIEC104ConvertionASDUType(mappedASDUType));
+		/* Setting type identification to Inform IEC104 Master about the type of data */
+		CS101_ASDU_setTypeID(asdu, getIEC104ConvertionASDUType(mappedASDUType));
+
+		return true;
+	}
+	pclose(fsql);
+
+	return false;
+}
+
 void sigint_handler(int signalId)
 {
 	running = false;
@@ -1230,6 +1219,7 @@ void sigalarm_handler(int sig)
 
 	readValueFromSharedMemory(CS101_COT_PERIODIC, NULL);
 	// readValueFromSharedMemoryBackgroundScan(CS101_COT_BACKGROUND_SCAN, NULL);
+
 	// fperiodic1 = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
 	// if (fperiodic1 == NULL)
 	// {
@@ -1407,9 +1397,53 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 
 static bool asduHandler(void *parameter, IMasterConnection connection, CS101_ASDU asdu)
 {
-	printf("\n*ASDU HANDLER *\n");
+	printf("\n=>In asdu handler, TYPE ID : %d \n", CS101_ASDU_getTypeID(asdu));
 
-	if (CS101_ASDU_getTypeID(asdu) == C_SC_NA_1 || CS101_ASDU_getTypeID(asdu) == C_SC_TA_1)
+	struct sCP56Time2a newTimeCP56;
+	struct sCP24Time2a newTimeCP24;
+
+	CP56Time2a_createFromMsTimestamp(&newTimeCP56, Hal_getTimeInMs());
+
+	/* CP56 Time tag calculation */
+	newTimeCP56.encodedValue[2] = newTimeCP56.encodedValue[2] + 30;
+	if (newTimeCP56.encodedValue[2] >= 60)
+	{
+		newTimeCP56.encodedValue[2] = newTimeCP56.encodedValue[2] - 60;
+		newTimeCP56.encodedValue[3] = newTimeCP56.encodedValue[3] + 1;
+	}
+	newTimeCP56.encodedValue[3] = newTimeCP56.encodedValue[3] + 5;
+	if (newTimeCP56.encodedValue[3] >= 24)
+	{
+		newTimeCP56.encodedValue[3] = newTimeCP56.encodedValue[3] - 24;
+		newTimeCP56.encodedValue[4] = newTimeCP56.encodedValue[4] + 1;
+	}
+
+	/* CP24 Time tag calculation */
+	newTimeCP24.encodedValue[0] = newTimeCP56.encodedValue[0];
+	newTimeCP24.encodedValue[1] = newTimeCP56.encodedValue[1];
+	newTimeCP24.encodedValue[2] = newTimeCP56.encodedValue[2];
+
+	if (CS101_ASDU_getTypeID(asdu) == C_RD_NA_1)
+	{
+		/*READ COMMAND */
+		printf("\n READ COMMAND  | TYPE ID : %d | object address : %d\n", CS101_ASDU_getTypeID(asdu), InformationObject_getObjectAddress(CS101_ASDU_getElement(asdu, 0)));
+		int requestedObjectAddress = InformationObject_getObjectAddress(CS101_ASDU_getElement(asdu, 0));
+
+		if (searchAndSetObjectAddressVal(asdu))
+		{
+			printf("\n Object Address Found!");
+			// CS101_ASDU_setTypeID(asdu, M_ME_NC_1);
+		}
+		else
+		{
+			printf("\n Object address not available!");
+			CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_IOA);
+		}
+
+		IMasterConnection_sendASDU(connection, asdu);
+		return true;
+	}
+	else if (CS101_ASDU_getTypeID(asdu) == C_SC_NA_1 || CS101_ASDU_getTypeID(asdu) == C_SC_TA_1)
 	{
 		printf("received single command\n");
 		if (CS101_ASDU_getCOT(asdu) == CS101_COT_ACTIVATION)
