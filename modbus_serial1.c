@@ -175,10 +175,11 @@ int main()
         } /* end of while, reading all mapped rows for given row id */
 
         printf("\n Rowid %d has total mapped points %d \n", rowid, rowidTotalMappedModbusAddr);
+        
         /* Setting current row id mapped modbus address count */
         rowidWiseMappedModbusCountList[modbusStrCtr] = rowidTotalMappedModbusAddr;
 
-        // printf("\n i = %d, Rowid = %d, modbus SHM = %d, Object Address = %d, iec104 SHM = %d, mapid = %d, ntflag SHM = %d\n", i, rowid, modbusSHMIdList[i], objAdd, iec104SHMIdList[i], map, ntSHMIdList[i]);
+        //printf("\n i = %d, Rowid = %d, modbus SHM = %d, Object Address = %d, iec104 SHM = %d, mapid = %d, ntflag SHM = %d\n", i, rowid, modbusSHMIdList[i], objAdd, iec104SHMIdList[i], map, ntSHMIdList[i]);
 
         /* Setting current row id modbus address to 0 to count next row id mapped modbus addres.*/
         rowidTotalMappedModbusAddr = 0;
@@ -195,6 +196,11 @@ int main()
 
     pclose(fp);
 
+    if (modbusStrCtr <= 0)
+    {
+        printf("\n No modbus mapping for modbus_serial 1!\n");
+        return 0;
+    }
     int unmappedModbusAddressList[totalModbusAddress - totalMappedModbusAddress];
 
     printf("\n Total modbus address : %d , Total mapped modbus address %d , Total unmapped modbus address : %d \n ", totalModbusAddress, totalMappedModbusAddress, totalModbusAddress - totalMappedModbusAddress);

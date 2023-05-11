@@ -53,10 +53,12 @@ int getIEC104StrCount(int rowid);
 int printUnstructuredData(int mapid, int asdu);
 int printShareMemDataSequence(int key, int len, int dtype, int addr, int isModbus);
 int printSharedMemSingleData(int key, int len, int dtype, int addr);
+int printObjectAddressValue(int objectAddress);
+int readNTFlag(int map);
 
 void main(int argc, char const *argv[])
 {
-    int rowid;
+    int rowid, objectAddress = -1;
     char aidiName[20] = {0};
 
     // printf("Program name: %s, argument count : %d , %d %d %d\n", argv[0], argc, strlen(argv[1]), strcmp(argv[1], "-d") == 0, !(argc == 3 || argc == 4));
@@ -65,7 +67,7 @@ void main(int argc, char const *argv[])
     /* 3 arguments are required where 1 is the program name followed by selected cli option and its value.
     In case of digital (-d) it may allow 3 as well as 4 argument if it has  iec104 double point mapping of 2 digital inputs.  */
 
-    if (strcmp(argv[1], "-d") == 0 && (argc == 3 || argc == 4))
+    if (argc != 1 && strcmp(argv[1], "-d") == 0 && (argc == 3 || argc == 4))
     {
     }
     else if (argc != 3 || strlen(argv[1]) != 2)
@@ -107,11 +109,19 @@ void main(int argc, char const *argv[])
 
             break;
 
-            /*Analog Input selection */
         case 'a':
+            /*Analog Input selection */
             strcpy(aidiName, argv[2]);
             printAnalogData(aidiName);
             // printf("%s=\n", aidiName);
+            break;
+
+        case 'o':
+            /*Object Address */
+            objectAddress = atoi(argv[2]);
+            // printf("Object Address = %d\n", objectAddress);
+            // strcpy(aidiName, );
+            printObjectAddressValue(objectAddress);
             break;
 
         default:
@@ -137,6 +147,7 @@ void usage()
     printf(" -r [Rowid] , rowid is unique id present across each modbus string(See Protocol Configuration by visiting http://[ip]/iec104/profile.php). Example -r 1 \n");
     printf(" -d [Digital-Input Name] [optional Digital Input 2 name], digital input exact name same as defined in UI. Example -d DI-1 or -d DI-1 DI-2\n");
     printf(" -a [Analog-Input Name] , analog input exact name same as defined in UI. Example -a AI-1 \n");
+    printf(" -o [Object Address] , information object address as defined in UI. Example -o 5001 \n");
     exit(8);
 }
 
@@ -764,6 +775,112 @@ int printSharedMemSingleData(int key, int len, int dtype, int addr)
         // return (int *)shmat(shmid, NULL, 0);
         break;
     }
+}
+
+int printObjectAddressValue(int requestedOjectAddress)
+{
+    FILE *fsql;
+    char command[500] = {0}, res1[20] = {0};
+    datatypeUnion data;
+
+    void *ptr;
+    int i = 0, shmid, position = -1;
+    ;
+
+    int mapid = -1, mappedObjectAddress = -1, mappedASDUType = -1, mappedPoints = -1, mappedAddressType = -1, ntValue = -1;
+
+    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.mapid, CASE WHEN mod_iec.mapid IS NULL THEN map.object_address ELSE mod_iec.object_address END, map.slave_type, map.points, map.address_type FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid AND mod_iec.mapid = (SELECT mapid FROM modbus_iec104_map WHERE object_address=%d) GROUP BY map.mapid HAVING MIN(mod_iec.object_address) OR MIN(map.object_address) ORDER BY map.address_type DESC,map.slave_type\"", requestedOjectAddress);
+
+    fsql = popen(command, "r");
+
+    if (fgets(res1, sizeof(res1), fsql) != NULL)
+    {
+
+        // printf("\nIn searchAndSetObjectAddressVal, sql res = %s\n", res1);
+        sscanf(res1, "%d|%d|%d|%d|%d", &mapid, &mappedObjectAddress, &mappedASDUType, &mappedPoints, &mappedAddressType);
+        // printf("\nIn searchAndSetObjectAddressVal, mapid = %d, obj address : %d, asdu type : %d, points : %d, address type : %d, requestedOjectAddress : %d\n", mapid, mappedObjectAddress, mappedASDUType, mappedPoints, mappedAddressType, requestedOjectAddress);
+
+        /* Reading NT Value for given mapid */
+        ntValue = readNTFlag(mapid);
+
+        // printf("\nTYPE_BINARY");
+
+        /* If Address type is Structured i.e. 1 then only set points. Since for address type Unstructured, there are individual memory blocks. */
+        uint_fast16_t sharedMemPoints = mappedAddressType == 1 ? mappedPoints : 1;
+
+        /* If Address type is Structured i.e. 1 then only set position. Since for address type Unstructured, there are individual memory blocks for each information object address and index starts from 0 so assigning 0. */
+        position = mappedAddressType == 1 ? requestedOjectAddress - mappedObjectAddress : 0;
+
+        if (mappedASDUType >= 1 && mappedASDUType <= 6)
+        {
+            /* For binary type each address will hold 1 byte of data */
+            shmid = shmget(requestedOjectAddress, sizeof(unsigned char) * sharedMemPoints, 0666 | IPC_EXCL);
+        }
+        else
+        {
+            /* For other than binary type each address will hold 4 byte of data */
+            shmid = shmget(requestedOjectAddress, 4 * sharedMemPoints, 0666 | IPC_EXCL);
+        }
+
+        ptr = shmat(shmid, NULL, 0);
+
+        if (mappedASDUType == 1 || mappedASDUType == 2 || mappedASDUType == 3) /* Single Point */
+        {
+            data.uc = *((unsigned char *)ptr + position);
+            printf("\nMapid : %d, ASDU Type = %d, Address : %d, Value : %d", mapid, mappedASDUType, requestedOjectAddress, data.uc);
+        }
+        else if (mappedASDUType == 4 || mappedASDUType == 5 || mappedASDUType == 6) /* Double Point */
+        {
+            data.uc = *((unsigned char *)ptr + position);
+            printf("\nMapid : %d, ASDU Type = %d, Address : %d, Value : %d", mapid, mappedASDUType, requestedOjectAddress, data.uc);
+        }
+        else if (mappedASDUType == 7 || mappedASDUType == 8 || mappedASDUType == 9) /* Measured scaled value*/
+        {
+            data.big_data_signed = *((int *)ptr + position);
+            printf("\nMapid : %d, ASDU Type = %d, Address : %d, Value : %d", mapid, mappedASDUType, requestedOjectAddress, data.big_data_signed);
+        }
+        else if (mappedASDUType == 10 || mappedASDUType == 11 || mappedASDUType == 12)
+        {
+            data.f = *((float *)ptr + position);
+            printf("\nMapid : %d, ASDU Type = %d, Address : %d, Value : %f", mapid, mappedASDUType, requestedOjectAddress, data.f);
+        }
+        else if (mappedASDUType == 13 || mappedASDUType == 14 || mappedASDUType == 15)
+        {
+            data.f = *((float *)ptr + position);
+            printf("\nMapid : %d, ASDU Type = %d, Address : %d, Value : %f", mapid, mappedASDUType, requestedOjectAddress, data.f);
+        }
+
+        shmdt((void *)ptr);
+    }
+    else
+    {
+        printf("\n Object address '%d' not found!", requestedOjectAddress);
+    }
+    pclose(fsql);
+    return 0;
+}
+
+int readNTFlag(int map)
+{
+    int *ptr;
+    int val = -1;
+
+    // printf("\n In readNTFlag, mapid : %d , shm key : %d\n", map, NT_SHMEM_START_ADDR + map);
+    int shmid = shmget(NT_SHMEM_START_ADDR + map, sizeof(unsigned char), 0666 | IPC_EXCL);
+
+    ptr = shmat(shmid, NULL, 0);
+    if (ptr == (void *)-1)
+    {
+        perror("\nError physical memory not available in readNTFlag() ");
+        printf("for key '%d'\n", NT_SHMEM_START_ADDR + map);
+        return -1;
+    }
+    val = *ptr;
+
+    shmdt((void *)ptr);
+    // printf("\nIn readNTFlag, nt value : %d\n", val);
+
+    return val;
 }
 
 int getModbusStrCount()

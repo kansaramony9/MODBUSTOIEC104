@@ -247,6 +247,11 @@ void *modbusTCP(void *arg)
 
     pclose(fp);
 
+    if (modbusStrCtr <= 0)
+    {
+        printf("\n No modbus mapping for modbus tcp!\n");
+        pthread_exit(NULL);
+    }
     // printf("\n6\n");
 
     // printf("\n ^Outside while Mapping row id : %d, data format : %d", mappingDetails[0].rowid, mappingDetails[0].modbus_data_format);

@@ -193,6 +193,12 @@ int main()
 
     pclose(fp);
 
+    if (modbusStrCtr <= 0)
+    {
+        printf("\n No modbus mapping for modbus_serial 2!\n");
+        return 0;
+    }
+
     int unmappedModbusAddressList[totalModbusAddress - totalMappedModbusAddress];
 
     printf("\n Total modbus address : %d , Total mapped modbus address %d , Total unmapped modbus address : %d \n ", totalModbusAddress, totalMappedModbusAddress, totalModbusAddress - totalMappedModbusAddress);
@@ -710,7 +716,7 @@ int getTotalMappings()
     FILE *fsql;
     int count = 0;
     char strCountCommand[220] = {0};
-    sprintf(strCountCommand, "sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN map ON m_str.rowid = map.device WHERE m_str.connection_type = 1 \';");
+    sprintf(strCountCommand, "sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN map ON m_str.rowid = map.device WHERE m_str.connection_type = 2 \';");
 
     fsql = popen(strCountCommand, "r");
     fscanf(fsql, "%d", &count);

@@ -1,3 +1,17 @@
+/**
+ * @file multi_server_shm.c
+ * @author digitalreach (info@digireach.com)
+ * @brief
+ * @version 0.1
+ * @date 2023-05-10
+ *
+ * @copyright Copyright (c) 2023
+ *
+ * => Compile this program for arm-linux with tls:
+ *  > make TARGET=LINUX-ARM WITH_TLSMBED=1
+ * => Compile this program for arm-linux without tls :
+ *  > make TARGET=LINUX-ARM
+ */
 #include <stdlib.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -6,11 +20,17 @@
 #include <unistd.h>
 #include <sys/ipc.h>
 #include <sys/shm.h>
+#include <pthread.h>
 #include "iec60870_slave.h"
 #include "cs104_slave.h"
 #include "hal_thread.h"
 #include "hal_time.h"
 #include "modbusIEC104Common.h"
+#include "tls_config.h"
+
+#define TEST_DATA 0
+
+#define TLS_UPLOAD_PATH "/www/pages/iec104/tls/"
 
 #pragma pack(1)
 typedef struct mapping_details
@@ -31,7 +51,7 @@ typedef struct mapping_details
 mapDetailsStruct *MAP_DETAILS_LIST_PTR;
 static bool running = true;
 // unsigned short	int dinew[5],diold[5];
-uint16_t periodicAlert, periodicData, Activeconnection;
+uint16_t periodicAlert = 0, periodicData = 0, Activeconnection = 0, BG_THREAD_RUNNING = 0, BG_SCAN_INTERVAL = 0;
 static CS101_AppLayerParameters appLayerParameters;
 static CS104_APCIParameters conParameters;
 static CS104_Slave slave;
@@ -39,7 +59,10 @@ int SHM_IDLIST[100];
 int NT_FLAG_SHM_IDLIST[100];
 int TOTAL_IEC104_MAPPINGS;
 int COMMON_ASDU = -1;
+int TLS_ENABLED = 0;
 typedef struct sMasterConnection *MasterConnection;
+
+pthread_t BACKGROUND_SCAN_THREADID = -1;
 
 int getIEC104ConvertionASDUType(int asduType)
 {
@@ -708,11 +731,47 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 			sharedMemPoints = 1;
 		}
 
+		/* IF COT is of type Group interrogation  */
+		if (receivedCOT != CS101_COT_PERIODIC)
+		{
+
+			/* Getting group interrogation requested for current mapping string */
+			cot = mappingDetail.group;
+
+			/* adding group interrogation of mapping string by 20 as group interrogation starts from 20,21,... . For e.g. in mapping string if group 3 is present then group 3 interrogation value will be equal to 23 w*/
+			cot = cot + 20;
+
+			/* If requested COT is GENERAL INTERROGATION then setting cause of transmission equal to 20 and will send all mapping data*/
+			if (receivedCOT == 20)
+			{
+				cot = 20;
+			}
+			else if (receivedCOT != cot)
+			{
+				/* Disallowing all the mapped string whose group does not match with received group request from master. It will skip entire loop and will shift to next mapping string */
+				continue;
+			}
+		}
+		else
+		{
+			/* For periodic Cause of transmission*/
+			cot = receivedCOT;
+		}
+
 		printf("\n->In readValueFromSharedMemory, Str %d : mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", mapDetailCtr, mappingDetail.mapid, mappingDetail.object_address, mappingDetail.bit_masking, mappingDetail.asdu, mappingDetail.address_type, mappingDetail.points, mappingDetail.group, mappingDetail.periodic_interval, mappingDetail.event_log, mappingDetail.percentage_of_Change);
 
 		/* Skipping current mapping if periodic is disabled */
-		if (receivedCOT == CS101_COT_PERIODIC && mappingDetail.periodic_interval == 0)
+		if (receivedCOT == CS101_COT_PERIODIC && mappingDetail.periodic_interval != 1)
 		{
+			if (prevASDU != -1 && mappingDetail.address_type == 0 && unstructuredPointsCtr != 0)
+			{
+				CS104_Slave_enqueueASDU(slave, newAsdu);
+				unstructuredPointsCtr = 0;
+				CS101_ASDU_destroy(newAsdu);
+			}
+
+			prevASDU = mappingDetail.asdu;
+
 			continue;
 		}
 
@@ -724,27 +783,18 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 		// }
 
 		/* Skipping if address type is unstrucutured . Testing ends*/
-		printf("\n (((((((((((((TEST)))))))))))))");
+		printf("\n (((((((((((((TEST receivedCOT : %d)))))))))))))", receivedCOT);
 		/* Getting Maximum Information Objects allowed for a given ASDU type */
 		maxAllowedPoints = getMAXAllowedPoints(mappingDetail.asdu, mappingDetail.address_type);
 
 		/* Reading NT Value for given mapid */
 		ntValue = readNTFlag(mappingDetail.mapid);
 
-		/* Setting Quality descriptor as per NT value received */
-		if (ntValue == 0)
-		{
-			qualityDesc = IEC60870_QUALITY_GOOD;
-		}
-		else
-		{
-			qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
-		}
-
 		/* If Address type is Unstructured AND prev ASDU is not same as current mapping asdu , in that case send ASDU with already attached  Information Objectsand destroy */
 		if (mappingDetail.address_type == 0 && prevASDU != mappingDetail.asdu)
 		{
 
+			printf("\n TEST Unstructured ctr :  %d \n", unstructuredPointsCtr);
 			if (prevASDU != -1)
 			{
 				/* If current iteration of mapping strings is not first (prevASDU = -1) for address type Unstructured then send current ASDU and destroy as ASDU type is changed. */
@@ -776,31 +826,14 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 			prevASDU = mappingDetail.asdu;
 		}
 
-		/* IF COT is of type Group interrogation  */
-		if (receivedCOT != CS101_COT_PERIODIC)
+		/* Setting Quality descriptor as per NT value received */
+		if (ntValue == 0)
 		{
-
-			/* Getting group interrogation requested for current mapping string */
-			cot = mappingDetail.group;
-
-			/* adding group interrogation of mapping string by 20 as group interrogation starts from 20,21,... . For e.g. in mapping string if group 3 is present then group 3 interrogation value will be equal to 23 w*/
-			cot = cot + 20;
-
-			/* If requested COT is GENERAL INTERROGATION then setting cause of transmission equal to 20 and will send all mapping data*/
-			if (receivedCOT == 20)
-			{
-				cot = 20;
-			}
-			else if (receivedCOT != cot)
-			{
-				/* Disallowing all the mapped string whose group does not match with received group request from master. It will skip entire loop and will shift to next mapping string */
-				continue;
-			}
+			qualityDesc = IEC60870_QUALITY_GOOD;
 		}
 		else
 		{
-			/* For periodic Cause of transmission*/
-			cot = receivedCOT;
+			qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
 		}
 
 		objAddrKey = (int)mappingDetail.object_address;
@@ -930,8 +963,17 @@ void readValueFromSharedMemoryBackgroundScan(int receivedCOT, IMasterConnection 
 		printf("\n->In readValueFromSharedMemory, Str %d : mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", mapDetailCtr, mappingDetail.mapid, mappingDetail.object_address, mappingDetail.bit_masking, mappingDetail.asdu, mappingDetail.address_type, mappingDetail.points, mappingDetail.group, mappingDetail.periodic_interval, mappingDetail.event_log, mappingDetail.percentage_of_Change);
 
 		/* Skipping current mapping if periodic is disabled */
-		if (receivedCOT == CS101_COT_BACKGROUND_SCAN && mappingDetail.periodic_interval == 0)
+		if (receivedCOT == CS101_COT_BACKGROUND_SCAN && mappingDetail.periodic_interval != 2)
 		{
+			if (prevASDU != -1 && mappingDetail.address_type == 0 && unstructuredPointsCtr != 0)
+			{
+				CS104_Slave_enqueueASDU(slave, newAsdu);
+				unstructuredPointsCtr = 0;
+				CS101_ASDU_destroy(newAsdu);
+			}
+
+			prevASDU = mappingDetail.asdu;
+
 			continue;
 		}
 
@@ -943,22 +985,6 @@ void readValueFromSharedMemoryBackgroundScan(int receivedCOT, IMasterConnection 
 		// }
 
 		/* Skipping if address type is unstrucutured . Testing ends*/
-
-		/* Getting Maximum Information Objects allowed for a given ASDU type */
-		maxAllowedPoints = getMAXAllowedPoints(mappingDetail.asdu, mappingDetail.address_type);
-
-		/* Reading NT Value for given mapid */
-		ntValue = readNTFlag(mappingDetail.mapid);
-
-		/* Setting Quality descriptor as per NT value received */
-		if (ntValue == 0)
-		{
-			qualityDesc = IEC60870_QUALITY_GOOD;
-		}
-		else
-		{
-			qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
-		}
 
 		/* If Address type is Unstructured AND prev ASDU is not same as current mapping asdu , in that case send ASDU with already attached  Information Objectsand destroy */
 		if (mappingDetail.address_type == 0 && prevASDU != mappingDetail.asdu)
@@ -1020,6 +1046,22 @@ void readValueFromSharedMemoryBackgroundScan(int receivedCOT, IMasterConnection 
 		{
 			/* For periodic Cause of transmission*/
 			cot = receivedCOT;
+		}
+
+		/* Getting Maximum Information Objects allowed for a given ASDU type */
+		maxAllowedPoints = getMAXAllowedPoints(mappingDetail.asdu, mappingDetail.address_type);
+
+		/* Reading NT Value for given mapid */
+		ntValue = readNTFlag(mappingDetail.mapid);
+
+		/* Setting Quality descriptor as per NT value received */
+		if (ntValue == 0)
+		{
+			qualityDesc = IEC60870_QUALITY_GOOD;
+		}
+		else
+		{
+			qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
 		}
 
 		objAddrKey = (int)mappingDetail.object_address;
@@ -1130,6 +1172,7 @@ bool searchAndSetObjectAddressVal(CS101_ASDU asdu)
 
 	if (fgets(res1, sizeof(res1), fsql) != NULL)
 	{
+		/* Clearing previously added all information object to send new information object otherwise error will be thrown, since only 1 asdu is expected.*/
 		CS101_ASDU_removeAllElements(asdu);
 
 		printf("\nIn searchAndSetObjectAddressVal, sql res = %s\n", res1);
@@ -1183,7 +1226,111 @@ void sigint_handler(int signalId)
 void sigalarm_handler(int sig)
 {
 
-	printf("\n * Periodic * ");
+	printf("\n * PERIODIC * ");
+
+	FILE *fperiodic, *fperiodic1;
+	float value;
+	signed short int svalue;
+	char buf[600], temp[50], command2[150], data[250], rowid[15] = {0};
+	short unsigned int i = 0, j = 0, k = 0, modStrCount = 0;
+	unsigned int bitStringVal;
+	int mapid = 0, masdu = 0, objadd = 0, points = 0, grp = 0, period = 0, dvalue = 0, msvalue = 0;
+	CS101_ASDU newAsdu;
+	InformationObject io;
+	struct sCP56Time2a newTime;
+	struct sCP24Time2a newTime1;
+
+	CP56Time2a_createFromMsTimestamp(&newTime, Hal_getTimeInMs());
+
+	/* CP56 Time tag calculation */
+	newTime.encodedValue[2] = newTime.encodedValue[2] + 30;
+	if (newTime.encodedValue[2] >= 60)
+	{
+		newTime.encodedValue[2] = newTime.encodedValue[2] - 60;
+		newTime.encodedValue[3] = newTime.encodedValue[3] + 1;
+	}
+	newTime.encodedValue[3] = newTime.encodedValue[3] + 5;
+	if (newTime.encodedValue[3] >= 24)
+	{
+		newTime.encodedValue[3] = newTime.encodedValue[3] - 24;
+		newTime.encodedValue[4] = newTime.encodedValue[4] + 1;
+	}
+
+	// printf("\n%02i %02i %02i %02i %02i %02i %02i \n", newTime.encodedValue[0], newTime.encodedValue[1], newTime.encodedValue[2], newTime.encodedValue[3], newTime.encodedValue[4], newTime.encodedValue[5], newTime.encodedValue[6]);
+
+	/* CP24 Time tag calculation */
+	newTime1.encodedValue[0] = newTime.encodedValue[0];
+	newTime1.encodedValue[1] = newTime.encodedValue[1];
+	newTime1.encodedValue[2] = newTime.encodedValue[2];
+
+	/* Setting periodic callback flag to 1 to notify periodic callback is running*/
+	periodicAlert = 1;
+
+#if TEST_DATA
+
+	newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_PERIODIC, 0, 1, false, false);
+
+	io = (InformationObject)MeasuredValueScaled_create(NULL, 110, 88, IEC60870_QUALITY_GOOD);
+
+	CS101_ASDU_addInformationObject(newAsdu, io);
+
+	InformationObject_destroy(io);
+
+	/* Add ASDU to slave event queue */
+	CS104_Slave_enqueueASDU(slave, newAsdu);
+
+	CS101_ASDU_destroy(newAsdu);
+
+#else
+	readValueFromSharedMemory(CS101_COT_PERIODIC, NULL);
+#endif
+	// readValueFromSharedMemoryBackgroundScan(CS101_COT_BACKGROUND_SCAN, NULL);
+
+	// fperiodic1 = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
+	// if (fperiodic1 == NULL)
+	// {
+	// 	printf("In periodic, no data available in 'iec104string.txt' or doesn't exists. \n");
+	// }
+	// else
+	// {
+
+	// 	while (fgets(data, sizeof(data), fperiodic1) != 0)
+	// 	{
+	// 		io = 0;
+	// 		printf("data_periodic %d = ", ++modStrCount);
+
+	// 		sscanf(data, "%d|%d|%d|%d|%d|%d|%s", &mapid, &masdu, &objadd, &points, &grp, &period, rowid);
+	// 		printf("%d|%d|%d|%d|%d|%d|%s\n", mapid, masdu, objadd, points, grp, period, rowid);
+
+	// 		if (period == 1)
+	// 		{
+	// 			newAsdu = readValueFromSharedMemory(masdu, objadd, points, mapid, grp);
+	// 			CS104_Slave_enqueueASDU(slave, newAsdu);
+	// 			CS101_ASDU_destroy(newAsdu);
+	// 		}
+	// 		memset(buf, 0, sizeof(buf));
+	// 	}
+	// }
+	// fclose(fperiodic1);
+
+	/* Checking if any active connection is there then only send run periodic callback*/
+	if (Activeconnection >= 1)
+	{
+		signal(SIGALRM, sigalarm_handler);
+		alarm(periodicData);
+	}
+	else
+	{
+		/* Setting periodic callback flag to 0 notifying periodic callback is not running*/
+		periodicAlert = 0;
+	}
+}
+
+void *backgroundScanHandler(void *parameter)
+{
+	sleep(2);
+	BG_THREAD_RUNNING = 1;
+
 	FILE *fperiodic, *fperiodic1;
 	float value;
 	signed short int svalue;
@@ -1217,37 +1364,19 @@ void sigalarm_handler(int sig)
 	newTime1.encodedValue[1] = newTime.encodedValue[1];
 	newTime1.encodedValue[2] = newTime.encodedValue[2];
 
-	readValueFromSharedMemory(CS101_COT_PERIODIC, NULL);
-	// readValueFromSharedMemoryBackgroundScan(CS101_COT_BACKGROUND_SCAN, NULL);
+	// readValueFromSharedMemory(CS101_COT_PERIODIC, NULL);
+	/* Looping until Atleast 1 IEC104 master is connected */
+	printf("\n *& Background Scan, Active Connections : %d\n", Activeconnection);
+	while (Activeconnection >= 1)
+	{
+		printf("\n *& Background Scan , background scan interval : %d&* \n", BG_SCAN_INTERVAL);
 
-	// fperiodic1 = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
-	// if (fperiodic1 == NULL)
-	// {
-	// 	printf("In periodic, no data available in 'iec104string.txt' or doesn't exists. \n");
-	// }
-	// else
-	// {
+		readValueFromSharedMemoryBackgroundScan(CS101_COT_BACKGROUND_SCAN, NULL);
 
-	// 	while (fgets(data, sizeof(data), fperiodic1) != 0)
-	// 	{
-	// 		io = 0;
-	// 		printf("data_periodic %d = ", ++modStrCount);
-
-	// 		sscanf(data, "%d|%d|%d|%d|%d|%d|%s", &mapid, &masdu, &objadd, &points, &grp, &period, rowid);
-	// 		printf("%d|%d|%d|%d|%d|%d|%s\n", mapid, masdu, objadd, points, grp, period, rowid);
-
-	// 		if (period == 1)
-	// 		{
-	// 			newAsdu = readValueFromSharedMemory(masdu, objadd, points, mapid, grp);
-	// 			CS104_Slave_enqueueASDU(slave, newAsdu);
-	// 			CS101_ASDU_destroy(newAsdu);
-	// 		}
-	// 		memset(buf, 0, sizeof(buf));
-	// 	}
-	// }
-	// fclose(fperiodic1);
-	signal(SIGALRM, sigalarm_handler);
-	alarm(periodicData);
+		sleep(BG_SCAN_INTERVAL);
+	}
+	printf("\n Exiting background scan thread");
+	BG_THREAD_RUNNING = 0;
 }
 
 void printCP56Time2a(CP56Time2a time)
@@ -1436,6 +1565,7 @@ static bool asduHandler(void *parameter, IMasterConnection connection, CS101_ASD
 		}
 		else
 		{
+			/* Chaning Cause of Transmission to notify master of object address not available. */
 			printf("\n Object address not available!");
 			CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_IOA);
 		}
@@ -1573,27 +1703,50 @@ static bool asduHandler(void *parameter, IMasterConnection connection, CS101_ASD
 
 static bool connectionRequestHandler(void *parameter, const char *ipAddress)
 {
-	char ip1[20], ip2[20], ip3[20], ip4[20], p1[5], p2[5], p3[5], p4[5], peanble[5];
+	char ip1[20], ip2[20], ip3[20], ip4[20], p1[5], p2[5], p3[5], p4[5], peanble[5], bgscan_enable[5];
+	int bgscanTime = 0;
 	printf("New connection from %s\n", ipAddress);
+
 	FILE *fip;
-	fip = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,p1,p2,p3,p4,penable from iecConfig\'", "r");
-	fscanf(fip, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, p1, p2, p3, p4, peanble);
+	fip = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,p1,p2,p3,p4,penable,bgscan_enable from iecConfig\'", "r");
+	fscanf(fip, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, p1, p2, p3, p4, peanble, bgscan_enable);
 	pclose(fip);
 	printf("%s %s %s %s %s %s %s %s %s ", ip1, ip2, ip3, ip4, p1, p2, p3, p4, peanble);
 	if ((!strcmp(ipAddress, ip1) || !strcmp(ipAddress, ip2) || !strcmp(ipAddress, ip3) || !strcmp(ipAddress, ip4)) || !strcmp(ip1, "127.0.0.1"))
 	{
 		if (peanble[0] == '0')
 		{
+			/* Checking if periodic callback is running*/
 			if (periodicAlert == 0)
 			{
+				/* Periodic callback is not running so registering to signal handler*/
 				periodicData = atoi(p1);
 				signal(SIGALRM, sigalarm_handler);
 				alarm(periodicData);
 				printf("periodic on..\n");
 			}
-			else
+			// else
+			// {
+			// 	periodicAlert = 1;
+			// }
+		}
+
+		if (bgscan_enable[0] == '0')
+		{
+
+			if (BG_THREAD_RUNNING == 0)
 			{
-				periodicAlert = 1;
+				BG_SCAN_INTERVAL = atoi(p2);
+				Activeconnection = CS104_Slave_getOpenConnections(slave);
+				/* If background scan enabled globally then create thread */
+				if (pthread_create(&BACKGROUND_SCAN_THREADID, NULL, backgroundScanHandler, &bgscanTime) != 0)
+				{
+					printf("\n Failed to create background scan thread\n");
+				}
+				else
+				{
+					printf("\n Background scan thread created. \n");
+				}
 			}
 		}
 		return true;
@@ -1602,29 +1755,6 @@ static bool connectionRequestHandler(void *parameter, const char *ipAddress)
 	{
 		return false;
 	}
-	/*if (periodicAlert==0)
-	{
-	periodicData=30;
-	signal(SIGALRM, sigalarm_handler);
-	alarm(periodicData);
-	}
-	else
-	{
-	periodicAlert=1;
-	}*/
-	/*
-	#if 0
-		if (strcmp(ipAddress, "127.0.0.1") == 0) {
-			printf("Accept connection\n");
-			return true;
-		}
-		else {
-			printf("Deny connection\n");
-			return false;
-		}
-	#else
-		return true;*/
-	// #endi
 }
 
 static void connectionEventHandler(void *parameter, IMasterConnection con, CS104_PeerConnectionEvent event)
@@ -1660,6 +1790,7 @@ static void connectionEventHandler(void *parameter, IMasterConnection con, CS104
 int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, mapDetailsStruct *mappingDetailListPtr)
 {
 	printf("\n * SPONTANEOUS * \n");
+
 	FILE *fmain, *flocal;
 	bool event_log;
 	uint8_t mapid;
@@ -2136,16 +2267,53 @@ void print1(void *ptr)
 	}
 }
 
+bool checkTLSFileExists(char *filename){
+
+	char filePath[300] = {0};
+
+	strcpy(filePath,TLS_UPLOAD_PATH);
+	strcat(filePath,filename);
+
+
+	if (access(filePath, F_OK) == 0) {
+		printf("\n File found at %s.\n",filePath);
+    	return true;
+	} else {
+		printf("\n File %s not found!\n",filePath);
+		return false;
+	}
+}
+
+
+static void
+securityEventHandler(void *parameter, TLSEventLevel eventLevel, int eventCode, const char *msg, TLSConnection con)
+{
+	(void)parameter;
+
+	char peerAddrBuf[60];
+	char *peerAddr = NULL;
+	const char *tlsVersion = "unknown";
+
+	if (con)
+	{
+		peerAddr = TLSConnection_getPeerAddress(con, peerAddrBuf);
+		tlsVersion = TLSConfigVersion_toString(TLSConnection_getTLSVersion(con));
+	}
+
+	printf("[SECURITY EVENT] %s (t: %i, c: %i, version: %s remote-ip: %s)\n", msg, eventLevel, eventCode, tlsVersion, peerAddr);
+}
+
 int main(int argc, char **argv)
 {
 	FILE *fnew, *fsql;
 	int openConnections = 0;
 	int PORT;
-	int ret, i = 0, mapid = -1, temp = -1;
+	int ret, i = 0, mapid = -1, temp = -1, tls_min_version = -1;
 	char res[SQLITE_RESULT_SIZE];
-	char ip1[20] = {0}, ip2[20] = {0}, ip3[20] = {0}, ip4[20] = {0};
+	char ip1[20] = {0}, ip2[20] = {0}, ip3[20] = {0}, ip4[20] = {0}, tls_own_key_file[100] = {0}, tls_own_cert_file[100] = {0}, tls_ca_cert_file[100] = {0}, tls_allowed_cert_file[100] = {0},tempFilePath[300] = {0};
 	char port1[7], surpress_time[6], excute_timeout[6], command_type[2], t0[5], t1[5], t2[5], t3[5], k1[5], w[5], asdu1[4], tout[7];
 	float f1;
+	TLSConfiguration tlsConfig;
 
 	/* Sets all ip list. Function defined in header file */
 	setIPLIST();
@@ -2165,19 +2333,29 @@ int main(int argc, char **argv)
 	/* Updating iec104 client 4 connection status to 0 */
 	updateValueToShareMemory(IEC104_CLIENT4_SHEM_ADDR, &connectionValue, 0, TYPE_BINARY, 1);
 
-	fnew = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,port,stime,outtime,ctype,t0,t1,t2,t3,k,w,asdu,ctime,srno from iecConfig\'", "r");
-	fscanf(fnew, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%7[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout);
+
+	fnew = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,port,stime,outtime,ctype,t0,t1,t2,t3,k,w,asdu,tls_own_key_file,tls_own_cert_file,tls_ca_cert_file,tls_allowed_cert_file,tls_enable,tls_min_version from iecConfig\'", "r");
+	fscanf(fnew, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%7[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%100[^|]|%100[^|]|%100[^|]|%100[^|]|%d|%d", ip1, ip2, ip3, ip4, port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tls_own_key_file, tls_own_cert_file, tls_ca_cert_file, tls_allowed_cert_file, &TLS_ENABLED, &tls_min_version);
 	pclose(fnew);
-	printf("port =%s,surpress_time=%s excute_timeout=%s command_type=%s t0=%s,t1=%s,t2=%s,t3=%s,k=%s,w=%s,asdu1=%s,tout=%s  \n", port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout);
+
+	printf("port =%s,surpress_time=%s excute_timeout=%s command_type=%s t0=%s,t1=%s,t2=%s,t3=%s,k=%s,w=%s,asdu1=%s,tout=%s,tls_enable=%d,tls_min_version=%d,tls_own_key_file=%s,tls_own_cert_file=%s,tls_ca_cert_file=%s,tls_allowed_cert_file=%s  \n", port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout, TLS_ENABLED, tls_min_version, tls_own_key_file, tls_own_cert_file, tls_ca_cert_file, tls_allowed_cert_file);
 	PORT = atoi(port1);
 	COMMON_ASDU = atoi(asdu1);
 
 	/* Enable/Disable iec104 Communication Debugging */
 	Lib60870_enableDebugOutput(false);
 
+printf("\n %s ", tls_own_key_file);
 	// setSHMIdList();
 	/* Getting total iec104 tags present */
 	int totalTags = getTotal104Tags();
+
+	if(totalTags <= 0){
+		printf("\nNo mapped tags found for IEC104 slave!\n");
+		return 0;
+	}
+
+
 
 	/* Declaring total iec104 tags for holding old data */
 	datatypeUnion oldValArr[totalTags];
@@ -2188,6 +2366,7 @@ int main(int argc, char **argv)
 	/* Declaring iec104 structure */
 	mapDetailsStruct mappingDetails[TOTAL_IEC104_MAPPINGS];
 
+	
 	i = 0;
 
 	/* Updated with AI/DI rows set to below string if not working properly */
@@ -2232,9 +2411,61 @@ int main(int argc, char **argv)
 	/* Add Ctrl-C handler */
 	signal(SIGINT, sigint_handler);
 
-	/* create a new slave/server instance with default connection parameters and
-	 * default message queue size */
-	slave = CS104_Slave_create(100, 100);
+	if (TLS_ENABLED)
+	{
+
+		/* Checking if file exists for tls*/
+		if(!checkTLSFileExists(tls_own_key_file) || !checkTLSFileExists(tls_own_cert_file)  || !checkTLSFileExists(tls_ca_cert_file)  || !checkTLSFileExists(tls_allowed_cert_file) ){
+			return 0;
+		}
+
+		/* If TLS enabled from UI*/
+
+		tlsConfig = TLSConfiguration_create();
+
+		TLSConfiguration_setEventHandler(tlsConfig, securityEventHandler, NULL);
+
+		TLSConfiguration_setMinTlsVersion(tlsConfig, tls_min_version);
+
+		TLSConfiguration_setChainValidation(tlsConfig, false);
+		TLSConfiguration_setAllowOnlyKnownCertificates(tlsConfig, true);
+
+		strcpy(tempFilePath,TLS_UPLOAD_PATH);
+		strcat(tempFilePath,tls_own_key_file);
+		TLSConfiguration_setOwnKeyFromFile(tlsConfig,tempFilePath, NULL);
+		memset(tempFilePath,'\0',sizeof(tempFilePath));
+
+		strcpy(tempFilePath,TLS_UPLOAD_PATH);
+		strcat(tempFilePath,tls_own_cert_file);
+		TLSConfiguration_setOwnCertificateFromFile(tlsConfig,tempFilePath);
+		memset(tempFilePath,'\0',sizeof(tempFilePath));
+
+		strcpy(tempFilePath,TLS_UPLOAD_PATH);
+		strcat(tempFilePath,tls_ca_cert_file);
+		TLSConfiguration_addCACertificateFromFile(tlsConfig,tempFilePath);
+		memset(tempFilePath,'\0',sizeof(tempFilePath));
+
+		strcpy(tempFilePath,TLS_UPLOAD_PATH);
+		strcat(tempFilePath,tls_allowed_cert_file);
+		TLSConfiguration_addAllowedCertificateFromFile(tlsConfig, tempFilePath);
+		memset(tempFilePath,'\0',sizeof(tempFilePath));
+
+		// TLSConfiguration_setOwnCertificateFromFile(tlsConfig, "/home/root/straton_mz_tls/SLAVE1.crt");
+		// TLSConfiguration_addCACertificateFromFile(tlsConfig, "/home/root/straton_mz_tls/CACOMMON.crt");
+
+		// TLSConfiguration_addAllowedCertificateFromFile(tlsConfig, "/home/root/straton_mz_tls/MASTER.crt");
+
+		// TLSConfiguration_setRenegotiationTime(tlsConfig, 1000);
+
+		slave = CS104_Slave_createSecure(100, 100, tlsConfig);
+	}
+	else
+	{
+
+		/* create a new slave/server instance with default connection parameters and
+		 * default message queue size */
+		slave = CS104_Slave_create(100, 100);
+	}
 
 	CS104_Slave_setLocalAddress(slave, "0.0.0.0");
 
@@ -2317,5 +2548,11 @@ int main(int argc, char **argv)
 	CS104_Slave_stop(slave);
 
 exit_program:
+
+	if (TLS_ENABLED)
+	{
+
+		TLSConfiguration_destroy(tlsConfig);
+	}
 	CS104_Slave_destroy(slave);
 }

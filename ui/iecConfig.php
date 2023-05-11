@@ -19,12 +19,12 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 	if (strtolower($_POST['ajaxCall']) === "edit") // you can write the variable name same as input name idas input in  form element.
 	{
 
-		$status = $iecConfigController->updateConfigurationDetails(); //updates configuration
-		if ($status === "success") {
-			$result = json_encode($iecConfigController->getConfigurationDetails()); //on successful updating retrieves previous data and updates it
-		} else {
-			$result = $status;
-		}
+		$result = $iecConfigController->updateConfigurationDetails(); //updates configuration
+		// if ($status === "success") {
+		// //	$result = json_encode($iecConfigController->getConfigurationDetails()); //on successful updating retrieves previous data and updates it
+		// } else {
+		// 	$result = $status;
+		// }
 	}
 
 	$_POST = array();
@@ -48,7 +48,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 
 		<!-- Main content -->
 		<section class="content">
-			<form id="updateChannelForm" method="post">
+			<form id="updateChannelForm" enctype="multipart/form-data" method="post">
 				<div class="row">
 					<div class="col-md-12">
 						<div class="box">
@@ -128,6 +128,81 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 
 				</div>
 
+				<!--TLS Row-->
+				<div class="row">
+					<div class="col-md-12">
+							<div class="box">
+								<div class="box-header with-border">
+								<h3 class="box-title">TLS Configuration </h3>
+								<div class="box-tools pull-right">
+
+								</div>
+							</div>
+							<div class="box-body with-border">
+								<div class="row">
+
+									<div class="col-md-3">
+										<table class="table table-bordered table-striped">
+											<tr>
+												<th>TLS Enable:</th>
+												<td><select class="form-control select2" name="tls_enable" id="tls_enable" onchange="onTLSEnableChange(this)">
+														<option value="1">True</option>
+														<option value="0">False</option>
+													</select></td>
+											</tr>
+										</table>
+									</div>
+								</div>
+
+								<div class="row">
+									<div class="col-md-6">
+										<table class="table table-bordered table-striped">
+											<tr>
+												<th>Upload Own Key:</th>
+												<td><input class="input-file" type="file" name="tls_own_key_file" id="tls_own_key_file"
+												style="cursor:pointer" accept=".pem" >
+											</td>
+											</tr>
+											<tr>
+												<th>Upload Own Certificate:</th>
+												<td><input class="input-file" type="file" name="tls_own_cert_file" id="tls_own_cert_file"
+												style="cursor:pointer" accept=".crt" >
+												</td>
+											</tr>
+											<tr>
+												<th>TLS Minimum Support Version:</th>
+												<td><select class="form-control select2" name="tls_min_version" id="tls_min_version">
+														<option value="0">SSL v3.0</option>
+														<option value="1">TLS v1.0</option>
+														<option value="2">TLS v1.1</option>
+														<option value="3">TLS v1.2</option>
+														<option value="4">TLS v1.3</option>
+													</select></td>
+											</tr>
+										</table>
+									</div>
+									<div class="col-md-6">
+										<table class="table table-bordered table-striped">
+											<tr>
+												<th>Upload CA Certificate:</th>
+												<td><input class="input-file" type="file" name="tls_ca_cert_file" id="tls_ca_cert_file"
+												style="cursor:pointer" accept=".crt">
+												</td>
+											</tr>
+											<tr>
+												<th>Upload Allowed Certificate:</th>
+												<td><input class="input-file" type="file" name="tls_allowed_cert_file" id="tls_allowed_cert_file"
+														style="cursor:pointer" accept=".crt">
+												</td>
+											</tr>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- \. TLS Row ends-->
 				<div class="row">
 					<div class="col-md-12">
 						<div class="box">
@@ -210,7 +285,14 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 											<td><input type="text" name="asdu" id="asdu" value="<?php echo $configDetails['asdu']; ?>" class="slider form-control" required></td>
 										</tr>
 										<tr>
-											<th>Periodic 1(sec.):</th>
+											<th>Periodic Enable:</th>
+											<td><select class="form-control select2" id="penable" name="penable">
+													<option value="0">True</option>
+													<option value="1">False</option>
+												</select> </td>
+										</tr>
+										<tr>
+											<th>Periodic (in seconds):</th>
 											<td><input type="text" name="p1" id="p1" value="<?php echo $configDetails['p1']; ?>" class="slider form-control" required></td>
 										</tr>
 
@@ -219,17 +301,23 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 								<div class="col-md-6">
 									<table class="table table-bordered table-striped">
 
+										
 										<tr>
-											<th>Periodic Enable:</th>
-											<td><select class="form-control select2" id="penable" name="penable">
+											<th>Connection Timeout(ms):</th>
+											<td><input type="text" name="ctime" id="ctime" value="<?php echo $configDetails['ctime']; ?>" class="slider form-control" readonly></td>
+										</tr>
+										<tr>
+											<th>Background Scan Enable:</th>
+											<td><select class="form-control select2" id="bgscan_enable" name="bgscan_enable">
 													<option value="0">True</option>
 													<option value="1">False</option>
 												</select> </td>
 										</tr>
 										<tr>
-											<th>Connection Timeout(ms):</th>
-											<td><input type="text" name="ctime" id="ctime" value="<?php echo $configDetails['ctime']; ?>" class="slider form-control" readonly></td>
+											<th>Background Scan(sec.):</th>
+											<td><input type="text" name="p2" id="p2" value="<?php echo $configDetails['p2']; ?>" class="slider form-control" required></td>
 										</tr>
+										
 									</table>
 								</div>
 							</div>
@@ -254,4 +342,7 @@ include 'scrollupp.php';
 <script>
 	$('#ctype').val("<?php echo $configDetails['ctype']; ?>");
 	$('#penable').val("<?php echo $configDetails['penable']; ?>");
+	$('#bgscan_enable').val("<?php echo $configDetails['bgscan_enable']; ?>");
+	$('#tls_min_version').val("<?php echo $configDetails['tls_min_version']; ?>");
+	$('#tls_enable').val("<?php echo $configDetails['tls_enable']; ?>").trigger('change');
 </script>

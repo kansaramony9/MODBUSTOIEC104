@@ -648,11 +648,12 @@
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
-							<td>Periodic Intervel</td>
+							<td>Interval</td>
 							<td>
 								<select class="form-control select2" name="objperiodic" id="objperiodic">
-									<option value="0">No periodic</option>
-									<option value="1">Periodic 1</option>
+									<option value="0">None</option>
+									<option value="1">Periodic / Cyclic</option>
+									<option value="2">Background Scan</option>
 								</select>
 							</td>
 						</tr>
@@ -898,11 +899,12 @@
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
-							<td>Periodic Intervel</td>
+							<td>Interval</td>
 							<td>
 								<select class="form-control select2" name="eperiodic" id="eperiodic">
-									<option value="0">No periodic</option>
-									<option value="1">Periodic 1</option>
+									<option value="0">None</option>
+									<option value="1">Periodic / Cyclic</option>
+									<option value="2">Background Scan</option>
 
 
 								</select>

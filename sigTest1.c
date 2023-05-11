@@ -2,9 +2,10 @@
 #include <stdlib.h>
 #include <signal.h>
 #include <unistd.h>
+#include <ctype.h>
 
-#define MAX_i 10000
-#define MAX_j 20000
+#define MAX_i 10000000
+#define MAX_j 20000000
 
 #define MAX_SECOND (2)
 

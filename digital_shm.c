@@ -66,6 +66,13 @@ void main(int argc, char *argv[])
 		memset(temp, 0, sizeof(temp));
 	}
 	pclose(fp);
+
+	if (i <= 0)
+	{
+		printf("\n No mappings found for Digital Input with IEC104 !\n");
+		return;
+	}
+
 	memset(temp, 0, sizeof(temp));
 
 	i = 0;

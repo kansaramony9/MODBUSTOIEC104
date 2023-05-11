@@ -17,7 +17,13 @@
         "modbuscommon.h": "c",
         "inet.h": "c",
         "modbusiec104common.h": "c",
-        "pthread.h": "c"
+        "pthread.h": "c",
+        "cs101_asdu_internal.h": "c",
+        "apl_types_internal.h": "c",
+        "lib60870_internal.h": "c",
+        "lib60870_config.h": "c",
+        "stdbool.h": "c",
+        "tls_config.h": "c"
     },
    "C_Cpp.default.browse.path": ["${workspaceFolder}/../../"],
    "workbench.colorCustomizations": {

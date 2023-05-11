@@ -12,7 +12,7 @@ $th2 = "<tr>
 	<th>Value Upper Limit</th>
 	<th>Group</th>
 	<th>Percentage of Change</th>
-	<th>Periodic Interval</th>
+	<th>Interval</th>
 	<th>Event Log Status</th>
 <th>Action</th>
 </tr>";
@@ -24,7 +24,7 @@ if (empty($deviceList)) {
 	$tr2 = '';
 }
 
-$periodicListArray = ["No Periodic", "Periodic 1"];
+$periodicListArray = ["None", "Periodic / Cyclic","Background Scan"];
 $addressTypeArray = ["Unstructured","Structured"];
 // while ($r7 = $iec104MappedDeviceList->fetchArray(SQLITE3_ASSOC)) {
 foreach ($iec104MappedDeviceList as $mapid => $r7) {
