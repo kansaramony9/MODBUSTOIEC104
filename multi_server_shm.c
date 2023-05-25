@@ -456,7 +456,7 @@ datatypeUnion getValueFromShareMemory(int key, int position, int asdu, int point
 		 * and increments the pointer at the position from the start to which the value is present..
 		 */
 		data.uc = *((unsigned char *)ptr + position);
-		printf(", data %d\n", data.uc);
+		printf("key : %d, data %d\n", key, data.uc);
 	}
 	else if (asdu >= 7 && asdu <= 9)
 	{
@@ -1574,9 +1574,9 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 							CS101_ASDU_destroy(newAsdu);
 						}
 					}
-					(oldDataPtr + oldDataPtrCtr)->uc = 1;
+					// (oldDataPtr + oldDataPtrCtr)->uc = 1;
 					(oldDataPtr + oldDataPtrCtr)->uc = iec104Data.uc;
-					// printf("addr = %d, old data = %d, new data %d\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->uc, *((signed short int *)shmPtr + i));
+					printf("addr = %d, old data = %d, new data %d\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
 
 					oldDataPtrCtr++;
 				}
