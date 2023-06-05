@@ -66,6 +66,11 @@ void *modbusTCP(void *arg)
     /* Getting total modbus rows for current ip*/
     modbusStrCount = getStrCountByIP(tempIP);
 
+    if (modbusStrCount <= 0)
+    {
+        printf("\n No modbus mapping for modbus tcp found!\n");
+        pthread_exit(NULL);
+    }
     // printf("\n1\n");
     /* Getting total mapped rows for current ip*/
     iec104StrCount = getIEC104CountByIP(tempIP2);

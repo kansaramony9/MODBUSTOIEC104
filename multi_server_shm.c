@@ -1923,6 +1923,12 @@ int main(int argc, char **argv)
 	/* Getting total iec104 tags present */
 	int totalTags = getTotal104Tags();
 
+	if (totalTags <= 0)
+	{
+		printf("\nNo mapped tags found for IEC104 slave!\n");
+		return 0;
+	}
+
 	/* Declaring total iec104 tags for holding old data */
 	datatypeUnion oldValArr[totalTags];
 
