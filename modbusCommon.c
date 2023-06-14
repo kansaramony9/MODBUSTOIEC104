@@ -846,6 +846,23 @@ void spanConversation(mapDetailsStruct *mappingDetails, int iec104ObjectAddress,
 
         iec104Data.f = (mappingDetails->slope * iec104Data.f) + mappingDetails->b_yintercept;
         printf("\nIn spanconversation, original : %f, span value : %f , SPAN HEX : %x %x %x %x , slope : %f , b_yintercept : %f\n", mdbusData1->f, iec104Data.f, iec104Data.c[0], iec104Data.c[1], iec104Data.c[2], iec104Data.c[3], mappingDetails->slope, mappingDetails->b_yintercept);
+
+        /*------------- Checking MW Response string to solve -0.05 value issue ----------------- */
+        if (iec104ObjectAddress == 3018)
+        {
+
+            char logcmd[400] = {0}, data[200] = {0};
+
+            sprintf(logcmd, "echo \"`date` : object address : %d original : %f, span value : %f , SPAN HEX : %x %x %x %x , slope : %f , b_yintercept : %f \" >> datalog.txt", iec104ObjectAddress, mdbusData1->f, iec104Data.f, iec104Data.c[0], iec104Data.c[1], iec104Data.c[2], iec104Data.c[3], mappingDetails->slope, mappingDetails->b_yintercept);
+
+            system(logcmd);
+            // printf("\n%s\n", logcmd);
+
+            memset(data, '\0', sizeof(data));
+            memset(logcmd, '\0', sizeof(logcmd));
+        }
+        /*------------- Checking MW Response string to solve -0.05 value issue  ends----------------- */
+
         updateValueToShareMemory(iec104ObjectAddress, &iec104Data, position, TYPE_FLOAT, points);
     }
     else if (mappingDetails->asdu >= 13 && mappingDetails->asdu <= 15) // MEASURED NORMALIZED POINT

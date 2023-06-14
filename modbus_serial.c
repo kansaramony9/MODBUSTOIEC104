@@ -30,6 +30,7 @@
 #include "modbusCommon.h"
 
 int fd;
+struct termios options;
 
 #pragma region function declarations
 
@@ -63,6 +64,12 @@ int main()
 
     /* Setting signal alarm handler in case of segmentation fault or killed to reset all */
     setSignalAlarmHandler();
+
+    if (modStrCount <= 0)
+    {
+        printf("\n No modbus mapping for modbus serial found!\n");
+        return 0;
+    }
 
     printf("Connection type : %d , response start byte index : %d", ModbusConnectionType, ModbusRespDataStart);
     char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.points,m_str.data_format,m_str.crc_H,m_str.crc_L FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 1 \';";
@@ -232,12 +239,30 @@ int main()
 
                 serialReadResp = 0;
                 serialWriteResp = 0;
+                uint8_t expectedModbusBytes = 0;
 
                 printf("\n modbusSerialStrArr[%d] = %s", modbusStrCtr, modbusSerialStrArr[modbusStrCtr]);
 
                 sscanf(modbusSerialStrArr[modbusStrCtr], "%d|%x|%x|%d|%x|%x|%d|%d|%d|%x|%x", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte, &modbusDataPoints, &dtype, &crc1, &crc2);
 
                 sadd--;
+
+                if (ftype >= 3)
+                {
+                    /**
+                     * @brief Calculating total response bytes the slave device should return for holding (03)/ input register (04)
+                     *  where 5 = slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte) + crc (2 bytes)
+                     **/
+                    expectedModbusBytes = 5 + (pointsLowerByte * 2);
+                }
+                else
+                {
+                    /**
+                     * @brief Calculating total response bytes the slave device should return for coil (01)/ input status (02)
+                     *  where 5 = slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte) + crc (2 bytes)
+                     **/
+                    expectedModbusBytes = 5 + (pointsLowerByte / 8) + 1;
+                }
 
                 writebuf[0] = sid;
                 writebuf[1] = ftype;
@@ -251,8 +276,7 @@ int main()
                 /* Sending modbus serial bytes to slave device */
                 serialWriteResp = write(fd, writebuf, 8);
 
-                usleep(400000); // Default : 350000 (ms)
-
+                usleep(300000);
                 /* Reading bytes received from slave device */
                 serialReadResp = read(fd, readbuf, 255);
 
@@ -268,7 +292,29 @@ int main()
                 printf("\n Print the all byte \n");
                 printResponseByte(readbuf, serialReadResp);
 
-                if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
+                /*------------- Checking MW Response string to solve -0.05 value issue ----------------- */
+                if (rowid == 3)
+                {
+
+                    char logcmd[400] = {0}, data[200] = {0};
+
+                    // echo "`date` : $para1" >> datalog.txt
+                    for (int i = 0; i < serialReadResp; i++)
+                    {
+                        sprintf(data + strlen(data), "%02X ", readbuf[i]);
+                    }
+
+                    sprintf(logcmd, "echo \"`date` : %s\" >> datalog.txt", data);
+
+                    system(logcmd);
+                    // printf("\n%s\n", logcmd);
+
+                    memset(data, '\0', sizeof(data));
+                    memset(logcmd, '\0', sizeof(logcmd));
+                }
+                /*------------- Checking MW Response string to solve -0.05 value issue  ends----------------- */
+
+                if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0 || !(readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1] && expectedModbusBytes == serialReadResp))
                 {
                     // printf("Breaking from main send/receive while loop.\n");
                     printf("Incorrect data received !\n");
@@ -293,7 +339,6 @@ int main()
                     }
                     // break;
                 }
-                // comparing only slave id([6]) and function code[7], BUT NOT NO. OF DATABYTES
                 else
                 {
                     if (iec104StrCount != 0)
@@ -314,11 +359,11 @@ int main()
                             printf("\n Inside else---while, rowid : %d, mapid : %d", mappingDetails[iec104StrCtr].rowid, mappingDetails[iec104StrCtr].mapid);
 
                             /* Comparing received bytes with sent bytes to verify data */
-                            if (readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1])
-                            {
-                                modbusResponseStatus.uc = 1;
-                                setMappingData(&mappingDetails[iec104StrCtr], readbuf, modbusDataPoints);
-                            }
+                            // if ()
+                            // {
+                            modbusResponseStatus.uc = 1;
+                            setMappingData(&mappingDetails[iec104StrCtr], readbuf, modbusDataPoints);
+                            // }
 
                             iec104StrCtr++;
                         }
@@ -343,7 +388,6 @@ int main()
 
                 memset(readbuf, 0, sizeof(readbuf));
                 memset(writebuf, 0, sizeof(writebuf));
-                usleep(200000);
             }
 
             if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
@@ -376,6 +420,7 @@ int open_port()
 
     sprintf(portPath, "/dev/%s", port);
     fd = open(portPath, O_RDWR | O_NOCTTY | O_NDELAY | O_EXCL);
+    // fd = open(portPath, O_RDWR | O_NOCTTY | O_NDELAY | O_EXCL | O_);
     // fd = open("/dev/ttyLP3", O_RDWR | O_NOCTTY | O_EXCL);
     printf("Opening port %s\n", portPath);
     if (fd == -1)
@@ -387,7 +432,8 @@ int open_port()
 
     fcntl(fd, F_SETFL, 0);
 
-    struct termios options;
+    // struct termios options; //declared globally for setting read timeout on every read.
+
     // tcgetattr(fd, &options);
     memset(&options, 0, sizeof(struct termios));
 
@@ -515,7 +561,7 @@ int open_port()
     // options.c_oflag &= ~OXTABS; // Prevent conversion of tabs to spaces (NOT PRESENT ON LINUX)
     // options.c_oflag &= ~ONOEOT; // Prevent removal of C-d chars (0x004) in output (NOT PRESENT ON LINUX)
 
-    options.c_cc[VTIME] = 0; // Wait for up to 1s (10 deciseconds), returning as soon as any data is received.
+    options.c_cc[VTIME] = 10; // Wait for up to 1s (10 deciseconds), returning as soon as any data is received. 5 deciseconds = 500 ms. For READ TIMEOUT.
     options.c_cc[VMIN] = 0;
     /* TEST ENDS */
 
