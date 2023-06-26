@@ -1,9 +1,9 @@
 /**
- * @file multi_thread_client.c
+ * @file modbus_serial.c
  * @author digireach (you@domain.com)
  * @brief
  * @version 1.1
- * @date 2022-07-29
+ * @date 2023-06-26
  *
  * @copyright Copyright (c) 2022
  *
@@ -28,7 +28,9 @@
 // #define MODBUS_CONNECTION_TYPE 1 /* 1 = Modbus Serial, 2 = Modbus TCP.This must be defined before modbusCommon.h */
 
 #include "modbusCommon.h"
+
 int fd;
+struct termios options;
 
 #pragma region function declarations
 
@@ -63,8 +65,13 @@ int main()
     /* Setting signal alarm handler in case of segmentation fault or killed to reset all */
     setSignalAlarmHandler();
 
-    printf("Connection type : %d , response start byte index : %d", ModbusConnectionType, ModbusRespDataStart);
+    if (modStrCount <= 0)
+    {
+        printf("\n No modbus mapping for modbus serial found!\n");
+        return 0;
+    }
 
+    printf("Connection type : %d , response start byte index : %d", ModbusConnectionType, ModbusRespDataStart);
     char *command = "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.points,m_str.data_format,m_str.crc_H,m_str.crc_L FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 1 \';";
 
     mapDetailsStruct *mappingDetails = (mapDetailsStruct *)malloc(iec104StrCount * sizeof(mapDetailsStruct));
@@ -94,7 +101,7 @@ int main()
         modbusRowIdStatusSHMIdList[modbusStrCtr] = createModbusStringStatusShareMemAddress(rowid);
 
         /* Get mapped rows for current rowid */
-        sprintf(mapSqlCommand, "sqlite3 /var/www/html/iec104/db/iec104 \"SELECT map.mapid,map.object_address,map.bit_masking,map.double_as_single,map.slave_type,map.address_type,map.points,mod_iec.modbus_addr,IFNULL(mod_iec.bit_no,-1) as bit_no,map.b_yintercept,map.slope FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY mod_iec.mapid HAVING mod_iec.modbus_addr=0 OR MIN(mod_iec.modbus_addr);\";", rowid);
+        sprintf(mapSqlCommand, "sqlite3 /var/www/html/iec104/db/iec104 \"SELECT map.mapid,map.object_address,map.bit_masking,IFNULL(map.double_as_single,0),map.slave_type,map.address_type,map.points,mod_iec.modbus_addr,IFNULL(mod_iec.bit_no,-1) as bit_no,map.b_yintercept,map.slope FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY mod_iec.mapid HAVING mod_iec.modbus_addr=0 OR MIN(mod_iec.modbus_addr);\";", rowid);
 
         fmapSql = popen(mapSqlCommand, "r");
 
@@ -118,20 +125,22 @@ int main()
             if (mappingDetails[iec104StrCtr].bit_masking == 1)
             {
 
+                printf("Bit masking is enabled for rowid : %d , mapping id : %d , previous Modbus AddresS: %d , current modbus address : %d", rowid, map, prevModbusAddress, (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr);
                 if ((prevModbusAddress != (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr))
                 {
-
                     /* If bitmasking enable then modbus address used is only 1. Calculating total modbus mapped for all rowids and for individual row id */
                     prevModbusAddress = (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr;
                     totalMappedModbusAddress += 1;
                     rowidTotalMappedModbusAddr += 1;
                 }
+                printf("\ttotal mapped rows : %d\n", rowidTotalMappedModbusAddr);
             }
             else
             {
-                /* If bitmasking disable then adding current rowid to total modbus points and current row id available points. Calculating total modbus mapped for all rowids and for individual row id */
-                totalMappedModbusAddress += mappingDetails[iec104StrCtr].points;
-                rowidTotalMappedModbusAddr += mappingDetails[iec104StrCtr].points;
+                /* If bitmasking disable then adding current rowid to total modbus points and current row id available points. Calculating total modbus mapped for all rowids and for individual row id. */
+
+                totalMappedModbusAddress += (ftype <= 2) && (mappingDetails[iec104StrCtr].asdu >= 4 && mappingDetails[iec104StrCtr].asdu <= 6) ? mappingDetails[iec104StrCtr].points * 2 : mappingDetails[iec104StrCtr].points;
+                rowidTotalMappedModbusAddr += (ftype <= 2) && (mappingDetails[iec104StrCtr].asdu >= 4 && mappingDetails[iec104StrCtr].asdu <= 6) ? mappingDetails[iec104StrCtr].points * 2 : mappingDetails[iec104StrCtr].points;
             }
 
             if (mappingDetails[iec104StrCtr].address_type == 0)
@@ -168,8 +177,10 @@ int main()
             /* Clearing iec104 mapping string buffer */
             memset(iec104Str, 0, sizeof(iec104Str));
             iec104StrCtr++;
+
         } /* end of while, reading all mapped rows for given row id */
 
+        printf("\n Rowid %d has total mapped points %d \n", rowid, rowidTotalMappedModbusAddr);
         /* Setting current row id mapped modbus address count */
         rowidWiseMappedModbusCountList[modbusStrCtr] = rowidTotalMappedModbusAddr;
 
@@ -177,6 +188,9 @@ int main()
 
         /* Setting current row id modbus address to 0 to count next row id mapped modbus addres.*/
         rowidTotalMappedModbusAddr = 0;
+
+        /* Setting previous modbus address to -ve since it used in comparison between two iec104 mapping string of same rowid where bit_masking is enabled and also since modbus address maybe 0 so assigning -ve value to avoid clash.*/
+        prevModbusAddress = -2;
 
         /* modbus string counter */
         modbusStrCtr++;
@@ -189,6 +203,7 @@ int main()
 
     int unmappedModbusAddressList[totalModbusAddress - totalMappedModbusAddress];
 
+    printf("\n Total modbus address : %d , Total mapped modbus address %d , Total unmapped modbus address : %d \n ", totalModbusAddress, totalMappedModbusAddress, totalModbusAddress - totalMappedModbusAddress);
     /* Setting all unmapped modbus address for all rowids into array */
     if ((totalModbusAddress - totalMappedModbusAddress) != 0)
     {
@@ -224,11 +239,32 @@ int main()
 
                 serialReadResp = 0;
                 serialWriteResp = 0;
+                uint8_t expectedModbusBytes = 0;
 
                 printf("\n modbusSerialStrArr[%d] = %s", modbusStrCtr, modbusSerialStrArr[modbusStrCtr]);
 
                 sscanf(modbusSerialStrArr[modbusStrCtr], "%d|%x|%x|%d|%x|%x|%d|%d|%d|%x|%x", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte, &modbusDataPoints, &dtype, &crc1, &crc2);
+
                 sadd--;
+
+                if (ftype >= 3)
+                {
+                    /**
+                     * @brief Calculating total response bytes the slave device should return for holding (03)/ input register (04)
+                     *  where 5 = slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte) + crc (2 bytes)
+                     **/
+                    expectedModbusBytes = 5 + (pointsLowerByte * 2);
+                }
+                else
+                {
+                    /**
+                     * @brief Calculating total response bytes the slave device should return for coil (01)/ input status (02)
+                     *  where 5 = slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte) + crc (2 bytes)
+                     **/
+
+                    expectedModbusBytes = pointsLowerByte % 8 == 0 ? 9 + (pointsLowerByte / 8) : 9 + ((pointsLowerByte / 8) + 1);
+                }
+
                 writebuf[0] = sid;
                 writebuf[1] = ftype;
                 writebuf[2] = hadd;
@@ -241,8 +277,7 @@ int main()
                 /* Sending modbus serial bytes to slave device */
                 serialWriteResp = write(fd, writebuf, 8);
 
-                usleep(350000); // Default : 350000 (ms)
-
+                usleep(300000);
                 /* Reading bytes received from slave device */
                 serialReadResp = read(fd, readbuf, 255);
 
@@ -253,11 +288,12 @@ int main()
 
                 /* Using strlen returns character received until null character and not entire length i.e. 255.Since read() function does not provide correct value of received bytes from slave device so using strlen() then reseting entire buffer. */
                 // serialReadResp = strlen(readbuf);
-                printf("b.Read Response %d : ", serialReadResp);
-                printResponseByte(readbuf, serialReadResp);
-                // printf("%x %x %x %x %x %x %x %x %x %x\n", readbuf[0], readbuf[1], readbuf[2], readbuf[3], readbuf[4], readbuf[5], readbuf[6], readbuf[7], readbuf[8], readbuf[9]);
+                printf("b.Read Response %d , Expected Length %d : ", serialReadResp, expectedModbusBytes);
 
-                if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
+                printf("\n Print the all byte \n");
+                printResponseByte(readbuf, serialReadResp);
+
+                if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0 || !(readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1] && expectedModbusBytes == serialReadResp))
                 {
                     // printf("Breaking from main send/receive while loop.\n");
                     printf("Incorrect data received !\n");
@@ -280,9 +316,15 @@ int main()
 
                         iec104StrCtr++;
                     }
+
+                    /* Setting modbusData for all unmapped modbus address for current rowid */
+                    if ((modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]) != 0)
+                    {
+                        unmappedModbusAddressCtr = unmappedModbusAddressCtr + (modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    }
+
                     // break;
                 }
-                // comparing only slave id([6]) and function code[7], BUT NOT NO. OF DATABYTES
                 else
                 {
                     if (iec104StrCount != 0)
@@ -303,11 +345,11 @@ int main()
                             printf("\n Inside else---while, rowid : %d, mapid : %d", mappingDetails[iec104StrCtr].rowid, mappingDetails[iec104StrCtr].mapid);
 
                             /* Comparing received bytes with sent bytes to verify data */
-                            if (readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1])
-                            {
-                                modbusResponseStatus.uc = 1;
-                                setMappingData(&mappingDetails[iec104StrCtr], readbuf, modbusDataPoints);
-                            }
+                            // if ()
+                            // {
+                            modbusResponseStatus.uc = 1;
+                            setMappingData(&mappingDetails[iec104StrCtr], readbuf, modbusDataPoints);
+                            // }
 
                             iec104StrCtr++;
                         }
@@ -332,7 +374,6 @@ int main()
 
                 memset(readbuf, 0, sizeof(readbuf));
                 memset(writebuf, 0, sizeof(writebuf));
-                usleep(200000);
             }
 
             if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
@@ -358,15 +399,14 @@ int open_port()
     int PARITYON, PARITY, Parity;
     unsigned char portPath[200] = {0};
     char port[50] = {0};
-
     FILE *fp = popen("sqlite3 /var/www/html/iec104/db/iec104 \' select baudrate,databits,stopbits,parity,serial_port from modbusconfig_rtu\';", "r");
-
     fscanf(fp, "%d|%d|%d|%d|%s", &Baud_Rate, &Data_Bits, &Stop_Bits, &Parity, port);
     fclose(fp);
     printf("Connecting to serial port %s\n", port);
 
     sprintf(portPath, "/dev/%s", port);
-    fd = open(portPath, O_RDWR | O_NOCTTY | O_EXCL);
+    fd = open(portPath, O_RDWR | O_NOCTTY | O_NDELAY | O_EXCL);
+    // fd = open(portPath, O_RDWR | O_NOCTTY | O_NDELAY | O_EXCL | O_);
     // fd = open("/dev/ttyLP3", O_RDWR | O_NOCTTY | O_EXCL);
     printf("Opening port %s\n", portPath);
     if (fd == -1)
@@ -375,8 +415,11 @@ int open_port()
     }
     else
         printf("Port Opened.\n");
+
     fcntl(fd, F_SETFL, 0);
-    struct termios options;
+
+    // struct termios options; //declared globally for setting read timeout on every read.
+
     // tcgetattr(fd, &options);
     memset(&options, 0, sizeof(struct termios));
 
@@ -504,10 +547,24 @@ int open_port()
     // options.c_oflag &= ~OXTABS; // Prevent conversion of tabs to spaces (NOT PRESENT ON LINUX)
     // options.c_oflag &= ~ONOEOT; // Prevent removal of C-d chars (0x004) in output (NOT PRESENT ON LINUX)
 
-    options.c_cc[VTIME] = 0; // Wait for up to 1s (10 deciseconds), returning as soon as any data is received.
-    options.c_cc[VTIME] = 10;
-    // options.c_cflag |= BAUD | DATABITS | STOPBITS | PARITYON | PARITY | CLOCA| CREAD;
-    options.c_iflag |= IGNBRK; /* Disable XON/XOFF flow control both i/p and o/p */
+    options.c_cc[VTIME] = 10; // Wait for up to 1s (10 deciseconds), returning as soon as any data is received. 5 deciseconds = 500 ms. For READ TIMEOUT.
+    options.c_cc[VMIN] = 0;
+    /* TEST ENDS */
+
+    /* OLD */
+    // options.c_cflag |= (CLOCAL | CREAD);
+    // options.c_cflag &= ~CSIZE;
+    // options.c_cflag |= CS8;
+    // options.c_cflag &= ~CSTOPB;
+    // // options.c_cflag &= ~PARENB;
+    // options.c_iflag &= ICANON | ECHO | ECHOE | ISIG; /* Non Cannonical mode */
+    // options.c_iflag &= ~INPCK;
+    // options.c_iflag &= ~(IXON | IXOFF | IXANY);
+    // options.c_cc[VMIN] = 0;
+    // options.c_cc[VTIME] = 1;
+    // // options.c_cflag |= BAUD | DATABITS | STOPBITS | PARITYON | PARITY | CLOCA| CREAD;
+    // options.c_iflag |= IGNBRK; /* Disable XON/XOFF flow control both i/p and o/p */
+    /*OLD ENDS */
     if (tcsetattr(fd, TCSANOW, &options) < 0)
     {
         return -1;
@@ -639,9 +696,10 @@ int open_port()
 void printResponseByte(unsigned char *buf, int size)
 {
 
+    //    for (int i = 0; *(buf + i) != '\0'; i++)
     for (int i = 0; i < size; i++)
     {
-        printf(" %x", *(buf + i));
+        printf("%02X ", *(buf + i));
     }
     printf("\n");
 }
@@ -650,7 +708,6 @@ int getModbusStrCount()
 {
     FILE *fsql;
     int count = 0;
-
     fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select COUNT(*) from modbus_str where connection_type = 1 \';", "r");
 
     fscanf(fsql, "%d", &count);
@@ -669,7 +726,6 @@ int getTotalMappings()
     FILE *fsql;
     int count = 0;
     char strCountCommand[220] = {0};
-
     sprintf(strCountCommand, "sqlite3 /var/www/html/iec104/db/iec104 \'select COUNT(*) from modbus_str m_str INNER JOIN map ON m_str.rowid = map.device WHERE m_str.connection_type = 1 \';");
 
     fsql = popen(strCountCommand, "r");
