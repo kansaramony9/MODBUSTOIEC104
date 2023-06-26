@@ -1,9 +1,9 @@
 /**
- * @file multi_thread_client.c
+ * @file modbus_tcp_thread.c
  * @author digireach (you@domain.com)
  * @brief
  * @version 1.1
- * @date 2022-07-29
+ * @date 2023-06-26
  *
  * @copyright Copyright (c) 2022
  *
@@ -412,7 +412,7 @@ void *modbusTCP(void *arg)
                 datatypeUnion modbusResponseStatus;
                 modbusResponseStatus.uc = 0;
 
-                printf("\n modbusTCPStrArr[%d] = %s", modbusStrCtr, modbusTCPStrArr[modbusStrCtr]);
+                printf("\n modbusTCPStrArr[%d] = %s ", modbusStrCtr, modbusTCPStrArr[modbusStrCtr]);
                 sscanf(modbusTCPStrArr[modbusStrCtr], "%d|%x|%x|%d|%x|%x|%d|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte, &modbusDataPoints, &dtype, &map, tempIP, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
                 /* Start Address starts from given - 1 */
                 sadd--;
@@ -431,7 +431,7 @@ void *modbusTCP(void *arg)
                      * @brief Calculating total response bytes the slave device should return for coil (01)/ input status (02)
                      *  where 9 = TCP Header (6 byte) + slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte)
                      **/
-                    expectedModbusBytes = 9 + (pointsLowerByte / 8) + 1;
+                    expectedModbusBytes = pointsLowerByte % 8 == 0 ? 9 + (pointsLowerByte / 8) : 9 + ((pointsLowerByte / 8) + 1);
                 }
 
                 // printf("%d|%x|%x|%x|%x|%d|%d|%d|%d|%d|%d|%f|%f|%d|%s\n", mappingDetails[iec104StrCtr].rowid, sid, ftype, hadd, ladd, pointsLowerByte, dtype, map, objAdd, asdu, point, b_yintercept, slope, port, ip);
@@ -465,7 +465,8 @@ void *modbusTCP(void *arg)
                 // printf("%s\n", strerror(errno));
 
                 // sleep(1);
-                printf("\nRead Response %d : ", tcpReadRes);
+
+                printf("\nRead Response %d , Expected Length %d : ", tcpReadRes, expectedModbusBytes);
                 printResponseByte(readbuf, tcpReadRes);
 
                 // if ((tcpReadRes == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0 || !(readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1] && expectedModbusBytes == tcpReadRes))

@@ -1,9 +1,9 @@
 /**
- * @file multi_thread_client.c
+ * @file modbus_serial.c
  * @author digireach (you@domain.com)
  * @brief
  * @version 1.1
- * @date 2022-07-29
+ * @date 2023-06-26
  *
  * @copyright Copyright (c) 2022
  *
@@ -261,7 +261,8 @@ int main()
                      * @brief Calculating total response bytes the slave device should return for coil (01)/ input status (02)
                      *  where 5 = slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte) + crc (2 bytes)
                      **/
-                    expectedModbusBytes = 5 + (pointsLowerByte / 8) + 1;
+
+                    expectedModbusBytes = pointsLowerByte % 8 == 0 ? 9 + (pointsLowerByte / 8) : 9 + ((pointsLowerByte / 8) + 1);
                 }
 
                 writebuf[0] = sid;
@@ -287,7 +288,7 @@ int main()
 
                 /* Using strlen returns character received until null character and not entire length i.e. 255.Since read() function does not provide correct value of received bytes from slave device so using strlen() then reseting entire buffer. */
                 // serialReadResp = strlen(readbuf);
-                printf("b.Read Response %d : ", serialReadResp);
+                printf("b.Read Response %d , Expected Length %d : ", serialReadResp, expectedModbusBytes);
 
                 printf("\n Print the all byte \n");
                 printResponseByte(readbuf, serialReadResp);
