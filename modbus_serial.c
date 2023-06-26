@@ -1,9 +1,9 @@
 /**
- * @file multi_thread_client.c
+ * @file modbus_serial.c
  * @author digireach (you@domain.com)
  * @brief
  * @version 1.1
- * @date 2022-07-29
+ * @date 2023-06-26
  *
  * @copyright Copyright (c) 2022
  *
@@ -30,6 +30,7 @@
 #include "modbusCommon.h"
 
 int fd;
+struct termios options;
 
 #pragma region function declarations
 
@@ -63,6 +64,12 @@ int main()
 
     /* Setting signal alarm handler in case of segmentation fault or killed to reset all */
     setSignalAlarmHandler();
+
+    if (modStrCount <= 0)
+    {
+        printf("\n No modbus mapping for modbus serial found!\n");
+        return 0;
+    }
 
     printf("Connection type : %d , response start byte index : %d", ModbusConnectionType, ModbusRespDataStart);
     char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT m_str.rowid,m_str.sid_hex,m_str.fun,m_str.sadd,m_str.sadd_H,m_str.sadd_L,m_str.len,m_str.points,m_str.data_format,m_str.crc_H,m_str.crc_L FROM modbus_str as m_str LEFT OUTER JOIN map ON map.mapid = m_str.map where m_str.connection_type = 1 \';";
@@ -254,7 +261,8 @@ int main()
                      * @brief Calculating total response bytes the slave device should return for coil (01)/ input status (02)
                      *  where 5 = slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte) + crc (2 bytes)
                      **/
-                    expectedModbusBytes = 5 + (pointsLowerByte / 8) + 1;
+
+                    expectedModbusBytes = pointsLowerByte % 8 == 0 ? 9 + (pointsLowerByte / 8) : 9 + ((pointsLowerByte / 8) + 1);
                 }
 
                 writebuf[0] = sid;
@@ -269,8 +277,7 @@ int main()
                 /* Sending modbus serial bytes to slave device */
                 serialWriteResp = write(fd, writebuf, 8);
 
-                usleep(500000); // Default : 350000 (ms)
-
+                usleep(300000);
                 /* Reading bytes received from slave device */
                 serialReadResp = read(fd, readbuf, 255);
 
@@ -281,7 +288,7 @@ int main()
 
                 /* Using strlen returns character received until null character and not entire length i.e. 255.Since read() function does not provide correct value of received bytes from slave device so using strlen() then reseting entire buffer. */
                 // serialReadResp = strlen(readbuf);
-                printf("b.Read Response %d : ", serialReadResp);
+                printf("b.Read Response %d , Expected Length %d : ", serialReadResp, expectedModbusBytes);
 
                 printf("\n Print the all byte \n");
                 printResponseByte(readbuf, serialReadResp);
@@ -309,6 +316,13 @@ int main()
 
                         iec104StrCtr++;
                     }
+
+                    /* Setting modbusData for all unmapped modbus address for current rowid */
+                    if ((modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]) != 0)
+                    {
+                        unmappedModbusAddressCtr = unmappedModbusAddressCtr + (modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    }
+
                     // break;
                 }
                 else
@@ -360,7 +374,6 @@ int main()
 
                 memset(readbuf, 0, sizeof(readbuf));
                 memset(writebuf, 0, sizeof(writebuf));
-                usleep(200000);
             }
 
             if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
@@ -393,6 +406,7 @@ int open_port()
 
     sprintf(portPath, "/dev/%s", port);
     fd = open(portPath, O_RDWR | O_NOCTTY | O_NDELAY | O_EXCL);
+    // fd = open(portPath, O_RDWR | O_NOCTTY | O_NDELAY | O_EXCL | O_);
     // fd = open("/dev/ttyLP3", O_RDWR | O_NOCTTY | O_EXCL);
     printf("Opening port %s\n", portPath);
     if (fd == -1)
@@ -404,7 +418,8 @@ int open_port()
 
     fcntl(fd, F_SETFL, 0);
 
-    struct termios options;
+    // struct termios options; //declared globally for setting read timeout on every read.
+
     // tcgetattr(fd, &options);
     memset(&options, 0, sizeof(struct termios));
 
@@ -532,7 +547,7 @@ int open_port()
     // options.c_oflag &= ~OXTABS; // Prevent conversion of tabs to spaces (NOT PRESENT ON LINUX)
     // options.c_oflag &= ~ONOEOT; // Prevent removal of C-d chars (0x004) in output (NOT PRESENT ON LINUX)
 
-    options.c_cc[VTIME] = 0; // Wait for up to 1s (10 deciseconds), returning as soon as any data is received.
+    options.c_cc[VTIME] = 10; // Wait for up to 1s (10 deciseconds), returning as soon as any data is received. 5 deciseconds = 500 ms. For READ TIMEOUT.
     options.c_cc[VMIN] = 0;
     /* TEST ENDS */
 

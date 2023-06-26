@@ -1,9 +1,9 @@
 /**
- * @file multi_thread_client.c
+ * @file modbus_tcp_thread.c
  * @author digireach (you@domain.com)
  * @brief
  * @version 1.1
- * @date 2022-07-29
+ * @date 2023-06-26
  *
  * @copyright Copyright (c) 2022
  *
@@ -24,6 +24,7 @@
 #include <time.h>
 #include <errno.h>
 #include <stdbool.h>
+#include <signal.h>
 
 #define MODBUS_CONNECTION_TYPE 2 /* 1 = Modbus Serial, 2 = Modbus TCP .This must be defined before modbusCommon.h.*/
 
@@ -35,12 +36,13 @@ void printResponseByte(unsigned char *buf, int len);
 int getModbusStrCount();
 int getStrCountByIP(char *ip);
 int getIEC104CountByIP(char *ip);
+
 void *modbusTCP(void *arg)
 {
     printf("\n*Inside modbus TCP*\n ");
     char data[100], ip[15] = {0};
     float slope, b_yintercept;
-    int sid = 0, ftype = 0, sadd = 0, prevModbusAddress = -2, hadd = 0, ladd = 0, pointsLowerByte = 0, pointsHigherByte = 0, dtype = 0, rowid = -1, map = 0, ab = 0, count = 0, port = 0, objAdd = 0, asdu = 0, point = 0, modStrCount = 0, i = 0, mReadFunStatus, prevRowId = -1, tcpWriteResp = 0, tcpReadRes;
+    int sid = 0, ftype = 0, sadd = 0, prevModbusAddress = -2, hadd = 0, ladd = 0, pointsLowerByte = 0, pointsHigherByte = 0, dtype = 0, rowid = -1, map = 0, ab = 0, count = 0, port = 0, objAdd = 0, asdu = 0, point = 0, modStrCount = 0, i = 0, mReadFunStatus, prevRowId = -1, tcpWriteResp = 0, tcpReadRes = 0;
     int sockfd, tempRowid, modbusDataPoints = 0, connectState, modbusStrCount = 0, modbusStrCtr = 0, iec104StrCount = 0, iec104StrCtr = 0, totalModbusAddress = 0, totalMappedModbusAddress = 0, unmappedModbusAddressCtr = 0, rowidTotalMappedModbusAddr = 0;
     char command[300] = {0}, mapSqlCommand[300] = {0}, tempIP[15] = {0}, tempIP2[15] = {0};
     FILE *fp, *fmapSql;
@@ -64,6 +66,11 @@ void *modbusTCP(void *arg)
     /* Getting total modbus rows for current ip*/
     modbusStrCount = getStrCountByIP(tempIP);
 
+    if (modbusStrCount <= 0)
+    {
+        printf("\n No modbus mapping for modbus tcp found!\n");
+        pthread_exit(NULL);
+    }
     // printf("\n1\n");
     /* Getting total mapped rows for current ip*/
     iec104StrCount = getIEC104CountByIP(tempIP2);
@@ -302,11 +309,6 @@ void *modbusTCP(void *arg)
 
         // printf("ConnectState %d \n", connectState);
 
-        // FD_ZERO(&fdset);
-        // FD_SET(sockfd, &fdset);
-        // tv.tv_sec = 2;
-        // tv.tv_usec = 0;
-
         // setting all flag to 1;
         resetNTFlagList(ntSHMIdList, iec104StrCount);
 
@@ -332,8 +334,29 @@ void *modbusTCP(void *arg)
             pthread_exit(NULL);
             // return -1;
         }
+        /* ----------------- test timeout----------------------------*/
+        // FD_ZERO(&fdset);
+        // FD_SET(sockfd, &fdset);
 
-        fcntl(sockfd, F_SETFL, O_NONBLOCK);
+        tv.tv_sec = 00;
+        tv.tv_usec = 700000;
+        // tv.tv_usec = 1000000;
+
+        if (setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, (const char *)&tv, sizeof(struct timeval)) < 0)
+        {
+            perror("\nsetsockopt recevive timeout error\n");
+            // exit(EXIT_FAILURE);
+        }
+
+        // if (setsockopt(sockfd, SOL_SOCKET, SO_SNDTIMEO, (const char *)&tv, sizeof(struct timeval)) < 0)
+        // {
+        //     perror("\nsetsockopt send timeout error\n");
+        //     // exit(EXIT_FAILURE);
+        // }
+
+        /* ----------------- test timeout----------------------------*/
+
+        // fcntl(sockfd, F_SETFL, O_NONBLOCK);
         do
         {
 
@@ -378,14 +401,18 @@ void *modbusTCP(void *arg)
             modbusStrCtr = 0;
             iec104StrCtr = 0;
             uint8_t expectedModbusBytes = 0;
+            int modbusFailResponseCounter = 0;
             /* Resetting unmapped list modbus counter to be updated again */
             unmappedModbusAddressCtr = 0;
 
             /* Send/Received modbus over tcp for each row id */
             while (modbusStrCtr < modbusStrCount)
             {
+                /* Updating current modbus string rowid status to 1 indicating data received successfully to shared memory. */
+                datatypeUnion modbusResponseStatus;
+                modbusResponseStatus.uc = 0;
 
-                printf("\n modbusTCPStrArr[%d] = %s", modbusStrCtr, modbusTCPStrArr[modbusStrCtr]);
+                printf("\n modbusTCPStrArr[%d] = %s ", modbusStrCtr, modbusTCPStrArr[modbusStrCtr]);
                 sscanf(modbusTCPStrArr[modbusStrCtr], "%d|%x|%x|%d|%x|%x|%d|%d|%d|%d|%20[^|]|%d|%d|%d|%d|%f|%f", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte, &modbusDataPoints, &dtype, &map, tempIP, &port, &objAdd, &asdu, &point, &b_yintercept, &slope);
                 /* Start Address starts from given - 1 */
                 sadd--;
@@ -404,7 +431,7 @@ void *modbusTCP(void *arg)
                      * @brief Calculating total response bytes the slave device should return for coil (01)/ input status (02)
                      *  where 9 = TCP Header (6 byte) + slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte)
                      **/
-                    expectedModbusBytes = 9 + (pointsLowerByte / 8) + 1;
+                    expectedModbusBytes = pointsLowerByte % 8 == 0 ? 9 + (pointsLowerByte / 8) : 9 + ((pointsLowerByte / 8) + 1);
                 }
 
                 // printf("%d|%x|%x|%x|%x|%d|%d|%d|%d|%d|%d|%f|%f|%d|%s\n", mappingDetails[iec104StrCtr].rowid, sid, ftype, hadd, ladd, pointsLowerByte, dtype, map, objAdd, asdu, point, b_yintercept, slope, port, ip);
@@ -427,7 +454,7 @@ void *modbusTCP(void *arg)
                 // printf("Socket Error :: %d\n", so_error);
 
                 tcpWriteResp = write(sockfd, writebuf, 12);
-                usleep(250000);
+                // usleep(400000);
                 tcpReadRes = read(sockfd, readbuf, 249);
 
                 printf("\nWrite Respone %d : ", tcpWriteResp);
@@ -438,16 +465,18 @@ void *modbusTCP(void *arg)
                 // printf("%s\n", strerror(errno));
 
                 // sleep(1);
-                printf("\nRead Response %d : ", tcpReadRes);
+                printf("\nRead Response %d , Expected Length %d : ", tcpReadRes, expectedModbusBytes);
                 printResponseByte(readbuf, tcpReadRes);
 
-                if ((tcpReadRes == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0 || !(readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1] && expectedModbusBytes == tcpReadRes))
-                {
-                    // printf("Breaking from main send/receive while loop.\n");
+                // if ((tcpReadRes == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0 || !(readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1] && expectedModbusBytes == tcpReadRes))
+                // {
+                //     printf("Incorrect data received !\n");
 
-                    // reconnect with tcp so breaking loop
-                    break;
-                }
+                //     // printf("Breaking from main send/receive while loop.\n");
+
+                //     // reconnect with tcp so breaking loop
+                //     break;
+                // }
 
                 // errno = 0;
                 // perror("Error printed by response : ");
@@ -455,10 +484,14 @@ void *modbusTCP(void *arg)
 
                 // printf("\n Received , Slave ID : %d, Function Code : %d, Total Register : %d", readbuf[6], readbuf[7], readbuf[8]);
 
-                // comparing only slave id([6]) and function code[7], BUT NOT NO. OF DATABYTES
-                if (readbuf[6] == writebuf[6] && readbuf[7] == writebuf[7])
+                // comparing only slave id([6]) and function code[7] and no. of bytes where ModbusRespDataStart = 9 for tcp 6 (tcp frames) + 1 slave id + 1 function code + 1 [total bytes]
+                if ((readbuf[ModbusRespDataStart - 3] == writebuf[ModbusRespDataStart - 3]) && (readbuf[ModbusRespDataStart - 2] == writebuf[ModbusRespDataStart - 2]) && (expectedModbusBytes == tcpReadRes))
                 {
+
                     // printf("\n8 iec104 ctr : %d , total iec104 strings : %d , modbus rowid = %d , iec104 row id : %d\n", iec104StrCtr, iec104StrCount, rowid, mappingDetails[iec104StrCtr].rowid);
+
+                    /* If correct modbus response received then set 1 for showing on UI about current modbus string success status*/
+                    modbusResponseStatus.uc = 1;
 
                     if (iec104StrCount != 0)
                     {
@@ -484,13 +517,69 @@ void *modbusTCP(void *arg)
                         unmappedModbusAddressCtr = setUnmappedModbusAddressData(readbuf, rowid, dtype, sadd, modbusDataPoints, unmappedModbusAddressList, unmappedModbusAddressCtr, modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
                     }
                 }
+                else
+                {
+                    printf("Incorrect data received !\n");
+                    modbusResponseStatus.uc = 0;
+
+                    /* Setting modbusData for all unmapped modbus address for current rowid */
+                    if ((modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]) != 0)
+                    {
+                        unmappedModbusAddressCtr = unmappedModbusAddressCtr + (modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    }
+
+                    /* Checking modbus error function code for all function type i.e. for Coil Status, Input Status, Holding Reg , Input Register. Here highest bit set so 0x80 + function code.*/
+                    if ((tcpReadRes == ModbusRespDataStart && ((readbuf[ModbusRespDataStart - 2] >= 0x81) && (readbuf[ModbusRespDataStart - 2] <= 0x84))))
+                    {
+                        printf("\n Modbus Exception Detected ! Error code 0x %x \n", readbuf[ModbusRespDataStart - 1]);
+                        if (iec104StrCount != 0)
+                        {
+                            datatypeUnion ntData;
+                            ntData.uc = 1;
+                            while (iec104StrCtr < iec104StrCount)
+                            {
+                                // printf("Inside if---while of modbus error,::::::::::::::: iec104 str ctr : %d ::::::::::::::::::::::: \n", iec104StrCtr);
+
+                                /* Breaking loop if mapping not found for current rowid.*/
+                                if (mappingDetails[iec104StrCtr].rowid != rowid)
+                                {
+                                    // printf("Inside if---while, breaking before setting no matching rowid found (%d !=  %d)!", mappingDetails[iec104StrCtr].rowid, rowid);
+                                    break;
+                                }
+
+                                /* Resetting mapid NT Flag. No data found.*/
+                                updateValueToShareMemory(NT_SHMEM_START_ADDR + mappingDetails[iec104StrCtr].mapid, &ntData, 0, TYPE_BINARY, 1);
+
+                                iec104StrCtr++;
+                            }
+                        }
+                    }
+                    else if (tcpWriteResp <= 0 || tcpReadRes <= 0)
+                    {
+                        modbusFailResponseCounter++;
+
+                        // if (modbusStrCtr == 9)
+                        // {
+                        //     printf("\n Waiting fror 20 seconds....\n");
+                        //     sleep(20);
+                        //     tcpWriteResp = write(sockfd, writebuf, 12);
+                        //     printf("\n Written . waiting for 5 seconds \n");
+
+                        //     sleep(5);
+                        //     tcpReadRes = read(sockfd, readbuf, 249);
+                        //     printf("\n Checking write state again. Write response %d , read response : %d\n", tcpWriteResp, tcpReadRes);
+                        // }
+
+                        // getsockopt(sockfd, SOL_BLUETOOTH, SO_ERROR, &so_error, &socketLen);
+                        // temp11 = so_error;
+                        // printf("\n Socket error %d \n", ip, port, j++, so_error);
+                        // printf("\nUnexpected count received.\n");
+                        // break;
+                    }
+                }
 
                 printf("\n Setting modbus status of rowid : %d \n", rowid);
 
-                /* Updating current modbus string rowid status to 1 indicating data received successfully to shared memory. */
-                datatypeUnion modbusResponseStatus;
-
-                modbusResponseStatus.uc = 1;
                 updateValueToShareMemory(MODBUS_STATUS_START_ADDR + rowid, &modbusResponseStatus, 0, TYPE_BINARY, 1);
 
                 i++;
@@ -505,12 +594,16 @@ void *modbusTCP(void *arg)
                 point = 0;
                 b_yintercept = 0;
                 slope = 0;
-                usleep(50000); // delay between strings
+                // usleep(100000); // delay between strings
                 memset(readbuf, 0, sizeof(readbuf));
                 memset(writebuf, 0, sizeof(writebuf));
 
             } /* end of while, reading modbus str */
-            if ((tcpReadRes == 9 && readbuf[8] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0 || !(readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1] && expectedModbusBytes == tcpReadRes))
+
+            printf("\n Modbus Fail Response counter : %d \n", modbusFailResponseCounter);
+            // sleep(5);
+            if (modbusFailResponseCounter == modbusStrCount)
+            // if ((tcpReadRes == 9 && readbuf[8] == 0xb) || tcpReadRes <= 0 || tcpWriteResp <= 0 || !(readbuf[0] == writebuf[0] && readbuf[1] == writebuf[1] && expectedModbusBytes == tcpReadRes))
             {
                 // reconnect with tcp so breaking loop
                 printf("%s:%d disconnected. So breaking from outer send/receive while loop.\n", ip, port);
@@ -535,6 +628,7 @@ void *modbusTCP(void *arg)
 
 int main()
 {
+
     FILE *fp;
     int modStrCount = getModbusStrCount(), i = 0;
     pthread_t thread_id_list[modStrCount];
