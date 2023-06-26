@@ -315,6 +315,13 @@ int main()
 
                         iec104StrCtr++;
                     }
+
+                    /* Setting modbusData for all unmapped modbus address for current rowid */
+                    if ((modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]) != 0)
+                    {
+                        unmappedModbusAddressCtr = unmappedModbusAddressCtr + (modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    }
+
                     // break;
                 }
                 else

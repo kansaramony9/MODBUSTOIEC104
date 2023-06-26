@@ -522,6 +522,12 @@ void *modbusTCP(void *arg)
                     printf("Incorrect data received !\n");
                     modbusResponseStatus.uc = 0;
 
+                    /* Setting modbusData for all unmapped modbus address for current rowid */
+                    if ((modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]) != 0)
+                    {
+                        unmappedModbusAddressCtr = unmappedModbusAddressCtr + (modbusDataPoints - rowidWiseMappedModbusCountList[modbusStrCtr]);
+                    }
+
                     /* Checking modbus error function code for all function type i.e. for Coil Status, Input Status, Holding Reg , Input Register. Here highest bit set so 0x80 + function code.*/
                     if ((tcpReadRes == ModbusRespDataStart && ((readbuf[ModbusRespDataStart - 2] >= 0x81) && (readbuf[ModbusRespDataStart - 2] <= 0x84))))
                     {
