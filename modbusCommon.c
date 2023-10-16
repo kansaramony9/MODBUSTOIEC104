@@ -14,7 +14,7 @@ void setGlobalModbusRespDataStart()
     if (ModbusConnectionType == 1)
     {
         ModbusRespDataStart = 3;
-    }
+        }
     else
     {
         ModbusRespDataStart = 9;

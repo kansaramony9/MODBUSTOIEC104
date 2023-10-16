@@ -30,6 +30,9 @@
 
 #include "modbusCommon.h"
 
+/* Declared in modbusCommon.c */
+extern int RS485_ECHO_ON;
+
 #pragma region function declarations
 
 void printResponseByte(unsigned char *buf, int len);
@@ -423,7 +426,7 @@ void *modbusTCP(void *arg)
                      * @brief Calculating total response bytes the slave device should return for holding (03)/ input register (04)
                      *  where 9 = TCP Header (6 byte) + slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte)
                      **/
-                    expectedModbusBytes = 9 + (pointsLowerByte * 2);
+                    expectedModbusBytes = RS485_ECHO_ON + 9 + (pointsLowerByte * 2);
                 }
                 else
                 {
@@ -431,7 +434,7 @@ void *modbusTCP(void *arg)
                      * @brief Calculating total response bytes the slave device should return for coil (01)/ input status (02)
                      *  where 9 = TCP Header (6 byte) + slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte)
                      **/
-                    expectedModbusBytes = pointsLowerByte % 8 == 0 ? 9 + (pointsLowerByte / 8) : 9 + ((pointsLowerByte / 8) + 1);
+                    expectedModbusBytes = pointsLowerByte % 8 == 0 ? RS485_ECHO_ON + 9 + (pointsLowerByte / 8) : RS485_ECHO_ON + 9 + ((pointsLowerByte / 8) + 1);
                 }
 
                 // printf("%d|%x|%x|%x|%x|%d|%d|%d|%d|%d|%d|%f|%f|%d|%s\n", mappingDetails[iec104StrCtr].rowid, sid, ftype, hadd, ladd, pointsLowerByte, dtype, map, objAdd, asdu, point, b_yintercept, slope, port, ip);
@@ -641,6 +644,9 @@ int main()
     /* Setting global value defined in modbusCommon.h.1 = Modbus Serial, 2 = Modbus TCP. */
     ModbusConnectionType = 2;
     setGlobalModbusRespDataStart();
+
+    /* Setting request modbus buffer size which will be used to calculate modbus response string since response buffer contains request bytes */
+    RS485_ECHO_ON = 12;
 
     /* Setting signal alarm handler in case of segmentation fault or killed to reset all */
     setSignalAlarmHandler();

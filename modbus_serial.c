@@ -31,6 +31,8 @@
 
 int fd;
 struct termios options;
+/* Declared in modbusCommon.c */
+extern int RS485_ECHO_ON;
 
 #pragma region function declarations
 
@@ -51,6 +53,9 @@ int main()
     char modbusSerialStrArr[modStrCount][SQLITE_RESULT_SIZE], iec104StrArr[iec104StrCount][SQLITE_RESULT_SIZE], iec104Str[SQLITE_RESULT_SIZE], res[SQLITE_RESULT_SIZE] = {0}, mapSqlCommand[400] = {0};
 
     int rowid = 0, sid = 0, ftype = 0, hadd = 0, ladd = 0, modbusDataPoints = 0, pointsHigherByte = 0, pointsLowerByte = 0, crc1 = 0, crc2, dtype = 0, sadd = 0, map = 0, totalModbusAddress = 0, totalMappedModbusAddress = 0, rowidTotalMappedModbusAddr = 0, serialWriteResp = 0, serialReadResp = 0;
+
+    /* Setting request modbus buffer size which will be used to calculate modbus response string since response buffer contains request bytes */
+    RS485_ECHO_ON = 8;
 
     unsigned char writebuf[12] = {0};
     unsigned char readbuf[255] = {0};
@@ -253,7 +258,7 @@ int main()
                      * @brief Calculating total response bytes the slave device should return for holding (03)/ input register (04)
                      *  where 5 = slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte) + crc (2 bytes)
                      **/
-                    expectedModbusBytes = 5 + (pointsLowerByte * 2);
+                    expectedModbusBytes = RS485_ECHO_ON + 5 + (pointsLowerByte * 2);
                 }
                 else
                 {
@@ -262,7 +267,7 @@ int main()
                      *  where 5 = slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte) + crc (2 bytes)
                      **/
 
-                    expectedModbusBytes = pointsLowerByte % 8 == 0 ? 9 + (pointsLowerByte / 8) : 9 + ((pointsLowerByte / 8) + 1);
+                    expectedModbusBytes = pointsLowerByte % 8 == 0 ? RS485_ECHO_ON + 9 + (pointsLowerByte / 8) : RS485_ECHO_ON + 9 + ((pointsLowerByte / 8) + 1);
                 }
 
                 writebuf[0] = sid;

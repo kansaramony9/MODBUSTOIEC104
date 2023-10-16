@@ -1,6 +1,6 @@
 # MODBUSTOIEC104
 
-Modbus to IEC104 Converter
+Modbus to IEC104 Converter with ECHO on. In `modbusCommon.c` there is flag declared with name 'RS485_ECHO_ON' and its value is set in 'modbus_serial.c' and 'modbus_tcp_thread.c' which will be equal to the size of Modbus Master request string since in modbus response string some board echoes the request string also in the response buffer.
 
 IEC104 Software
 
@@ -18,7 +18,7 @@ d. SQLITE 3 as database
 => Run below command to create iec104 sqlite database:-
 $ cd /www/pages/iec104 && sqlite3 db/iec104 '.read db/schema.sql'
 
-============================ 
+============================
 "
 
 <html><body>
