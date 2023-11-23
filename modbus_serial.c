@@ -262,7 +262,7 @@ int main()
                      *  where 5 = slave Id (1 byte) + func. code (1 byte) + total bytes( 1 byte) + crc (2 bytes)
                      **/
 
-                    expectedModbusBytes = pointsLowerByte % 8 == 0 ? 9 + (pointsLowerByte / 8) : 9 + ((pointsLowerByte / 8) + 1);
+                    expectedModbusBytes = pointsLowerByte % 8 == 0 ? 5 + (pointsLowerByte / 8) : 5 + ((pointsLowerByte / 8) + 1);
                 }
 
                 writebuf[0] = sid;
