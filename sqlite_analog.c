@@ -52,7 +52,7 @@ void main(int argc, char *argv[])
 	pclose(fp);
 	
 	//system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
-	//system("/home/root/spamconversatio &");
+	//system("/home/ps110/spamconversatio &");
 	// pclose(fp);
 	while (1)
 	{
@@ -127,7 +127,7 @@ int mread(char channelName[],int map,int objAdd,int asdu,int point,float b_yinte
 
 	if(map != 0){
 		printf("\n Entering spamconversatio");
-		sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f %s &",rowidd,objAdd,asdu,point,b_yintercept,slope,channelName);
+		sprintf(command,"/home/ps110/spamconversatio %d %d %d %d %f %f %s &",rowidd,objAdd,asdu,point,b_yintercept,slope,channelName);
 		system(command);
 		sprintf(command,"echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt",map); 
 		// sprintf(command,"echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt",rowidd); //original

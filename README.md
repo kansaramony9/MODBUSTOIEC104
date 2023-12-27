@@ -18,7 +18,7 @@ d. SQLITE 3 as database
 => Run below command to create iec104 sqlite database:-
 $ cd /www/pages/iec104 && sqlite3 db/iec104 '.read db/schema.sql'
 
-============================ 
+============================
 "
 
 <html><body>
@@ -32,7 +32,7 @@ location.replace("iec104/index.php")
 ============================
 
 3. Make sure "devicesummary.xml" and "db" directory(database folder having iec104 database) must be present at path /www/pages/iec104/
-4. .out file must be kept inside "/home/root/" and .txt files(text files contains data for mapped device as well as modbus device) must be placed inside "/www/pages/iec104/data_text/"
+4. .out file must be kept inside "/home/ps110/" and .txt files(text files contains data for mapped device as well as modbus device) must be placed inside "/www/pages/iec104/data_text/"
 
 =>Database:-
 Default path:- /www/pages/iec104/db

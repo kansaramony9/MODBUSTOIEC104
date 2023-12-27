@@ -184,7 +184,7 @@ void main(int argc, char *argv[])
 			memset(data, 0, sizeof(data));
 		}
 		//system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
-		//system("/home/root/spamconversatio &");
+		//system("/home/ps110/spamconversatio &");
 		pclose(fp);
 		usleep(300000);
 	}
@@ -273,7 +273,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}		
 			}
 				memset(bin_buf,0,sizeof(bin_buf));
-				sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
+				sprintf(command,"/home/ps110/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
 				system(command);
 			break;
 		case 2:
@@ -297,7 +297,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 					system(command);
 				}
 			}
-				sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
+				sprintf(command,"/home/ps110/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
 				system(command);
 			break;
 		case 3:
@@ -322,7 +322,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 			
-			sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
+			sprintf(command,"/home/ps110/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
 			system(command);
 			break;
 		case 4:
@@ -348,7 +348,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 			
-			sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
+			sprintf(command,"/home/ps110/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
 			system(command);
 			break;
 		case 5:
@@ -374,7 +374,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 			
-			sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
+			sprintf(command,"/home/ps110/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
 			system(command);
 			break;
 		case 6:
@@ -400,7 +400,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 			
-			sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
+			sprintf(command,"/home/ps110/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
 			system(command);
 			break;
 		case 7:
@@ -430,7 +430,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 			
-			sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
+			sprintf(command,"/home/ps110/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
 			system(command);
 			break;
 		default:

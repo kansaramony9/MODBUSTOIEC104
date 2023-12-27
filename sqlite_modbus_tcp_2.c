@@ -276,7 +276,7 @@ void *mread(void *args)
 			}
 			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, tcpData->rowidd);
 			system(command);
-			// sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
+			// sprintf(command,"/home/ps110/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
 			// system(command);
 			break;
 		case 3: //Unsigned Int16
@@ -426,7 +426,7 @@ void *mread(void *args)
 			}
 			sprintf(command, "echo -n \"%s\" > /www/pages/iec104/data_text/id%d.txt", filedatabuf, tcpData->rowidd);
 			system(command);
-			// sprintf(command,"/home/root/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
+			// sprintf(command,"/home/ps110/spamconversatio %d %d %d %d &",rowidd,map,llimit,ulimit);
 			// system(command);
 			break;
 		default:
@@ -439,7 +439,7 @@ void *mread(void *args)
 		// if (map != 0 && frm1 != 1)
 		{
 			printf("Sending Spanconversation\n ");
-			sprintf(command, "/home/root/spamconversatio %d %d %d %d %f %f &", tcpData->rowidd, tcpData->objAdd, tcpData->asdu, tcpData->point, tcpData->b_yintercept, tcpData->slope);
+			sprintf(command, "/home/ps110/spamconversatio %d %d %d %d %f %f &", tcpData->rowidd, tcpData->objAdd, tcpData->asdu, tcpData->point, tcpData->b_yintercept, tcpData->slope);
 			system(command);
 
 			printf("MREAD if after switch \n ");
@@ -448,12 +448,12 @@ void *mread(void *args)
 			system(ntcommand);
 		}
 
-		// sprintf(command,"echo -n \"1,\" > /home/root/alldip.txt");
+		// sprintf(command,"echo -n \"1,\" > /home/ps110/alldip.txt");
 		// system(command);
 	}
 	else
 	{
-		// sprintf(command,"echo -n \"0,\" > /home/root/alldip.txt");
+		// sprintf(command,"echo -n \"0,\" > /home/ps110/alldip.txt");
 		// system(command);
 		printf("\nMREAD else\n ");
 

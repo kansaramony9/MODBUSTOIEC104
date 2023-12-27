@@ -1444,7 +1444,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 	}
 
 	printf("spontaneous time : %02i %02i %02i %02i %02i %02i %02i \n", newTime.encodedValue[0], newTime.encodedValue[1], newTime.encodedValue[2], newTime.encodedValue[3], newTime.encodedValue[4], newTime.encodedValue[5], newTime.encodedValue[6]);
-	// system("echo \"1\" > /home/root/runnning.txt");
+	// system("echo \"1\" > /home/ps110/runnning.txt");
 
 	// fmain = fopen("/www/pages/iec104/data_text/perofchange.txt", "r");
 	// if (fmain == NULL)

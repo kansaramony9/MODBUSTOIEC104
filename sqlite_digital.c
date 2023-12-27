@@ -72,7 +72,7 @@ void main(int argc, char *argv[])
 	pclose(fp);
 
 	//system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
-	//system("/home/root/spamconversatio &");
+	//system("/home/ps110/spamconversatio &");
 	// pclose(fp);
 	while (1 && aidiMappedCount != 0)
 	{

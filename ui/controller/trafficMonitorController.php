@@ -136,7 +136,7 @@ class TrafficMonitorController
         try {
             
             //            $path = "/var/www/html/iec104_v2/db/root/" . $id . ".txt";
-            $output = shell_exec("/home/root/trafficMonitor");
+            $output = shell_exec("/home/ps110/trafficMonitor");
 		//echo $output."<br/>";
             $outputArr = explode("\n",$output);
 		
@@ -191,7 +191,7 @@ class TrafficMonitorController
     {
 	
         try {
-            $command = "/home/root/./trafficMonitor ";
+            $command = "/home/ps110/./trafficMonitor ";
 
             if(strpos($deviceName,'DI') !== false){
                 /* Here -d is for getting digital input details */
@@ -323,7 +323,7 @@ class TrafficMonitorController
             
          
             
-            $output = shell_exec("/home/root/./connectionAndProgramStatus");
+            $output = shell_exec("/home/ps110/./connectionAndProgramStatus");
 		//echo $output."<br/>";
             $outputArr = explode("\n",$output);
 		

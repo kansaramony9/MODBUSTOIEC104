@@ -65,7 +65,7 @@ int main()
 	if (response > 2)
 	{
 		printf("its running..\n");
-		// fp = popen("cat /home/root/runnning.txt", "r");
+		// fp = popen("cat /home/ps110/runnning.txt", "r");
 		// fscanf(fp, "%d", &mid);
 		// pclose(fp);
 		// printf("mid=%d\n", mid);
@@ -79,19 +79,19 @@ int main()
 		// 	if (mapDeviceCount > 0)
 		// 	{
 		// 		system("echo `date`''");
-		// 		system("/home/root/multi_server_shm &");
+		// 		system("/home/ps110/multi_server_shm &");
 		// 		insertToLog("Process is killed.So starting again.", 5);
 		// 	}
 		// }
 		// else /* Set running status to 0 every minute for multi_server_shm iec104 */
 		// {
-		// 	system("echo \"0\" > /home/root/runnning.txt");
+		// 	system("echo \"0\" > /home/ps110/runnning.txt");
 		// }
 	}
 	else if (mapDeviceCount > 0)
 	{
 		insertToLog("Program is stopped ! So starting again.", 5);
-		system("/home/root/multi_server_shm &");
+		system("/home/ps110/multi_server_shm &");
 	}
 	response = 0;
 	/////////////////////////////////////////////////
@@ -117,7 +117,7 @@ int main()
 	}
 	else if (serialDeviceCount > 0) //if modbus_tcp is not running and devices are present then run again
 	{
-		system("/home/root/modbus_serial &");
+		system("/home/ps110/modbus_serial &");
 	}
 	response = 0;
 	////////////////////////////////////////////////
@@ -143,7 +143,7 @@ int main()
 	}
 	else if (tcpDeviceCount > 0) //if modbus_tcp is not running and devices are present then run again
 	{
-		system("/home/root/modbus_tcp_thread &");
+		system("/home/ps110/modbus_tcp_thread &");
 	}
 	response = 0;
 	//////////////////////////////////////////
@@ -169,7 +169,7 @@ int main()
 	}
 	else if (analogInMappedCount > 0) //if modbus_tcp is not running and devices are present then run again
 	{
-		system("/home/root/sqlite_analog &");
+		system("/home/ps110/sqlite_analog &");
 	}
 	response = 0;
 	//////////////////////////////////////////
@@ -195,7 +195,7 @@ int main()
 	}
 	else if (digitalInMappedCount > 0) //if modbus_tcp is not running and devices are present then run again
 	{
-		system("/home/root/digital_shm &");
+		system("/home/ps110/digital_shm &");
 	}
 	response = 0;
 }

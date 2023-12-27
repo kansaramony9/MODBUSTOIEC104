@@ -197,7 +197,7 @@ void main(int argc, char *argv[])
 	}
 	pclose(fp);
 	//system("cp /www/pages/iec104/data_text/master1.txt /www/pages/iec104/data_text/master.txt");
-	//system("/home/root/spamconversatio &");
+	//system("/home/ps110/spamconversatio &");
 	// pclose(fp);
 	while (1)
 	{
@@ -303,7 +303,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 			memset(bin_buf, 0, sizeof(bin_buf));
-			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+			// sprintf(command,"/home/ps110/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 			// system(command);
 			break;
 		case 2: //Signed Int16
@@ -327,7 +327,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 					system(command);
 				}
 			}
-			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+			// sprintf(command,"/home/ps110/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 			// system(command);
 			break;
 		case 3: //Unsigned Int16
@@ -352,7 +352,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 
-			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+			// sprintf(command,"/home/ps110/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 			// system(command);
 			break;
 		case 4: //Signed Int32
@@ -378,7 +378,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 
-			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+			// sprintf(command,"/home/ps110/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 			// system(command);
 			break;
 		case 5: //Unsigned Int32
@@ -404,7 +404,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 
-			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+			// sprintf(command,"/home/ps110/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 			// system(command);
 			break;
 		case 6: //Float
@@ -430,7 +430,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 
-			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+			// sprintf(command,"/home/ps110/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 			// system(command);
 			break;
 		case 7: //Float Inverse
@@ -460,7 +460,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 				}
 			}
 
-			// sprintf(command,"/home/root/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
+			// sprintf(command,"/home/ps110/spamconversatio %d %d %d %d %f %f &",rowidd,objAdd,asdu,point,b_yintercept,slope);
 			// system(command);
 			break;
 		default:
@@ -472,7 +472,7 @@ int mread(int sid1, int fty1, int hadd, int ladd, int poit1, int poit2,
 		if (map != 0)
 		{
 			printf("\n Entering spamconversatio");
-			sprintf(command, "/home/root/spamconversatio %d %d %d %d %f %f &", rowidd, objAdd, asdu, point, b_yintercept, slope);
+			sprintf(command, "/home/ps110/spamconversatio %d %d %d %d %f %f &", rowidd, objAdd, asdu, point, b_yintercept, slope);
 			system(command);
 
 			sprintf(command, "echo -n \"0\" > /www/pages/iec104/data_text/nt%d.txt", map);

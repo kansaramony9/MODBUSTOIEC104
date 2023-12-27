@@ -3,7 +3,7 @@
 #include <stdlib.h>
 int main()
 {
-    system("/home/root/export.sh &");
+    system("/home/ps110/export.sh &");
     sleep(1);
     return 0;
 }

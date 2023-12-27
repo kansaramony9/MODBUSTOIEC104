@@ -737,7 +737,7 @@ runProg();
 // copyToDevices("192.168.106.10");
 
 //echo uploadFirmware(array("name" => "update_firmware.tar.gz","tmp_name" => ""));
-//echo uploadTxtFile(array("name" => "dcesummary.xml","tmp_name" =>"/www/pages/iec104/devicesummary.xml"),"/home/root/data_text/");
+//echo uploadTxtFile(array("name" => "dcesummary.xml","tmp_name" =>"/www/pages/iec104/devicesummary.xml"),"/home/ps110/data_text/");
 //echo shell_exec("cp -r /www/pages/iec104/my_upload/upload/pages /www/");
 
 //runProg();
