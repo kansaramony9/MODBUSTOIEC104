@@ -36,7 +36,7 @@ union modbus_dataType_union
 	unsigned char uc;
 };
 
-int mread(char[], int);
+int mread(char[], int, int);
 int getDoublePointValue(int, int);
 int writeToIEC104ShareMem(int addr, int value);
 
@@ -47,8 +47,8 @@ void main(int argc, char *argv[])
 	char channelName[5] = {0};
 	float slope = 0, b_yintercept = 0;
 	int mapIdCountArr[10];
-	int gpio_no = 0, rowid = 0, mapid = 0, prevmapid = -1, objAdd = 0, asdu = 0, point = 0, mapIdTotal = 0, aidiMappedCount = 0, i = 0, j = 0, count = 0, finalValue = -1, point1 = -1, point2 = -1;
-	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT card.channel,card.rowid,card.gpio_no,map.mapid,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM card INNER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid >= 3 ORDER BY map;\';";
+	int gpio_no = 0, chip_no = 0, rowid = 0, mapid = 0, prevmapid = -1, objAdd = 0, asdu = 0, point = 0, mapIdTotal = 0, aidiMappedCount = 0, i = 0, j = 0, count = 0, finalValue = -1, point1 = -1, point2 = -1;
+	char *command = "sqlite3 /www/pages/iec104/db/iec104 \'SELECT card.channel,card.rowid,card.chip_no,card.gpio_no,map.mapid,map.object_address,map.slave_type,map.points,map.b_yintercept,map.slope FROM card INNER JOIN map ON card.map = map.mapid WHERE card.map != 0 AND card.rowid >= 3 ORDER BY map;\';";
 	char temp[100] = {0};
 
 	/* Reading count for each mapid */
@@ -97,12 +97,12 @@ void main(int argc, char *argv[])
 		while (i != mapIdTotal)
 		{
 			printf("===================\n\n Str %d = %s", i + 1, modbusStr[j]);
-			sscanf(modbusStr[j], "%5[^|]|%d|%d|%d|%d|%d|%d|%f|%f", channelName, &rowid, &gpio_no, &mapid, &objAdd, &asdu, &point, &b_yintercept, &slope);
-			printf("%s|%d|%d|%d|%d|%d|%f|%f\n", channelName, gpio_no, mapid, objAdd, asdu, point, b_yintercept, slope);
+			sscanf(modbusStr[j], "%5[^|]|%d|%d|%d|%d|%d|%d|%d|%f|%f", channelName, &rowid, &chip_no, &gpio_no, &mapid, &objAdd, &asdu, &point, &b_yintercept, &slope);
+			printf("%s|%d|%d|%d|%d|%d|%d|%f|%f\n", channelName, chip_no, gpio_no, mapid, objAdd, asdu, point, b_yintercept, slope);
 			printf("\n Reading Channel %s", channelName);
 			printf("\n Mapid %d has count %d", mapid, mapIdCountArr[i]);
 
-			point1 = mread(channelName, gpio_no);
+			point1 = mread(channelName, chip_no, gpio_no);
 
 			/* Writing digital input value to shared memory*/
 			writeToIEC104ShareMem(DIGITAL_STATUS_SHEM_START_ADDR + rowid, point1);
@@ -112,8 +112,8 @@ void main(int argc, char *argv[])
 			if (mapIdCountArr[i] == 2 && (asdu >= 4 && asdu <= 6))
 			{
 				j++;
-				sscanf(modbusStr[j], "%5[^|]|%d|%d", channelName, &rowid, &gpio_no);
-				point2 = mread(channelName, gpio_no);
+				sscanf(modbusStr[j], "%5[^|]|%d|%d|%d", channelName, &rowid, &chip_no, &gpio_no);
+				point2 = mread(channelName, chip_no, gpio_no);
 
 				/* Writing digital input value to shared memory*/
 				writeToIEC104ShareMem(DIGITAL_STATUS_SHEM_START_ADDR + rowid, point2);
@@ -158,7 +158,7 @@ void main(int argc, char *argv[])
 	}
 }
 
-int mread(char channelName[], int gpio_no)
+int mread(char channelName[], int chip_no, int gpio_no)
 {
 
 	char command[300] = {0};
@@ -167,7 +167,7 @@ int mread(char channelName[], int gpio_no)
 
 	printf("\n * MREAD %s* \n", channelName);
 
-	sprintf(command, "cat /sys/class/gpio/gpio%d/value", gpio_no);
+	sprintf(command, "gpioget %d %d", chip_no, gpio_no);
 	printf("\ncommand = %s", command);
 
 	fp = popen(command, "r");

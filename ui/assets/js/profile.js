@@ -512,6 +512,7 @@ function getGPIODetails(ai, formId) {
 
             console.log(jsonData)
             $('#egpiochannel').val(jsonData['channel'])
+            $('#echipno').val(jsonData['chip_no'])
             $('#egpiono').val(jsonData['gpio_no'])
             $(`#${formId} #erowid`).val(jsonData['rowid'])
         },

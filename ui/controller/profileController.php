@@ -371,9 +371,10 @@ class profileController
         $rowid = $_POST['rowid'];
         $channel = $_POST['channel'];
         $gpio_no = $_POST['gpio_no'];
+        $chip_no = $_POST['chip_no'];
 
-        $aidiDetails = array("rowid" => $rowid, "channel" => $channel, "gpio_no" => $gpio_no);
-
+        $aidiDetails = array("rowid" => $rowid, "channel" => $channel, "gpio_no" => $gpio_no, "chip_no" => $chip_no);
+        
         $status = $this->pModel->card->updateGPIO($aidiDetails);
 
         if ($status === "success") {

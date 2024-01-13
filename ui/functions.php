@@ -163,8 +163,14 @@ function rebootDevice()
  */
 function slopeAndIntercept($ymin, $ymax, $xmin, $xmax)
 {
-    $slope = ($ymax - $ymin) / ($xmax - $xmin);
-    $b_yintercept = $ymin - ($slope * $xmin);
+    try{
+
+        $slope = ($ymax - $ymin) / ($xmax - $xmin);
+        $b_yintercept = $ymin - ($slope * $xmin);
+    }catch(DivisionByZeroError $e){
+        $slope = 0;
+        $b_yintercept = 0;
+    }
     return array($slope, $b_yintercept);
 }
 

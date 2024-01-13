@@ -73,8 +73,10 @@ class Card
     }
     public function updateGPIO($aidiDetails)
     {
-        $q2 = "Update card set `gpio_no`='" . $aidiDetails['gpio_no'] . "' where rowid='" . $aidiDetails['rowid'] . "'";
+        $q2 = "Update card set `gpio_no`='" . $aidiDetails['gpio_no'] . "', `chip_no`='" . $aidiDetails['chip_no'] . "' where rowid='" . $aidiDetails['rowid'] . "'";
 
+        // echo $q2;
+        // exit();
         $re1 = $this->db->exec($q2);
         if (!$re1) {
             // echo $this->db->lastErrorMsg();

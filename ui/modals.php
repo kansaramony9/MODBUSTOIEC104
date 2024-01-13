@@ -414,8 +414,14 @@
 							</td>
 						</tr>
 						<tr>
+							<td>Chip No:<span class="required">*</span></td>
+							<td><input type="number" name="chip_no" id="echipno" class="slider form-control" min="1"
+									required>
+							</td>
+						</tr>
+						<tr>
 							<td>GPIO No:<span class="required">*</span></td>
-							<td><input type="number" name="gpio_no" id="egpiono" class="slider form-control" min="1"
+							<td><input type="number" name="gpio_no" id="egpiono" class="slider form-control" min="0"
 									required>
 							</td>
 						</tr>
