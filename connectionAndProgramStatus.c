@@ -64,9 +64,9 @@ void main()
 
     memset(res, '\0', sizeof(res));
 
-    /* modbus serial program status */
-    fp = popen("pidof modbus_serial", "r");
-    printf("\nModbus_Serial=");
+    /* modbus serial 1 program status */
+    fp = popen("pidof modbus_serial1", "r");
+    printf("\nModbus_Serial1=");
     if (fgets(res, sizeof(res), fp) != NULL)
     {
         printf("1");
@@ -78,6 +78,49 @@ void main()
     pclose(fp);
 
     memset(res, '\0', sizeof(res));
+    /* modbus serial 2 program status */
+    fp = popen("pidof modbus_serial2", "r");
+    printf("\nModbus_Serial2=");
+    if (fgets(res, sizeof(res), fp) != NULL)
+    {
+        printf("1");
+    }
+    else
+    {
+        printf("0");
+    }
+    pclose(fp);
+
+    memset(res, '\0', sizeof(res));
+    /* modbus serial 3 program status */
+    fp = popen("pidof modbus_serial3", "r");
+    printf("\nModbus_Serial3=");
+    if (fgets(res, sizeof(res), fp) != NULL)
+    {
+        printf("1");
+    }
+    else
+    {
+        printf("0");
+    }
+    pclose(fp);
+
+    memset(res, '\0', sizeof(res));
+    /* modbus serial 4 program status */
+    fp = popen("pidof modbus_serial4", "r");
+    printf("\nModbus_Serial4=");
+    if (fgets(res, sizeof(res), fp) != NULL)
+    {
+        printf("1");
+    }
+    else
+    {
+        printf("0");
+    }
+    pclose(fp);
+
+    memset(res, '\0', sizeof(res));
+
     /* iec104 program status */
     fp = popen("pidof multi_server_shm", "r");
     printf("\nIEC104_Slave=");

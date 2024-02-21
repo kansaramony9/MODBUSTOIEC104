@@ -30,8 +30,9 @@ class ModbusMasterConfigController
         $stopbits = $_POST['stopbits'];
         $parity = $_POST['parity'];
         $serial_port = $_POST['serial_port'];
+        $connection_type = $_POST['connection_type'];
 
-        $deviceDetails = array('baudrate' => $baudrate, 'databits' => $databits, 'stopbits' => $stopbits, 'parity' => $parity, 'serial_port' => $serial_port);
+        $deviceDetails = array('baudrate' => $baudrate, 'databits' => $databits, 'stopbits' => $stopbits, 'parity' => $parity, 'serial_port' => $serial_port, 'connection_type' => $connection_type);
 
         $status = $this->modbusMasterRTUConfigModel->updateConfig($deviceDetails);
 

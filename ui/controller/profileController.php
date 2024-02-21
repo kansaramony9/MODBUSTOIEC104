@@ -126,8 +126,8 @@ class profileController
         if ($dtype > 3) {
             $totalReg = $point * 2;
         }
-        // for tcp 
-        if ($connection_type == 2) {
+        // for tcp connection type is 5
+        if ($connection_type == 5) {
             $ipPortList = getIP_PortList();
 
             foreach ($ipPortList as $ipPort) {
@@ -201,7 +201,8 @@ class profileController
             //     $newModbusTCPDetails = array("rowid" => $rowid, "ip" => $ip, "port" => $port);
             //     $status = $this->pModel->modbusconfig_tcp->insertModbusConnection($newModbusTCPDetails);
             // }
-            if (intval($connection_type) == 2) {
+            // for tcp connection type is 5
+            if (intval($connection_type) == 5) {
                 foreach ($ipPortList as $ipPort) {
                     $newModbusTCPDetails = array("rowid" => $rowid, "ip" => $ipPort["ip"], "port" => $ipPort["port"]);
                     $status = $this->pModel->modbusconfig_tcp->insertModbusConnection($newModbusTCPDetails);
@@ -245,8 +246,8 @@ class profileController
             $totalReg = $point * 2;
         }
 
-        // for tcp 
-        if ($connection_type == 2) {
+        // for tcp connection type is 5
+        if ($connection_type == 5) {
             $ipPortList = getIP_PortList();
 
             foreach ($ipPortList as $ipPort) {
@@ -319,7 +320,9 @@ class profileController
 
         if ($status !== "Fail") {
             $rowId = $status;
-            if (intval($connection_type) == 2) {
+
+            // for tcp connection type is 5
+            if (intval($connection_type) == 5) {
                 foreach ($ipPortList as $ipPort) {
                     $newModbusTCPDetails = array("rowid" => $rowId, "ip" => $ipPort["ip"], "port" => $ipPort["port"]);
 

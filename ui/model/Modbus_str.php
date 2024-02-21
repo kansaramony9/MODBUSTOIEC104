@@ -172,8 +172,8 @@ class modbus_str
         $searchAddr = intval($searchAddr);
         $slave_add = array();
 
-        if ($connectionType === 2) {
-
+        if ($connectionType === 5) {
+            //Modbus TCP. For tcp connection type is 5
             $q3 = "SELECT m_str.*,m_tcp.ip,m_tcp.port FROM modbus_str m_str LEFT OUTER JOIN modbusconfig_tcp m_tcp ON m_str.rowid = m_tcp.rowid WHERE m_str.sid='$slaveId' AND m_str.fun='$ftype' AND m_str.connection_type='$connectionType' AND m_str.rowid!='$rowId' AND m_tcp.ip='$ip'";
         } else {
             $q3 = "SELECT * FROM modbus_str WHERE rowid!='$rowId' AND sid='$slaveId' AND fun='$ftype' AND connection_type='$connectionType'";

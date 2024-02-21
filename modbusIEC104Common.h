@@ -1,8 +1,6 @@
 #ifndef MODBUSIEC104COMMON_h
 #define MODBUSIEC104COMMON_h
 
-#define MODBUSIEC104COMMON_h
-
 #define NT_SHMEM_START_ADDR 80000             /* NT flag start address */
 #define IEC104_CLIENT1_SHEM_ADDR 90001        /* iec104 client 1 connection status shared memory address  */
 #define IEC104_CLIENT2_SHEM_ADDR 90002        /* iec104 client 2 connection status shared memory address  */
@@ -10,9 +8,9 @@
 #define IEC104_CLIENT4_SHEM_ADDR 90004        /* iec104 client 4 connection status shared memory address  */
 #define DIGITAL_STATUS_SHEM_START_ADDR 100000 /* Digital Input shared memory start address */
 #define ANALOG_STATUS_SHEM_START_ADDR 110000  /* Analog Input shared memory start address */
-#define MODBUS_STATUS_START_ADDR 120000       /* Modbus string rowid wise status start address  */
+#define MODBUS_STATUS_START_ADDR 130000       /* Modbus string rowid wise status start address  */
 #define MODBUS_SHMEM_START_ADDR 200000        /* Modbus start address */
-#define SQLITE_RESULT_SIZE 100
+#define SQLITE_RESULT_SIZE 200
 
 #pragma region datatype unions / structures
 
@@ -39,7 +37,7 @@ enum modbusDataTypeIndex
     TYPE_FLOAT_INVERSE
 };
 
-char IP_LIST[4][20];
+extern char IP_LIST[4][20];
 
 int createIEC104ClientConnStateShareMemAddress(int key);
 

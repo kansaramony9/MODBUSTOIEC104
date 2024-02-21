@@ -29,7 +29,7 @@ foreach ($deviceList as $rowid => $r4) {
     $ipPortStr = "-";
 
 
-    if (count($r4["ipPortList"])) {
+    if (isset($r4["ipPortList"]) && count($r4["ipPortList"])) {
         $ipPortStr = "";
         foreach ($r4["ipPortList"] as $ipPort) {
 

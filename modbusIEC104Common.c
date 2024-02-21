@@ -5,6 +5,8 @@
 
 #pragma region datatype unions / structures
 
+char IP_LIST[4][20];
+
 int createIEC104ClientConnStateShareMemAddress(int key)
 {
     char keyName[20] = {0};

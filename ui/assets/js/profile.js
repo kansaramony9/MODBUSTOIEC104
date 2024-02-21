@@ -170,18 +170,12 @@ function onConnectionTypeChange(connectionType, modalId) {
         ? 'addModbusModalForm'
         : 'editModbusModalForm'
 
-    console.log(formId)
-    //hides if selected connection type is modbus serial
-    if (+connectionType === 1) {
+    console.log(formId + ' ' + connectionType)
+    //hides if selected connection type is modbus serial. For imx93 model 4 serial port and 1 tcp connection so for tcp connection type is '5' and for serial from '1' to '4'
+    if (+connectionType === 5) {
         // $(`#${formId} #ipPortFieldDivGroup`).empty() //removes all ip&port fields from modbus add/edit form
         // removeAllIPPortElements(formId)
-        $(`#${modalId} #modbusTcpIPField`).hide()
-        $(`#${modalId} #modbusTcpPortField`).hide()
-        $(`#${modalId} #modbusTcpIPField input`).val('')
-        $(`#${modalId} #modbusTcpPortField input`).val('')
-        $(`#${modalId} #modbusTcpIPField input`).attr('required', false)
-        $(`#${modalId} #modbusTcpPortField input`).attr('required', false)
-    } else {
+        /* Showing TCP Fields */
         $(`#${modalId} #modbusTcpIPField`).show()
         $(`#${modalId} #modbusTcpPortField`).show()
         $(`#${modalId} #modbusTcpIPField input`).attr('required', true)
@@ -193,6 +187,14 @@ function onConnectionTypeChange(connectionType, modalId) {
         ) {
             appendIPPortElement(formId)
         }
+    } else {
+        /* Hiding TCP Fields */
+        $(`#${modalId} #modbusTcpIPField`).hide()
+        $(`#${modalId} #modbusTcpPortField`).hide()
+        $(`#${modalId} #modbusTcpIPField input`).val('')
+        $(`#${modalId} #modbusTcpPortField input`).val('')
+        $(`#${modalId} #modbusTcpIPField input`).attr('required', false)
+        $(`#${modalId} #modbusTcpPortField input`).attr('required', false)
     }
 }
 
@@ -258,7 +260,8 @@ function getModbusDeviceInfo(rwid) {
                 setModbusInputReadOnly(formId, false)
             }
 
-            if (+result['connection_type'] == 2) {
+            if (+result['connection_type'] == 5) {
+                /* If TCP Connection selected */
                 result['ipPortList'].forEach((ipPort, ipPortId) => {
                     console.log(ipPortId)
                     console.log($(`#${formId} #ip${ipPortId + 1}`))

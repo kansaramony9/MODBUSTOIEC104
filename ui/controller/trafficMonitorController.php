@@ -357,9 +357,27 @@ class TrafficMonitorController
                     continue;
                 }
                 
-                if(strpos(strtolower($line),"serial") !== false)
+                if(strpos(strtolower($line),"serial1") !== false)
                 {
-                    $programState["ModbusSerial"]=intval(trim($lnArr[1]));
+                    $programState["ModbusSerial1"]=intval(trim($lnArr[1]));
+                    continue;
+                }
+
+                if(strpos(strtolower($line),"serial2") !== false)
+                {
+                    $programState["ModbusSerial2"]=intval(trim($lnArr[1]));
+                    continue;
+                }
+
+                if(strpos(strtolower($line),"serial3") !== false)
+                {
+                    $programState["ModbusSerial3"]=intval(trim($lnArr[1]));
+                    continue;
+                }
+
+                if(strpos(strtolower($line),"serial4") !== false)
+                {
+                    $programState["ModbusSerial4"]=intval(trim($lnArr[1]));
                     continue;
                 }
                 

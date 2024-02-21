@@ -3,41 +3,41 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 /**
- * @brief inserts text to log file for given program no:- 
+ * @brief inserts text to log file for given program no:-
  *	1: sqlite modbus serial
  *	2: sqlite modbus tcp
  *	3: sqlite digital input
  *	4: sqlite analog input
  *	5: iec104 multi server
- * -1: log.txt 
+ * -1: log.txt
  * @param text string to be logged
- * @param no program no to which string to be stored 
- * @return function 
+ * @param no program no to which string to be stored
+ * @return function
  */
 void insertToLog(char *text, int no)
 {
 
-		char command[500] = {0};
+	char command[500] = {0};
 
 	switch (no)
 	{
-	case 1: //sqlite modbus serial
-		sprintf(command, "echo `date`' : %s' >> modbus_serial_log.txt", text);
+	case 1: // sqlite modbus serial
+		sprintf(command, "echo `date`' : %s' >> modbus_serial1_log.txt", text);
 		break;
 
-	case 2: //sqlite modbus tcp
+	case 2: // sqlite modbus tcp
 		sprintf(command, "echo `date`' : %s' >> modbus_tcp_thread_log.txt", text);
 		break;
 
-	case 3: //sqlite digital input
+	case 3: // sqlite digital input
 		sprintf(command, "echo `date`' : %s' >> digital_shm_log.txt", text);
 		break;
 
-	case 4: //sqlite analog input
+	case 4: // sqlite analog input
 		sprintf(command, "echo `date`' : %s' >> sqlite_analog_log.txt", text);
 		break;
 
-	case 5: //iec104 multi server
+	case 5: // iec104 multi server
 		sprintf(command, "echo `date`' : %s' >> multi_server_log.txt", text);
 		break;
 
@@ -95,12 +95,13 @@ int main()
 	}
 	response = 0;
 	/////////////////////////////////////////////////
+	/* Modbus Serial 1 */
 	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as serial_device from modbus_str where connection_type = 1'", "r");
 	fscanf(fsql, "%d", &serialDeviceCount);
 	printf(" Total serial devices = %d \n", serialDeviceCount);
 	pclose(fsql);
 
-	fp = popen("pidof modbus_serial", "r");
+	fp = popen("pidof modbus_serial1", "r");
 	fscanf(fp, "%d", &response);
 	pclose(fp);
 	printf("pid=%d\n", response);
@@ -108,20 +109,102 @@ int main()
 	{
 		if (serialDeviceCount == 0)
 		{
-			system("killall modbus_serial");
+			system("killall modbus_serial1");
 		}
 		else
 		{
 			printf("its running..\n");
 		}
 	}
-	else if (serialDeviceCount > 0) //if modbus_tcp is not running and devices are present then run again
+	else if (serialDeviceCount > 0) // if modbus_serial1 is not running and devices are present then run again
 	{
-		system("/home/root/modbus_serial &");
+		system("/home/root/modbus_serial1 &");
+	}
+	response = 0;
+	/////////////////////////////////////////////////
+	/* Modbus Serial 2 */
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as serial_device from modbus_str where connection_type = 2'", "r");
+	fscanf(fsql, "%d", &serialDeviceCount);
+	printf(" Total serial devices = %d \n", serialDeviceCount);
+	pclose(fsql);
+
+	fp = popen("pidof modbus_serial2", "r");
+	fscanf(fp, "%d", &response);
+	pclose(fp);
+	printf("pid=%d\n", response);
+	if (response > 2)
+	{
+		if (serialDeviceCount == 0)
+		{
+			system("killall modbus_serial2");
+		}
+		else
+		{
+			printf("its running..\n");
+		}
+	}
+	else if (serialDeviceCount > 0) // if modbus_serial2 is not running and devices are present then run again
+	{
+		system("/home/root/modbus_serial2 &");
+	}
+	response = 0;
+	/////////////////////////////////////////////////
+	/* Modbus Serial 3 */
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as serial_device from modbus_str where connection_type = 3'", "r");
+	fscanf(fsql, "%d", &serialDeviceCount);
+	printf(" Total serial devices = %d \n", serialDeviceCount);
+	pclose(fsql);
+
+	fp = popen("pidof modbus_serial3", "r");
+	fscanf(fp, "%d", &response);
+	pclose(fp);
+	printf("pid=%d\n", response);
+	if (response > 2)
+	{
+		if (serialDeviceCount == 0)
+		{
+			system("killall modbus_serial3");
+		}
+		else
+		{
+			printf("its running..\n");
+		}
+	}
+	else if (serialDeviceCount > 0) // if modbus_serial3 is not running and devices are present then run again
+	{
+		system("/home/root/modbus_serial3 &");
+	}
+	response = 0;
+	/////////////////////////////////////////////////
+	/* Modbus Serial 4 */
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as serial_device from modbus_str where connection_type = 4'", "r");
+	fscanf(fsql, "%d", &serialDeviceCount);
+	printf(" Total serial devices = %d \n", serialDeviceCount);
+	pclose(fsql);
+
+	fp = popen("pidof modbus_serial4", "r");
+	fscanf(fp, "%d", &response);
+	pclose(fp);
+	printf("pid=%d\n", response);
+	if (response > 2)
+	{
+		if (serialDeviceCount == 0)
+		{
+			system("killall modbus_serial4");
+		}
+		else
+		{
+			printf("its running..\n");
+		}
+	}
+	else if (serialDeviceCount > 0) // if modbus_serial4 is not running and devices are present then run again
+	{
+		system("/home/root/modbus_serial4 &");
 	}
 	response = 0;
 	////////////////////////////////////////////////
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as tcp_device from modbus_str where connection_type = 2'", "r");
+	/* Modbus TCP */
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as tcp_device from modbus_str where connection_type = 5'", "r");
 	fscanf(fsql, "%d", &tcpDeviceCount);
 	printf(" Total tcp devices = %d \n", tcpDeviceCount);
 	pclose(fsql);
@@ -141,7 +224,7 @@ int main()
 			printf("its running..\n");
 		}
 	}
-	else if (tcpDeviceCount > 0) //if modbus_tcp is not running and devices are present then run again
+	else if (tcpDeviceCount > 0) // if modbus_tcp is not running and devices are present then run again
 	{
 		system("/home/root/modbus_tcp_thread &");
 	}
@@ -167,7 +250,7 @@ int main()
 			printf("its running..\n");
 		}
 	}
-	else if (analogInMappedCount > 0) //if modbus_tcp is not running and devices are present then run again
+	else if (analogInMappedCount > 0) // if modbus_tcp is not running and devices are present then run again
 	{
 		system("/home/root/sqlite_analog &");
 	}
@@ -193,7 +276,7 @@ int main()
 			printf("its running..\n");
 		}
 	}
-	else if (digitalInMappedCount > 0) //if modbus_tcp is not running and devices are present then run again
+	else if (digitalInMappedCount > 0) // if modbus_tcp is not running and devices are present then run again
 	{
 		system("/home/root/digital_shm &");
 	}

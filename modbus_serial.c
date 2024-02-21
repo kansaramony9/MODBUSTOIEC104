@@ -46,9 +46,10 @@ int main()
 {
     FILE *fp, *fmapSql;
 
+    // int modStrCount = 30, modbusStrCtr = 0, prevModbusAddress = -2, iec104StrCount = getTotalMappings(), iec104StrCtr = 0, unmappedModbusAddressCtr = 0;
     int modStrCount = getModbusStrCount(), modbusStrCtr = 0, prevModbusAddress = -2, iec104StrCount = getTotalMappings(), iec104StrCtr = 0, unmappedModbusAddressCtr = 0;
     int modbusRowIdStatusSHMIdList[modStrCount], ntSHMIdList[iec104StrCount], rowidWiseMappedModbusCountList[modStrCount];
-    char modbusSerialStrArr[modStrCount][SQLITE_RESULT_SIZE], iec104StrArr[iec104StrCount][SQLITE_RESULT_SIZE], iec104Str[SQLITE_RESULT_SIZE], res[SQLITE_RESULT_SIZE] = {0}, mapSqlCommand[400] = {0};
+    char modbusSerialStrArr[modStrCount][SQLITE_RESULT_SIZE], iec104StrArr[iec104StrCount][SQLITE_RESULT_SIZE], iec104Str[SQLITE_RESULT_SIZE], res[SQLITE_RESULT_SIZE] = {0}, mapSqlCommand[500] = {0};
 
     int rowid = 0, sid = 0, ftype = 0, hadd = 0, ladd = 0, modbusDataPoints = 0, pointsHigherByte = 0, pointsLowerByte = 0, crc1 = 0, crc2, dtype = 0, sadd = 0, map = 0, totalModbusAddress = 0, totalMappedModbusAddress = 0, rowidTotalMappedModbusAddr = 0, serialWriteResp = 0, serialReadResp = 0;
 
@@ -82,27 +83,33 @@ int main()
 
     while (fgets(modbusSerialStrArr[modbusStrCtr], sizeof(modbusSerialStrArr[modbusStrCtr]), fp) != NULL)
     {
+        // int modbusStrLength = strlen(modbusSerialStrArr[modbusStrCtr]);
+        // modbusSerialStrArr[modbusStrCtr][modbusStrLength] = '\0';
 
         /* Resetting b_yintercept and slope */
         b_yintercept = 0;
         slope = 0;
 
-        printf("modbusStr %d = %s", modbusStrCtr + 1, modbusSerialStrArr[modbusStrCtr]);
+        printf("modbusStr %d = %s\n", modbusStrCtr + 1, modbusSerialStrArr[modbusStrCtr]);
 
         sscanf(modbusSerialStrArr[modbusStrCtr], "%d|%x|%x|%d|%x|%x|%d|%d|%d|%x|%x", &rowid, &sid, &ftype, &sadd, &hadd, &ladd, &pointsLowerByte, &modbusDataPoints, &dtype, &crc1, &crc2);
-
+        printf("\n1");
         /* Calculating total modbus address available for modbus serial connection */
         totalModbusAddress += modbusDataPoints;
+        printf("\n2");
 
         /*initializing shared memory pointers for current modbus serial rowid. For modbus data format of 32 bit points is twice so dividing by 2*/
         createModbusShareMemAddress(rowid, modbusDataPoints, dtype);
-
+        printf("\n3");
         /* Creating shared memory block for setting modbus string status for current rowid */
+        // createModbusStringStatusShareMemAddress(rowid);
+
         modbusRowIdStatusSHMIdList[modbusStrCtr] = createModbusStringStatusShareMemAddress(rowid);
 
+        printf("\n4");
         /* Get mapped rows for current rowid */
         sprintf(mapSqlCommand, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT map.mapid,map.object_address,map.bit_masking,IFNULL(map.double_as_single,0),map.slave_type,map.address_type,map.points,mod_iec.modbus_addr,IFNULL(mod_iec.bit_no,-1) as bit_no,map.b_yintercept,map.slope FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid WHERE map.device = '%d' GROUP BY mod_iec.mapid HAVING mod_iec.modbus_addr=0 OR MIN(mod_iec.modbus_addr);\";", rowid);
-
+        printf("\n5");
         fmapSql = popen(mapSqlCommand, "r");
 
         while (fgets(iec104Str, sizeof(iec104Str), fmapSql) != NULL)
@@ -547,7 +554,7 @@ int open_port()
     // options.c_oflag &= ~OXTABS; // Prevent conversion of tabs to spaces (NOT PRESENT ON LINUX)
     // options.c_oflag &= ~ONOEOT; // Prevent removal of C-d chars (0x004) in output (NOT PRESENT ON LINUX)
 
-    options.c_cc[VTIME] = 10; // Wait for up to 1s (10 deciseconds), returning as soon as any data is received. 5 deciseconds = 500 ms. For READ TIMEOUT.
+    options.c_cc[VTIME] = 20; // Wait for up to 1s (10 deciseconds), returning as soon as any data is received. 5 deciseconds = 500 ms. For READ TIMEOUT.
     options.c_cc[VMIN] = 0;
     /* TEST ENDS */
 

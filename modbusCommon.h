@@ -1,4 +1,6 @@
 
+#ifndef MODBUSCOMMON_h
+#define MODBUSCOMMON_h
 #include "modbusIEC104Common.h"
 
 // #pragma pack(1)
@@ -21,7 +23,7 @@ typedef struct mapping_details
     float b_yintercept;
 } mapDetailsStruct;
 
-int ModbusConnectionType, ModbusRespDataStart;
+extern int ModbusConnectionType, ModbusRespDataStart;
 
 // #if (ModbusConnectionType == 1)
 // #define MODBUS_RESP_DATA_START 3
@@ -195,3 +197,5 @@ int getDoublePointValue(int point0, int point1);
  * @return datatypeUnion
  */
 datatypeUnion modbusToIEC104ValueConversion(datatypeUnion *modbusVal, int asdu, int modbusDataFormat);
+
+#endif

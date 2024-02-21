@@ -9,15 +9,19 @@
 
 int RS485_ECHO_ON;
 
+int ModbusConnectionType, ModbusRespDataStart;
+
 void setGlobalModbusRespDataStart()
 {
-    if (ModbusConnectionType == 1)
+    if (ModbusConnectionType == 5)
     {
-        ModbusRespDataStart = 3;
+        /* For modbus tcp*/
+        ModbusRespDataStart = 9;
     }
     else
     {
-        ModbusRespDataStart = 9;
+        /* For modbus serial*/
+        ModbusRespDataStart = 3;
     }
 }
 
@@ -82,7 +86,7 @@ void resetAllRowidConnectionStatus()
     }
 }
 
-extern int createModbusShareMemAddress(int rowid, int len, int dtype)
+int createModbusShareMemAddress(int rowid, int len, int dtype)
 {
     char keyName[20] = {0};
     int key, shmid;
@@ -198,7 +202,9 @@ int createModbusStringStatusShareMemAddress(int rowid)
     char keyName[20] = {0};
     int key, shmid;
 
+    printf("\n 3.10");
     key = MODBUS_STATUS_START_ADDR + rowid;
+
     shmid = shmget(key, sizeof(unsigned char), 0666 | IPC_CREAT);
     // key = ftok(keyName, 34);
     if (shmid < 0)
@@ -206,6 +212,7 @@ int createModbusStringStatusShareMemAddress(int rowid)
         perror("\nError creating shared memory of nt flag.\n ");
         return -1;
     }
+    printf("\n 3.11 shmid : %d", shmid);
     return shmid;
 }
 
