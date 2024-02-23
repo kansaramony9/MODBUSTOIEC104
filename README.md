@@ -1,6 +1,8 @@
 # MODBUSTOIEC104
 
-Modbus to IEC104 Converter
+Modbus to IEC104 Converter for Nilkanth Cosmos customer.
+
+- Changed format for Int32 and UInt32 for modbus conversion from BADC to ABCD.
 
 IEC104 Software
 
@@ -18,7 +20,7 @@ d. SQLITE 3 as database
 => Run below command to create iec104 sqlite database:-
 $ cd /www/pages/iec104 && sqlite3 db/iec104 '.read db/schema.sql'
 
-============================ 
+============================
 "
 
 <html><body>

@@ -635,12 +635,16 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
         // printf("\t TYPE UINT 16 : %d | %x %x | ", modbusData.big_data_unsigned, modbusData.c[0], modbusData.c[1]);
         break;
     case TYPE_SIGN_INT32: // Signed Int32
-        /* Satec Config*/
+        /* NILKANTH COSMOS Config*/
         start = ModbusRespDataStart + (diff * 2) + RS485_ECHO_ON;
-        modbusData.c[1] = *(readbuf + start++);
-        modbusData.c[0] = *(readbuf + start++);
+        // modbusData.c[1] = *(readbuf + start++);
+        // modbusData.c[0] = *(readbuf + start++);
+        // modbusData.c[3] = *(readbuf + start++);
+        // modbusData.c[2] = *(readbuf + start++);
         modbusData.c[3] = *(readbuf + start++);
         modbusData.c[2] = *(readbuf + start++);
+        modbusData.c[1] = *(readbuf + start++);
+        modbusData.c[0] = *(readbuf + start++);
 
         printf("\n => Signed Int32 |  diff: %d | %x %x %x %x |  %d \n", diff, modbusData.c[0], modbusData.c[1], modbusData.c[2], modbusData.c[3], modbusData.big_data_signed);
 
@@ -655,12 +659,12 @@ datatypeUnion getModbusData(unsigned char *readbuf, int dtype, int modbusStartAd
 
         break;
     case TYPE_UNSIGN_INT32: // Unsigned Int32
-        /* Satec Config*/
+        /* NILKANTH COSMOS Config*/
         start = ModbusRespDataStart + (diff * 2) + RS485_ECHO_ON;
-        modbusData.c[1] = *(readbuf + start++);
-        modbusData.c[0] = *(readbuf + start++);
         modbusData.c[3] = *(readbuf + start++);
         modbusData.c[2] = *(readbuf + start++);
+        modbusData.c[1] = *(readbuf + start++);
+        modbusData.c[0] = *(readbuf + start++);
 
         /* original */
         // start = ModbusRespDataStart + (diff * 2);
