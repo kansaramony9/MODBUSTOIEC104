@@ -449,6 +449,7 @@ class profileController
                 $aidiDevice = $this->pModel->card->getAIDIDeviceByChannel($device);
                 $deviceLower = floatval($aidiDevice["lower_limit"]);
                 $deviceUpper = floatval($aidiDevice["upper_limit"]);
+                $address_type = 1;
             }
 
             $this->pModel->card->updateMap($mapid, $device);

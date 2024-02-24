@@ -17,7 +17,8 @@
         "modbuscommon.h": "c",
         "inet.h": "c",
         "modbusiec104common.h": "c",
-        "algorithm": "c"
+        "algorithm": "c",
+        "termios.h": "c"
     },
    "C_Cpp.default.browse.path": ["${workspaceFolder}/../../"],
    "workbench.colorCustomizations": {

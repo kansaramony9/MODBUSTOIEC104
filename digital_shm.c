@@ -236,6 +236,7 @@ int writeToIEC104ShareMem(int addr, int value)
 
 	return 1;
 }
+
 // int getMappedDeviceCountArr(){
 // 	FILE *fsql;
 // 	int totalMappedDevice = 0,i=0,mapid=-1,count=0;

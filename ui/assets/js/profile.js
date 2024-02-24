@@ -885,6 +885,15 @@ function showIEC104ObjectTypes(slaveType, deviceName, formId) {
         // console.log("inside objslavetype option eachh.......................");
         id = +$(this).val() //converting eg ('5') string  to number (5).
 
+        if (deviceName.includes('AI') && deviceName.includes('-')) {
+            if (id > 6) {
+                $(this).hide()
+            } else {
+                $(this).show()
+            }
+            return
+        }
+
         if (
             deviceName.includes('DI') &&
             ((deviceName.includes('-') &&

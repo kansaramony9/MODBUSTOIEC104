@@ -1,6 +1,6 @@
 # MODBUSTOIEC104
 
-Modbus to IEC104 Converter
+Modbus to IEC104 Converter. Created analog_shm.c for converting Analog out value to Digital on IEC104 end program. For configuring Analog with IEC104 Single Point changed the js for showing valid ASDUs when Analog out is selected. 2. In analog_shm.c based on value received 0 and 1 is updated to shared memory.
 
 IEC104 Software
 
@@ -18,7 +18,7 @@ d. SQLITE 3 as database
 => Run below command to create iec104 sqlite database:-
 $ cd /www/pages/iec104 && sqlite3 db/iec104 '.read db/schema.sql'
 
-============================ 
+============================
 "
 
 <html><body>
