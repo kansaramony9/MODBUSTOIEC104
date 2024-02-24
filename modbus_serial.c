@@ -277,7 +277,7 @@ int main()
                 /* Sending modbus serial bytes to slave device */
                 serialWriteResp = write(fd, writebuf, 8);
 
-                // usleep(300000);
+                usleep(300000);
                 /* Reading bytes received from slave device */
                 serialReadResp = read(fd, readbuf, 255);
 
