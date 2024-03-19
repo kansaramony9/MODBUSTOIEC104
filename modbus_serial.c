@@ -277,7 +277,7 @@ int main()
                 /* Sending modbus serial bytes to slave device */
                 serialWriteResp = write(fd, writebuf, 8);
 
-                // usleep(300000);
+                usleep(300000);
                 /* Reading bytes received from slave device */
                 serialReadResp = read(fd, readbuf, 255);
 
@@ -547,8 +547,8 @@ int open_port()
     // options.c_oflag &= ~OXTABS; // Prevent conversion of tabs to spaces (NOT PRESENT ON LINUX)
     // options.c_oflag &= ~ONOEOT; // Prevent removal of C-d chars (0x004) in output (NOT PRESENT ON LINUX)
 
-    options.c_cc[VTIME] = 5; // Wait for up to 1s (10 deciseconds), returning as soon as any data is received. 5 deciseconds = 500 ms. For READ TIMEOUT.
-    options.c_cc[VMIN] = 100;
+    options.c_cc[VTIME] = 10; // Wait for up to 1s (10 deciseconds), returning as soon as any data is received. 5 deciseconds = 500 ms. For READ TIMEOUT.
+    options.c_cc[VMIN] = 0;
     /* TEST ENDS */
 
     /* OLD */
