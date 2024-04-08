@@ -2,6 +2,21 @@
 
 Modbus to IEC104 Converter with 8 Digital Input (on board), 2 Analog Input (on board) and external program for including any number of Digital Card of 16 DI each.
 
+# Set below values before saving/updating for DI Card</b>
+
+- Function Type :- 03 "Read Holding Register"
+- Data Format :- "Unsigned Int16"
+- Start Address :- I2C card address in decimal. For e.g. starting from 20 "21"
+- No. of Points :- 1
+- Select :- "DI Card"
+
+# You can check DI Card using below command
+
+$ i2cget -y 1 0x21 0
+where 0x21 is DI card number and 0 is for reading DI1-DI8
+$ i2cget -y 1 0x21 1
+where 0x21 is DI card number and 1 is for reading DI9-DI16
+
 IEC104 Software
 
 =>Language & Software Used:-

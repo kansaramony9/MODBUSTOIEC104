@@ -250,7 +250,22 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
 
     <!-- Main content -->
     <section class="content">
-
+        <div class="row">
+            <div class="col-md-12">
+                <div class="alert alert-info alert-dismissible">
+                    
+                    <h4><i class="icon fa fa-info"></i> Info for Adding DI Card!</h4>
+                    <b>Set below values before saving/updating for DI Card</b>
+                    <ol type="1">
+                        <li>Function Type :- 03 "Read Holding Register"</li>
+                        <li>Data Format :- "Unsigned Int16"</li>
+                        <li>Start Address :- I2C card address in decimal. For e.g. starting from 20 "21"</li>
+                        <li>No. of Points :- 1</li>
+                        <li>Select :- "DI Card"</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
 
         <div class="row">
             <div class="col-md-12">
