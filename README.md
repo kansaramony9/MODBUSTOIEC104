@@ -1,6 +1,6 @@
 # MODBUSTOIEC104
 
-Modbus to IEC104 Converter
+Modbus to IEC104 Converter with 8 Digital Input (on board), 2 Analog Input (on board) and external program for including any number of Digital Card of 16 DI each.
 
 IEC104 Software
 
@@ -18,7 +18,7 @@ d. SQLITE 3 as database
 => Run below command to create iec104 sqlite database:-
 $ cd /www/pages/iec104 && sqlite3 db/iec104 '.read db/schema.sql'
 
-============================ 
+============================
 "
 
 <html><body>

@@ -2056,7 +2056,8 @@ int main(int argc, char **argv)
 			Activeconnection = openConnections;
 		}
 		// printf("END\n");
-		Thread_sleep(1500);
+		// Thread_sleep(1500);
+		Thread_sleep(500);
 		// Thread_sleep(2500);
 		ret = spontaneousData(ret, oldValArr, false, mappingDetails); // spontaneous data calculation
 		// printf("END1\n");

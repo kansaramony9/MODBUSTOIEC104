@@ -62,6 +62,7 @@ CREATE TABLE modbus_str(rowid INTEGER PRIMARY KEY AUTOINCREMENT,sid INT NOT NULL
 CREATE TABLE connection_type(connection_type INTEGER PRIMARY KEY AUTOINCREMENT, description CHAR(50));
 INSERT INTO "connection_type" VALUES(1,'Modbus Serial');
 INSERT INTO "connection_type" VALUES(2,'Modbus TCP');
+INSERT INTO "connection_type" VALUES(3,'DI Card');
 DELETE FROM sqlite_sequence;
 INSERT INTO "sqlite_sequence" VALUES('users',1);
 INSERT INTO "sqlite_sequence" VALUES('data_format',7);

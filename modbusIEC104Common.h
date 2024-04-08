@@ -6,7 +6,9 @@
 #define DIGITAL_STATUS_SHEM_START_ADDR 100000 /* Digital Input shared memory start address */
 #define ANALOG_STATUS_SHEM_START_ADDR 110000  /* Analog Input shared memory start address */
 #define MODBUS_STATUS_START_ADDR 120000       /* Modbus string rowid wise status start address  */
+#define DICARD_STATUS_START_ADDR 121000       /* Modbus string rowid wise status start address  */
 #define MODBUS_SHMEM_START_ADDR 200000        /* Modbus start address */
+#define DICARD_SHMEM_START_ADDR 210000        /* Modbus start address */
 #define SQLITE_RESULT_SIZE 100
 
 #pragma region datatype unions / structures
