@@ -210,7 +210,7 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 											<td><input type="text" name="asdu" id="asdu" value="<?php echo $configDetails['asdu']; ?>" class="slider form-control" required></td>
 										</tr>
 										<tr>
-											<th>Periodic 1(sec.):</th>
+											<th>Periodic 1(sec.): <br/> <span class="text-gray">Note:- This periodic interval will work for only 2,3,4,5,6,10,12,15,20 and 30 in minute where data is to be sent at given interval during every hour.</span></th>
 											<td><input type="text" name="p1" id="p1" value="<?php echo $configDetails['p1']; ?>" class="slider form-control" required></td>
 										</tr>
 

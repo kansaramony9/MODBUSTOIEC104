@@ -670,6 +670,10 @@ InformationObject getMappedInformationObject(uint_fast16_t objAddrKey, uint_fast
 		newTime.encodedValue[4] = newTime.encodedValue[4] + 1;
 	}
 
+	/* For DAHOD Railway where SCADA is asking for data having timestamp's milliseconds and second zero*/
+	CP56Time2a_setSecond(&newTime, 0);
+	CP56Time2a_setMillisecond(&newTime, 0);
+
 	/* CP24 Time tag calculation */
 	newTime1.encodedValue[0] = newTime.encodedValue[0];
 	newTime1.encodedValue[1] = newTime.encodedValue[1];
@@ -1317,6 +1321,8 @@ static bool asduHandler(void *parameter, IMasterConnection connection, CS101_ASD
 
 static bool connectionRequestHandler(void *parameter, const char *ipAddress)
 {
+	struct sCP56Time2a newTime;
+	uint16_t currentHourSeconds = 0, alarmDiff = 0, expectedMinute = 0;
 	char ip1[20], ip2[20], ip3[20], ip4[20], p1[5], p2[5], p3[5], p4[5], peanble[5];
 	printf("New connection from %s\n", ipAddress);
 	FILE *fip;
@@ -1324,15 +1330,61 @@ static bool connectionRequestHandler(void *parameter, const char *ipAddress)
 	fscanf(fip, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, p1, p2, p3, p4, peanble);
 	pclose(fip);
 	printf("%s %s %s %s %s %s %s %s %s ", ip1, ip2, ip3, ip4, p1, p2, p3, p4, peanble);
+
+	/* Setting current datetime into CP56time2a object*/
+	CP56Time2a_createFromMsTimestamp(&newTime, Hal_getTimeInMs());
+
+	/* CP56 Time tag calculation */
+	newTime.encodedValue[2] = newTime.encodedValue[2] + 30;
+	if (newTime.encodedValue[2] >= 60)
+	{
+		newTime.encodedValue[2] = newTime.encodedValue[2] - 60;
+		newTime.encodedValue[3] = newTime.encodedValue[3] + 1;
+	}
+	newTime.encodedValue[3] = newTime.encodedValue[3] + 5;
+	if (newTime.encodedValue[3] >= 24)
+	{
+		newTime.encodedValue[3] = newTime.encodedValue[3] - 24;
+		newTime.encodedValue[4] = newTime.encodedValue[4] + 1;
+	}
+
 	if ((!strcmp(ipAddress, ip1) || !strcmp(ipAddress, ip2) || !strcmp(ipAddress, ip3) || !strcmp(ipAddress, ip4)) || !strcmp(ip1, "127.0.0.1"))
 	{
 		if (peanble[0] == '0')
 		{
 			if (periodicAlert == 0)
 			{
+				/* Converting stored interval in seconds from ascii to integer */
 				periodicData = atoi(p1);
+
+				/* Get elapsed seconds for current hour */
+				currentHourSeconds = (CP56Time2a_getMinute(&newTime) * 60) + CP56Time2a_getSecond(&newTime);
+
+				if (periodicData <= 60)
+				{
+					currentHourSeconds = CP56Time2a_getSecond(&newTime);
+
+					alarmDiff = 60 - currentHourSeconds;
+					expectedMinute = 1;
+				}
+				else
+				{
+					currentHourSeconds = (CP56Time2a_getMinute(&newTime) * 60) + CP56Time2a_getSecond(&newTime);
+
+					alarmDiff = periodicData - ((currentHourSeconds % periodicData));
+
+					expectedMinute = (int)(periodicData / 60);
+				}
+
+				printf("\r\n %02i:%02i:%02i %02i/%02i/%04i | Current Elapsed seconds : %d from %d minute so periodic will be called after %d seconds.", CP56Time2a_getHour(&newTime),
+					   CP56Time2a_getMinute(&newTime),
+					   CP56Time2a_getSecond(&newTime),
+					   CP56Time2a_getDayOfMonth(&newTime),
+					   CP56Time2a_getMonth(&newTime) + 1,
+					   CP56Time2a_getYear(&newTime) + 2000, currentHourSeconds, expectedMinute, alarmDiff);
+
 				signal(SIGALRM, sigalarm_handler);
-				alarm(periodicData);
+				alarm(alarmDiff);
 				printf("periodic on..\n");
 			}
 			else
@@ -1882,6 +1934,81 @@ void print1(void *ptr)
 
 int main(int argc, char **argv)
 {
+	//------------- Remove after testing difference in minutes -------------------
+	// struct sCP56Time2a newTime;
+	// uint16_t currentHourSeconds = 0, alarmDiff = 0;
+
+	// CP56Time2a_createFromMsTimestamp(&newTime, Hal_getTimeInMs());
+	// periodicData = 120;
+	// /* CP56 Time tag calculation */
+	// newTime.encodedValue[2] = newTime.encodedValue[2] + 30;
+	// if (newTime.encodedValue[2] >= 60)
+	// {
+	// 	newTime.encodedValue[2] = newTime.encodedValue[2] - 60;
+	// 	newTime.encodedValue[3] = newTime.encodedValue[3] + 1;
+	// }
+	// newTime.encodedValue[3] = newTime.encodedValue[3] + 5;
+	// if (newTime.encodedValue[3] >= 24)
+	// {
+	// 	newTime.encodedValue[3] = newTime.encodedValue[3] - 24;
+	// 	newTime.encodedValue[4] = newTime.encodedValue[4] + 1;
+	// }
+
+	// printf("%02i:%02i:%02i %02i/%02i/%04i", CP56Time2a_getHour(&newTime),
+	// 	   CP56Time2a_getMinute(&newTime),
+	// 	   CP56Time2a_getSecond(&newTime),
+	// 	   CP56Time2a_getDayOfMonth(&newTime),
+	// 	   CP56Time2a_getMonth(&newTime) + 1,
+	// 	   CP56Time2a_getYear(&newTime) + 2000);
+
+	// currentHourSeconds = (CP56Time2a_getMinute(&newTime) * 60) + CP56Time2a_getSecond(&newTime);
+
+	// if (periodicData <= 60)
+	// {
+	// 	currentHourSeconds = CP56Time2a_getSecond(&newTime);
+
+	// 	alarmDiff = 60 - currentHourSeconds;
+	// }
+	// else
+	// {
+	// 	currentHourSeconds = (CP56Time2a_getMinute(&newTime) * 60) + CP56Time2a_getSecond(&newTime);
+
+	// 	alarmDiff = periodicData - ((currentHourSeconds % periodicData));
+	// }
+
+	// system("date");
+	// printf("\r\n Elapsed seconds : %d", currentHourSeconds);
+	// printf("\r\n Configured interval seconds : %d - Current Elapsed seconds : %d ", periodicData, ((currentHourSeconds % periodicData)));
+	// printf("\r\n Difference is %d in seconds", alarmDiff);
+	// return 0;
+
+	// if (currentHourSeconds <= 900)
+	// {
+	// 	/* If elapsed seconds is less than or equal to 900 seconds (15 minute) */
+	// 	alarmDiff = 900 - currentHourSeconds;
+	// }
+	// else if (currentHourSeconds <= 1800)
+	// {
+	// 	/* If elapsed seconds is less than or equal to 1800 seconds (30 minute) */
+	// 	alarmDiff = 1800 - currentHourSeconds;
+	// }
+	// else if (currentHourSeconds <= 2700)
+	// {
+	// 	/* If elapsed seconds is less than or equal to 2700 seconds (45 minute) */
+	// 	alarmDiff = 2700 - currentHourSeconds;
+	// }
+	// else if (currentHourSeconds <= 3000)
+	// {
+	// 	/* If elapsed seconds is less than or equal to 3000 seconds (60 minute) */
+	// 	alarmDiff = 3000 - currentHourSeconds;
+	// }
+
+	// printf("\r\n Difference is %d in seconds", alarmDiff);
+
+	// // printf("Current time : %02i %02i %02i %02i %02i %02i %02i \n", newTime.encodedValue[0], newTime.encodedValue[1], newTime.encodedValue[2], newTime.encodedValue[3], newTime.encodedValue[4], newTime.encodedValue[5], newTime.encodedValue[6]);
+	// return 0;
+	//------------- /. Remove after testing difference in minutes ends------------------------------------------------------------
+
 	FILE *fnew, *fsql;
 	int openConnections = 0;
 	int PORT;
