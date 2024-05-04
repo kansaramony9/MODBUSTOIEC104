@@ -50,7 +50,7 @@ void insertToLog(char *text, int no)
 int main()
 {
 	FILE *fp, *fsql;
-	int response = 0, mid, mapDeviceCount = 0, tcpDeviceCount = 0, diCardCount = 0, serialDeviceCount = 0, analogInMappedCount = 0, digitalInMappedCount = 0;
+	int response = 0, mid, mapDeviceCount = 0, tcpDeviceCount = 0, tcpMeterStatusDeviceCount = 0, diCardCount = 0, serialDeviceCount = 0, analogInMappedCount = 0, digitalInMappedCount = 0;
 	char command[100];
 
 	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as map_count from map'", "r");
@@ -144,6 +144,32 @@ int main()
 	else if (tcpDeviceCount > 0) // if modbus_tcp is not running and devices are present then run again
 	{
 		system("/home/root/modbus_tcp_thread &");
+	}
+	response = 0;
+	////////////////////////////////////////////////
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as tcp_device from modbus_str where connection_type = 4'", "r");
+	fscanf(fsql, "%d", &tcpMeterStatusDeviceCount);
+	printf(" Total tcp devices = %d \n", tcpMeterStatusDeviceCount);
+	pclose(fsql);
+
+	fp = popen("pidof modbus_tcp_meter_status", "r");
+	fscanf(fp, "%d", &response);
+	pclose(fp);
+	printf("pid=%d\n", response);
+	if (response > 2)
+	{
+		if (tcpMeterStatusDeviceCount == 0)
+		{
+			system("killall modbus_tcp_meter_status");
+		}
+		else
+		{
+			printf("its running..\n");
+		}
+	}
+	else if (tcpMeterStatusDeviceCount > 0) // if modbus_tcp_meter_status is not running and devices are present then run again
+	{
+		system("/home/root/modbus_tcp_meter_status &");
 	}
 	response = 0;
 	////////////////////////////////////////////////

@@ -51,7 +51,20 @@ void resetAllRowidConnectionStatus()
 
     printf("\n ============================================>Resetting all rowid for connection type : %d\n", ModbusConnectionType);
 
-    sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid FROM modbus_str as m_str where m_str.connection_type = %d ORDER BY m_str.rowid; \";", ModbusConnectionType);
+    /* If Modbus Connection type is 'Modbus TCP Meter Status' for L&T Babarzar cancel reading meter status*/
+
+    if (ModbusConnectionType == 2)
+    {
+        return;
+    }
+    else if (ModbusConnectionType == 4)
+    {
+        sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.lower_limit as meterRowId FROM modbus_str as m_str where m_str.connection_type = %d ORDER BY m_str.rowid; \";", ModbusConnectionType);
+    }
+    else
+    {
+        sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \"SELECT m_str.rowid FROM modbus_str as m_str where m_str.connection_type = %d ORDER BY m_str.rowid; \";", ModbusConnectionType);
+    }
 
     fsql = popen(command, "r");
 
@@ -380,9 +393,13 @@ int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int 
         memset(modbusData0.c, 0, sizeof(modbusData0.c));
     }
 
-    /* Updating nt flag for current mapping string to shared memory */
-    ntData.uc = 0;
-    updateValueToShareMemory(NT_SHMEM_START_ADDR + mappingDetail->mapid, &ntData, 0, TYPE_BINARY, 1);
+    /* For L&T Babarzar, modbus meter status are updated bitwise in single holding register and is used to update iec104 NT flag(for that separate program is created). So for modbus serial only we will update NT flag*/
+    if (ModbusConnectionType == 1)
+    {
+        /* Updating nt flag for current mapping string to shared memory */
+        ntData.uc = 0;
+        updateValueToShareMemory(NT_SHMEM_START_ADDR + mappingDetail->mapid, &ntData, 0, TYPE_BINARY, 1);
+    }
 }
 // int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int rowidModbusCount)
 // {

@@ -58,7 +58,7 @@ int main()
 
     float slope, b_yintercept;
 
-    /* Setting global value defined in modbusCommon.h.1 = Modbus Serial, 2 = Modbus TCP. */
+    /* Setting global value defined in modbusCommon.h.1 = Modbus Serial, 2 = Modbus TCP, 3 = DI Card, 4 = Modbus TCP Meter Status */
     ModbusConnectionType = 1;
     setGlobalModbusRespDataStart();
 

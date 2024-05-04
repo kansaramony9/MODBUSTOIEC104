@@ -269,6 +269,26 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
 
         <div class="row">
             <div class="col-md-12">
+                <div class="alert bg-yellow alert-dismissible">
+                    
+                    <h4><i class="icon fa fa-info"></i> Info for Adding Meter status over TCP!</h4>
+                    <b>Set below values before saving/updating for DI Card</b>
+                    <ol type="1">
+                        <li>Function Type :- 03 "Read Holding Register"</li>
+                        <li>Data Format :- "Signed Int16"</li>
+                        <li>Start Address :- Actual modbus address from which meter status is retrieved </li>
+                        <li>No. of Points :- 1 </li>
+                        <li>Value Lower Limit :- Row id of the modbus string whose mapped iec104 nt flag is to be reflected</li>
+                        <li>Select :- "Modbus TCP Meter Status"</li>
+                        <li>Enter IP & port</li>
+                    </ol>
+                    <span class="text-red"><b>*Note:- For each meter create separate mappings.</b></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
                 <div class="box">
                     <div class="box-header with-border">
                         <h3 class="box-title">Modbus Device</h3>

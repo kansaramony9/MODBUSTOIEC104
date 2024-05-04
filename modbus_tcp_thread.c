@@ -310,7 +310,7 @@ void *modbusTCP(void *arg)
         // printf("ConnectState %d \n", connectState);
 
         // setting all flag to 1;
-        resetNTFlagList(ntSHMIdList, iec104StrCount);
+        // resetNTFlagList(ntSHMIdList, iec104StrCount);
 
         // setting all modbus string flag to 0
         resetAllModbusStatus(modbusRowIdStatusSHMIdList, modbusStrCount);
@@ -549,7 +549,7 @@ void *modbusTCP(void *arg)
                                 }
 
                                 /* Resetting mapid NT Flag. No data found.*/
-                                updateValueToShareMemory(NT_SHMEM_START_ADDR + mappingDetails[iec104StrCtr].mapid, &ntData, 0, TYPE_BINARY, 1);
+                                // updateValueToShareMemory(NT_SHMEM_START_ADDR + mappingDetails[iec104StrCtr].mapid, &ntData, 0, TYPE_BINARY, 1);
 
                                 iec104StrCtr++;
                             }
@@ -638,7 +638,7 @@ int main()
 
     char res[20] = {0}, ipList[modStrCount][15];
 
-    /* Setting global value defined in modbusCommon.h.1 = Modbus Serial, 2 = Modbus TCP. */
+    /* Setting global value defined in modbusCommon.h.1 = Modbus Serial, 2 = Modbus TCP, 3 = DI Card, 4 = Modbus TCP Meter Status */
     ModbusConnectionType = 2;
     setGlobalModbusRespDataStart();
 

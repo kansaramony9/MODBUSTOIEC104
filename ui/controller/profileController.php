@@ -127,7 +127,13 @@ class profileController
             $totalReg = $point * 2;
         }
         // for tcp 
-        if ($connection_type == 2) {
+        if($connection_type == 4)
+        {
+            /* For Connection type 'Modbus TCP Meter Status'(Added for customer landt babarzar) */
+            $ipPortList = getIP_PortList();
+        }
+        else if ($connection_type == 2) {
+            /* For Connection type 'Modbus TCP'*/
             $ipPortList = getIP_PortList();
 
             foreach ($ipPortList as $ipPort) {
@@ -201,7 +207,8 @@ class profileController
             //     $newModbusTCPDetails = array("rowid" => $rowid, "ip" => $ip, "port" => $port);
             //     $status = $this->pModel->modbusconfig_tcp->insertModbusConnection($newModbusTCPDetails);
             // }
-            if (intval($connection_type) == 2) {
+            /* For Connection type 'Modbus TCP' and 'Modbus TCP Meter Status'(Added for customer landt babarzar) */
+            if ((intval($connection_type) == 2) || (intval($connection_type) == 4)) {
                 foreach ($ipPortList as $ipPort) {
                     $newModbusTCPDetails = array("rowid" => $rowid, "ip" => $ipPort["ip"], "port" => $ipPort["port"]);
                     $status = $this->pModel->modbusconfig_tcp->insertModbusConnection($newModbusTCPDetails);
@@ -246,7 +253,13 @@ class profileController
         }
 
         // for tcp 
-        if ($connection_type == 2) {
+        if($connection_type == 4)
+        {
+            /* For Connection type 'Modbus TCP Meter Status'(Added for customer landt babarzar) */
+            $ipPortList = getIP_PortList();
+        }
+        else if ($connection_type == 2) {
+            /* For Connection type 'Modbus TCP'*/
             $ipPortList = getIP_PortList();
 
             foreach ($ipPortList as $ipPort) {
@@ -319,7 +332,9 @@ class profileController
 
         if ($status !== "Fail") {
             $rowId = $status;
-            if (intval($connection_type) == 2) {
+
+            /* For Connection type 'Modbus TCP' and 'Modbus TCP Meter Status'(Added for customer landt babarzar) */
+            if ((intval($connection_type) == 2 )|| (intval($connection_type) == 4 )) {
                 foreach ($ipPortList as $ipPort) {
                     $newModbusTCPDetails = array("rowid" => $rowId, "ip" => $ipPort["ip"], "port" => $ipPort["port"]);
 

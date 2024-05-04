@@ -163,6 +163,7 @@ function onDataFormatChange(dataFormat, formId) {
         $(`#${formId} input[name=${llimitNameAttr}]`).val(-100000)
     }
 }
+
 function onConnectionTypeChange(connectionType, modalId) {
     // const ftype_name = $("#ftype").val();
     // const dtype_name = $("#dtype").val();
@@ -182,6 +183,7 @@ function onConnectionTypeChange(connectionType, modalId) {
         $(`#${modalId} #modbusTcpIPField input`).attr('required', false)
         $(`#${modalId} #modbusTcpPortField input`).attr('required', false)
     } else {
+        /* For Connection type 'Modbus TCP' and 'Modbus TCP Meter Status' */
         $(`#${modalId} #modbusTcpIPField`).show()
         $(`#${modalId} #modbusTcpPortField`).show()
         $(`#${modalId} #modbusTcpIPField input`).attr('required', true)
@@ -258,7 +260,11 @@ function getModbusDeviceInfo(rwid) {
                 setModbusInputReadOnly(formId, false)
             }
 
-            if (+result['connection_type'] == 2) {
+            /* For Connection type 'Modbus TCP' and 'Modbus TCP Meter Status'(Added for customer landt babarzar) */
+            if (
+                +result['connection_type'] == 2 ||
+                +result['connection_type'] == 4
+            ) {
                 result['ipPortList'].forEach((ipPort, ipPortId) => {
                     console.log(ipPortId)
                     console.log($(`#${formId} #ip${ipPortId + 1}`))
