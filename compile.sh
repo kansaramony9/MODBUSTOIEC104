@@ -5,6 +5,8 @@ IP="$1"
 
 arm-linux-gnueabihf-gcc modbus_tcp_thread.c modbusCommon.c -o modbus_tcp_thread -lpthread
 
+arm-linux-gnueabihf-gcc modbus_tcp_meter_status.c modbusCommon.c -o modbus_tcp_meter_status -lpthread
+
 arm-linux-gnueabihf-gcc modbus_serial.c modbusCommon.c -o modbus_serial
 
 arm-linux-gnueabihf-gcc di_card.c modbusCommon.c -o di_card
@@ -23,7 +25,7 @@ make clean
 
 make TARGET=LINUX-ARM
 
-scp modbus_tcp_thread modbus_serial di_card digital_shm multi_server_shm connectionAndProgramStatus clearShareMem trafficMonitor checking_cron root@$IP:/home/root
+scp modbus_tcp_thread modbus_tcp_meter_status modbus_serial di_card digital_shm multi_server_shm connectionAndProgramStatus clearShareMem trafficMonitor checking_cron root@$IP:/home/root
 
 scp -r ui/* root@$IP:/www/pages/iec104/
 

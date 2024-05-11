@@ -454,7 +454,7 @@ void *modbusTCP(void *arg)
                 // printf("Socket Error :: %d\n", so_error);
 
                 tcpWriteResp = write(sockfd, writebuf, 12);
-                // usleep(400000);
+                usleep(200000);
                 tcpReadRes = read(sockfd, readbuf, 249);
 
                 printf("\nWrite Respone %d : ", tcpWriteResp);

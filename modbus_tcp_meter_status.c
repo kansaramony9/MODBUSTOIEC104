@@ -339,6 +339,8 @@ int main()
                         /* Fetching modbus data from buffer */
                         modbusStatusData = getModbusData(readbuf, TYPE_BINARY, sadd, sadd, 0);
 
+                        // modbusStatusData.uc = modbusStatusData.uc;
+
                         printf("\na.2.3 | %x %x\n", modbusStatusData.c[0], modbusStatusData.c[1]);
 
                         updateValueToShareMemory(MODBUS_SHMEM_START_ADDR + rowid, &modbusStatusData, 0, dtype, modbusDataPoints);

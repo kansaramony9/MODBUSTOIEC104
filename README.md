@@ -2,7 +2,7 @@
 
 Customer :- L & T Babarzar 66kv
 Modbus to IEC104 Converter with 8 Digital Input (on board), 2 Analog Input (on board) and external program for including any number of Digital Card of 16 DI each.
-Also added connection type 'Modbus TCP Meter Status' where meter status is received in modbus tcp for that separate program is created 'modbus_tcp_meter_status.c'.
+Also added connection type 'Modbus TCP Meter Status' where meter status is received in modbus tcp for that separate program is created 'modbus_tcp_meter_status.c'. In meter status 0: On and 1: Off.
 
 # Set below values before saving/updating for DI Card</b>
 
