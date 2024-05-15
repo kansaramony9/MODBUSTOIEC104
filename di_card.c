@@ -262,75 +262,79 @@ int main()
 
                 // diCardAnalogVal.c[0] = getDICardValue(diCardNo, 0);
                 // diCardAnalogVal.c[1] = getDICardValue(diCardNo, 1);
-
-                if (getDICardValue(diCardNo, 0, &diCardAnalogVal) && getDICardValue(diCardNo, 1, &diCardAnalogVal))
-                {
-                    diCardFailedCtr = 0;
-                    /* If DI Card is read successfully */
-                    printf("\n For DI card no : 0x%x (1-8 DI)  value is 0x%x | (9-16 DI)  value is 0x%x", diCardNo, diCardAnalogVal.c[0], diCardAnalogVal.c[1]);
-                    if (iec104StrCount != 0)
-                    {
-                        printf("\nChecking for mapping for current row id : %d, iec104 string counter : %d, total iec104 string : %d \n", rowid, iec104StrCtr, iec104StrCount);
-
-                        while (iec104StrCtr < iec104StrCount)
-                        // while (mappingDetails[iec104StrCtr].rowid == rowid)
-                        {
-                            /* looping through all mapped strings for current row id data to set Modbus & IEC104 Data to shared memory */
-                            printf("Inside else---while,::::::::::::::: iec104 str ctr : %d ::::::::::::::::::::::: \n", iec104StrCtr);
-                            if (mappingDetails[iec104StrCtr].rowid != rowid)
-                            {
-                                printf("Inside else---while, breaking before setting no matching rowid found (%d !=  %d)!", mappingDetails[iec104StrCtr].rowid, rowid);
-                                break;
-                            }
-
-                            printf("\n Inside else---while, rowid : %d, mapid : %d", mappingDetails[iec104StrCtr].rowid, mappingDetails[iec104StrCtr].mapid);
-
-                            /* Comparing received bytes with sent bytes to verify data */
-                            // if ()
-                            // {
-                            modbusResponseStatus.uc = 1;
-                            // printf("\n tttt : %x | %x", diCardAnalogVal.c[0], diCardAnalogVal.c[1]);
-                            setDICardData(&mappingDetails[iec104StrCtr], diCardAnalogVal);
-                            // }
-
-                            iec104StrCtr++;
-                        }
-                    }
-                }
-                else
+                do
                 {
 
-                    /* If Error reading DI Card */
-                    modbusResponseStatus.uc = 0;
-
-                    printf("\n Error reading DI Card card no : 0x%x ", diCardNo);
-
-                    diCardFailedCtr++;
-
-                    if (diCardFailedCtr == 5)
+                    if (getDICardValue(diCardNo, 0, &diCardAnalogVal) && getDICardValue(diCardNo, 1, &diCardAnalogVal))
                     {
-
-                        datatypeUnion ntData;
-                        ntData.uc = 1;
-
-                        while (iec104StrCtr < iec104StrCount)
-                        {
-                            /* Breaking loop if mapping not found for current rowid.*/
-                            if (mappingDetails[iec104StrCtr].rowid != rowid)
-                            {
-                                printf("Inside if---while, breaking before setting no matching rowid found (%d !=  %d)!", mappingDetails[iec104StrCtr].rowid, rowid);
-                                break;
-                            }
-
-                            /* Resetting mapid NT Flag. No data found.*/
-                            updateValueToShareMemory(NT_SHMEM_START_ADDR + mappingDetails[iec104StrCtr].mapid, &ntData, 0, TYPE_BINARY, 1);
-
-                            iec104StrCtr++;
-                        }
                         diCardFailedCtr = 0;
-                        usleep(10000);
+                        /* If DI Card is read successfully */
+                        printf("\n For DI card no : 0x%x (1-8 DI)  value is 0x%x | (9-16 DI)  value is 0x%x", diCardNo, diCardAnalogVal.c[0], diCardAnalogVal.c[1]);
+                        if (iec104StrCount != 0)
+                        {
+                            printf("\nChecking for mapping for current row id : %d, iec104 string counter : %d, total iec104 string : %d \n", rowid, iec104StrCtr, iec104StrCount);
+
+                            while (iec104StrCtr < iec104StrCount)
+                            // while (mappingDetails[iec104StrCtr].rowid == rowid)
+                            {
+                                /* looping through all mapped strings for current row id data to set Modbus & IEC104 Data to shared memory */
+                                printf("Inside else---while,::::::::::::::: iec104 str ctr : %d ::::::::::::::::::::::: \n", iec104StrCtr);
+                                if (mappingDetails[iec104StrCtr].rowid != rowid)
+                                {
+                                    printf("Inside else---while, breaking before setting no matching rowid found (%d !=  %d)!", mappingDetails[iec104StrCtr].rowid, rowid);
+                                    break;
+                                }
+
+                                printf("\n Inside else---while, rowid : %d, mapid : %d", mappingDetails[iec104StrCtr].rowid, mappingDetails[iec104StrCtr].mapid);
+
+                                /* Comparing received bytes with sent bytes to verify data */
+                                // if ()
+                                // {
+                                modbusResponseStatus.uc = 1;
+                                // printf("\n tttt : %x | %x", diCardAnalogVal.c[0], diCardAnalogVal.c[1]);
+                                setDICardData(&mappingDetails[iec104StrCtr], diCardAnalogVal);
+                                // }
+
+                                iec104StrCtr++;
+                            }
+                        }
                     }
-                }
+                    else
+                    {
+
+                        /* If Error reading DI Card */
+                        modbusResponseStatus.uc = 0;
+
+                        diCardFailedCtr++;
+
+                        printf("\n Error reading DI Card card no : 0x%x | Failed Ctr: %d ", diCardNo, diCardFailedCtr);
+                        if (diCardFailedCtr == 5)
+                        {
+
+                            datatypeUnion ntData;
+                            ntData.uc = 1;
+
+                            while (iec104StrCtr < iec104StrCount)
+                            {
+                                /* Breaking loop if mapping not found for current rowid.*/
+                                if (mappingDetails[iec104StrCtr].rowid != rowid)
+                                {
+                                    printf("Inside if---while, breaking before setting no matching rowid found (%d !=  %d)!", mappingDetails[iec104StrCtr].rowid, rowid);
+                                    break;
+                                }
+
+                                /* Resetting mapid NT Flag. No data found.*/
+                                updateValueToShareMemory(NT_SHMEM_START_ADDR + mappingDetails[iec104StrCtr].mapid, &ntData, 0, TYPE_BINARY, 1);
+
+                                iec104StrCtr++;
+                            }
+                            // resetting di_Card counter
+                            diCardFailedCtr = 0;
+                            usleep(10000);
+                        }
+                    }
+
+                } while (diCardFailedCtr != 0);
 
                 updateValueToShareMemory(MODBUS_STATUS_START_ADDR + rowid, &modbusResponseStatus, 0, TYPE_BINARY, 1);
 
