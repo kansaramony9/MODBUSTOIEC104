@@ -877,7 +877,9 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 		else
 		{
 			/* For periodic Cause of transmission*/
-			cot = receivedCOT;
+			// cot = receivedCOT;
+			// Received as periodic and send as spontaneous -- date:14-05-2024 15:30:00
+			cot = CS101_COT_SPONTANEOUS;
 		}
 
 		objAddrKey = (int)mappingDetail.object_address;

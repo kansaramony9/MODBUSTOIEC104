@@ -10,6 +10,7 @@ Modbus to IEC104 Converter with 8 Digital Input (on board), 2 Analog Input (on b
 - They had requirement for getting periodic data at configured interval at every 15 minute, for example if current time is 12 hr and 39 minute then next data should be received 12:45 and thereafter at 13:00,13:15,13:30 and so on.
 - But in our case we consider this interval from the time at which it is connected to IEC104 slave, for example if current time is 12 hr and 39 minute then if configured interval is 15 minute then is will send periodic data at 12:44 and thereafter at 12:59,13:14,13:29.
 - So we have implemented solution where when master connect to slave (in connectionRequestHandler) we are calculating difference in seconds from the next interval when the data is supposed to be sent from slave and we are passing that difference to 'alarm()' which calls the registered periodic handler in signal(SIGALRM, sigalarm_handler). This will work successfully for time interval 2,3,4,5,6,10,12,15,20 and 30 in minute.
+- Sending COT spontaneous in periodic function instead of periodic COT at configured interval.
 
 # Set below values before saving/updating for DI Card</b>
 
