@@ -3,41 +3,41 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 /**
- * @brief inserts text to log file for given program no:- 
+ * @brief inserts text to log file for given program no:-
  *	1: sqlite modbus serial
  *	2: sqlite modbus tcp
  *	3: sqlite digital input
  *	4: sqlite analog input
  *	5: iec104 multi server
- * -1: log.txt 
+ * -1: log.txt
  * @param text string to be logged
- * @param no program no to which string to be stored 
- * @return function 
+ * @param no program no to which string to be stored
+ * @return function
  */
 void insertToLog(char *text, int no)
 {
 
-		char command[500] = {0};
+	char command[500] = {0};
 
 	switch (no)
 	{
-	case 1: //sqlite modbus serial
+	case 1: // sqlite modbus serial
 		sprintf(command, "echo `date`' : %s' >> modbus_serial_log.txt", text);
 		break;
 
-	case 2: //sqlite modbus tcp
+	case 2: // sqlite modbus tcp
 		sprintf(command, "echo `date`' : %s' >> modbus_tcp_thread_log.txt", text);
 		break;
 
-	case 3: //sqlite digital input
+	case 3: // sqlite digital input
 		sprintf(command, "echo `date`' : %s' >> digital_shm_log.txt", text);
 		break;
 
-	case 4: //sqlite analog input
-		sprintf(command, "echo `date`' : %s' >> sqlite_analog_log.txt", text);
+	case 4: // sqlite analog input
+		sprintf(command, "echo `date`' : %s' >> analog_shm_log.txt", text);
 		break;
 
-	case 5: //iec104 multi server
+	case 5: // iec104 multi server
 		sprintf(command, "echo `date`' : %s' >> multi_server_log.txt", text);
 		break;
 
@@ -115,7 +115,7 @@ int main()
 			printf("its running..\n");
 		}
 	}
-	else if (serialDeviceCount > 0) //if modbus_tcp is not running and devices are present then run again
+	else if (serialDeviceCount > 0) // if modbus_tcp is not running and devices are present then run again
 	{
 		system("/home/root/modbus_serial &");
 	}
@@ -141,7 +141,7 @@ int main()
 			printf("its running..\n");
 		}
 	}
-	else if (tcpDeviceCount > 0) //if modbus_tcp is not running and devices are present then run again
+	else if (tcpDeviceCount > 0) // if modbus_tcp is not running and devices are present then run again
 	{
 		system("/home/root/modbus_tcp_thread &");
 	}
@@ -152,7 +152,7 @@ int main()
 	printf(" \n Total analog input mapped devices = %d \n", analogInMappedCount);
 	pclose(fsql);
 
-	fp = popen("pidof sqlite_analog", "r");
+	fp = popen("pidof analog_shm", "r");
 	fscanf(fp, "%d", &response);
 	pclose(fp);
 	printf("pid=%d\n", response);
@@ -160,16 +160,16 @@ int main()
 	{
 		if (analogInMappedCount == 0)
 		{
-			system("killall sqlite_analog");
+			system("killall analog_shm");
 		}
 		else
 		{
 			printf("its running..\n");
 		}
 	}
-	else if (analogInMappedCount > 0) //if modbus_tcp is not running and devices are present then run again
+	else if (analogInMappedCount > 0) // if analog_shm is not running and devices are present then run again
 	{
-		system("/home/root/sqlite_analog &");
+		system("/home/root/analog_shm &");
 	}
 	response = 0;
 	//////////////////////////////////////////
@@ -193,7 +193,7 @@ int main()
 			printf("its running..\n");
 		}
 	}
-	else if (digitalInMappedCount > 0) //if modbus_tcp is not running and devices are present then run again
+	else if (digitalInMappedCount > 0) // if modbus_tcp is not running and devices are present then run again
 	{
 		system("/home/root/digital_shm &");
 	}

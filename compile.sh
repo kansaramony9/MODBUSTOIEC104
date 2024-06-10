@@ -11,6 +11,8 @@ arm-linux-gnueabihf-gcc connectionAndProgramStatus.c modbusIEC104Common.c -o con
 
 arm-linux-gnueabihf-gcc digital_shm.c modbusIEC104Common.c -o digital_shm
 
+arm-linux-gnueabihf-gcc analog_shm.c modbusCommon.c -o analog_shm
+
 arm-linux-gnueabihf-gcc clearShareMem.c modbusCommon.c -o clearShareMem
 
 arm-linux-gnueabihf-gcc trafficMonitor.c modbusIEC104Common.c -o trafficMonitor
