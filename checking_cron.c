@@ -34,7 +34,7 @@ void insertToLog(char *text, int no)
 		break;
 
 	case 4: // sqlite analog input
-		sprintf(command, "echo `date`' : %s' >> sqlite_analog_log.txt", text);
+		sprintf(command, "echo `date`' : %s' >> analog_shm_log.txt", text);
 		break;
 
 	case 5: // iec104 multi server
@@ -178,7 +178,7 @@ int main()
 	printf(" \n Total analog input mapped devices = %d \n", analogInMappedCount);
 	pclose(fsql);
 
-	fp = popen("pidof sqlite_analog", "r");
+	fp = popen("pidof analog_shm", "r");
 	fscanf(fp, "%d", &response);
 	pclose(fp);
 	printf("pid=%d\n", response);
@@ -186,7 +186,7 @@ int main()
 	{
 		if (analogInMappedCount == 0)
 		{
-			system("killall sqlite_analog");
+			system("killall analog_shm");
 		}
 		else
 		{
@@ -195,7 +195,7 @@ int main()
 	}
 	else if (analogInMappedCount > 0) // if modbus_tcp is not running and devices are present then run again
 	{
-		system("/home/root/sqlite_analog &");
+		system("/home/root/analog_shm &");
 	}
 	response = 0;
 	//////////////////////////////////////////
