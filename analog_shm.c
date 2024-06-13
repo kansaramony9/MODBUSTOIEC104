@@ -1,3 +1,13 @@
+/**
+ * @file analog_shm.c
+ * @author digireach.com
+ * @brief
+ * @version 0.1
+ * @date 2024-06-13
+ *
+ * Compile this program with '-lm' flag for linking math library and user defined header 'modbusCommon.c' . Command : 'arm-linux-gnueabihf-gcc analog_shm.c modbusCommon.c -o analog_shm -lm'
+ *
+ */
 #include <stdio.h> /* Standard input/output definitions */
 #include <stdlib.h>
 #include <stdbool.h>
@@ -10,6 +20,7 @@
 #include <unistd.h>
 #include <signal.h>
 #include <time.h>
+#include <math.h>
 #include "modbusCommon.h"
 
 // union
@@ -146,7 +157,7 @@ int mread(char channelName[], int rowid, int map, int objAdd, int asdu, int poin
 
 		if (asdu >= 7 && asdu <= 9) // MEASURED SCALED
 		{
-			iec104Data.big_data_signed = (slope * analogInputData.f) + b_yintercept;
+			iec104Data.big_data_signed = (slope * roundf(analogInputData.f)) + b_yintercept;
 
 			printf("\nASDU 7 - 9, addr = %d, original : %f, span value : %d , SPAN HEX : %x %x %x %x , slope : %f , b_yintercept : %f\n", objAdd, analogInputData.f, iec104Data.big_data_signed, iec104Data.c[0], iec104Data.c[1], iec104Data.c[2], iec104Data.c[3], slope, b_yintercept);
 
@@ -155,21 +166,22 @@ int mread(char channelName[], int rowid, int map, int objAdd, int asdu, int poin
 		else if (asdu >= 10 && asdu <= 12) /// FLOAT
 		{
 
-			iec104Data.f = (slope * analogInputData.f) + b_yintercept;
+			iec104Data.f = (slope * roundf(analogInputData.f)) + b_yintercept;
+			iec104Data.f = (float)((int)iec104Data.f);
 			printf("\nASDU 10 - 12, addr = %d, original : %f, span value : %f , SPAN HEX : %x %x %x %x , slope : %f , b_yintercept : %f\n", objAdd, analogInputData.f, iec104Data.f, iec104Data.c[0], iec104Data.c[1], iec104Data.c[2], iec104Data.c[3], slope, b_yintercept);
 
 			updateValueToShareMemory(objAdd, &iec104Data, 0, TYPE_FLOAT, 1);
 		}
 		else if (asdu >= 13 && asdu <= 15) // MEASURED NORMALIZED POINT
 		{
-			iec104Data.f = (slope * analogInputData.f) + b_yintercept;
+			iec104Data.f = (slope * roundf(analogInputData.f)) + b_yintercept;
 
 			printf("\nASDU 13 - 15, addr = %d, original : %f, span value : %f , SPAN HEX : %x %x %x %x , slope : %f , b_yintercept : %f\n", objAdd, analogInputData.f, iec104Data.f, iec104Data.c[0], iec104Data.c[1], iec104Data.c[2], iec104Data.c[3], slope, b_yintercept);
 
 			updateValueToShareMemory(objAdd, &iec104Data, 0, TYPE_FLOAT, 1);
 		}
 
-		ntData.uc = 1;
+		ntData.uc = 0;
 		updateValueToShareMemory(NT_SHMEM_START_ADDR + map, &ntData, 0, TYPE_BINARY, 1);
 	}
 	// if (map != 0)
