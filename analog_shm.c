@@ -166,8 +166,9 @@ int mread(char channelName[], int rowid, int map, int objAdd, int asdu, int poin
 		else if (asdu >= 10 && asdu <= 12) /// FLOAT
 		{
 
-			iec104Data.f = (slope * roundf(analogInputData.f)) + b_yintercept;
-			iec104Data.f = (float)((int)iec104Data.f);
+			iec104Data.f = (slope * analogInputData.f) + b_yintercept;
+			printf("\n ASDU 10 - 12, IEC104 Value Without Round Off : %f , With Round Off : %f", iec104Data.f, round(iec104Data.f));
+			iec104Data.f = round(iec104Data.f);
 			printf("\nASDU 10 - 12, addr = %d, original : %f, span value : %f , SPAN HEX : %x %x %x %x , slope : %f , b_yintercept : %f\n", objAdd, analogInputData.f, iec104Data.f, iec104Data.c[0], iec104Data.c[1], iec104Data.c[2], iec104Data.c[3], slope, b_yintercept);
 
 			updateValueToShareMemory(objAdd, &iec104Data, 0, TYPE_FLOAT, 1);
