@@ -412,6 +412,10 @@ class profileController
         $deviceSplit = explode("-", $device);
 
       
+        $deviceLower = 0;
+        $deviceUpper = 0;
+        $slope = 0;
+        $b_yintercept = 0;
         
 
 
@@ -437,6 +441,9 @@ class profileController
             $mdbusDevice = $this->mdbus_DeviceList[(int)$device];
             $deviceLower = $mdbusDevice["lower_limit"];
             $deviceUpper = $mdbusDevice["upper_limit"];
+
+            /* Calculation slope and b_yintercept from ymin-max & xmin-max */
+            [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
         } else {
 
             //checks for object address available or not
@@ -449,6 +456,9 @@ class profileController
                 $aidiDevice = $this->pModel->card->getAIDIDeviceByChannel($device);
                 $deviceLower = floatval($aidiDevice["lower_limit"]);
                 $deviceUpper = floatval($aidiDevice["upper_limit"]);
+
+                /* Calculation slope and b_yintercept from ymin-max & xmin-max */
+                [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
             }
 
             $this->pModel->card->updateMap($mapid, $device);
@@ -460,8 +470,7 @@ class profileController
             }
         }
 
-        /* Calculation slope and b_yintercept from ymin-max & xmin-max */
-        [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
+      
 
         $mapDetails = array(
             "mapid" => $mapid, "device" => $device, "description" => $desc, "bit_masking" => $bitMasking, "double_as_single" => $doubleAsSingle, "slave_type" => $asduType, "address_type" => $address_type, "object_address" => $obj,
@@ -489,20 +498,20 @@ class profileController
 
         $insertValuesStr = "";
 
-        $mapid = $_POST['mapid'];
+        $mapid = intval($_POST['mapid']);
         $device = $_POST['eslavedevice'];
         $bitMasking = $_POST['bitMasking'];
         $doubleAsSingle = $_POST['singleAsDoubleCheck'];
         $description = $_POST['eslavedesc'];
-        $asduType = $_POST['eslavetype'];
+        $asduType = intval($_POST['eslavetype']);
         $secondDIInput = $_POST['edoubleType'];
         $address_type = $_POST['eslaveadd'];
         $modbusStartAddress = intval($_POST['modbusAddress']);
         $modbusStartBitNo = intval($_POST['modbusStartBitNo']);
-        $obj = $_POST['eobjectadd'];
-        $point = $_POST['enopoints'];
-        $lower = $_POST['elower'];
-        $upper = $_POST['eupper'];
+        $obj = intval($_POST['eobjectadd']);
+        $point = intval($_POST['enopoints']);
+        $lower = intval($_POST['elower']);
+        $upper = intval($_POST['eupper']);
         $group = $_POST['egroup'];
         $periodic = $_POST['eperiodic'];
         $percentage = $_POST['epercentage'];
@@ -513,7 +522,11 @@ class profileController
 
         $deviceSplit = explode("-", $device);
 
-
+        $deviceLower = 0;
+        $deviceUpper = 0;
+        $slope = 0;
+        $b_yintercept = 0;
+        
 
         //checks for object address available or not
         // if ($this->pModel->map->isAddressAvailable($obj, $mapid)) {
@@ -539,13 +552,26 @@ class profileController
             $mdbusDevice = $this->mdbus_DeviceList[(int)$device];
             $deviceLower = $mdbusDevice["lower_limit"];
             $deviceUpper = $mdbusDevice["upper_limit"];
+
+             /* Calculation slope and b_yintercept from ymin-max & xmin-max */
+             [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
         } else {
+             //checks for object address available or not
+             if ($this->pModel->map->isAddressAvailable($obj, $mapid) ) {
+                // echo "Address '$obj' already present";
+                return "Address '$obj' already present";
+            }
+
             //for Analog input fetching lower and upper limit for slope and yintercept calculation
             if (strcmp($deviceSplit[0], "AI") == 0) {
                 $aidiDevice = $this->pModel->card->getAIDIDeviceByChannel($device);
                 $deviceLower = floatval($aidiDevice["lower_limit"]);
                 $deviceUpper = floatval($aidiDevice["upper_limit"]);
+
+                 /* Calculation slope and b_yintercept from ymin-max & xmin-max */
+                 [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
             }
+
             $this->pModel->card->updateMap($mapid, $device);
             if (!empty($secondDIInput)) {
                 $device = $device . " | " . $secondDIInput;
@@ -554,9 +580,7 @@ class profileController
         }
 
 
-        // [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $mdbusDevice["lower_limit"], $mdbusDevice["upper_limit"]);
-        /* Calculation slope and b_yintercept from ymin-max & xmin-max */
-        [$slope, $b_yintercept] = slopeAndIntercept($lower, $upper, $deviceLower, $deviceUpper);
+       
         $mapDetails = array(
             "mapid" => $mapid, "device" => $device, "description" => $description,"bit_masking" => $bitMasking, "double_as_single" => $doubleAsSingle, "slave_type" => $asduType, "address_type" => $address_type, "object_address" => $obj,
             "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, /*"short_time" => $short, "long_time" => $long,*/ "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
