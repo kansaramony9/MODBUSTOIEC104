@@ -20,6 +20,8 @@
 #include <stdlib.h>
 #include <fcntl.h>  // for open
 #include <unistd.h> // for close
+#include <sys/ipc.h>
+#include <sys/shm.h>
 #include <pthread.h>
 #include <time.h>
 #include <errno.h>
@@ -310,7 +312,7 @@ void *modbusTCP(void *arg)
         // printf("ConnectState %d \n", connectState);
 
         // setting all flag to 1;
-        // resetNTFlagList(ntSHMIdList, iec104StrCount);
+        resetNTFlagList(ntSHMIdList, iec104StrCount);
 
         // setting all modbus string flag to 0
         resetAllModbusStatus(modbusRowIdStatusSHMIdList, modbusStrCount);
@@ -388,6 +390,24 @@ void *modbusTCP(void *arg)
         } while (connectState == -1); // tries until connection is not established i.e. until connect() does not return 0
 
         printf("%s:%d is connected!. State %d \n", ip, port, connectState);
+
+        /* Setting All NT Flag to 0 i.e. OK. Bcz for analog values separate nt flag is managed but for di it is remaining so setting all nt flag to 1 once connected over TCP */
+        int resetSHMId;
+        unsigned char *ptr;
+        for (int i = 0; i < iec104StrCount; i++)
+        {
+            resetSHMId = ntSHMIdList[i];
+            // printf("\n In resetNTFlagList, NT FLAG SHMid : %d ", resetSHMId);
+            ptr = shmat(resetSHMId, NULL, 0);
+            if (ptr == (unsigned char *)-1)
+            {
+                perror("\nNo ptr found.");
+                // printf("SHM Id : %d\n", resetSHMId);
+                continue;
+            }
+            *ptr = 0;
+            shmdt((void *)ptr);
+        }
 
         // getsockopt(sockfd, SOL_SOCKET, SO_ERROR, &so_error, &socketLen);
 
