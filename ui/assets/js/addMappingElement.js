@@ -1319,8 +1319,8 @@ function getNextAddress(
         }
 
         if (check) {
-            /* Checking if input object address is not in range of 0 to 65535 */
-            if (checkValue < 1 || checkValue > 65535) {
+            /* Checking if input object address is not in range of 0 to 16777215 */
+            if (checkValue < 1 || checkValue > 16777215) {
                 /* Returning last added object address incremented by 1 or if not then last object address inserted */
                 return addedList.length
                     ? addedList[addedList.length - 1]
@@ -1333,9 +1333,9 @@ function getNextAddress(
                 .val()
         }
         // unmappedList = sortAscending(
-        //     diffArray(range(lastObjectAddress, 65535), mapppedList)
+        //     diffArray(range(lastObjectAddress, 16777215), mapppedList)
         // )
-        for (let index = lastObjectAddress; index <= 65535; index++) {
+        for (let index = lastObjectAddress; index <= 16777215; index++) {
             if (!mapppedList.includes(index) && !addedList.includes(index)) {
                 return index
             } else {
@@ -1344,7 +1344,7 @@ function getNextAddress(
         }
 
         // unmappedList = sortAscending(
-        //     diffArray(range(lastObjectAddress, 65535), mapppedList)
+        //     diffArray(range(lastObjectAddress, 16777215), mapppedList)
         // )
     } else {
         /* Modbus Address checking. Decrementing by 1. */
@@ -1464,10 +1464,10 @@ function getAnalogHTMLEle(modbusPoint1Addr, iec104Address, id, formId) {
         <span>${id}</span>
     </div>
     <div style="padding-right: 10px;">
-        <input type="number" id="modbus_p0_${id}" name="modbus_p0_${id}" min="0" max="65535" value="${modbusPoint1Addr}" class="slider form-control" placeholder="Enter Modbus Address" style="width: 60px;" required >
+        <input type="number" id="modbus_p0_${id}" name="modbus_p0_${id}" min="0" max="16777215" value="${modbusPoint1Addr}" class="slider form-control" placeholder="Enter Modbus Address" style="width: 60px;" required >
     </div> 
     <div style="padding-right: 10px;">
-        <input type="number" id="iec104_${id}" name="iec104_${id}" min="0" max="65535" value="${iec104Address}"  class="slider form-control" placeholder="Enter IEC104 Address" style="width: 60px;" required >
+        <input type="number" id="iec104_${id}" name="iec104_${id}" min="0" max="16777215" value="${iec104Address}"  class="slider form-control" placeholder="Enter IEC104 Address" style="width: 60px;" required >
     </div>
     <div>
         <button id="deleteBtn_${id}" data-id="${id}" class="btn btn-danger deleteBtn"><i class="glyphicon glyphicon-trash"></i></button>
@@ -1481,7 +1481,7 @@ function getSinglePointHTMLEle(modbusPoint1Addr, iec104Address, id, formId) {
 
     const max = bitMaskingAvail
         ? 15
-        : 65535 /* If Bit Masking is enabled then maximum available bit length is 16 (0-15) since Modbus Address has 2-byte values*/
+        : 16777215 /* If Bit Masking is enabled then maximum available bit length is 16 (0-15) since Modbus Address has 2-byte values*/
     const htmlEle = `<div id="addrMapRow_${id}" class="form-group" style="display:flex;align-items: center;" data-row-id="${id}">
     <div style="padding-right: 10px;">
         <span>${id}</span>
@@ -1490,7 +1490,7 @@ function getSinglePointHTMLEle(modbusPoint1Addr, iec104Address, id, formId) {
         <input type="number" id="modbus_p0_${id}" name="modbus_p0_${id}" min="0" max="${max}" value="${modbusPoint1Addr}" class="slider form-control" placeholder="Enter Modbus Address" style="width: 60px;" required >
     </div> 
     <div style="padding-right: 10px;">
-        <input type="number" id="iec104_${id}" name="iec104_${id}" min="0" max="65535" value="${iec104Address}" class="slider form-control" placeholder="Enter IEC104 Address" style="width: 60px;" required >
+        <input type="number" id="iec104_${id}" name="iec104_${id}" min="0" max="16777215" value="${iec104Address}" class="slider form-control" placeholder="Enter IEC104 Address" style="width: 60px;" required >
     </div>
     <div>
         <button id="deleteBtn_${id}" data-id="${id}" class="btn btn-danger deleteBtn"><i class="glyphicon glyphicon-trash"></i></button>
@@ -1510,7 +1510,7 @@ function getDoublePointHTMLEle(
 
     const max = bitMaskingAvail
         ? 15
-        : 65535 /* If Bit Masking is enabled then maximum available bit length is 16 (0-15) since Modbus Address has 2-byte values*/
+        : 16777215 /* If Bit Masking is enabled then maximum available bit length is 16 (0-15) since Modbus Address has 2-byte values*/
     const htmlEle = `<div id="addrMapRow_${id}" class="form-group" style="display:flex;align-items: center;" data-row-id="${id}">
     <div style="padding-right: 10px;">
         <span>${id}</span>
@@ -1522,7 +1522,7 @@ function getDoublePointHTMLEle(
         <input type="number" id="modbus_p1_${id}" name="modbus_p1_${id}" min="0" max="${max}" value="${modbusPoint2Addr}" class="slider form-control" placeholder="Enter Modbus Address" style="width: 60px;" required >
     </div> 
     <div style="padding-right: 10px;">
-        <input type="number" id="iec104_${id}" name="iec104_${id}" min="0" max="65535" value="${iec104Address}" class="slider form-control" placeholder="Enter IEC104 Address" style="width: 60px;" required >
+        <input type="number" id="iec104_${id}" name="iec104_${id}" min="0" max="16777215" value="${iec104Address}" class="slider form-control" placeholder="Enter IEC104 Address" style="width: 60px;" required >
     </div>
     <div>
         <button id="deleteBtn_${id}" data-id="${id}" class="btn btn-danger deleteBtn"><i class="glyphicon glyphicon-trash"></i></button>

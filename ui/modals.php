@@ -595,7 +595,7 @@
 
 							<!--<td>1.</td>-->
 							<td>Object Address</td>
-							<td><input type="number" name="objadd" id="objadd" min="0" max="65535"
+							<td><input type="number" name="objadd" id="objadd" min="0" max="16777215"
 									class="slider form-control" required></td>
 						</tr>
 						<tr id="structuredBlockPonts">
@@ -844,7 +844,7 @@
 						<tr id="structuredBlockAddr">
 							<!--<td>1.</td>-->
 							<td>Object Address</td>
-							<td><input type="number" name="eobjectadd" id="eobjectadd" min="0" max="65535"
+							<td><input type="number" name="eobjectadd" id="eobjectadd" min="0" max="16777215"
 									class="slider form-control" required></td>
 						</tr>
 						<tr id="structuredBlockPonts">
