@@ -1797,7 +1797,7 @@ $(function () {
             deviceName.includes('AI-') ||
             deviceName.includes('DI-') ||
             modbusData[2].toLowerCase().includes('coil') ||
-            modbusData[2].toLowerCase().includes('input')
+            modbusData[2].toLowerCase().includes('discrete input')
         ) {
             return
         }

@@ -496,7 +496,7 @@ int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int 
 void setUnmappedModbusAddress(char *modbusStrArr, int totalModbusStr, int *unmappedModbusAddressList, mapDetailsStruct *mappingDetailsList, int totalUnmappedModbusAddress)
 {
     int modStrCtr = 0, modbusDataPoints = 0, unmappedModbusAddressCtr = 0, prevRowId = -1, modbusStartAddress = 0, modbusEndAddress = 0, currentModbusMappedAddr = -1, dtype = 0;
-    char command[200] = {0}, res[5] = {0};
+    char command[200] = {0}, res[10] = {0};
     FILE *fsql, *fmapSql;
 
     int rowid, sid, ftype, sadd, hadd, ladd, pointsLowerByte;

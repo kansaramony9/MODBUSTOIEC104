@@ -1664,10 +1664,11 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 
 			if (isOldDataEmpty || event_log == 1 || Activeconnection >= 1)
 			{
-
+				printf("\r\n &&&&");
 				for (i = 0; i < (mappingDetailListPtr + mapDetailCtr)->points; i++)
 				{
-					// printf("\n i = %d, address type : %d", i, (mappingDetailListPtr + mapDetailCtr)->address_type);
+					printf("\r\n &&&&=====");
+					printf("\n i = %d, address type : %d", i, (mappingDetailListPtr + mapDetailCtr)->address_type);
 					if ((mappingDetailListPtr + mapDetailCtr)->address_type == 1)
 					{
 						/* If Address type is Structured */
@@ -1689,13 +1690,13 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 
 					if (!isOldDataEmpty)
 					{
-						// printf("\n In spontaneous, ASDU - 10/11/12, old data is set %d , new value %f, old value %f ", i, iec104Data.f, (oldDataPtr + oldDataPtrCtr)->f);
+						printf("\n In spontaneous, ASDU - 10/11/12, old data is set %d , new value %f, old value %f ", i, iec104Data.f, (oldDataPtr + oldDataPtrCtr)->f);
 						foldvalue = (oldDataPtr + oldDataPtrCtr)->f;
 						value = iec104Data.f;
 						ftvalue1 = foldvalue + ((foldvalue * pr) / 100); // high
 						ftvalue = foldvalue - ((foldvalue * pr) / 100);	 // low
 
-						// printf("\nIn spontaneous, measured value float VALUE CHANGED before if . old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
+						printf("\nIn spontaneous, measured value float VALUE CHANGED before if . old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 						if (value > 0.0f)
 						{
 
@@ -1739,7 +1740,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 
 					value = 0.0f;
 					(oldDataPtr + oldDataPtrCtr)->f = iec104Data.f;
-					// printf("\n addr = %d, old data = %f, new data %f\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->f, iec104Data.f);
+					printf("\n addr = %d, old data = %f, new data %f\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->f, iec104Data.f);
 
 					oldDataPtrCtr++;
 				}
@@ -1955,7 +1956,7 @@ int main(int argc, char **argv)
 		mappingDetails[i].event_log = temp == 1 ? true : false;
 		mappingDetails[i].percentage_of_Change = f1;
 
-		printf("i=%d, mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", i, mappingDetails[i].mapid, mappingDetails[i].object_address, mappingDetails[i].bit_masking, mappingDetails[i].asdu, mappingDetails[i].address_type, mappingDetails[i].points, mappingDetails[i].group, mappingDetails[i].periodic_interval, mappingDetails[i].event_log, mappingDetails[i].percentage_of_Change);
+		printf("i=%d, mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f\n", i, mappingDetails[i].mapid, mappingDetails[i].object_address, mappingDetails[i].bit_masking, mappingDetails[i].asdu, mappingDetails[i].address_type, mappingDetails[i].points, mappingDetails[i].group, mappingDetails[i].periodic_interval, mappingDetails[i].event_log, mappingDetails[i].percentage_of_Change);
 
 		if (mappingDetails[i].address_type == 0)
 		{
