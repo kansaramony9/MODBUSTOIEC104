@@ -1401,7 +1401,7 @@ static void connectionEventHandler(void *parameter, IMasterConnection con, CS104
    printf("addr=%s \n",addr);*/
 }
 
-int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, mapDetailsStruct *mappingDetailListPtr)
+int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNTFlagArrPtr, bool isOldDataEmpty, mapDetailsStruct *mappingDetailListPtr)
 {
 	printf("\n * SPONTANEOUS * \n");
 	FILE *fmain, *flocal;
@@ -1416,7 +1416,8 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 	uint16_t sharedMemPoints, asduadd;
 	float pr;
 	datatypeUnion iec104Data;
-
+	QualityDescriptor newNTFlag;
+	int tempNtval = 0;
 	// char buf[200], command[200], data1[2000], olddata[2000];
 	// char temp[80], oldValTemp[80];
 	struct sCP56Time2a newTime;
@@ -1462,6 +1463,16 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 
 		printf("\nIn spontaneous, Str %d : mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", mapDetailCtr, (mappingDetailListPtr + mapDetailCtr)->mapid, (mappingDetailListPtr + mapDetailCtr)->object_address, (mappingDetailListPtr + mapDetailCtr)->bit_masking, (mappingDetailListPtr + mapDetailCtr)->asdu, (mappingDetailListPtr + mapDetailCtr)->address_type, (mappingDetailListPtr + mapDetailCtr)->points, (mappingDetailListPtr + mapDetailCtr)->group, (mappingDetailListPtr + mapDetailCtr)->periodic_interval, (mappingDetailListPtr + mapDetailCtr)->event_log, (mappingDetailListPtr + mapDetailCtr)->percentage_of_Change);
 
+		tempNtval = readNTFlag((mappingDetailListPtr + mapDetailCtr)->mapid);
+		if (tempNtval == 0)
+		{
+			newNTFlag = IEC60870_QUALITY_GOOD;
+		}
+		else
+		{
+			newNTFlag = IEC60870_QUALITY_NON_TOPICAL;
+		}
+
 		asduadd = (mappingDetailListPtr + mapDetailCtr)->asdu;
 		event_log = (mappingDetailListPtr + mapDetailCtr)->event_log;
 		iec104ObjectAddressCtr = 0;
@@ -1488,7 +1499,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 
 			if (isOldDataEmpty || event_log == 1 || Activeconnection >= 1)
 			{
-
+				printf("\n NEW NT flag value : %d | old NT flag value %d", newNTFlag, oldNTFlagArrPtr[mapDetailCtr]);
 				for (i = 0; i < (mappingDetailListPtr + mapDetailCtr)->points; i++)
 				{
 					if ((mappingDetailListPtr + mapDetailCtr)->address_type == 1)
@@ -1511,11 +1522,12 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 
 					if (!isOldDataEmpty)
 					{
-						if ((oldDataPtr + oldDataPtrCtr)->uc != iec104Data.uc)
+						printf("\n In spontaneous addr : %d, single point, old nt value : %d, new nt value : %d", sendObjectAddress, oldNTFlagArrPtr[mapDetailCtr], newNTFlag);
+						if (((oldDataPtr + oldDataPtrCtr)->uc != iec104Data.uc) || (oldNTFlagArrPtr[mapDetailCtr] != newNTFlag))
 						{
 							printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
 							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
-							io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, sendObjectAddress, iec104Data.uc, IEC60870_QUALITY_GOOD, &newTime);
+							io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, sendObjectAddress, iec104Data.uc, newNTFlag, &newTime);
 							CS101_ASDU_addInformationObject(newAsdu, io);
 							InformationObject_destroy(io);
 							CS104_Slave_enqueueASDU(slave, newAsdu);
@@ -1532,6 +1544,9 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 					tempAddr++;
 					oldDataPtrCtr++; // incrementing olddataptr;
 				}
+
+				/* Setting new nt flag value to old list */
+				oldNTFlagArrPtr[mapDetailCtr] = newNTFlag;
 			}
 		}
 		else if (asduadd == 4 || asduadd == 5 || asduadd == 6)
@@ -1539,6 +1554,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 			if (isOldDataEmpty || event_log == 1 || Activeconnection >= 1)
 			{
 				printf("\n In spontaneous, ASDU - 4/5/6 \n");
+				printf("\n NEW NT flag value : %d | old NT flag value %d", newNTFlag, oldNTFlagArrPtr[mapDetailCtr]);
 
 				for (i = 0; i < (mappingDetailListPtr + mapDetailCtr)->points; i++)
 				{
@@ -1562,12 +1578,12 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 
 					if (!isOldDataEmpty)
 					{
-
-						if ((oldDataPtr + oldDataPtrCtr)->uc != iec104Data.uc)
+						printf("\n In spontaneous addr : %d, double point, old nt value : %d, new nt value : %d", sendObjectAddress, oldNTFlagArrPtr[mapDetailCtr], newNTFlag);
+						if (((oldDataPtr + oldDataPtrCtr)->uc != iec104Data.uc) || (oldNTFlagArrPtr[mapDetailCtr] != newNTFlag))
 						{
-							printf("In spontaneous, double point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
+							printf("In spontaneous, double point VALUE CHANGED. Old Value = %d , new value = %d \n", (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
 							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
-							io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, sendObjectAddress, iec104Data.uc, IEC60870_QUALITY_GOOD, &newTime);
+							io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, sendObjectAddress, iec104Data.uc, newNTFlag, &newTime);
 							CS101_ASDU_addInformationObject(newAsdu, io);
 							InformationObject_destroy(io);
 							CS104_Slave_enqueueASDU(slave, newAsdu);
@@ -1576,10 +1592,13 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 					}
 					// (oldDataPtr + oldDataPtrCtr)->uc = 1;
 					(oldDataPtr + oldDataPtrCtr)->uc = iec104Data.uc;
-					printf("addr = %d, old data = %d, new data %d\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
+					// printf("addr = %d, old data = %d, new data %d\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
 
 					oldDataPtrCtr++;
 				}
+
+				/* Setting new nt flag value to old list */
+				oldNTFlagArrPtr[mapDetailCtr] = newNTFlag;
 			}
 		}
 		else if (asduadd == 7 || asduadd == 8 || asduadd == 9)
@@ -1664,11 +1683,10 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 
 			if (isOldDataEmpty || event_log == 1 || Activeconnection >= 1)
 			{
-				printf("\r\n &&&&");
+
 				for (i = 0; i < (mappingDetailListPtr + mapDetailCtr)->points; i++)
 				{
-					printf("\r\n &&&&=====");
-					printf("\n i = %d, address type : %d", i, (mappingDetailListPtr + mapDetailCtr)->address_type);
+					// printf("\n i = %d, address type : %d", i, (mappingDetailListPtr + mapDetailCtr)->address_type);
 					if ((mappingDetailListPtr + mapDetailCtr)->address_type == 1)
 					{
 						/* If Address type is Structured */
@@ -1690,13 +1708,13 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 
 					if (!isOldDataEmpty)
 					{
-						printf("\n In spontaneous, ASDU - 10/11/12, old data is set %d , new value %f, old value %f ", i, iec104Data.f, (oldDataPtr + oldDataPtrCtr)->f);
+						// printf("\n In spontaneous, ASDU - 10/11/12, old data is set %d , new value %f, old value %f ", i, iec104Data.f, (oldDataPtr + oldDataPtrCtr)->f);
 						foldvalue = (oldDataPtr + oldDataPtrCtr)->f;
 						value = iec104Data.f;
 						ftvalue1 = foldvalue + ((foldvalue * pr) / 100); // high
 						ftvalue = foldvalue - ((foldvalue * pr) / 100);	 // low
 
-						printf("\nIn spontaneous, measured value float VALUE CHANGED before if . old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
+						// printf("\nIn spontaneous, measured value float VALUE CHANGED before if . old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 						if (value > 0.0f)
 						{
 
@@ -1740,7 +1758,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 
 					value = 0.0f;
 					(oldDataPtr + oldDataPtrCtr)->f = iec104Data.f;
-					printf("\n addr = %d, old data = %f, new data %f\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->f, iec104Data.f);
+					// printf("\n addr = %d, old data = %f, new data %f\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->f, iec104Data.f);
 
 					oldDataPtrCtr++;
 				}
@@ -1936,6 +1954,9 @@ int main(int argc, char **argv)
 	/* Getting IEC104 Mapping details */
 	TOTAL_IEC104_MAPPINGS = getTotalIEC104Str();
 
+	/* NT Flag Mappings for holding last updated status to compare with new nt flag status for each mapping and if found change then use it in spontaneous data to send changed quality bit */
+	QualityDescriptor oldNTFlagArr[TOTAL_IEC104_MAPPINGS];
+
 	/* Declaring iec104 structure */
 	mapDetailsStruct mappingDetails[TOTAL_IEC104_MAPPINGS];
 
@@ -1956,7 +1977,7 @@ int main(int argc, char **argv)
 		mappingDetails[i].event_log = temp == 1 ? true : false;
 		mappingDetails[i].percentage_of_Change = f1;
 
-		printf("i=%d, mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f\n", i, mappingDetails[i].mapid, mappingDetails[i].object_address, mappingDetails[i].bit_masking, mappingDetails[i].asdu, mappingDetails[i].address_type, mappingDetails[i].points, mappingDetails[i].group, mappingDetails[i].periodic_interval, mappingDetails[i].event_log, mappingDetails[i].percentage_of_Change);
+		printf("i=%d, mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", i, mappingDetails[i].mapid, mappingDetails[i].object_address, mappingDetails[i].bit_masking, mappingDetails[i].asdu, mappingDetails[i].address_type, mappingDetails[i].points, mappingDetails[i].group, mappingDetails[i].periodic_interval, mappingDetails[i].event_log, mappingDetails[i].percentage_of_Change);
 
 		if (mappingDetails[i].address_type == 0)
 		{
@@ -1978,7 +1999,7 @@ int main(int argc, char **argv)
 	// return 0;
 
 	/* Initializing oldata array with new value */
-	spontaneousData(0, oldValArr, true, mappingDetails);
+	spontaneousData(0, oldValArr, oldNTFlagArr, true, mappingDetails);
 
 	/* Add Ctrl-C handler */
 	signal(SIGINT, sigint_handler);
@@ -2060,7 +2081,7 @@ int main(int argc, char **argv)
 		// Thread_sleep(1500);
 		Thread_sleep(500);
 		// Thread_sleep(2500);
-		ret = spontaneousData(ret, oldValArr, false, mappingDetails); // spontaneous data calculation
+		ret = spontaneousData(ret, oldValArr, oldNTFlagArr, false, mappingDetails); // spontaneous data calculation
 		// printf("END1\n");
 		printf("ret=%d\n", ret);
 		// sleep(1);
