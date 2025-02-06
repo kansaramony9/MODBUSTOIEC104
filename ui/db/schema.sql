@@ -63,6 +63,7 @@ CREATE TABLE connection_type(connection_type INTEGER PRIMARY KEY AUTOINCREMENT, 
 INSERT INTO "connection_type" VALUES(1,'Modbus Serial');
 INSERT INTO "connection_type" VALUES(2,'Modbus TCP');
 INSERT INTO "connection_type" VALUES(3,'DI Card');
+INSERT INTO "connection_type" VALUES(4,'Remote IFD');
 DELETE FROM sqlite_sequence;
 INSERT INTO "sqlite_sequence" VALUES('users',1);
 INSERT INTO "sqlite_sequence" VALUES('data_format',7);
