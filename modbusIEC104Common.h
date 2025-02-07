@@ -1,3 +1,6 @@
+#ifndef MODBUS_IEC104_COMMON_H // Check if the macro is not defined
+#define MODBUS_IEC104_COMMON_H // Define the macro to prevent future inclusion
+
 /* Maximum Object address identifier 16777215 which will be occupied IEC104 Slave*/
 #define IEC104_CLIENT1_SHEM_ADDR 17000001          /* iec104 client 1 connection status shared memory address  */
 #define IEC104_CLIENT2_SHEM_ADDR 17000002          /* iec104 client 2 connection status shared memory address  */
@@ -13,7 +16,7 @@
 #define MODBUS_TIMESTAMP_SHMEM_START_ADDR 17080000 /* Modbus data Timestamp start address */
 #define SQLITE_RESULT_SIZE 100
 
-#pragma region datatype unions / structures
+// #pragma region datatype unions / structures
 
 typedef union dataType_union
 {
@@ -44,4 +47,5 @@ int createIEC104ClientConnStateShareMemAddress(int key);
 
 void setIPLIST();
 
-#pragma endregion
+// #pragma endregion
+#endif

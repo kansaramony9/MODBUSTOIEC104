@@ -4,6 +4,7 @@ include_once "model/Card.php";
 include_once "model/Map.php";
 include_once "model/Modbusconfig_tcp.php";
 include_once "model/Modbus_iec104_map.php";
+include_once "model/Map_for_command.php";
 
 require_once 'controller/db_connection.php';
 
@@ -15,6 +16,7 @@ class profileModel
     public $card;
     public $map;
     public $modbus_iec104_map;
+    public $map_for_command;
     public $modbusconfig_tcp;
 
     public function __construct()
@@ -24,6 +26,7 @@ class profileModel
         $this->map = new Map();
         $this->modbusconfig_tcp = new Modbusconfig_tcp();
         $this->modbus_iec104_map = new Modbus_iec104_map();
+        $this->map_for_command = new Map_for_command();
         $this->db = new MyDB_IEC104();
     }
 
@@ -104,6 +107,51 @@ class profileModel
         return $status;
     }
     
+    public function deleteIEC104Command($rowid, $mapid)
+    {
+        $deviceSplit = explode("-", $rowid);
+        if (strcmp($deviceSplit[0], "DO") != 0) {
+            // $this->modbus_str->updateMap('0', $rowid);
+            /* Modbus */
+        } else {
+            /* Digital Output */
+            $do_list = explode("|", $rowid);
+            $this->card->updateMap('0', trim($do_list[0]));
+
+            if (count($do_list) === 2) {
+                /* Second Digital Output resetting mapping*/
+                $this->card->updateMap('0', trim($do_list[1]));
+            }
+        }
+        $status = $this->map_for_command->deleteMappingByMapId($mapid);
+        return $status;
+    }
+
+    /**
+     * 
+     * $mapid : The mapid whose mapping should be excluded from the given table id while fetching mapped object address list
+     * $whoseMapid :  id of the table whose mapid if present in that table should be excluded.
+     *  a. 1 for 'modbus_iec104_map' 
+     *  b. 2 for 'map_for_command' 
+     *  c. -1 for none (Default)
+     * @return [] array of mapped objects
+     */
+    public function getAllMappedObjectAddress($mapid,$whoseMapid = -1)
+    {
+        $arr1 = $this->modbus_iec104_map->getObjectAddressList($whoseMapid === 1 ? $mapid : -1);
+        $arr2 = $this->map_for_command->getCommandObjectAddressList($whoseMapid === 2 ? $mapid : -1);
+
+        if(is_array($arr1) && is_array($arr2)){
+            return sort(array_merge($arr1,$arr2)) ; 
+        }else if(is_array($arr1)){
+            return $arr1;
+        }else if(is_array($arr2)){
+            return $arr2;
+        }
+
+        return "False";
+    }
+
     /**
      * Returns insert value string if no mapping found else returns false
      */
@@ -304,6 +352,27 @@ class profileModel
             $insertModbusAddr = 'null';
         }
         return rtrim($insertValueStr,",");
+    }
+
+    public function checkCmdMapping($mapid,$rowid,$ip,$asduType,$objAddr,$modbusP1,$modbusP2)
+    {
+        $asduType = intval($asduType);
+        // $rowid = intval($rowid);
+        $objAddr = intval($objAddr);
+        $modbusP1 = intval($modbusP1);
+        $modbusP2 = intval($modbusP2);
+        // $modbusAddrList = [$modbusP1,$modbusP2];
+     
+
+        $isDoubleCommand = $asduType == 22 || $asduType== 23 ? true : false;
+
+        
+        if($this->modbus_iec104_map->checkObjectAddress([$objAddr],-1) || $this->map_for_command->checkObjectAddress($objAddr, $mapid) || $this->map_for_command->checkForRelay($ip, $modbusP1, $modbusP2, $mapid)){
+        // if($this->map_for_command->checkModbusAddress($rowid,$modbusAddrList,$mapid) || $this->modbus_iec104_map->checkObjectAddress([$objAddr],-1) || $this->map_for_command->checkObjectAddress($objAddr, $mapid)){
+            return false;
+        }
+
+        return true;
     }
     
 }

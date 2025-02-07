@@ -1,3 +1,17 @@
+/**
+ * @file multi_server_shm.c
+ * @author digitalreach (info@digireach.com)
+ * @brief
+ * @version 0.1
+ * @date 2023-05-10
+ *
+ * @copyright Copyright (c) 2023
+ *
+ * => Compile this program for arm-linux with tls:
+ *  > make TARGET=LINUX-ARM WITH_TLSMBED=1
+ * => Compile this program for arm-linux without tls :
+ *  > make TARGET=LINUX-ARM
+ */
 #include <stdlib.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -6,752 +20,64 @@
 #include <unistd.h>
 #include <sys/ipc.h>
 #include <sys/shm.h>
+#include <pthread.h>
+
+/* iec104 inbuilt header files*/
 #include "iec60870_slave.h"
 #include "cs104_slave.h"
 #include "hal_thread.h"
 #include "hal_time.h"
+#include "tls_config.h"
+
+#define SINGLE_CMD_TEST 1
+#define DOUBLE_COMMAND_TEST 1
+#define END_OF_INITIALIZATION_TEST 0
+
+/* Current File 'multi_server_shm.c' Debugging on/off */
+#define DEBUG_ON 1
+
+/* Custom Header File*/
 #include "modbusIEC104Common.h"
+#include "iec104_custom/additional_func.h"
+#include "iec104_custom/shared_memory.h"
+#if SINGLE_CMD_TEST
+#include "iec104_custom/command_helper.h"
+#endif
 
-#pragma pack(1)
-typedef struct mapping_details
-{
-	unsigned char bit_masking;
-	unsigned char asdu;
-	unsigned char address_type;
-	unsigned char points;
-	unsigned char group;
-	unsigned char periodic_interval;
-	bool event_log;
-	unsigned short int mapid;
-	float percentage_of_Change;
-	int *object_address;
+#define TEST_DATA 0
 
-} mapDetailsStruct;
+#define TLS_UPLOAD_PATH "/www/pages/iec104/tls/"
 
-mapDetailsStruct *MAP_DETAILS_LIST_PTR;
+// declared in iec104_custom/additional_func.h
+extern mapDetailsStruct *MAP_DETAILS_LIST_PTR;
+extern int TOTAL_IEC104_MAPPINGS;
+
+// declared in iec104_custom/command_helper.h
+#if SINGLE_CMD_TEST
+extern cmdMapDetails *MAP_CMD_DETAILS_LIST_PTR;
+extern int TOTAL_IEC104_COMMAND_MAPPINGS;
+extern int SELECT_TIMEOUT;
+#endif
+
 static bool running = true;
+
 // unsigned short	int dinew[5],diold[5];
-uint16_t periodicAlert, periodicData, Activeconnection;
+uint16_t periodicAlert = 0, periodicData = 0, Activeconnection = 0, BG_THREAD_RUNNING = 0, BG_SCAN_INTERVAL = 0;
 static CS101_AppLayerParameters appLayerParameters;
 static CS104_APCIParameters conParameters;
 static CS104_Slave slave;
 int SHM_IDLIST[100];
 int NT_FLAG_SHM_IDLIST[100];
-int TOTAL_IEC104_MAPPINGS;
-int COMMON_ASDU = -1;
+
 typedef struct sMasterConnection *MasterConnection;
 
-int getMAXAllowedPoints(int slaveType, int addressType)
-{
+pthread_t BACKGROUND_SCAN_THREADID = -1;
 
-	int iec104Points = 0;
-	/* Single Point without time tag */
-	if (slaveType == 1)
-	{
-		/* Structured */
-		if (addressType == 1)
-		{
-			iec104Points = 127;
-		}
-		else
-		{
-			/* Unstructured */
-			iec104Points = 81;
-		}
-	}
-	else if (slaveType == 2)
-	{
-		/* single point with cp56time time tag */
-		if (addressType == 1)
-		{
-			iec104Points = 30;
-		}
-		else
-		{
-			iec104Points = 22;
-		}
-	}
-	else if (slaveType == 3)
-	{
-		/*single point with cp24time time tag */
-		if (addressType == 1)
-		{
-			iec104Points = 30;
-		}
-		else
-		{
-			iec104Points = 22;
-		}
-	}
-	else if (slaveType == 4)
-	{
-		/*double point with out time tag */
-		if (addressType == 1)
-		{
-			iec104Points = 127;
-		}
-		else
-		{
-			iec104Points = 81;
-		}
-	}
-	else if (slaveType == 5)
-	{
-		/*double point with cp56time time tag */
-		if (addressType == 1)
-		{
-			iec104Points = 30;
-		}
-		else
-		{
-			iec104Points = 22;
-		}
-	}
-	else if (slaveType == 6)
-	{
-		/*double point with cp24time time tag*/
-		if (addressType == 1)
-		{
-			iec104Points = 30;
-		}
-		else
-		{
-			iec104Points = 22;
-		}
-	}
-	else if (slaveType == 7)
-	{
-		/*Mesasurd scaled point with out time tag*/
-		if (addressType == 1)
-		{
-			iec104Points = 80;
-		}
-		else
-		{
-			iec104Points = 40;
-		}
-	}
-	else if (slaveType == 8)
-	{
-		/*Mesasurd scaled point with cp56time time tag*/
-		if (addressType == 1)
-		{
-			iec104Points = 24;
-		}
-		else
-		{
-			iec104Points = 18;
-		}
-	}
-	else if (slaveType == 9)
-	{
-		/*Mesasurd scaled point with cp24time time tag */
-		if (addressType == 1)
-		{
-			iec104Points = 24;
-		}
-		else
-		{
-			iec104Points = 18;
-		}
-	}
-	else if (slaveType == 10)
-	{
-		/*Mesasurd short (float) point with out time tag*/
-		if (addressType == 1)
-		{
-			iec104Points = 48;
-		}
-		else
-		{
-			iec104Points = 30;
-		}
-	}
-	else if (slaveType == 11)
-	{
-		/*Mesasurd short (float) point with cp56time time tag*/
-		if (addressType == 1)
-		{
-			iec104Points = 20;
-		}
-		else
-		{
-			iec104Points = 16;
-		}
-	}
-	else if (slaveType == 12)
-	{
-		/*Mesasurd short (float) point with cp24time time tag*/
-		if (addressType == 1)
-		{
-			iec104Points = 20;
-		}
-		else
-		{
-			iec104Points = 16;
-		}
-	}
-	else if (slaveType == 13)
-	{
-		/*Mesasurd normalized point with out time tag*/
-		if (addressType == 1)
-		{
-			iec104Points = 80;
-		}
-		else
-		{
-			iec104Points = 40;
-		}
-	}
-	else if (slaveType == 14)
-	{
-		/*Mesasurd normalized point with cp56time time tag*/
-		if (addressType == 1)
-		{
-			iec104Points = 24;
-		}
-		else
-		{
-			iec104Points = 18;
-		}
-	}
-	else if (slaveType == 15)
-	{
-		/*Mesasurd normalized point with cp24time time tag*/
-		if (addressType == 1)
-		{
-			iec104Points = 24;
-		}
-		else
-		{
-			iec104Points = 18;
-		}
-	}
-	return iec104Points;
-}
-
-int updateValueToShareMemory(int key, datatypeUnion *val, int position, int dtype, int points)
-{
-	void *ptr;
-
-	int shmid;
-
-	// printf("\n In updateValueToShareMemory, Key : %d , position : %d , points : %d , dtype : %d", key, position, points, dtype);
-
-	/* Getting shared memory identifier for given key. */
-	if (dtype == TYPE_BINARY)
-	{
-		/* For binary type each address will hold 1 byte of data */
-		shmid = shmget(key, sizeof(unsigned char) * points, 0666 | IPC_EXCL);
-	}
-	else
-	{
-		/* For other than binary type each address will hold 4 byte of data */
-		shmid = shmget(key, 4 * points, 0666 | IPC_EXCL);
-	}
-
-	/* Attaching shared memory block to the current program. */
-	ptr = shmat(shmid, NULL, 0);
-
-	/* Setting value to shared memory block for given data format */
-	switch (dtype)
-	{
-	case TYPE_BINARY: // Binary
-		/**
-		 * @brief First converts the void pointer to unsigned char 1 byte pointer
-		 * and increments the pointer at the position from the start to which the value is to be placed.
-		 */
-		*((unsigned char *)ptr + position) = val->uc;
-		printf(" value : %d \n", *((unsigned char *)ptr + position));
-		// return (unsigned char *)shmat(shmid, NULL, 0);
-		break;
-	case TYPE_SIGN_INT16: // Signed Int16
-		*((short int *)ptr + position) = val->short_data_signed;
-		printf(" value : %d \n", *((short int *)ptr + position));
-
-		// return shmat(shmid, NULL, 0);
-		break;
-	case TYPE_UNSIGN_INT16: // Unsigned Int16
-		*((unsigned short int *)ptr + position) = val->short_data_unsigned;
-		// printf("TYPE_UNSIGN_INT16 value : %d \n", *((unsigned short int *)ptr + position));
-
-		// return shmat(shmid, NULL, 0);
-		break;
-	case TYPE_SIGN_INT32: // Signed Int32
-		*((int *)ptr + position) = val->big_data_signed;
-		printf(" value : %d \n", *((int *)ptr + position));
-
-		// return shmat(shmid, NULL, 0);
-
-		break;
-	case TYPE_UNSIGN_INT32: // Unsigned Int32
-		*((unsigned int *)ptr + position) = val->big_data_unsigned;
-		printf(" value : %d \n", *((unsigned int *)ptr + position));
-
-		// return shmat(shmid, NULL, 0);
-		break;
-	case TYPE_FLOAT: // Float
-		*((float *)ptr + position) = val->f;
-		printf(" value : %f \n", *((float *)ptr + position));
-
-		// return shmat(shmid, NULL, 0);
-		break;
-	case TYPE_FLOAT_INVERSE: // Float Inverse
-		*((float *)ptr + position) = val->f;
-		printf(" value : %f \n", *((float *)ptr + position));
-
-		// return shmat(shmid, NULL, 0);
-		break;
-	default:
-		*((int *)ptr + position) = val->big_data_signed;
-
-		// return (int *)shmat(shmid, NULL, 0);
-		break;
-	}
-
-	/* Detaching shared memory block from the program */
-	shmdt(ptr);
-}
-
-/**
- * @brief Updates connection state for given ip
- *
- * @param ip ip to whose state is to be updated
- * @param state connection state. 1 = Connected, 0 = Disconnected
- */
-void updateIEC104ClientState(char *ipAddress, int connectionState)
-{
-	datatypeUnion updateVal;
-	updateVal.uc = connectionState;
-	if (strstr(ipAddress, IP_LIST[0]) != NULL)
-	// if ( strcmp(ipAddress, IP_LIST[0]) == 0)
-	{
-		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
-		updateValueToShareMemory(IEC104_CLIENT1_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
-	}
-	else if (strstr(ipAddress, IP_LIST[1]) != NULL)
-	{
-		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
-
-		updateValueToShareMemory(IEC104_CLIENT2_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
-	}
-	else if (strstr(ipAddress, IP_LIST[2]) != NULL)
-	{
-		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
-
-		updateValueToShareMemory(IEC104_CLIENT3_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
-	}
-	else if (strstr(ipAddress, IP_LIST[3]) != NULL)
-	{
-		printf("\nUpdating %s status to %d to shared memory\n", ipAddress, connectionState);
-
-		updateValueToShareMemory(IEC104_CLIENT4_SHEM_ADDR, &updateVal, 0, TYPE_BINARY, 1);
-	}
-}
-
-/**
- * @brief Sets all mapped modbus address or bit no mapped
- * with respect to iec104 address in given struct.
- * This struct consists rowid, mapid and other required mapping information.
- * @param mappingDetail struct containing all mapping details whose unstructured iec14 mapping is to be set
- */
-void setUnstructuredMappingDetails(mapDetailsStruct *mappingDetail)
-{
-	FILE *fsql;
-	int i = 0, count = 0, mapid = mappingDetail->mapid, object_Address, points;
-	char command[220] = {0}, res[50] = {0};
-	bool isDoublePoint = mappingDetail->asdu >= 4 && mappingDetail->asdu <= 6 ? true : false;
-
-	/* Declaring dynamic unstructured array list with size equal to points */
-	mappingDetail->object_address = (int *)malloc(mappingDetail->points * sizeof(int));
-	// 28
-	printf("\n Attaching size to mapid  %d : %d", mapid, mappingDetail->points * sizeof(int));
-
-	/* Getting unstructured rows of modbus to iec104 object address mapping for given mapid */
-	sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' GROUP BY object_address ORDER BY object_address;\';", mapid);
-	fsql = popen(command, "r");
-
-	/* Iterating to each row for getting mapped modbus address, its bit_no and object address */
-	while (fgets(res, sizeof(res), fsql) != NULL)
-	{
-
-		sscanf(res, "%d", &object_Address);
-		// printf("\n %d : object Addr : %d", i, object_Address);
-		*(mappingDetail->object_address + i) = object_Address;
-		printf("\n %d : %d\n", i, *(mappingDetail->object_address + i));
-		i++;
-		object_Address = 0;
-	}
-
-	pclose(fsql);
-}
-
-void setSHMIdList()
-{
-	FILE *fp;
-	char dataBuf[150] = {0};
-
-	int mapid, masdu, objadd, points, grp, period, rowid, i = 0;
-	int key;
-
-	fp = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
-	if (fp == NULL)
-	{
-		printf("data fetching is not done..\n");
-		fclose(fp);
-		// pclose(fintero1);
-	}
-	else
-	{
-		while (fgets(dataBuf, sizeof(dataBuf), fp) != 0)
-		{
-			sscanf(dataBuf, "%d|%d|%d|%d|%d|%d", &mapid, &masdu, &objadd, &points, &grp, &period);
-			key = objadd;
-			if (masdu >= 1 && masdu <= 6)
-			{
-				SHM_IDLIST[i] = shmget(key, sizeof(unsigned char) * points, 0666 | IPC_EXCL);
-			}
-			else
-			{
-				SHM_IDLIST[i] = shmget(key, 4 * points, 0666 | IPC_EXCL);
-			}
-
-			NT_FLAG_SHM_IDLIST[i] = shmget(NT_SHMEM_START_ADDR + mapid, sizeof(signed short int) * 5, 0666 | IPC_EXCL);
-		}
-	}
-}
-
-datatypeUnion getValueFromShareMemory(int key, int position, int asdu, int points)
-{
-	void *ptr;
-
-	int shmid;
-	datatypeUnion data;
-
-	// printf("\n Key : %d , position : %d , asdu : %d, points : %d", key, position, asdu, points);
-
-	/* Getting shared memory identifier for given key. */
-	if (asdu >= 1 && asdu <= 6)
-	{
-		/* For binary type each address will hold 1 byte of data */
-		shmid = shmget(key, sizeof(unsigned char) * points, 0666 | IPC_EXCL);
-	}
-	else
-	{
-		/* For other than binary type each address will hold 4 byte of data */
-		shmid = shmget(key, 4 * points, 0666 | IPC_EXCL);
-	}
-
-	/* Attaching shared memory block to the current program. */
-	ptr = shmat(shmid, NULL, 0);
-
-	/* Setting value to shared memory block for given data format */
-
-	if (asdu >= 1 && asdu <= 6)
-	{
-		/* Binary type data */
-
-		/**
-		 * @brief First converts the void pointer to unsigned char 1 byte pointer
-		 * and increments the pointer at the position from the start to which the value is present..
-		 */
-		data.uc = *((unsigned char *)ptr + position);
-		printf("key : %d, data %d\n", key, data.uc);
-	}
-	else if (asdu >= 7 && asdu <= 9)
-	{
-		data.big_data_signed = *((int *)ptr + position);
-	}
-	else if (asdu >= 10 && asdu <= 15)
-	{
-		data.f = *((float *)ptr + position);
-		// printf("\n Value received : %f", data.f);
-	}
-
-	/* Detaching shared memory block from the program */
-	shmdt(ptr);
-
-	return data;
-}
-
-int readNTFlag(int map)
-{
-	int *ptr;
-	int val = -1;
-
-	int shmid = shmget(NT_SHMEM_START_ADDR + map, sizeof(unsigned char), 0666 | IPC_EXCL);
-
-	ptr = shmat(shmid, NULL, 0);
-	if (ptr == (void *)-1)
-	{
-		perror("Error physical memory not available in readNTFlag() ");
-		printf("for key '%d'", NT_SHMEM_START_ADDR + map);
-		return -1;
-	}
-	val = *ptr;
-	shmdt((void *)ptr);
-	return val;
-}
-
-#pragma region old
-// CS101_ASDU readValueFromSharedMemory(int asdu, int objAddr, int points, int map, int cot)
-// {
-// 	int i = 0, tmpAddr = -1, ntValue = -1;
-
-// 	/* SHM Declaration */
-// 	void *ptr;
-// 	int shmid;
-
-// 	/* IEC104 Declaration */
-// 	CS101_ASDU newAsdu;
-// 	InformationObject io;
-// 	struct sCP56Time2a newTime;
-// 	struct sCP24Time2a newTime1;
-// 	QualityDescriptor qualityDesc;
-// 	CP56Time2a_createFromMsTimestamp(&newTime, Hal_getTimeInMs());
-
-// 	/* CP56 Time tag calculation */
-// 	newTime.encodedValue[2] = newTime.encodedValue[2] + 30;
-// 	if (newTime.encodedValue[2] >= 60)
-// 	{
-// 		newTime.encodedValue[2] = newTime.encodedValue[2] - 60;
-// 		newTime.encodedValue[3] = newTime.encodedValue[3] + 1;
-// 	}
-// 	newTime.encodedValue[3] = newTime.encodedValue[3] + 5;
-// 	if (newTime.encodedValue[3] >= 24)
-// 	{
-// 		newTime.encodedValue[3] = newTime.encodedValue[3] - 24;
-// 		newTime.encodedValue[4] = newTime.encodedValue[4] + 1;
-// 	}
-
-// 	/* CP24 Time tag calculation */
-// 	newTime1.encodedValue[0] = newTime.encodedValue[0];
-// 	newTime1.encodedValue[1] = newTime.encodedValue[1];
-// 	newTime1.encodedValue[2] = newTime.encodedValue[2];
-
-// 	// shmid = shmget(objAddr, sizeof(signed short int) , 0666 | IPC_EXCL);
-// 	if (asdu >= 1 && asdu <= 6)
-// 	{
-// 		shmid = shmget(objAddr, sizeof(unsigned char) * points, 0666 | IPC_EXCL);
-// 	}
-// 	else
-// 	{
-// 		shmid = shmget(objAddr, 4 * points, 0666 | IPC_EXCL);
-// 	}
-
-// 	ptr = shmat(shmid, NULL, 0);
-// 	if (ptr == (void *)-1)
-// 	{
-// 		perror("Error physical memory not available in readValueFromSharedMemory() ");
-// 		printf("for object address '%d'", objAddr);
-// 	}
-
-// 	ntValue = readNTFlag(map);
-
-// 	tmpAddr = objAddr;
-
-// 	/**
-// 		 * @brief  For periodic, cot value will be 1 which is equivalent to using enum  CS101_COT_PERIODIC flag
-// 		 * For interrogation, cot will be from 20 (CS101_COT_INTERROGATED_BY_STATION) to 36 (CS101_COT_INTERROGATED_BY_GROUP_16)
-// 		 * 2nd argument is 'isSequence' boolean flag ASDU contains a sequence of consecutive information object address (if true) or one or more independent information object address(if false)
-// 		 */
-// 	newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0,COMMON_ASDU, false, false);
-
-// 	if (ntValue == 0)
-// 	{
-// 		qualityDesc = IEC60870_QUALITY_GOOD;
-// 	}
-// 	else
-// 	{
-// 		qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
-// 	}
-
-// 	for (i = 0; i < points; i++)
-// 	{
-// 		switch (asdu)
-// 		{
-// 		case 1: //single point with out time tag
-// 			io = (InformationObject)SinglePointInformation_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc);
-// 			break;
-
-// 		case 2: //single point with cp56time time tag
-// 			io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc, &newTime);
-// 			break;
-
-// 		case 3: //single point with cp24time time tag
-// 			io = (InformationObject)SinglePointWithCP24Time2a_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc, &newTime1);
-// 			break;
-
-// 		case 4: //double point with out time tag
-// 			printf("\n In interrogation, double point with out time tag addr = %d , value = %d", tmpAddr, *((unsigned char *)ptr + i));
-// 			io = (InformationObject)DoublePointInformation_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc);
-// 			break;
-
-// 		case 5: //double point with cp56time time tag
-// 			io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc, &newTime);
-// 			break;
-
-// 		case 6: //double point with cp24time time tag
-// 			io = (InformationObject)DoublePointWithCP24Time2a_create(NULL, tmpAddr, *((unsigned char *)ptr + i), qualityDesc, &newTime1);
-// 			break;
-
-// 		case 7: //Mesasurd scaled point with out time tag
-// 			io = (InformationObject)MeasuredValueScaled_create(NULL, tmpAddr, *((signed int *)ptr + i), qualityDesc);
-// 			break;
-
-// 		case 8: //Mesasurd scaled point with cp56time time tag
-// 			io = (InformationObject)MeasuredValueScaledWithCP56Time2a_create(NULL, tmpAddr, *((signed int *)ptr + i), qualityDesc, &newTime);
-// 			break;
-
-// 		case 9: //Mesasurd scaled point with cp24time time tag
-// 			io = (InformationObject)MeasuredValueScaledWithCP24Time2a_create(NULL, tmpAddr, *((signed int *)ptr + i), qualityDesc, &newTime1);
-// 			break;
-
-// 		case 10: //Mesasurd short (float) point with out time tag
-// 			io = (InformationObject)MeasuredValueShort_create(NULL, tmpAddr, *((float *)ptr + i), qualityDesc);
-// 			break;
-
-// 		case 11: //Mesasurd short (float) point with cp56time time tag
-// 			io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, tmpAddr, *((float *)ptr + i), qualityDesc, &newTime);
-// 			break;
-
-// 		case 12: //Mesasurd short (float) point with cp24time time tag
-// 			io = (InformationObject)MeasuredValueShortWithCP24Time2a_create(NULL, tmpAddr, *((float *)ptr + i), qualityDesc, &newTime1);
-// 			break;
-
-// 		case 13: //Mesasurd normalized point with out time tag
-// 			io = (InformationObject)MeasuredValueNormalized_create(NULL, tmpAddr, *((float *)ptr + i), qualityDesc);
-// 			break;
-
-// 		case 14: //Mesasurd normalized point with cp56time time tag
-// 			io = (InformationObject)MeasuredValueNormalizedWithCP56Time2a_create(NULL, tmpAddr, *((float *)ptr + i), qualityDesc, &newTime);
-// 			break;
-
-// 		case 15: //Mesasurd normalized point with cp24time time tag
-// 			io = (InformationObject)MeasuredValueNormalizedWithCP24Time2a_create(NULL, tmpAddr, *((float *)ptr + i), qualityDesc, &newTime1);
-
-// 		default:
-// 			break;
-// 		}
-// 		CS101_ASDU_addInformationObject(newAsdu, io);
-// 		tmpAddr++;
-// 	}
-// 	shmdt(ptr);
-
-// 	InformationObject_destroy(io);
-// 	return newAsdu;
-// }
-#pragma endregion
-
-InformationObject getMappedInformationObject(uint_fast16_t objAddrKey, uint_fast16_t position, uint_fast16_t points, uint_fast16_t attachInfoObjectAddr, uint_fast16_t asdu, QualityDescriptor qualityDesc, uint_fast16_t addressType)
-{
-	/* If Address type is Structured i.e. 1 then only set points. Since for address type Unstructured, there are individual memory blocks. */
-	uint_fast16_t sharedMemPoints = addressType == 1 ? points : 1;
-
-	/* If Address type is Structured i.e. 1 then only set position. Since for address type Unstructured, there are individual memory blocks for each information object address and index starts from 0 so assigning 0. */
-	position = addressType == 1 ? position : 0;
-	InformationObject io;
-	struct sCP56Time2a newTime;
-	struct sCP24Time2a newTime1;
-
-	CP56Time2a_createFromMsTimestamp(&newTime, Hal_getTimeInMs());
-
-	/* CP56 Time tag calculation */
-	newTime.encodedValue[2] = newTime.encodedValue[2] + 30;
-	if (newTime.encodedValue[2] >= 60)
-	{
-		newTime.encodedValue[2] = newTime.encodedValue[2] - 60;
-		newTime.encodedValue[3] = newTime.encodedValue[3] + 1;
-	}
-	newTime.encodedValue[3] = newTime.encodedValue[3] + 5;
-	if (newTime.encodedValue[3] >= 24)
-	{
-		newTime.encodedValue[3] = newTime.encodedValue[3] - 24;
-		newTime.encodedValue[4] = newTime.encodedValue[4] + 1;
-	}
-
-	/* CP24 Time tag calculation */
-	newTime1.encodedValue[0] = newTime.encodedValue[0];
-	newTime1.encodedValue[1] = newTime.encodedValue[1];
-	newTime1.encodedValue[2] = newTime.encodedValue[2];
-
-	datatypeUnion iec104Data = getValueFromShareMemory(objAddrKey, position, asdu, sharedMemPoints);
-
-	// printf("\n In getMappedInformationObject, asdu : %d, key : %d, position : %d, points : %d, actual object addr : %d", asdu, objAddrKey, sharedMemPos, points, attachInfoObjectAddr);
-	switch (asdu)
-	{
-	case 1: // single point with out time tag
-		io = (InformationObject)SinglePointInformation_create(NULL, attachInfoObjectAddr, iec104Data.uc, qualityDesc);
-		break;
-
-	case 2: // single point with cp56time time tag
-		io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, attachInfoObjectAddr, iec104Data.uc, qualityDesc, &newTime);
-		break;
-
-	case 3: // single point with cp24time time tag
-		io = (InformationObject)SinglePointWithCP24Time2a_create(NULL, attachInfoObjectAddr, iec104Data.uc, qualityDesc, &newTime1);
-		break;
-
-	case 4: // double point with out time tag
-		// printf("\n In interrogation, double point with out time tag addr = %d , value = %d", attachInfoObjectAddr, iec104Data.uc);
-		io = (InformationObject)DoublePointInformation_create(NULL, attachInfoObjectAddr, iec104Data.uc, qualityDesc);
-		break;
-
-	case 5: // double point with cp56time time tag
-		io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, attachInfoObjectAddr, iec104Data.uc, qualityDesc, &newTime);
-		break;
-
-	case 6: // double point with cp24time time tag
-		io = (InformationObject)DoublePointWithCP24Time2a_create(NULL, attachInfoObjectAddr, iec104Data.uc, qualityDesc, &newTime1);
-		break;
-
-	case 7: // Mesasurd scaled point with out time tag
-		io = (InformationObject)MeasuredValueScaled_create(NULL, attachInfoObjectAddr, iec104Data.big_data_signed, qualityDesc);
-		break;
-
-	case 8: // Mesasurd scaled point with cp56time time tag
-		io = (InformationObject)MeasuredValueScaledWithCP56Time2a_create(NULL, attachInfoObjectAddr, iec104Data.big_data_signed, qualityDesc, &newTime);
-		break;
-
-	case 9: // Mesasurd scaled point with cp24time time tag
-		io = (InformationObject)MeasuredValueScaledWithCP24Time2a_create(NULL, attachInfoObjectAddr, iec104Data.big_data_signed, qualityDesc, &newTime1);
-		break;
-
-	case 10: // Mesasurd short (float) point with out time tag
-		// printf("\t Value : %f", iec104Data.f);
-		io = (InformationObject)MeasuredValueShort_create(NULL, attachInfoObjectAddr, iec104Data.f, qualityDesc);
-		break;
-
-	case 11: // Mesasurd short (float) point with cp56time time tag
-		io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, attachInfoObjectAddr, iec104Data.f, qualityDesc, &newTime);
-		break;
-
-	case 12: // Mesasurd short (float) point with cp24time time tag
-		io = (InformationObject)MeasuredValueShortWithCP24Time2a_create(NULL, attachInfoObjectAddr, iec104Data.f, qualityDesc, &newTime1);
-		break;
-
-	case 13: // Mesasurd normalized point with out time tag
-		io = (InformationObject)MeasuredValueNormalized_create(NULL, attachInfoObjectAddr, iec104Data.f, qualityDesc);
-		break;
-
-	case 14: // Mesasurd normalized point with cp56time time tag
-		io = (InformationObject)MeasuredValueNormalizedWithCP56Time2a_create(NULL, attachInfoObjectAddr, iec104Data.f, qualityDesc, &newTime);
-		break;
-
-	case 15: // Mesasurd normalized point with cp24time time tag
-		io = (InformationObject)MeasuredValueNormalizedWithCP24Time2a_create(NULL, attachInfoObjectAddr, iec104Data.f, qualityDesc, &newTime1);
-
-	default:
-
-		break;
-	}
-	return io;
-}
-
-void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
+bool readValueFromSharedMemory(int receivedCOT, int receivedCommonASDU, IMasterConnection connection)
 {
 	uint_fast16_t mapDetailCtr = 0, prevASDU = -1, maxAllowedPoints = 0, unstructuredPointsCtr = 0, cot = 0, ntValue = 0, sendObjectAddress = 0, objAddrKey = 0, sharedMemPoints = 1;
 	mapDetailsStruct mappingDetail;
+	bool noCommonASDUFound = true;
 
 	/* IEC104 Declaration */
 	CS101_ASDU newAsdu;
@@ -761,7 +87,7 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 	if (receivedCOT != CS101_COT_PERIODIC && (receivedCOT < CS101_COT_INTERROGATED_BY_STATION) && (receivedCOT > CS101_COT_INTERROGATED_BY_GROUP_16))
 	{
 		printf("\n **WRONG CAUSE OF TRANSMISSION RECEIVED **\n");
-		return;
+		return true;
 	}
 
 	for (mapDetailCtr = 0; mapDetailCtr < TOTAL_IEC104_MAPPINGS; mapDetailCtr++)
@@ -781,11 +107,55 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 			sharedMemPoints = 1;
 		}
 
-		printf("\n->In readValueFromSharedMemory, Str %d : mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", mapDetailCtr, mappingDetail.mapid, mappingDetail.object_address, mappingDetail.bit_masking, mappingDetail.asdu, mappingDetail.address_type, mappingDetail.points, mappingDetail.group, mappingDetail.periodic_interval, mappingDetail.event_log, mappingDetail.percentage_of_Change);
+		/* IF COT is of type Group interrogation  */
+		if (receivedCOT != CS101_COT_PERIODIC)
+		{
+
+			/* Getting group interrogation requested for current mapping string */
+			cot = mappingDetail.group;
+
+			/* adding group interrogation of mapping string by 20 as group interrogation starts from 20,21,... . For e.g. in mapping string if group 3 is present then group 3 interrogation value will be equal to 23 w*/
+			cot = cot + 20;
+
+			/* If requested COT is GENERAL INTERROGATION then setting cause of transmission equal to 20 and will send all mapping data*/
+			if (receivedCOT == 20)
+			{
+				cot = 20;
+			}
+			else if (receivedCOT != cot)
+			{
+				/* Disallowing all the mapped string whose group does not match with received group request from master. It will skip entire loop and will shift to next mapping string */
+				continue;
+			}
+		}
+		else
+		{
+			/* For periodic Cause of transmission*/
+			cot = receivedCOT;
+		}
+
+		printf("\n->In readValueFromSharedMemory, Str %d : mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d,common_asdu = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", mapDetailCtr, mappingDetail.mapid, mappingDetail.object_address, mappingDetail.bit_masking, mappingDetail.asdu, mappingDetail.address_type, mappingDetail.points, mappingDetail.common_asdu, mappingDetail.group, mappingDetail.periodic_interval, mappingDetail.event_log, mappingDetail.percentage_of_Change);
 
 		/* Skipping current mapping if periodic is disabled */
-		if (receivedCOT == CS101_COT_PERIODIC && mappingDetail.periodic_interval == 0)
+		if ((receivedCOT == CS101_COT_PERIODIC && mappingDetail.periodic_interval != 1) || ((receivedCOT >= CS101_COT_INTERROGATED_BY_STATION && receivedCOT <= CS101_COT_INTERROGATED_BY_GROUP_16) && (receivedCommonASDU != 65535) && (mappingDetail.common_asdu != receivedCommonASDU)))
 		{
+			if (prevASDU != -1 && mappingDetail.address_type == 0 && unstructuredPointsCtr != 0)
+			{
+				if (receivedCOT == CS101_COT_PERIODIC)
+				{
+
+					CS104_Slave_enqueueASDU(slave, newAsdu);
+				}
+				else
+				{
+					IMasterConnection_sendASDU(connection, newAsdu);
+				}
+				unstructuredPointsCtr = 0;
+				CS101_ASDU_destroy(newAsdu);
+			}
+
+			prevASDU = mappingDetail.asdu;
+
 			continue;
 		}
 
@@ -797,27 +167,18 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 		// }
 
 		/* Skipping if address type is unstrucutured . Testing ends*/
-
+		printf("\n (((((((((((((TEST receivedCOT : %d)))))))))))))", receivedCOT);
 		/* Getting Maximum Information Objects allowed for a given ASDU type */
 		maxAllowedPoints = getMAXAllowedPoints(mappingDetail.asdu, mappingDetail.address_type);
 
 		/* Reading NT Value for given mapid */
 		ntValue = readNTFlag(mappingDetail.mapid);
 
-		/* Setting Quality descriptor as per NT value received */
-		if (ntValue == 0)
-		{
-			qualityDesc = IEC60870_QUALITY_GOOD;
-		}
-		else
-		{
-			qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
-		}
-
 		/* If Address type is Unstructured AND prev ASDU is not same as current mapping asdu , in that case send ASDU with already attached  Information Objectsand destroy */
 		if (mappingDetail.address_type == 0 && prevASDU != mappingDetail.asdu)
 		{
 
+			printf("\n TEST Unstructured ctr :  %d \n", unstructuredPointsCtr);
 			if (prevASDU != -1)
 			{
 				/* If current iteration of mapping strings is not first (prevASDU = -1) for address type Unstructured then send current ASDU and destroy as ASDU type is changed. */
@@ -849,35 +210,22 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 			prevASDU = mappingDetail.asdu;
 		}
 
-		/* IF COT is of type Group interrogation  */
-		if (receivedCOT != CS101_COT_PERIODIC)
+		/* Setting Quality descriptor as per NT value received */
+		if (ntValue == 0)
 		{
-
-			/* Getting group interrogation requested for current mapping string */
-			cot = mappingDetail.group;
-
-			/* adding group interrogation of mapping string by 20 as group interrogation starts from 20,21,... . For e.g. in mapping string if group 3 is present then group 3 interrogation value will be equal to 23 w*/
-			cot = cot + 20;
-
-			/* If requested COT is GENERAL INTERROGATION then setting cause of transmission equal to 20 and will send all mapping data*/
-			if (receivedCOT == 20)
-			{
-				cot = 20;
-			}
-			else if (receivedCOT != cot)
-			{
-				/* Disallowing all the mapped string whose group does not match with received group request from master. It will skip entire loop and will shift to next mapping string */
-				continue;
-			}
+			qualityDesc = IEC60870_QUALITY_GOOD;
+		}
+		else if (ntValue == 2)
+		{
+			qualityDesc = IEC60870_QUALITY_INVALID;
 		}
 		else
 		{
-			/* For periodic Cause of transmission*/
-			cot = receivedCOT;
+			qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
 		}
 
 		objAddrKey = (int)mappingDetail.object_address;
-
+		noCommonASDUFound = false;
 		for (int i = 0; i < mappingDetail.points; i++)
 		{
 
@@ -899,12 +247,12 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 				if (mappingDetail.address_type == 1)
 				{
 
-					newAsdu = CS101_ASDU_create(appLayerParameters, true, cot, 0, COMMON_ASDU, false, false);
+					newAsdu = CS101_ASDU_create(appLayerParameters, true, cot, 0, mappingDetail.common_asdu, false, false);
 				}
 				else
 				{
 
-					newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, COMMON_ASDU, false, false);
+					newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, mappingDetail.common_asdu, false, false);
 				}
 			}
 			if (mappingDetail.address_type == 1)
@@ -964,6 +312,245 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 			}
 		}
 	}
+
+	/* If received Cause of Transfer i.e. COT is interrogation and out of all mappings no matching casdu found then return '46 : unknown Common asdu error' */
+	if ((receivedCOT >= CS101_COT_INTERROGATED_BY_STATION && receivedCOT <= CS101_COT_INTERROGATED_BY_GROUP_16) && noCommonASDUFound)
+	{
+		return false;
+	}
+	return true;
+	// InformationObject_destroy(io);
+}
+
+void readValueFromSharedMemoryBackgroundScan(int receivedCOT, IMasterConnection connection)
+{
+	uint_fast16_t mapDetailCtr = 0, prevASDU = -1, maxAllowedPoints = 0, unstructuredPointsCtr = 0, cot = 0, ntValue = 0, sendObjectAddress = 0, objAddrKey = 0, sharedMemPoints = 1;
+	mapDetailsStruct mappingDetail;
+
+	/* IEC104 Declaration */
+	CS101_ASDU newAsdu;
+	InformationObject io;
+	QualityDescriptor qualityDesc;
+
+	if (receivedCOT != CS101_COT_BACKGROUND_SCAN && (receivedCOT < CS101_COT_INTERROGATED_BY_STATION) && (receivedCOT > CS101_COT_INTERROGATED_BY_GROUP_16))
+	{
+		printf("\n **WRONG CAUSE OF TRANSMISSION RECEIVED **\n");
+		return;
+	}
+
+	for (mapDetailCtr = 0; mapDetailCtr < TOTAL_IEC104_MAPPINGS; mapDetailCtr++)
+	{
+
+		/* Getting mapping details reference */
+		mappingDetail = *(MAP_DETAILS_LIST_PTR + mapDetailCtr);
+
+		if (mappingDetail.address_type == 1)
+		{
+			/* If address type is Structured, then memory block size will be equal to number of points  */
+			sharedMemPoints = mappingDetail.points;
+		}
+		else
+		{
+			/* If Address type is Untructured, then set memory points to 1 , as for unstructured each object address has its own memory space with unique identifier */
+			sharedMemPoints = 1;
+		}
+
+		printf("\n->In readValueFromSharedMemory, Str %d : mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d,common_asdu = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", mapDetailCtr, mappingDetail.mapid, mappingDetail.object_address, mappingDetail.bit_masking, mappingDetail.asdu, mappingDetail.address_type, mappingDetail.points, mappingDetail.common_asdu, mappingDetail.group, mappingDetail.periodic_interval, mappingDetail.event_log, mappingDetail.percentage_of_Change);
+
+		/* Skipping current mapping if periodic is disabled */
+		if (receivedCOT == CS101_COT_BACKGROUND_SCAN && mappingDetail.periodic_interval != 2)
+		{
+			if (prevASDU != -1 && mappingDetail.address_type == 0 && unstructuredPointsCtr != 0)
+			{
+				CS104_Slave_enqueueASDU(slave, newAsdu);
+				unstructuredPointsCtr = 0;
+				CS101_ASDU_destroy(newAsdu);
+			}
+
+			prevASDU = mappingDetail.asdu;
+
+			continue;
+		}
+
+		/* Skipping if address type is unstrucutured . Testing */
+		// if (mappingDetail.address_type == 0)
+		// {
+		// 	printf("\n TEST. Skipping interrogation for mapid %d address type %d \n", mappingDetail.mapid, mappingDetail.address_type);
+		// 	continue;
+		// }
+
+		/* Skipping if address type is unstrucutured . Testing ends*/
+
+		/* If Address type is Unstructured AND prev ASDU is not same as current mapping asdu , in that case send ASDU with already attached  Information Objectsand destroy */
+		if (mappingDetail.address_type == 0 && prevASDU != mappingDetail.asdu)
+		{
+
+			if (prevASDU != -1)
+			{
+				/* If current iteration of mapping strings is not first (prevASDU = -1) for address type Unstructured then send current ASDU and destroy as ASDU type is changed. */
+
+				prevASDU = mappingDetail.asdu;
+
+				/* If there is atleast 1 unstructured point added in ASDU then only send. In some case like requesting for specific group interrogation and only 1 matching iec104 unstructured mapping available in that case no previously added points will be present and throws Segmentation fault on sending.*/
+				if (unstructuredPointsCtr != 0)
+				{
+
+					if (receivedCOT == CS101_COT_BACKGROUND_SCAN)
+					{
+						CS104_Slave_enqueueASDU(slave, newAsdu);
+					}
+					else
+					{
+						printf("\n Before for, sending aSDu \n");
+						IMasterConnection_sendASDU(connection, newAsdu);
+					}
+
+					printf("\n Before for, Destroying ASDU\n");
+					/* Destroy ASDU */
+					CS101_ASDU_destroy(newAsdu);
+				}
+
+				unstructuredPointsCtr = 0;
+			}
+
+			prevASDU = mappingDetail.asdu;
+		}
+
+		/* IF COT is of type Group interrogation  */
+		if (receivedCOT != CS101_COT_BACKGROUND_SCAN)
+		{
+
+			/* Getting group interrogation requested for current mapping string */
+			cot = mappingDetail.group;
+
+			/* adding group interrogation of mapping string by 20 as group interrogation starts from 20,21,... . For e.g. in mapping string if group 3 is present then group 3 interrogation value will be equal to 23 w*/
+			cot = cot + 20;
+
+			/* If requested COT is GENERAL INTERROGATION then setting cause of transmission equal to 20 and will send all mapping data*/
+			if (receivedCOT == 20)
+			{
+				cot = 20;
+			}
+			else if (receivedCOT != cot)
+			{
+				/* Disallowing all the mapped string whose group does not match with received group request from master. It will skip entire loop and will shift to next mapping string */
+				continue;
+			}
+		}
+		else
+		{
+			/* For periodic Cause of transmission*/
+			cot = receivedCOT;
+		}
+
+		/* Getting Maximum Information Objects allowed for a given ASDU type */
+		maxAllowedPoints = getMAXAllowedPoints(mappingDetail.asdu, mappingDetail.address_type);
+
+		/* Reading NT Value for given mapid */
+		ntValue = readNTFlag(mappingDetail.mapid);
+
+		/* Setting Quality descriptor as per NT value received */
+		if (ntValue == 0)
+		{
+			qualityDesc = IEC60870_QUALITY_GOOD;
+		}
+		else if (ntValue == 2)
+		{
+			qualityDesc = IEC60870_QUALITY_INVALID;
+		}
+		else
+		{
+			qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
+		}
+
+		objAddrKey = (int)mappingDetail.object_address;
+
+		for (int i = 0; i < mappingDetail.points; i++)
+		{
+
+			/**
+			 * @brief IF Address type is Structured and it is first iteration
+			 * OR if Address type is structured and unstructured information object Counter is set to 0
+			 *
+			 */
+			if (((mappingDetail.address_type == 1) && (i == 0)) || ((mappingDetail.address_type == 0) && (unstructuredPointsCtr == 0)))
+			{
+				printf("\n Creating ASDU . Address type : %d", mappingDetail.address_type);
+				/* Creating ASDU */
+
+				/**
+				 * @brief  For periodic, cot value will be 1 which is equivalent to using enum  CS101_COT_BACKGROUND_SCAN flag
+				 * For interrogation, cot will be from 20  (CS101_COT_INTERROGATED_BY_STATION) to 36 (CS101_COT_INTERROGATED_BY_GROUP_16)
+				 * 2nd argument is 'isSequence' boolean flag ASDU contains a sequence of consecutive information object address (if true) or one or more independent information object address(if false)
+				 */
+				if (mappingDetail.address_type == 1)
+				{
+
+					newAsdu = CS101_ASDU_create(appLayerParameters, true, cot, 0, mappingDetail.common_asdu, false, false);
+				}
+				else
+				{
+
+					newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, mappingDetail.common_asdu, false, false);
+				}
+			}
+			if (mappingDetail.address_type == 1)
+			{
+				printf("\n ---if----");
+
+				/* If Address type is Structured */
+
+				sendObjectAddress = objAddrKey + i;
+			}
+			else
+			{
+				printf("\n ---else----");
+				/* If Address type is Unstructure */
+				objAddrKey = *(mappingDetail.object_address + i);
+				sendObjectAddress = objAddrKey;
+
+				// printf("\n ---else after----");
+				unstructuredPointsCtr++;
+			}
+
+			InformationObject io = getMappedInformationObject(objAddrKey, i, mappingDetail.points, sendObjectAddress, mappingDetail.asdu, qualityDesc, mappingDetail.address_type);
+
+			/* Attaching information object to ASDU */
+			bool ioCreationStatus = CS101_ASDU_addInformationObject(newAsdu, io);
+
+			printf("\n Addr : %d, IO Created Status : %d, unstructured Points' index : %d, map details index : %d, totalmapped points : %d\n", sendObjectAddress, ioCreationStatus, unstructuredPointsCtr, mapDetailCtr, TOTAL_IEC104_MAPPINGS);
+
+			/* Destroying Information object */
+			// InformationObject_destroy(io);
+
+			/**
+			 * @brief Destroy ASDU If Address type is Structured AND it has reached maximum mapped points
+			 * OR If address type is Unstructured AND ASDU has reached its limit OR current mapping string is last and the iteration of the loop is last one.
+			 */
+			if (((mappingDetail.address_type == 1) && (i + 1 == mappingDetail.points)) || ((mappingDetail.address_type == 0) && ((unstructuredPointsCtr == maxAllowedPoints) || ((mapDetailCtr + 1 == TOTAL_IEC104_MAPPINGS) && (i + 1 == mappingDetail.points)))))
+			{
+				printf("\n In readValueFromSharedMemory, MAX LIMIT Reached. Sending data. ");
+
+				InformationObject_destroy(io);
+
+				if (receivedCOT == CS101_COT_BACKGROUND_SCAN)
+				{
+					CS104_Slave_enqueueASDU(slave, newAsdu);
+				}
+				else
+				{
+					IMasterConnection_sendASDU(connection, newAsdu);
+				}
+				printf("\n Destoying ASDU.\n");
+
+				/* Destroy ASDU */
+				CS101_ASDU_destroy(newAsdu);
+
+				/* Resetting Unstructured object counter to 0 */
+				unstructuredPointsCtr = 0;
+			}
+		}
+	}
 	// InformationObject_destroy(io);
 }
 
@@ -975,7 +562,111 @@ void sigint_handler(int signalId)
 void sigalarm_handler(int sig)
 {
 
-	printf("\n * Periodic * ");
+	printf("\n * PERIODIC * ");
+
+	FILE *fperiodic, *fperiodic1;
+	float value;
+	signed short int svalue;
+	char buf[600], temp[50], command2[150], data[250], rowid[15] = {0};
+	short unsigned int i = 0, j = 0, k = 0, modStrCount = 0;
+	unsigned int bitStringVal;
+	int mapid = 0, masdu = 0, objadd = 0, points = 0, grp = 0, period = 0, dvalue = 0, msvalue = 0;
+	CS101_ASDU newAsdu;
+	InformationObject io;
+	struct sCP56Time2a newTime;
+	struct sCP24Time2a newTime1;
+
+	CP56Time2a_createFromMsTimestamp(&newTime, Hal_getTimeInMs());
+
+	/* CP56 Time tag calculation */
+	newTime.encodedValue[2] = newTime.encodedValue[2] + 30;
+	if (newTime.encodedValue[2] >= 60)
+	{
+		newTime.encodedValue[2] = newTime.encodedValue[2] - 60;
+		newTime.encodedValue[3] = newTime.encodedValue[3] + 1;
+	}
+	newTime.encodedValue[3] = newTime.encodedValue[3] + 5;
+	if (newTime.encodedValue[3] >= 24)
+	{
+		newTime.encodedValue[3] = newTime.encodedValue[3] - 24;
+		newTime.encodedValue[4] = newTime.encodedValue[4] + 1;
+	}
+
+	// printf("\n%02i %02i %02i %02i %02i %02i %02i \n", newTime.encodedValue[0], newTime.encodedValue[1], newTime.encodedValue[2], newTime.encodedValue[3], newTime.encodedValue[4], newTime.encodedValue[5], newTime.encodedValue[6]);
+
+	/* CP24 Time tag calculation */
+	newTime1.encodedValue[0] = newTime.encodedValue[0];
+	newTime1.encodedValue[1] = newTime.encodedValue[1];
+	newTime1.encodedValue[2] = newTime.encodedValue[2];
+
+	/* Setting periodic callback flag to 1 to notify periodic callback is running*/
+	periodicAlert = 1;
+
+#if TEST_DATA
+
+	newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_PERIODIC, 0, 1, false, false);
+
+	io = (InformationObject)MeasuredValueScaled_create(NULL, 110, 88, IEC60870_QUALITY_GOOD);
+
+	CS101_ASDU_addInformationObject(newAsdu, io);
+
+	InformationObject_destroy(io);
+
+	/* Add ASDU to slave event queue */
+	CS104_Slave_enqueueASDU(slave, newAsdu);
+
+	CS101_ASDU_destroy(newAsdu);
+
+#else
+	readValueFromSharedMemory(CS101_COT_PERIODIC, -1, NULL);
+#endif
+	// readValueFromSharedMemoryBackgroundScan(CS101_COT_BACKGROUND_SCAN, NULL);
+
+	// fperiodic1 = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
+	// if (fperiodic1 == NULL)
+	// {
+	// 	printf("In periodic, no data available in 'iec104string.txt' or doesn't exists. \n");
+	// }
+	// else
+	// {
+
+	// 	while (fgets(data, sizeof(data), fperiodic1) != 0)
+	// 	{
+	// 		io = 0;
+	// 		printf("data_periodic %d = ", ++modStrCount);
+
+	// 		sscanf(data, "%d|%d|%d|%d|%d|%d|%s", &mapid, &masdu, &objadd, &points, &grp, &period, rowid);
+	// 		printf("%d|%d|%d|%d|%d|%d|%s\n", mapid, masdu, objadd, points, grp, period, rowid);
+
+	// 		if (period == 1)
+	// 		{
+	// 			newAsdu = readValueFromSharedMemory(masdu, objadd, points, mapid, grp);
+	// 			CS104_Slave_enqueueASDU(slave, newAsdu);
+	// 			CS101_ASDU_destroy(newAsdu);
+	// 		}
+	// 		memset(buf, 0, sizeof(buf));
+	// 	}
+	// }
+	// fclose(fperiodic1);
+
+	/* Checking if any active connection is there then only send run periodic callback*/
+	if (Activeconnection >= 1)
+	{
+		signal(SIGALRM, sigalarm_handler);
+		alarm(periodicData);
+	}
+	else
+	{
+		/* Setting periodic callback flag to 0 notifying periodic callback is not running*/
+		periodicAlert = 0;
+	}
+}
+
+void *backgroundScanHandler(void *parameter)
+{
+	sleep(2);
+	BG_THREAD_RUNNING = 1;
+
 	FILE *fperiodic, *fperiodic1;
 	float value;
 	signed short int svalue;
@@ -1009,35 +700,19 @@ void sigalarm_handler(int sig)
 	newTime1.encodedValue[1] = newTime.encodedValue[1];
 	newTime1.encodedValue[2] = newTime.encodedValue[2];
 
-	readValueFromSharedMemory(CS101_COT_PERIODIC, NULL);
-	// fperiodic1 = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
-	// if (fperiodic1 == NULL)
-	// {
-	// 	printf("In periodic, no data available in 'iec104string.txt' or doesn't exists. \n");
-	// }
-	// else
-	// {
+	// readValueFromSharedMemory(CS101_COT_PERIODIC, NULL);
+	/* Looping until Atleast 1 IEC104 master is connected */
+	printf("\n *& Background Scan, Active Connections : %d\n", Activeconnection);
+	while (Activeconnection >= 1)
+	{
+		printf("\n *& Background Scan , background scan interval : %d&* \n", BG_SCAN_INTERVAL);
 
-	// 	while (fgets(data, sizeof(data), fperiodic1) != 0)
-	// 	{
-	// 		io = 0;
-	// 		printf("data_periodic %d = ", ++modStrCount);
+		readValueFromSharedMemoryBackgroundScan(CS101_COT_BACKGROUND_SCAN, NULL);
 
-	// 		sscanf(data, "%d|%d|%d|%d|%d|%d|%s", &mapid, &masdu, &objadd, &points, &grp, &period, rowid);
-	// 		printf("%d|%d|%d|%d|%d|%d|%s\n", mapid, masdu, objadd, points, grp, period, rowid);
-
-	// 		if (period == 1)
-	// 		{
-	// 			newAsdu = readValueFromSharedMemory(masdu, objadd, points, mapid, grp);
-	// 			CS104_Slave_enqueueASDU(slave, newAsdu);
-	// 			CS101_ASDU_destroy(newAsdu);
-	// 		}
-	// 		memset(buf, 0, sizeof(buf));
-	// 	}
-	// }
-	// fclose(fperiodic1);
-	signal(SIGALRM, sigalarm_handler);
-	alarm(periodicData);
+		sleep(BG_SCAN_INTERVAL);
+	}
+	printf("\n Exiting background scan thread");
+	BG_THREAD_RUNNING = 0;
 }
 
 void printCP56Time2a(CP56Time2a time)
@@ -1052,13 +727,37 @@ void printCP56Time2a(CP56Time2a time)
 
 static bool clockSyncHandler(void *parameter, IMasterConnection connection, CS101_ASDU asdu, CP56Time2a newTime)
 {
+	printf("\n * CLOCK SYNC HANDLER *\n");
 	char command[120] = {0};
-	printf("Process time sync command with time ");
+	printf(" In clocksynchandler, Process time sync command with time. ");
 	printCP56Time2a(newTime);
+	uint16_t receivedCommonASDU = CS101_ASDU_getCA(asdu);
+
+	// if (receivedCommonASDU < 1 || receivedCommonASDU > 65535 || !isCommonASDUAvailable(asdu))
+	// {
+	// 	CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_CA);
+	// 	IMasterConnection_sendASDU(connection, asdu);
+	// 	// CS101_ASDU_destroy(asdu);
+	// 	return false;
+	// }
+
+	/*Check ntp status. If ntp service is active  then return false i.e. negative confirmation / inactive then set time and return false i.e. positive confirmation*/
+	if (getNTPStatus())
+	{
+		printf("\n NTP Status is active. So not setting new time.\n");
+		return false; // negative confirmation
+	}
+	else
+	{
+		printf("\n NTP Status is deactive");
+	}
+
 	// printf("\n 20%02i-%02i-%02i %02i:%02i:%02i\n", CP56Time2a_getYear(newTime), CP56Time2a_getMonth(newTime), CP56Time2a_getDayOfMonth(newTime), CP56Time2a_getHour(newTime), CP56Time2a_getMinute(newTime), CP56Time2a_getSecond(newTime));
 
 	/* "date -s "YYYY-MM-dd hh:mm:ss" " */
 	sprintf(command, "date -s \"20%02i-%02i-%02i %02i:%02i:%02i\"", CP56Time2a_getYear(newTime), CP56Time2a_getMonth(newTime), CP56Time2a_getDayOfMonth(newTime), CP56Time2a_getHour(newTime), CP56Time2a_getMinute(newTime), CP56Time2a_getSecond(newTime));
+
+	// IMasterConnection_sendASDU(connection, asdu);
 
 	// sprintf(command, "date -s \'%02i-%02i%02i%02i%02i%02i\'", newTime->encodedValue[5], newTime->encodedValue[4], newTime->encodedValue[3], newTime->encodedValue[2], newTime->encodedValue[6]);
 
@@ -1066,7 +765,13 @@ static bool clockSyncHandler(void *parameter, IMasterConnection connection, CS10
 
 	printf("command=%s\n", command);
 	system(command);
-	return true;
+
+	if (!isDatetimeSetToNew(newTime))
+	{
+		return false;
+	}
+	// return false; // for negative confirmation
+	return true; // for positive confirmation
 }
 
 static bool interrogationHandler(void *parameter, IMasterConnection connection, CS101_ASDU asdu, uint8_t qoi)
@@ -1091,11 +796,21 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 	printf("In interrogation, received interrogation for group %i , asdu : %d\n", qoi, receivedCommonASDU);
 	if (qoi >= 20 && qoi <= 36)
 	{
+
+		if (receivedCommonASDU < 1 || receivedCommonASDU > 65535)
+		{
+			printf("\n In interrogation wrong Common ASDU received '%d'\n", receivedCommonASDU);
+
+			/* Sending unknown common asdu error if it is not in range 1-65535*/
+			CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_CA);
+
+			IMasterConnection_sendASDU(connection, asdu);
+
+			return true;
+		}
+
 		// printf("\n Inside if (qoi>=20 && qoi <=36) \n");
 
-		// only handle station interrogation
-		CS101_AppLayerParameters alParams = IMasterConnection_getApplicationLayerParameters(connection);
-		IMasterConnection_sendACT_CON(connection, asdu, false);
 		CP56Time2a_createFromMsTimestamp(&newTime, Hal_getTimeInMs());
 
 		/* CP56 time tag calculation */
@@ -1128,54 +843,20 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 		// else
 		// {
 
-		readValueFromSharedMemory(qoi, connection);
+		if (!readValueFromSharedMemory(qoi, receivedCommonASDU, connection))
+		{
+			/* If no interrogation asdu is sent then return unknown asdu received */
+			CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_CA);
 
-		// while (*((char *)parameter + (i * 50)) != '\0')
-		// {
-		// 	/* Getting mapping details reference */
-		// 	mappingDetail = *(MAP_DETAILS_LIST_PTR + mapDetailCtr);
+			IMasterConnection_sendASDU(connection, asdu);
 
-		// 	mapDetailCtr = 0;
-		// 	prevASDU = 0;
-		// 	maxAllowedPoints = 0;
-		// 	unstructuredPointsCtr = 0;
-		// 	i = 0;
+			return true;
+		}
 
-		// 	grp = grp + 20;
-		// 	k = 0;
+		// only handle station interrogation
+		CS101_AppLayerParameters alParams = IMasterConnection_getApplicationLayerParameters(connection);
+		IMasterConnection_sendACT_CON(connection, asdu, false);
 
-		// 	if (qoi == 20)
-		// 	{
-		// 		grp = 20;
-		// 	}
-		// 	mapDetailCtr++;
-
-		// 	io = 0;
-		// 	// printf("data_interrogationHandler %d = ", ++modStrCount);
-		// 	printf("i = %d , interrogation str = %s", i, (char *)parameter + (i * 50));
-		// 	sscanf((char *)parameter + (i * 50), "%d|%d|%d|%d|%d|%d|%d", &mapid, &masdu, &objadd, &points, &grp, &period, &rowid);
-		// 	printf("%d|%d|%d|%d|%d|%d|%d\n", mapid, masdu, objadd, points, grp, period, rowid);
-
-		// 	grp = grp + 20;
-		// 	k = 0;
-
-		// 	if (qoi == 20)
-		// 	{
-		// 		grp = 20;
-		// 	}
-		// 	printf("\nGroup Interrogation :: %d, Interrogation Request :: %d", grp, qoi);
-
-		// 	if (qoi == grp || qoi == 20)
-		// 	{
-		// 		newAsdu = readValueFromSharedMemory(masdu, objadd, points, mapid, grp);
-		// 		IMasterConnection_sendASDU(connection, newAsdu);
-		// 		CS101_ASDU_destroy(newAsdu);
-		// 	}
-
-		// 	i++;
-		// }
-		// }
-		// fclose(fintero1);
 		IMasterConnection_sendACT_TERM(connection, asdu);
 	}
 	else
@@ -1187,29 +868,276 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 
 static bool asduHandler(void *parameter, IMasterConnection connection, CS101_ASDU asdu)
 {
-	if (CS101_ASDU_getTypeID(asdu) == C_SC_NA_1 || CS101_ASDU_getTypeID(asdu) == C_SC_TA_1)
+
+	printf("\n=>In asdu handler, TYPE ID : %d \n", CS101_ASDU_getTypeID(asdu));
+
+	struct sCP56Time2a newTimeCP56;
+	struct sCP24Time2a newTimeCP24;
+
+	CP56Time2a_createFromMsTimestamp(&newTimeCP56, Hal_getTimeInMs());
+
+	/* CP56 Time tag calculation */
+	newTimeCP56.encodedValue[2] = newTimeCP56.encodedValue[2] + 30;
+	if (newTimeCP56.encodedValue[2] >= 60)
 	{
-		printf("received single command\n");
+		newTimeCP56.encodedValue[2] = newTimeCP56.encodedValue[2] - 60;
+		newTimeCP56.encodedValue[3] = newTimeCP56.encodedValue[3] + 1;
+	}
+	newTimeCP56.encodedValue[3] = newTimeCP56.encodedValue[3] + 5;
+	if (newTimeCP56.encodedValue[3] >= 24)
+	{
+		newTimeCP56.encodedValue[3] = newTimeCP56.encodedValue[3] - 24;
+		newTimeCP56.encodedValue[4] = newTimeCP56.encodedValue[4] + 1;
+	}
+
+	/* CP24 Time tag calculation */
+	newTimeCP24.encodedValue[0] = newTimeCP56.encodedValue[0];
+	newTimeCP24.encodedValue[1] = newTimeCP56.encodedValue[1];
+	newTimeCP24.encodedValue[2] = newTimeCP56.encodedValue[2];
+
+	// if (!isCommonASDUAvailable(asdu) || !isCmdCommonASDUAvailable(asdu))
+	// {
+	// 	CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_CA);
+	// 	IMasterConnection_sendASDU(connection, asdu);
+	// 	return true;
+	// }
+
+	if (CS101_ASDU_getTypeID(asdu) == C_RD_NA_1)
+	{
+		/*READ COMMAND */
+
+		if (!isCommonASDUAvailable(asdu))
+		{
+			CS101_ASDU_setNegative(asdu, true);
+			CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_CA);
+			IMasterConnection_sendASDU(connection, asdu);
+			return true;
+		}
+
+		printf("\n READ COMMAND  | TYPE ID : %d | object address : %d\n", CS101_ASDU_getTypeID(asdu), InformationObject_getObjectAddress(CS101_ASDU_getElement(asdu, 0)));
+		int requestedObjectAddress = InformationObject_getObjectAddress(CS101_ASDU_getElement(asdu, 0));
+
+		if (searchAndSetObjectAddressVal(asdu))
+		{
+			printf("\n Object Address Found!");
+			// CS101_ASDU_setTypeID(asdu, M_ME_NC_1);
+		}
+		else
+		{
+			/* Chaning Cause of Transmission to notify master of object address not available. */
+			printf("\n Object address not available!");
+			CS101_ASDU_setNegative(asdu, true);
+			CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_IOA);
+		}
+
+		IMasterConnection_sendASDU(connection, asdu);
+		return true;
+	}
+	else if (CS101_ASDU_getTypeID(asdu) == C_SC_NA_1)
+	{
+		printf("In asdu handler, received single command\n");
+
+		if (!isCmdCommonASDUAvailable(asdu))
+		{
+			CS101_ASDU_setNegative(asdu, true);
+			CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_CA);
+			IMasterConnection_sendASDU(connection, asdu);
+			return true;
+		}
+
 		if (CS101_ASDU_getCOT(asdu) == CS101_COT_ACTIVATION)
 		{
 			InformationObject io = CS101_ASDU_getElement(asdu, 0);
-			if (InformationObject_getObjectAddress(io) == 5000)
+#if SINGLE_CMD_TEST
+			unsigned int commandObjectAddress = InformationObject_getObjectAddress(io);
+
+			int commandObjectIndex = getCommandObjectAddressIndex(commandObjectAddress, getCustomTypeIDFromIEC104Standard(CS101_ASDU_getTypeID(asdu)));
+			// cmdMapDetails *mappedCommandObjectAddress = getCommandObjectAddressAvailable(commandObjectAddress, getCustomTypeIDFromIEC104Standard(CS101_ASDU_getTypeID(asdu)));
+			if (commandObjectIndex != -1)
 			{
 				SingleCommand sc = (SingleCommand)io;
-				if (CS101_ASDU_getTypeID(asdu) == C_SC_NA_1)
+
+				/**
+				 * @brief If received command has select operation and mapped command address is not configured for select before operate
+				 *  or  If received command has execute operation and mapped command address is configured for select before operate and previously select before operate is not set then return with negative confirmation
+				 */
+				if ((SingleCommand_isSelect(sc) && !isObjectAddressSelectBeforeOperate(commandObjectIndex)) || (!SingleCommand_isSelect(sc) && isObjectAddressSelectBeforeOperate(commandObjectIndex) && !isObjectAddressSelectReceived(commandObjectIndex)))
 				{
-					printf("IOA=%i state=%i qualifier=%i state=%i\n", InformationObject_getObjectAddress(io), SingleCommand_getState(sc), SingleCommand_getQU(sc), SingleCommand_isSelect(sc));
+					printf("\n 1.1");
+					CS101_ASDU_setNegative(asdu, true);
+					CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_CON);
+					IMasterConnection_sendASDU(connection, asdu);
+
+					// CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_TERMINATION);
+					// IMasterConnection_sendASDU(connection, asdu);
+
+					return true; // sending negative acknowledgement
+								 // saveCommandSelectTime(commandObjectAddress);
+				}
+
+				printf("\n 1.2");
+
+				if (SingleCommand_isSelect(sc))
+				{
+					/* setting current select time */
+					setObjectAddressSelectOperationReceivedTime(commandObjectIndex);
+
+					/* Select Timeout is left by using threading and structure 'selectTimeoutThreadDetails' defined in command_helper.h*/
+					/* ------------------------------ */
+
+					CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_CON);
+					IMasterConnection_sendASDU(connection, asdu);
+
+					return true;
 				}
 				else
-				{ // timecommand
+				{
+					/* Execute command */
+					printf("\n 1.3");
+
+					if (isObjectAddressSelectBeforeOperate(commandObjectIndex) && isObjectAddressSelectTimeoutExceeded(commandObjectIndex))
+					{
+						CS101_ASDU_setNegative(asdu, true);
+						CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_CON);
+						IMasterConnection_sendASDU(connection, asdu);
+
+						// CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_TERMINATION);
+						// IMasterConnection_sendASDU(connection, asdu);
+
+						return true;
+					}
+
+					printf("\n 1.4");
+
+					resetObjectAddressSelectOperation(commandObjectIndex);
+					printf("\n 1.5");
+
+					printCmd();
+					executeObjectAddressSingleCommand(commandObjectIndex, SingleCommand_getQU(sc), SingleCommand_getState(sc));
+					printf("\n 1.6");
 				}
+
+				// if (CS101_ASDU_getTypeID(asdu) == C_SC_NA_1)
+				// {
+				// 	printf("IOA=%i state=%i qualifier=%i state=%i\n", InformationObject_getObjectAddress(io), SingleCommand_getState(sc), SingleCommand_getQU(sc), SingleCommand_isSelect(sc));
+				// }
+				// else
+				// { // timecommand
+				// }
+
 				// printf("IOA: %i switch to %i\n", InformationObject_getObjectAddress(io),SingleCommand_getState(sc));
 				CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_CON);
+				IMasterConnection_sendASDU(connection, asdu);
+
+				CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_TERMINATION);
+				IMasterConnection_sendASDU(connection, asdu);
+			}
+			else
+			{
+				printf("In asduhandler, single command, unknown IOA received! \n");
+				CS101_ASDU_setNegative(asdu, true);
+				CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_IOA);
+				IMasterConnection_sendASDU(connection, asdu);
+			}
+#endif
+			InformationObject_destroy(io);
+		}
+		else
+		{
+			CS101_ASDU_setNegative(asdu, true);
+			CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_COT);
+			IMasterConnection_sendASDU(connection, asdu);
+		}
+
+		return true;
+	}
+	else if (CS101_ASDU_getTypeID(asdu) == C_DC_NA_1)
+	{
+		printf("\n In double command");
+
+		if (!isCmdCommonASDUAvailable(asdu))
+		{
+			CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_CA);
+			IMasterConnection_sendASDU(connection, asdu);
+			return true;
+		}
+
+		if (CS101_ASDU_getCOT(asdu) == CS101_COT_ACTIVATION)
+		{
+			InformationObject io = CS101_ASDU_getElement(asdu, 0);
+#if DOUBLE_COMMAND_TEST
+			unsigned int commandObjectAddress = InformationObject_getObjectAddress(io);
+			int commandObjectIndex = getCommandObjectAddressIndex(commandObjectAddress, getCustomTypeIDFromIEC104Standard(CS101_ASDU_getTypeID(asdu)));
+
+			if (commandObjectIndex != -1)
+			{
+				DoubleCommand dc = (DoubleCommand)io;
+
+				/**
+				 * @brief If received command has select operation and mapped command address is not configured for select before operate
+				 *  or  If received command has execute operation and mapped command address is configured for select before operate and previously select before operate is not set then return with negative confirmation
+				 */
+				if ((DoubleCommand_isSelect(dc) && !isObjectAddressSelectBeforeOperate(commandObjectIndex)) || (!DoubleCommand_isSelect(dc) && isObjectAddressSelectBeforeOperate(commandObjectIndex) && !isObjectAddressSelectReceived(commandObjectIndex)))
+				{
+					printf("\n 3.1");
+					CS101_ASDU_setNegative(asdu, true);
+					CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_CON);
+					IMasterConnection_sendASDU(connection, asdu);
+
+					CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_TERMINATION);
+					IMasterConnection_sendASDU(connection, asdu);
+
+					return true; // sending negative acknowledgement
+								 // saveCommandSelectTime(commandObjectAddress);
+				}
+				printf("\n 3.2");
+
+				if (DoubleCommand_isSelect(dc))
+				{
+					/* setting current select time */
+					setObjectAddressSelectOperationReceivedTime(commandObjectIndex);
+
+					/* Select Timeout is left by using threading and structure 'selectTimeoutThreadDetails' defined in command_helper.h*/
+					/* ------------------------------ */
+
+					CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_CON);
+					IMasterConnection_sendASDU(connection, asdu);
+
+					return true;
+				}
+				else
+				{
+					/* Execute command */
+					printf("\n 3.3");
+
+					if (isObjectAddressSelectBeforeOperate(commandObjectIndex) && isObjectAddressSelectTimeoutExceeded(commandObjectIndex))
+					{
+						CS101_ASDU_setNegative(asdu, true);
+						CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_CON);
+						IMasterConnection_sendASDU(connection, asdu);
+
+						CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_TERMINATION);
+						IMasterConnection_sendASDU(connection, asdu);
+
+						return true;
+					}
+					printf("\n 3.4");
+
+					resetObjectAddressSelectOperation(commandObjectIndex);
+					printf("\n 3.5");
+
+					printCmd();
+					executeObjectAddressDoubleCommand(commandObjectIndex, DoubleCommand_getQU(dc), DoubleCommand_getState(dc));
+					printf("\n 3.6");
+				}
 			}
 			else
 			{
 				CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_IOA);
 			}
+
+#endif
+
 			InformationObject_destroy(io);
 		}
 		else
@@ -1217,6 +1145,10 @@ static bool asduHandler(void *parameter, IMasterConnection connection, CS101_ASD
 			CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_COT);
 		}
 		IMasterConnection_sendASDU(connection, asdu);
+
+		CS101_ASDU_setCOT(asdu, CS101_COT_ACTIVATION_TERMINATION);
+		IMasterConnection_sendASDU(connection, asdu);
+
 		return true;
 	}
 	else if (CS101_ASDU_getTypeID(asdu) == C_SE_NA_1 || CS101_ASDU_getTypeID(asdu) == C_SE_TA_1)
@@ -1312,32 +1244,65 @@ static bool asduHandler(void *parameter, IMasterConnection connection, CS101_ASD
 		IMasterConnection_sendASDU(connection, asdu);
 		return true;
 	}
+	else if (CS101_ASDU_getTypeID(asdu) == M_EI_NA_1)
+	{
+		/* End of Initialization handling */
+	}
+	else
+	{
+		// CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_TYPE_ID);
+		// IMasterConnection_sendASDU(connection, asdu);
+		return false;
+	}
 	return false;
 }
 
 static bool connectionRequestHandler(void *parameter, const char *ipAddress)
 {
-	char ip1[20], ip2[20], ip3[20], ip4[20], p1[5], p2[5], p3[5], p4[5], peanble[5];
-	printf("New connection from %s\n", ipAddress);
+	char ip1[20], ip2[20], ip3[20], ip4[20], p1[5], p2[5], p3[5], p4[5], peanble[5], bgscan_enable[5];
+	int bgscanTime = 0;
+	printf("New connection from %s \n", ipAddress);
+
 	FILE *fip;
-	fip = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,p1,p2,p3,p4,penable from iecConfig\'", "r");
-	fscanf(fip, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, p1, p2, p3, p4, peanble);
+	fip = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,p1,p2,p3,p4,penable,bgscan_enable from iecConfig\'", "r");
+	fscanf(fip, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, p1, p2, p3, p4, peanble, bgscan_enable);
 	pclose(fip);
 	printf("%s %s %s %s %s %s %s %s %s ", ip1, ip2, ip3, ip4, p1, p2, p3, p4, peanble);
 	if ((!strcmp(ipAddress, ip1) || !strcmp(ipAddress, ip2) || !strcmp(ipAddress, ip3) || !strcmp(ipAddress, ip4)) || !strcmp(ip1, "127.0.0.1"))
 	{
 		if (peanble[0] == '0')
 		{
+			/* Checking if periodic callback is running*/
 			if (periodicAlert == 0)
 			{
+				/* Periodic callback is not running so registering to signal handler*/
 				periodicData = atoi(p1);
 				signal(SIGALRM, sigalarm_handler);
 				alarm(periodicData);
 				printf("periodic on..\n");
 			}
-			else
+			// else
+			// {
+			// 	periodicAlert = 1;
+			// }
+		}
+
+		if (bgscan_enable[0] == '0')
+		{
+
+			if (BG_THREAD_RUNNING == 0)
 			{
-				periodicAlert = 1;
+				BG_SCAN_INTERVAL = atoi(p2);
+				Activeconnection = CS104_Slave_getOpenConnections(slave);
+				/* If background scan enabled globally then create thread */
+				if (pthread_create(&BACKGROUND_SCAN_THREADID, NULL, backgroundScanHandler, &bgscanTime) != 0)
+				{
+					printf("\n Failed to create background scan thread\n");
+				}
+				else
+				{
+					printf("\n Background scan thread created. \n");
+				}
 			}
 		}
 		return true;
@@ -1346,39 +1311,17 @@ static bool connectionRequestHandler(void *parameter, const char *ipAddress)
 	{
 		return false;
 	}
-	/*if (periodicAlert==0)
-	{
-	periodicData=30;
-	signal(SIGALRM, sigalarm_handler);
-	alarm(periodicData);
-	}
-	else
-	{
-	periodicAlert=1;
-	}*/
-	/*
-	#if 0
-		if (strcmp(ipAddress, "127.0.0.1") == 0) {
-			printf("Accept connection\n");
-			return true;
-		}
-		else {
-			printf("Deny connection\n");
-			return false;
-		}
-	#else
-		return true;*/
-	// #endi
 }
 
 static void connectionEventHandler(void *parameter, IMasterConnection con, CS104_PeerConnectionEvent event)
 {
 
 	char ip[50] = {0};
+
 	// MasterConnection mc = (MasterConnection)con->object;
 	IMasterConnection_getPeerAddress(con, ip, sizeof(ip));
 	// printf("addr=%s \n",addr);
-
+	system("date");
 	if (event == CS104_CON_EVENT_CONNECTION_OPENED)
 	{
 		printf("Connection opened (%s)\n", ip);
@@ -1392,6 +1335,25 @@ static void connectionEventHandler(void *parameter, IMasterConnection con, CS104
 	else if (event == CS104_CON_EVENT_ACTIVATED)
 	{
 		printf("Connection activated (%s)\n", ip);
+#if END_OF_INITIALIZATION_TEST
+
+		printf("\n In connectionEventHandler, sending EOI to ip '%s'", ip);
+		CS101_ASDU newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_INITIALIZED, 0, 1, false, false);
+
+		EndOfInitialization eoi;
+
+		eoi = EndOfInitialization_create(eoi, 1);
+		CS101_ASDU_addInformationObject(newAsdu, (InformationObject)eoi);
+
+		InformationObject_destroy((InformationObject)eoi);
+		// InformationObject io = EndOfInitialization_initi
+		CS101_ASDU_setTypeID(newAsdu, M_EI_NA_1);
+
+		IMasterConnection_sendASDU(con, newAsdu);
+
+		CS101_ASDU_destroy(newAsdu);
+
+#endif
 	}
 	else if (event == CS104_CON_EVENT_DEACTIVATED)
 	{
@@ -1401,9 +1363,11 @@ static void connectionEventHandler(void *parameter, IMasterConnection con, CS104
    printf("addr=%s \n",addr);*/
 }
 
-int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNTFlagArrPtr, bool isOldDataEmpty, mapDetailsStruct *mappingDetailListPtr)
+int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, mapDetailsStruct *mappingDetailListPtr)
 {
+#if DEBUG_ON
 	printf("\n * SPONTANEOUS * \n");
+#endif
 	FILE *fmain, *flocal;
 	bool event_log;
 	uint8_t mapid;
@@ -1416,8 +1380,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 	uint16_t sharedMemPoints, asduadd;
 	float pr;
 	datatypeUnion iec104Data;
-	QualityDescriptor newNTFlag;
-	int tempNtval = 0;
+
 	// char buf[200], command[200], data1[2000], olddata[2000];
 	// char temp[80], oldValTemp[80];
 	struct sCP56Time2a newTime;
@@ -1444,7 +1407,10 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 		newTime.encodedValue[4] = newTime.encodedValue[4] + 1;
 	}
 
+#if DEBUG_ON
 	printf("spontaneous time : %02i %02i %02i %02i %02i %02i %02i \n", newTime.encodedValue[0], newTime.encodedValue[1], newTime.encodedValue[2], newTime.encodedValue[3], newTime.encodedValue[4], newTime.encodedValue[5], newTime.encodedValue[6]);
+#endif
+
 	// system("echo \"1\" > /home/root/runnning.txt");
 
 	// fmain = fopen("/www/pages/iec104/data_text/perofchange.txt", "r");
@@ -1457,21 +1423,14 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 
 	// 	while (fgets(buf, sizeof(buf), fmain) != 0)
 	mapDetailCtr = 0;
+#if DEBUG_ON
 	printf("\n In spontaneous total strings : %d", TOTAL_IEC104_MAPPINGS);
+#endif
 	while (mapDetailCtr < TOTAL_IEC104_MAPPINGS)
 	{
-
-		printf("\nIn spontaneous, Str %d : mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", mapDetailCtr, (mappingDetailListPtr + mapDetailCtr)->mapid, (mappingDetailListPtr + mapDetailCtr)->object_address, (mappingDetailListPtr + mapDetailCtr)->bit_masking, (mappingDetailListPtr + mapDetailCtr)->asdu, (mappingDetailListPtr + mapDetailCtr)->address_type, (mappingDetailListPtr + mapDetailCtr)->points, (mappingDetailListPtr + mapDetailCtr)->group, (mappingDetailListPtr + mapDetailCtr)->periodic_interval, (mappingDetailListPtr + mapDetailCtr)->event_log, (mappingDetailListPtr + mapDetailCtr)->percentage_of_Change);
-
-		tempNtval = readNTFlag((mappingDetailListPtr + mapDetailCtr)->mapid);
-		if (tempNtval == 0)
-		{
-			newNTFlag = IEC60870_QUALITY_GOOD;
-		}
-		else
-		{
-			newNTFlag = IEC60870_QUALITY_NON_TOPICAL;
-		}
+#if DEBUG_ON
+		printf("\nIn spontaneous, Str %d : mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, common_asdu = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", mapDetailCtr, (mappingDetailListPtr + mapDetailCtr)->mapid, (mappingDetailListPtr + mapDetailCtr)->object_address, (mappingDetailListPtr + mapDetailCtr)->bit_masking, (mappingDetailListPtr + mapDetailCtr)->asdu, (mappingDetailListPtr + mapDetailCtr)->address_type, (mappingDetailListPtr + mapDetailCtr)->points, (mappingDetailListPtr + mapDetailCtr)->common_asdu, (mappingDetailListPtr + mapDetailCtr)->group, (mappingDetailListPtr + mapDetailCtr)->periodic_interval, (mappingDetailListPtr + mapDetailCtr)->event_log, (mappingDetailListPtr + mapDetailCtr)->percentage_of_Change);
+#endif
 
 		asduadd = (mappingDetailListPtr + mapDetailCtr)->asdu;
 		event_log = (mappingDetailListPtr + mapDetailCtr)->event_log;
@@ -1495,11 +1454,13 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 
 		if (asduadd == 1 || asduadd == 2 || asduadd == 3) /* Single Point */
 		{
-			printf("\n In spontaneous, ASDU - 1/2/3 \n");
 
 			if (isOldDataEmpty || event_log == 1 || Activeconnection >= 1)
 			{
-				printf("\n NEW NT flag value : %d | old NT flag value %d", newNTFlag, oldNTFlagArrPtr[mapDetailCtr]);
+#if DEBUG_ON
+				printf("\n In spontaneous, ASDU - 1/2/3 \n");
+#endif
+
 				for (i = 0; i < (mappingDetailListPtr + mapDetailCtr)->points; i++)
 				{
 					if ((mappingDetailListPtr + mapDetailCtr)->address_type == 1)
@@ -1522,12 +1483,13 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 
 					if (!isOldDataEmpty)
 					{
-						printf("\n In spontaneous addr : %d, single point, old nt value : %d, new nt value : %d", sendObjectAddress, oldNTFlagArrPtr[mapDetailCtr], newNTFlag);
-						if (((oldDataPtr + oldDataPtrCtr)->uc != iec104Data.uc) || (oldNTFlagArrPtr[mapDetailCtr] != newNTFlag))
+						if ((oldDataPtr + oldDataPtrCtr)->uc != iec104Data.uc)
 						{
+#if DEBUG_ON
 							printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
-							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
-							io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, sendObjectAddress, iec104Data.uc, newNTFlag, &newTime);
+#endif
+							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, (mappingDetailListPtr + mapDetailCtr)->common_asdu, false, false);
+							io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, sendObjectAddress, iec104Data.uc, IEC60870_QUALITY_GOOD, &newTime);
 							CS101_ASDU_addInformationObject(newAsdu, io);
 							InformationObject_destroy(io);
 							CS104_Slave_enqueueASDU(slave, newAsdu);
@@ -1544,17 +1506,15 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 					tempAddr++;
 					oldDataPtrCtr++; // incrementing olddataptr;
 				}
-
-				/* Setting new nt flag value to old list */
-				oldNTFlagArrPtr[mapDetailCtr] = newNTFlag;
 			}
 		}
 		else if (asduadd == 4 || asduadd == 5 || asduadd == 6)
 		{
 			if (isOldDataEmpty || event_log == 1 || Activeconnection >= 1)
 			{
+#if DEBUG_ON
 				printf("\n In spontaneous, ASDU - 4/5/6 \n");
-				printf("\n NEW NT flag value : %d | old NT flag value %d", newNTFlag, oldNTFlagArrPtr[mapDetailCtr]);
+#endif
 
 				for (i = 0; i < (mappingDetailListPtr + mapDetailCtr)->points; i++)
 				{
@@ -1578,27 +1538,26 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 
 					if (!isOldDataEmpty)
 					{
-						printf("\n In spontaneous addr : %d, double point, old nt value : %d, new nt value : %d", sendObjectAddress, oldNTFlagArrPtr[mapDetailCtr], newNTFlag);
-						if (((oldDataPtr + oldDataPtrCtr)->uc != iec104Data.uc) || (oldNTFlagArrPtr[mapDetailCtr] != newNTFlag))
+
+						if ((oldDataPtr + oldDataPtrCtr)->uc != iec104Data.uc)
 						{
-							printf("In spontaneous, double point VALUE CHANGED. Old Value = %d , new value = %d \n", (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
-							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
-							io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, sendObjectAddress, iec104Data.uc, newNTFlag, &newTime);
+#if DEBUG_ON
+							printf("In spontaneous, double point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
+#endif
+							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, (mappingDetailListPtr + mapDetailCtr)->common_asdu, false, false);
+							io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, sendObjectAddress, iec104Data.uc, IEC60870_QUALITY_GOOD, &newTime);
 							CS101_ASDU_addInformationObject(newAsdu, io);
 							InformationObject_destroy(io);
 							CS104_Slave_enqueueASDU(slave, newAsdu);
 							CS101_ASDU_destroy(newAsdu);
 						}
 					}
-					// (oldDataPtr + oldDataPtrCtr)->uc = 1;
+					(oldDataPtr + oldDataPtrCtr)->uc = 1;
 					(oldDataPtr + oldDataPtrCtr)->uc = iec104Data.uc;
-					// printf("addr = %d, old data = %d, new data %d\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
+					// printf("addr = %d, old data = %d, new data %d\n", sendObjectAddress, (oldDataPtr + oldDataPtrCtr)->uc, *((signed short int *)shmPtr + i));
 
 					oldDataPtrCtr++;
 				}
-
-				/* Setting new nt flag value to old list */
-				oldNTFlagArrPtr[mapDetailCtr] = newNTFlag;
 			}
 		}
 		else if (asduadd == 7 || asduadd == 8 || asduadd == 9)
@@ -1637,9 +1596,11 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 							{
 								if ((svalue > tvalue1) || (svalue < tvalue)) /// stripping down the queue
 								{
+#if DEBUG_ON
 									printf("In spontaneous, measured value scaled VALUE CHANGED where value <= 0.0f. old value = %d, new value = %d ,spam oldvalue low=%d spam oldvalue high= %d\n", soldvalue, svalue, tvalue, tvalue1);
+#endif
 
-									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
+									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, (mappingDetailListPtr + mapDetailCtr)->common_asdu, false, false);
 									io = (InformationObject)MeasuredValueScaledWithCP56Time2a_create(NULL, sendObjectAddress, svalue, IEC60870_QUALITY_GOOD, &newTime);
 									CS101_ASDU_addInformationObject(newAsdu, io);
 									InformationObject_destroy(io);
@@ -1655,9 +1616,11 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 
 								if ((svalue < tvalue1) || (svalue > tvalue)) /// stripping down the queue
 								{
+#if DEBUG_ON
 									printf("In spontaneous, measured value scaled VALUE CHANGED where value <= 0.0f. old value = %d, new value = %d ,spam oldvalue low=%d spam oldvalue high= %d\n", soldvalue, svalue, tvalue, tvalue1);
+#endif
 
-									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
+									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, (mappingDetailListPtr + mapDetailCtr)->common_asdu, false, false);
 									io = (InformationObject)MeasuredValueScaledWithCP56Time2a_create(NULL, sendObjectAddress, svalue, IEC60870_QUALITY_GOOD, &newTime);
 									CS101_ASDU_addInformationObject(newAsdu, io);
 									InformationObject_destroy(io);
@@ -1679,7 +1642,9 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 		}
 		else if (asduadd == 10 || asduadd == 11 || asduadd == 12)
 		{
+#if DEBUG_ON
 			printf("\n In spontaneous, ASDU - 10/11/12 ::-\n");
+#endif
 
 			if (isOldDataEmpty || event_log == 1 || Activeconnection >= 1)
 			{
@@ -1721,9 +1686,11 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 							// printf("\n VALUE : %f \n", value);
 							if ((value > ftvalue1) || (value < ftvalue))
 							{
+#if DEBUG_ON
 								printf("In... spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
+#endif
 
-								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, (mappingDetailListPtr + mapDetailCtr)->common_asdu, false, false);
 								io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, sendObjectAddress, value, IEC60870_QUALITY_GOOD, &newTime);
 								CS101_ASDU_addInformationObject(newAsdu, io);
 								InformationObject_destroy(io);
@@ -1740,9 +1707,11 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 
 							if ((value < ftvalue1) || (value > ftvalue))
 							{
+#if DEBUG_ON
 								printf("In spontaneous, measured value float VALUE CHANGED where value <= 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
+#endif
 
-								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, (mappingDetailListPtr + mapDetailCtr)->common_asdu, false, false);
 								io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, sendObjectAddress, value, IEC60870_QUALITY_GOOD, &newTime);
 								CS101_ASDU_addInformationObject(newAsdu, io);
 								InformationObject_destroy(io);
@@ -1800,9 +1769,11 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 
 							if ((value > ftvalue1) || (value < ftvalue))
 							{
+#if DEBUG_ON
 								printf("In spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
+#endif
 
-								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, (mappingDetailListPtr + mapDetailCtr)->common_asdu, false, false);
 								io = (InformationObject)MeasuredValueNormalizedWithCP56Time2a_create(NULL, sendObjectAddress, value, IEC60870_QUALITY_GOOD, &newTime);
 								CS101_ASDU_addInformationObject(newAsdu, io);
 								InformationObject_destroy(io);
@@ -1818,9 +1789,11 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 
 							if ((value < ftvalue1) || (value > ftvalue))
 							{
+#if DEBUG_ON
 								printf("In spontaneous, measured value float VALUE CHANGED where value <= 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
+#endif
 
-								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, COMMON_ASDU, false, false);
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, (mappingDetailListPtr + mapDetailCtr)->common_asdu, false, false);
 								io = (InformationObject)MeasuredValueNormalizedWithCP56Time2a_create(NULL, sendObjectAddress, value, IEC60870_QUALITY_GOOD, &newTime);
 								CS101_ASDU_addInformationObject(newAsdu, io);
 								InformationObject_destroy(io);
@@ -1850,65 +1823,19 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, QualityDescriptor *oldNT
 	return (0);
 }
 
-/**
- * @brief Get the Total mapping string present
- *
- * @return int
- */
-int getTotalIEC104Str()
-{
-
-	FILE *fsql;
-	int count = 0;
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) FROM map\';", "r");
-	fscanf(fsql, "%d", &count);
-	fclose(fsql);
-	printf("Total 104 string : %d \n", count);
-	return count;
-}
-
-/**
- * @brief Get the Total 104 tags present
- *
- * @return int
- */
-int getTotal104Tags()
-{
-	FILE *fsql;
-	int count = 0;
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select SUM(points) FROM map\';", "r");
-	fscanf(fsql, "%d", &count);
-	fclose(fsql);
-	printf("Total 104 tags : %d \n", count);
-	return count;
-}
-
-void print1(void *ptr)
-{
-	int i = 0;
-	printf("\nInside print1\n");
-	// printf("%s\n", *((char *)ptr));
-	// for (int i = 0; *((char *)ptr + (i * 50)) != '\0'; i++)
-
-	for (i = 0; i < TOTAL_IEC104_MAPPINGS; i++)
-	{
-		mapDetailsStruct mappingDetail = *(MAP_DETAILS_LIST_PTR + i);
-		printf("\ni= %d \t mapid = %d , object address : %d , percentage of change : %f \n", i, mappingDetail.mapid, mappingDetail.object_address, mappingDetail.percentage_of_Change);
-		// printf("\ni= %d \t mapid = %d , object address : %d , percentage of change : %f \n", i, ((mapDetailsStruct *)ptr + i)->mapid, ((mapDetailsStruct *)ptr + i)->object_address, ((mapDetailsStruct *)ptr + i)->percentage_of_Change);
-		// printf("\ni= %d \t val = %s\n", i, (char *)ptr + (i * 50));
-	}
-}
-
 int main(int argc, char **argv)
 {
+	struct timespec tv;
+
 	FILE *fnew, *fsql;
 	int openConnections = 0;
 	int PORT;
-	int ret, i = 0, mapid = -1, temp = -1;
+	int ret, i = 0, mapid = -1, temp = -1, tls_min_version = -1;
 	char res[SQLITE_RESULT_SIZE];
 	char ip1[20] = {0}, ip2[20] = {0}, ip3[20] = {0}, ip4[20] = {0};
 	char port1[7], surpress_time[6], excute_timeout[6], command_type[2], t0[5], t1[5], t2[5], t3[5], k1[5], w[5], asdu1[4], tout[7];
 	float f1;
+	int apdu_data_size = 0, cot_size = 0, casdu_size = 0, ioa_size = 0;
 
 	/* Sets all ip list. Function defined in header file */
 	setIPLIST();
@@ -1928,12 +1855,19 @@ int main(int argc, char **argv)
 	/* Updating iec104 client 4 connection status to 0 */
 	updateValueToShareMemory(IEC104_CLIENT4_SHEM_ADDR, &connectionValue, 0, TYPE_BINARY, 1);
 
-	fnew = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,port,stime,outtime,ctype,t0,t1,t2,t3,k,w,asdu,ctime,srno from iecConfig\'", "r");
-	fscanf(fnew, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%7[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout);
+	fnew = popen("sqlite3 /www/pages/iec104/db/iec104 \'select common_asdu_size,cot_size,ioa_size,apdu_data_size,ip1,ip2,ip3,ip4,port,stime,select_timeout,ctype,t0,t1,t2,t3,k,w,asdu from iecConfig\'", "r");
+	fscanf(fnew, "%d|%d|%d|%d|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%7[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", &casdu_size, &cot_size, &ioa_size, &apdu_data_size, ip1, ip2, ip3, ip4, port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1);
+
+	// fnew = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,port,stime,select_timeout,ctype,t0,t1,t2,t3,k,w,asdu,tls_own_key_file,tls_own_cert_file,tls_ca_1_cert_file,tls_allowed_1_cert_file,tls_ca_2_cert_file,tls_allowed_2_cert_file,tls_ca_3_cert_file,tls_allowed_3_cert_file,tls_ca_4_cert_file,tls_allowed_4_cert_file,tls_enable,tls_min_version,renegotiation_time,session_resumption_enable,session_resumption_interval,allow_only_known_cert,common_asdu_size,cot_size,ioa_size,apdu_data_size from iecConfig\'", "r");
+	// fscanf(fnew, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%7[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%100[^|]|%100[^|]|%100[^|]|%100[^|]|%100[^|]|%100[^|]|%100[^|]|%100[^|]|%100[^|]|%100[^|]|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d", ip1, ip2, ip3, ip4, port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tls_own_key_file, tls_own_cert_file, tls_ca_1_cert_file, tls_allowed_1_cert_file, tls_ca_2_cert_file, tls_allowed_2_cert_file, tls_ca_3_cert_file, tls_allowed_3_cert_file, tls_ca_4_cert_file, tls_allowed_4_cert_file, &TLS_ENABLED, &tls_min_version, &tls_renegotiation_interval, &tls_enable_session_resumpt, &tls_session_resumption_interval, &tls_allow_only_known_cert, &casdu_size, &cot_size, &ioa_size, &apdu_data_size);
 	pclose(fnew);
-	printf("port =%s,surpress_time=%s excute_timeout=%s command_type=%s t0=%s,t1=%s,t2=%s,t3=%s,k=%s,w=%s,asdu1=%s,tout=%s  \n", port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout);
+
+	printf("port =%s,surpress_time=%s excute_timeout=%s command_type=%s t0=%s,t1=%s,t2=%s,t3=%s,k=%s,w=%s,asdu1=%s,tout=%s, common_asdu_size = %d, cot_size = %d, ioa_size = %d, apdu_data_size = %d   \n", port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout, casdu_size, cot_size, ioa_size, apdu_data_size);
 	PORT = atoi(port1);
-	COMMON_ASDU = atoi(asdu1);
+
+#if SINGLE_CMD_TEST
+	SELECT_TIMEOUT = atoi(excute_timeout);
+#endif
 
 	/* Enable/Disable iec104 Communication Debugging */
 	Lib60870_enableDebugOutput(false);
@@ -1954,30 +1888,29 @@ int main(int argc, char **argv)
 	/* Getting IEC104 Mapping details */
 	TOTAL_IEC104_MAPPINGS = getTotalIEC104Str();
 
-	/* NT Flag Mappings for holding last updated status to compare with new nt flag status for each mapping and if found change then use it in spontaneous data to send changed quality bit */
-	QualityDescriptor oldNTFlagArr[TOTAL_IEC104_MAPPINGS];
-
 	/* Declaring iec104 structure */
 	mapDetailsStruct mappingDetails[TOTAL_IEC104_MAPPINGS];
 
 	i = 0;
 
 	/* Updated with AI/DI rows set to below string if not working properly */
-	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid, CASE WHEN mod_iec.mapid IS NULL THEN map.object_address ELSE mod_iec.object_address END, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map LEFT OUTER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY map.mapid HAVING MIN(mod_iec.object_address) OR MIN(map.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid, CASE WHEN mod_iec.mapid IS NULL THEN map.object_address ELSE mod_iec.object_address END, map.bit_masking, map.slave_type, map.address_type, map.points, map.common_asdu, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map LEFT OUTER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY map.mapid HAVING MIN(mod_iec.object_address) OR MIN(map.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
 
 	/* WIthout AI/DI only modbus mappings .*/
 	// fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid, mod_iec.object_address, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY mod_iec.mapid HAVING MIN(mod_iec.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
 	while (fgets(res, sizeof(res), fsql) != NULL)
 	{
+		uint16_t t1 = -1;
 		printf("\n res = %s", res);
-		sscanf(res, "%d|%d|%d|%d|%d|%d|%d|%d|%d|%f", &mapid, &mappingDetails[i].object_address, &mappingDetails[i].bit_masking, &mappingDetails[i].asdu, &mappingDetails[i].address_type, &mappingDetails[i].points, &mappingDetails[i].group, &mappingDetails[i].periodic_interval, &temp, &f1);
+		sscanf(res, "%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%f", &mapid, &mappingDetails[i].object_address, &mappingDetails[i].bit_masking, &mappingDetails[i].asdu, &mappingDetails[i].address_type, &mappingDetails[i].points, &t1, &mappingDetails[i].group, &mappingDetails[i].periodic_interval, &temp, &f1);
 
 		/* Using temporary variable for setting values */
 		mappingDetails[i].mapid = mapid;
 		mappingDetails[i].event_log = temp == 1 ? true : false;
+		mappingDetails[i].common_asdu = t1;
 		mappingDetails[i].percentage_of_Change = f1;
 
-		printf("i=%d, mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", i, mappingDetails[i].mapid, mappingDetails[i].object_address, mappingDetails[i].bit_masking, mappingDetails[i].asdu, mappingDetails[i].address_type, mappingDetails[i].points, mappingDetails[i].group, mappingDetails[i].periodic_interval, mappingDetails[i].event_log, mappingDetails[i].percentage_of_Change);
+		printf("i=%d, mapid = %d, object_address = %d, bit_masking = %d, slave_type = %d, address_type = %d, points = %d, common asdu = %d, group_id = %d, periodic_level = %d, event_log = %d, percentage = %f", i, mappingDetails[i].mapid, mappingDetails[i].object_address, mappingDetails[i].bit_masking, mappingDetails[i].asdu, mappingDetails[i].address_type, mappingDetails[i].points, mappingDetails[i].common_asdu, mappingDetails[i].group, mappingDetails[i].periodic_interval, mappingDetails[i].event_log, mappingDetails[i].percentage_of_Change);
 
 		if (mappingDetails[i].address_type == 0)
 		{
@@ -1998,8 +1931,18 @@ int main(int argc, char **argv)
 	// print1((void *)mappingDetails);
 	// return 0;
 
+#if SINGLE_CMD_TEST
+	/* Setting IEC104 Commands mapping*/
+	setCommandMappingDetails();
+#endif
+
+	//-test
+	// test();
+	// return 0;
+	//-test ends
+
 	/* Initializing oldata array with new value */
-	spontaneousData(0, oldValArr, oldNTFlagArr, true, mappingDetails);
+	spontaneousData(0, oldValArr, true, mappingDetails);
 
 	/* Add Ctrl-C handler */
 	signal(SIGINT, sigint_handler);
@@ -2012,9 +1955,15 @@ int main(int argc, char **argv)
 
 	CS104_Slave_setLocalPort(slave, PORT);
 
-	/* get the connection parameters - we need them to create correct ASDUs */
+	/* Getting application layer parameters to set number of octets of ASDU frame*/
+
 	appLayerParameters = CS104_Slave_getAppLayerParameters(slave);
-	printf("asdu length %d\n", appLayerParameters->maxSizeOfASDU);
+	appLayerParameters->sizeOfCA = casdu_size;
+	appLayerParameters->sizeOfCOT = cot_size;
+	appLayerParameters->sizeOfIOA = ioa_size;
+
+	printf("asdu length %d , ioa size : %d\n", appLayerParameters->maxSizeOfASDU, appLayerParameters->sizeOfIOA);
+	/* get the connection parameters - we need them to create correct ASDUs */
 	conParameters = CS104_Slave_getConnectionParameters(slave);
 	conParameters->t0 = atoi(t0);
 	conParameters->t1 = atoi(t1);
@@ -2067,6 +2016,7 @@ int main(int argc, char **argv)
 		printf("Starting server failed!\n");
 		goto exit_program;
 	}
+
 	ret = 0;
 	while (running)
 	{
@@ -2077,18 +2027,19 @@ int main(int argc, char **argv)
 			printf("Connected clients: %i\n", openConnections);
 			Activeconnection = openConnections;
 		}
+
 		// printf("END\n");
-		// Thread_sleep(1500);
-		Thread_sleep(500);
+		Thread_sleep(1500);
 		// Thread_sleep(2500);
-		ret = spontaneousData(ret, oldValArr, oldNTFlagArr, false, mappingDetails); // spontaneous data calculation
-		// printf("END1\n");
-		printf("ret=%d\n", ret);
-		// sleep(1);
+		ret = spontaneousData(ret, oldValArr, false, mappingDetails); // spontaneous data calculation
+																	  // printf("END1\n");
+																	  // printf("ret=%d\n", ret);
+																	  // sleep(1);
 	}
 
 	CS104_Slave_stop(slave);
 
 exit_program:
+
 	CS104_Slave_destroy(slave);
 }

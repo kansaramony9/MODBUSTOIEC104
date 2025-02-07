@@ -17,7 +17,10 @@
         "modbuscommon.h": "c",
         "inet.h": "c",
         "modbusiec104common.h": "c",
-        "algorithm": "c"
+        "algorithm": "c",
+        "additional_func.h": "c",
+        "command_helper.h": "c",
+        "hal_time.h": "c"
     },
    "C_Cpp.default.browse.path": ["${workspaceFolder}/../../"],
    "workbench.colorCustomizations": {

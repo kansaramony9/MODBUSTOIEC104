@@ -3,8 +3,6 @@
 #include <stdio.h>
 #include "modbusIEC104Common.h"
 
-#pragma region datatype unions / structures
-
 int createIEC104ClientConnStateShareMemAddress(int key)
 {
     char keyName[20] = {0};
@@ -33,5 +31,3 @@ void setIPLIST()
     createIEC104ClientConnStateShareMemAddress(IEC104_CLIENT3_SHEM_ADDR);
     createIEC104ClientConnStateShareMemAddress(IEC104_CLIENT4_SHEM_ADDR);
 }
-
-#pragma endregion

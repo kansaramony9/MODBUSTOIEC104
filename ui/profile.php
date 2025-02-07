@@ -9,6 +9,7 @@ $mdbusView = $profileController->renderModbusDeviceList();
 
 $aidiListVIew = $profileController->renderAIDIList();
 $iec104SlaveMappingListView = $profileController->renderiec104SlaveMappingList();
+$iec104SlaveCmdMappingListView = $profileController->renderiec104SlaveCmdMappingList();
 
 
 /*  Modbus Ajax Calls */
@@ -238,6 +239,54 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
 }
 /* Map  Ajax Calls ends */
 
+/* Command Map Ajax call*/
+/* Get Command mapping details for by mapid */
+if (isset($_POST) && !empty($_POST['getCmdMappingDetails'])) {
+
+    $mapid = $_POST['getCmdMappingDetails'];
+    $iec104Str = $profileController->iec104_command_mappedList[(int) $mapid];
+    $mappedObjAddrList = $profileController->pModel->getAllMappedObjectAddress($mapid,2); //returns array of unmapped devices(); //returns array of mapped devices
+    // $mappedObjAddrList = $profileController->pModel->modbus_iec104_map->getObjectAddressList($mapid); //returns array of unmapped devices(); //returns array of mapped devices
+    // $mappedModbusList = $profileController->pModel->modbus_str->getCmdMappedModbusAddrByRowId(intval($iec104Str['device']),$mapid); //returns array of mapped modbus address
+
+    // echo json_encode( $cars[$days);
+    $jsonData = json_encode(["map_str" => $iec104Str , "mapped_iec104_addr_list" => $mappedObjAddrList, "modbus_mapped_list" =>  $mappedModbusList ]);
+    echo $jsonData;
+    $_POST = array();
+    exit(); //to avoid sending garbage
+}
+
+if (isset($_POST) && !empty($_POST['ajaxMapCmdCall'])) {
+
+    if (strtolower($_POST['ajaxMapCmdCall']) === "edit") // you can write the variable name same as input in form element.
+    {
+        $status = $profileController->updateMappingDetailsCmd();
+    }
+
+    if (strtolower($_POST['ajaxMapCmdCall']) === "add") // you can write the variable name same as input in form element.
+    {
+        $status = $profileController->addMappingDetailsCmd();
+    }
+
+    if (strtolower($_POST['ajaxMapCmdCall']) === "delete") // you can write the variable name same as input in form element.
+    {
+
+        $status = $profileController->deleteMappingCmd();
+    }
+
+    if ($status === "success") {
+        $iec104SlaveMappingListView = $profileController->renderiec104SlaveCmdMappingList();
+        echo $iec104SlaveMappingListView;
+    } else {                                           
+        echo trim($status);
+    }
+    $_POST = array();
+
+    exit(0); //to avoid sending garbage
+
+}
+/* Command Map Ajax Calls ends */
+
 ?>
 <!-- Header -->
 <?php include "layout/header.php"; ?>
@@ -343,6 +392,32 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
             </div>
         </div>
 
+        <!-----  IEC104 Command Mapping start ----->
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="box">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">IEC 104 Mapping (Master To Slave in Control Direction)</h3>
+                        <div class="box-tools pull-right">
+                            <button style="padding:3px 12px;" type="button" title="Add" class="btn btn-success pull-right" data-toggle="modal" data-target="#addCmdMapModal" id="addCmdMapButton">
+                                <i class="fa fa-plus">Add Command Map</i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class=" box-body table-responsive">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="box-body ">
+
+                                    <div id="iec104SlaveCmdMappingTable"><?php echo $iec104SlaveCmdMappingListView; ?></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
     </section>
     <!-- /.content -->
 </div>
@@ -359,3 +434,4 @@ include 'scrollupp.php';
 <script src="assets/js/addMappingElement.js"></script>
 <!-- <script src="assets/js/addFormElement.js"></script> -->
 <script src="assets/js/profile.js"></script>
+<script src="assets/js/profileIEC104Cmd.js"></script>

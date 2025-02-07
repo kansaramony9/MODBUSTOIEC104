@@ -96,6 +96,7 @@ $(function () {
     setDatatableProperty('example1')
     setDatatableProperty('example2')
     setDatatableProperty('example3')
+    setDatatableProperty('example4') /* iec104 Cmd Mapping table */
 })
 
 /* Modbus Device Section starts */
@@ -1223,6 +1224,7 @@ function setEditModalMapData(res) {
     }
     $('#eobjectadd').val(res['object_address'])
     $('#enopoints').val(res['points'])
+    $('#eCommonASDU').val(res['common_asdu'])
     $('#elower').val(res['lower_limit'])
     $('#eupper').val(res['upper_limit'])
     $('#egroup').val(res['group_id'])

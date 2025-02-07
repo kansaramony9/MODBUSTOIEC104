@@ -18,6 +18,7 @@ class profileController
 
     public $asdu_typeList;
     public $iec104_mappedList;
+    public $iec104_command_mappedList;
 
     public function __construct()
     {
@@ -35,6 +36,7 @@ class profileController
 
         $this->asdu_typeList = $this->pModel->getAllASDUTypes();
         $this->iec104_mappedList = $this->pModel->map->getAllMappedList();
+        $this->iec104_command_mappedList = $this->pModel->map_for_command->getAllMappedList();
     }
 
     public function getAllUnmappedDeviceList()
@@ -99,6 +101,21 @@ class profileController
 
         // $tblView = "";
         include 'view/iec104SlaveDeviceView.php';
+        return $tblView;
+    }
+
+    public function renderiec104SlaveCmdMappingList()
+    {
+        // $this->asdu_typeList = $this->pModel->getAllASDUTypes();
+        // $this->iec104_mappedList = $this->pModel->map->getAllMappedList();
+
+        // $this->iec104_mappedList = $this->pModel->map->getAllMappedList();
+        // $this->mdbus_unmappedDeviceList = $this->pModel->modbus_str->getModbusUnmappedDeviceList();
+        $asdu_types = $this->asdu_typeList;
+        $iec104CmdMappedDeviceList = $this->iec104_command_mappedList;
+
+        // $tblView = "";
+        include 'view/iec104SlaveCmdDeviceView.php';
         return $tblView;
     }
 
@@ -397,6 +414,7 @@ class profileController
         $modbusStartBitNo = intval($_POST['modbusStartBitNo']);
         $obj = intval($_POST['objadd']);
         $point = intval($_POST['objpoint']);
+        $commonASDU = intval($_POST['objCommonASDU']);
         $lower = intval($_POST['objlower']);
         $upper = intval($_POST['objupper']);
         $group = intval($_POST['objgroup']);
@@ -474,7 +492,7 @@ class profileController
 
         $mapDetails = array(
             "mapid" => $mapid, "device" => $device, "description" => $desc, "bit_masking" => $bitMasking, "double_as_single" => $doubleAsSingle, "slave_type" => $asduType, "address_type" => $address_type, "object_address" => $obj,
-            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, /*"short_time" => $short, "long_time" => $long,*/ "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
+            "points" => $point,"common_asdu" => $commonASDU, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, /*"short_time" => $short, "long_time" => $long,*/ "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
         );
 
         $status = $this->pModel->map->addMappingDetails($mapDetails);
@@ -510,6 +528,7 @@ class profileController
         $modbusStartBitNo = intval($_POST['modbusStartBitNo']);
         $obj = intval($_POST['eobjectadd']);
         $point = intval($_POST['enopoints']);
+        $commonASDU = intval($_POST['eCommonASDU']);
         $lower = intval($_POST['elower']);
         $upper = intval($_POST['eupper']);
         $group = $_POST['egroup'];
@@ -583,7 +602,7 @@ class profileController
        
         $mapDetails = array(
             "mapid" => $mapid, "device" => $device, "description" => $description,"bit_masking" => $bitMasking, "double_as_single" => $doubleAsSingle, "slave_type" => $asduType, "address_type" => $address_type, "object_address" => $obj,
-            "points" => $point, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, /*"short_time" => $short, "long_time" => $long,*/ "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
+            "points" => $point, "common_asdu"=> $commonASDU,"lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, /*"short_time" => $short, "long_time" => $long,*/ "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
         );
 
         $status = $this->pModel->map->updateMappingDetails($mapDetails);
@@ -620,154 +639,123 @@ class profileController
         }
         return $status;
     }
+
+    #region Command Map
+    public function addMappingDetailsCmd(){
+
+        $device = $_POST['objslavedeviceCmd'];
+        $desc = $_POST['objslavedescCmd'];
+        $ip = $_POST['objslaveIP'];
+        $asduType = intval($_POST['objslavetypeCmd']);
+        $modbusP1 = intval($_POST['doP1Relay']);
+        $modbusP2 = $_POST['doP2Relay'] === "" ? -1 : intval($_POST['doP2Relay']);
+        $objAddr = intval($_POST['objaddCmd']);
+        $commonASDU = intval($_POST['objCommonASDUCmd']);
+        $short = $_POST['objshortpulseCmd'];
+        $long = $_POST['objlongpulseCmd'];
+        $selectBeforeExecute = $_POST['objselectexecuteCmd'];
+        $operateP1 = "null";
+        $operateP2 = "null";
+        $deviceSplit = explode("-", $device);
+
+        $isDoubleCommand = $asduType == 22 || $asduType == 23 ? true : false;
+        $point = $isDoubleCommand ? 2 : 1;
+        $currentTime = date("Y-m-d H:i:s");
+
+        if($modbusP1 == $modbusP2)
+        {
+            return "fail";
+        }
+
+        $mapid = end($this->iec104_command_mappedList) ? end($this->iec104_command_mappedList)["mapid"] : 0;
+        $mapid = $mapid + 1;
+
+        if(!$this->pModel->checkCmdMapping($mapid,$device,$ip,$asduType,$objAddr,$modbusP1,$modbusP2)){
+            return "fail ! Already Exists";
+        }
+
+        $operateP1 = $modbusP1;
+        if($isDoubleCommand){
+            $operateP2 = $modbusP2;
+        }
+        
+
+        $mapDetails = array(
+            "mapid" => $mapid, "device" => $device, "description" => $desc, "ip" => $ip, "slave_type" => $asduType,"object_address" => $objAddr,
+            "points" => $point,"common_asdu" => $commonASDU, "short_pulse" => $short, "long_pulse" => $long, "select_before_execute" => $selectBeforeExecute, "operate_p1" => $operateP1,"operate_p2" => $operateP2,"updateon" => $currentTime
+        );
+
+        $status = $this->pModel->map_for_command->add($mapDetails);
+
+        if ($status === "success") {
+            $this->iec104_command_mappedList = $this->pModel->map_for_command->getAllMappedList();
+        }
+        return $status;
+    }
+
+    public function updateMappingDetailsCmd(){
+
+        $mapid = $_POST['mapid_cmd'];
+
+        $device = $_POST['eslavedeviceCmd'];
+        $desc = $_POST['eslavedescCmd'];
+        $ip = $_POST['eslaveIP'];
+        $asduType = intval($_POST['eslavetypeCmd']);
+        // $secondDIInput = $_POST['edoubleTypeCmd'];
+        $modbusP1 = intval($_POST['doP1Relay']);
+        $modbusP2 = $_POST['doP2Relay'] === "" ? -1 : intval($_POST['doP2Relay']);
+        $objAddr = intval($_POST['eobjaddCmd']);
+        $commonASDU = intval($_POST['eCommonASDUCmd']);
+        $short = $_POST['eshortpulseCmd'];
+        $long = $_POST['elongpulseCmd'];
+        $selectBeforeExecute = $_POST['eselectexecuteCmd'];
+        $operateP1 = "null";
+        $operateP2 = "null";
+        $deviceSplit = explode("-", $device);
+
+        $isDoubleCommand = $asduType == 22 || $asduType == 23 ? true : false;
+        $point = $isDoubleCommand ? 2 : 1;
+        $currentTime = date("Y-m-d H:i:s");
+
+        if($modbusP1 == $modbusP2)
+        {
+            return "fail";
+        }
+
+        if(!$this->pModel->checkCmdMapping($mapid,$device,$ip,$asduType,$objAddr,$modbusP1,$modbusP2)){
+            return "fail";
+        }
+
+
+        $operateP1 = $modbusP1;
+        if($isDoubleCommand){
+            $operateP2 = $modbusP2;
+        }
+        
+
+        $mapDetails = array(
+            "mapid" => $mapid, "device" => $device, "ip" => $ip, "description" => $desc,  "slave_type" => $asduType,"object_address" => $objAddr,
+            "points" => $point,"common_asdu" => $commonASDU, "short_pulse" => $short, "long_pulse" => $long, "select_before_execute" => $selectBeforeExecute, "operate_p1" => $operateP1,"operate_p2" => $operateP2,"updateon" => $currentTime
+        );
+
+        $status = $this->pModel->map_for_command->updateMappingDetails($mapDetails);
+
+        if ($status === "success") {
+            $this->iec104_command_mappedList = $this->pModel->map_for_command->getAllMappedList();
+        }
+        return $status;
+    }
+
+    public function deleteMappingCmd(){
+        $mapid = $_POST['mapid'];
+        $device = $_POST['device'];
+
+        $status = $this->pModel->deleteIEC104Command($device, $mapid);
+
+        if ($status === "success") {
+            $this->iec104_command_mappedList = $this->pModel->map_for_command->getAllMappedList();
+        }
+        return "success"; //test
+    }
+    #endregion
 }
-
-// function getAllModbusFunctionTypes()
-// {
-//     $ftype_id = array();
-//     $ftype = array();
-//     $q1 = "select * from function_type order by srno";
-//     $re1 = $db->query($q1);
-//     while ($r1 = $re1->fetchArray(SQLITE3_ASSOC)) {
-//         array_push($ftype_id, $r1['srno']);
-//         array_push($ftype, $r1['dtype']);
-//     }
-//     return array($ftype_id, $ftype);
-// }
-
-// function getAllModbusDataFormat()
-// {
-//     $did = array();
-//     $dtype = array();
-
-//     $qq = "select * from data_format order by srno";
-//     $re2 = $db->query($qq);
-//     while ($rr = $re2->fetchArray(SQLITE3_ASSOC)) {
-//         array_push($did, $rr['srno']);
-//         array_push($dtype, $rr['dtype']);
-//     }
-//     return array($did, $dtype);
-// }
-
-// function getModbusUnmappedDeviceList()
-// {
-//     $slave_add = array();
-//     $q3 = "select DISTINCT(rowid) from modbus_str where map='0' ";
-//     $re3 = $db->query($q3);
-//     while ($r3 = $re3->fetchArray(SQLITE3_ASSOC)) {
-//         array_push($slave_add, $r3['rowid']);
-//     }
-//     return $slave_add;
-// }
-// function getAIDIUnmappedList()
-// {
-//     $aidi_add = array();
-//     $di_add = array();
-//     $q3 = "select * from card where map='0' ";
-//     $re3 = $db->query($q3);
-//     while ($r3 = $re3->fetchArray(SQLITE3_ASSOC)) {
-//         array_push($aidi_add, $r3['channel']);
-//         if (strcmp(explode("-", $r3['channel'])[0], "DI") == 0) {
-//             array_push($di_add, $r3['channel']);
-//         }
-//     }
-//     return array($aidi_add, $di_add);
-// }
-
-// function deleteModbusDevice()
-// {
-//     $srno = $_POST['sr'];
-
-//     $getMapQuery = "select * from modbus_str where rowid='" . $srno . "'";
-//     $getMapInfo = $db->query($getMapQuery);
-//     $r3 = $re3->fetchArray(SQLITE3_ASSOC);
-//     if ($r3['map'] != '0') {
-//         $del = "delete from map where rowid='" . $r3['map'] . "' ";
-//         $red = $db->exec($del);
-//         if (!$red) {
-//             echo $db->lastErrorMsg();
-//         } else {
-//             //echo $db->changes(), "updated successfully\n";
-//         }
-//     }
-
-//     $del = "delete from modbus_str where rowid='" . $srno . "' ";
-//     $red = $db->exec($del);
-//     if (!$red) {
-//         echo $db->lastErrorMsg();
-//     } else {
-//         //echo $db->changes(), "updated successfully\n";
-//     }
-
-//     $dee111 = "delete from map where device='" . $srno . "' ";
-//     $red222 = $db->exec($dee111);
-//     if (!$red222) {
-//         echo $db->lastErrorMsg();
-//     } else {
-//         //echo $db->changes(), "updated successfully\n";
-//     }
-//     header('Location:profile.php');
-// }
-
-// function deleteIEC104SlaveDevice()
-// {
-//     $srno1 = $_POST['sr1'];
-//     $upp = $_POST['sr2'];
-//     $deviceSplit = explode("-", $upp);
-//     if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
-//         $up = "update modbus_str set map='0' where rowid='" . $upp . "'";
-//     } else {
-//         $up = "Update card set map='0' where map='" . $srno1 . "'";
-
-//     }
-//     $rreup = $db->exec($up);
-
-//     $del1 = "delete from map where mapid='" . $srno1 . "' ";
-//     $rdel1 = $db->exec($del1);
-
-//     header('Location:profile.php');
-// }
-
-// function getAllModbusDevice()
-// {
-//     $q4 = "select * from modbus_str order by rowid";
-//     $re4 = $db->query($q4);
-//     return $re4;
-// }
-
-// function getAllASDUTypes()
-// {
-//     $slavetype = array();
-//     $slaveid = array();
-//     $q5 = "select * from asdu ";
-//     $re7 = $db->query($q5);
-//     while ($r5 = $re7->fetchArray(SQLITE3_ASSOC)) {
-//         array_push($slavetype, $r5['asdu_type']);
-//         array_push($slaveid, $r5['asduid']);
-//     }
-//     return array($slaveid, $slavetype);
-// }
-
-// function getMappedDeviceList()
-// {
-//     $q7 = "select * from map ";
-//     $re8 = $db->query($q7);
-
-// }
-
-// function getAIDIList()
-// {
-//     $qq1 = "select * from card";
-//     $re10 = $db->query($qq1);
-//     return $re10;
-// }
-
-// if (isset($_POST['delete'])) {
-//     deleteModbusDevice();
-// }
-
-// if (isset($_POST['delete1'])) {
-//     deleteIEC104SlaveDevice();
-// }
-
-// //before creating table

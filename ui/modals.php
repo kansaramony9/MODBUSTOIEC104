@@ -614,7 +614,14 @@
 								</div>
 							</td>
 						</tr>
+						<tr>
+						<!--<td>1.</td>-->
+									<!-- Common ASDU 0 is not used and 65535 is used for global address from IEC104 client-->
+							<td>Common ASDU</td>
+							<td><input type="number" name="objCommonASDU" value="1" id="objCommonASDU" min="1" max="65534"
+									class="slider form-control" required></td>
 
+						</tr>
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Value Lower Limit</td>
@@ -866,6 +873,14 @@
 							</td>
 						</tr>
 						<tr>
+						<!--<td>1.</td>-->
+									<!-- Common ASDU 0 is not used and 65535 is used for global address from IEC104 client-->
+							<td>Common ASDU</td>
+							<td><input type="number" name="eCommonASDU" value="1" id="eCommonASDU" min="1" max="65534"
+									class="slider form-control" required></td>
+
+						</tr>
+						<tr>
 							<!--<td>1.</td>-->
 							<td>Value Lower Limit</td>
 							<td>
@@ -947,6 +962,295 @@
 			</div>
 			<div class="modal-footer">
 				<button class="btn btn-success pull-right" type='Submit' name='mesave' value='mesave'>Save</button>
+				</form>
+				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal">Cancel</button>
+			</div>
+
+		</div>
+	</div>
+</div>
+
+<!--------------------------Add IEC104 Command map-------------------------------------->
+<div class="modal fade" id="addCmdMapModal">
+	<div class="modal-dialog modal-dialog-centered" style="width: 85%;">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;IEC104
+						Slave Command&nbsp;&nbsp;</span></h4>
+			</div>
+			<div class="modal-body">
+				<form id="addCmdMapModalForm" method="post">
+					<table class="table table-bordered">
+						<!--<tr>
+							<td>Card Name <span class="required">*</span></td>
+							<td><select  class="form-control select2"  name="cardname" onchange="getcard(this.value)"  >
+								<option value="0">AI</option>
+								<option value="1">DI</option>
+								</select></td>
+							</tr>
+							<tr>
+							<td>Card type <span class="required">*</span></td>
+							<td><div id="cardtype"></div></td>
+							</tr>-->
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Device</td>
+							<td><input type="text" id="objslavedeviceCmd" name="objslavedeviceCmd" class="slider form-control"
+									maxlength="50" required></td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Description</td>
+							<td><input type="text" id="objslavedescCmd" name="objslavedescCmd" class="slider form-control"
+									maxlength="50" required></td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>IP</td>
+							<td><input type="text" id="objslaveIP" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" class="form-control" name="objslaveIP" placeholder="IP" required="required"></td>
+						</tr>
+						
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Select Slave type <span class="required">*</span></td>
+							<td>
+								<!-- <div id="sltypee"></div> -->
+								<select class="form-control select2" id="objslavetypeCmd" name="objslavetypeCmd"
+									required>
+									<option value=''>Select</option>
+									<?php
+									foreach ($profileController->asdu_typeList as $id => $asdu_type) {
+										/* Skipping All IEC104 Commands Except Single Command */
+										if($id < 20 || $id > 23){
+											continue;
+										}
+										echo "<option value='$id' > $asdu_type </option>";
+									}
+									?>
+								</select>
+							</td>
+						</tr>
+						
+						<tr id="doP1Row">
+							<!--<td>1.</td>-->
+							<td>Select Relay for <span style="color: red">ON</span> Status</td>
+							<td>
+								<select class="form-control select2" name="doP1Relay" id="doP1Relay" required>
+									<option value=''> Select </option>
+									<option value='1'> Relay 1 </option>
+									<option value='2'> Relay 2</option>
+								</select>	
+							</td>
+						</tr>
+
+						<tr id="doP2Row">
+							<!--<td>1.</td>-->
+							<td>Select Relay for <span style="color: green">OFF</span> Status</td>
+							<td>
+								<select class="form-control select2" name="doP2Relay" id="doP2Relay">
+									<option value=''> Select </option>
+									<option value='1'> Relay 1 </option>
+									<option value='2'> Relay 2</option>
+								</select>	
+							</td>
+						</tr>
+						<tr >
+							<!--<td>1.</td>-->
+							<td>Object Address</td>
+							<td><input type="number" name="objaddCmd" id="objaddCmd" min="1" max="16777215"
+									class="slider form-control" required></td>
+						</tr>
+						<tr>
+						<!--<td>1.</td>-->
+									<!-- Common ASDU 0 is not used and 65535 is used for global address from IEC104 client-->
+							<td>Common ASDU</td>
+							<td><input type="number" name="objCommonASDUCmd" value="1" id="objCommonASDUCmd" min="1" max="65534"
+									class="slider form-control" required></td>
+
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Short Pulse</td>
+							<td>
+								<input type="number" name="objshortpulseCmd" id="objshortpulseCmd" value="3000" min="0" class="slider form-control"
+									required>
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Long Pulse</td>
+							<td>
+								<input type="number" name="objlongpulseCmd" id="objlongpulseCmd" value="5000" min="0" class="slider form-control"
+									required>
+							</td>
+						</tr>
+						
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Select Before Operate(Execute)</td>
+							<td>
+								<select class="form-control select2" name="objselectexecuteCmd" id="objselectexecuteCmd">
+									<option value="0">False</option>
+									<option value="1">True</option>
+								</select>
+							</td>
+						</tr>
+						
+					
+						
+					</table>
+			</div>
+			<div class="modal-footer">
+				<button class="btn btn-success pull-right" type='Submit' name='msave' value='msave'>Save</button>
+				</form>
+				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal">Cancel</button>
+			</div>
+
+		</div>
+	</div>
+</div>
+
+<!--------------------------Edit IEC104 Command map-------------------------------------->
+<div class="modal fade" id="editCmdMapModal">
+	<div class="modal-dialog modal-dialog-centered" style="width: 85%;">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<h4 class="modal-title"><span style="background:green;color:white;">&nbsp;IEC104
+						Slave Command&nbsp;&nbsp;</span></h4>
+			</div>
+			<div class="modal-body">
+				<form id="editCmdMapModalForm" method="post">
+				<input type='hidden' class='form-control' name='mapid_cmd' id="mapid_cmd">
+
+					<table class="table table-bordered">
+						<!--<tr>
+							<td>Card Name <span class="required">*</span></td>
+							<td><select  class="form-control select2"  name="cardname" onchange="getcard(this.value)"  >
+								<option value="0">AI</option>
+								<option value="1">DI</option>
+								</select></td>
+							</tr>
+							<tr>
+							<td>Card type <span class="required">*</span></td>
+							<td><div id="cardtype"></div></td>
+							</tr>-->
+					
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Device</td>
+							<td><input type="text" id="eslavedeviceCmd" name="eslavedeviceCmd" class="slider form-control"
+									maxlength="50" required></td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Description</td>
+							<td><input type="text" id="eslavedescCmd" name="eslavedescCmd" class="slider form-control"
+									maxlength="50" required></td>
+						</tr>
+						
+						<tr>
+							<!--<td>1.</td>-->
+							<td>IP</td>
+							<td><input type="text" id="eslaveIP" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" class="form-control" name="eslaveIP" placeholder="IP" required="required"></td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Select Slave type <span class="required">*</span></td>
+							<td>
+								<!-- <div id="sltypee"></div> -->
+								<select class="form-control select2" id="eslavetypeCmd" name="eslavetypeCmd"
+									required>
+									<option value=''>Select</option>
+									<?php
+									foreach ($profileController->asdu_typeList as $id => $asdu_type) {
+										/* Skipping All IEC104 Commands like Single Command, Double Command */
+										if($id < 20 || $id > 23){
+											continue;
+										}
+										echo "<option value='$id' > $asdu_type </option>";
+									}
+									?>
+								</select>
+							</td>
+						</tr>
+						
+						<tr id="doP1Row">
+							<!--<td>1.</td>-->
+							<td>Select Relay for <span style="color: red">ON</span> Status</td>
+							<td>
+								<select class="form-control select2" name="doP1Relay" id="doP1Relay" required>
+									<option value=''> Select </option>
+									<option value='1'> Relay 1 </option>
+									<option value='2'> Relay 2</option>
+								</select>	
+							</td>
+						</tr>
+
+						<tr id="doP2Row">
+							<!--<td>1.</td>-->
+							<td>Select Relay for <span style="color: green">OFF</span> Status</td>
+							<td>
+								<select class="form-control select2" name="doP2Relay" id="doP2Relay">
+									<option value=''> Select </option>
+									<option value='1'> Relay 1 </option>
+									<option value='2'> Relay 2</option>
+								</select>	
+							</td>
+						</tr>
+						<tr >
+							<!--<td>1.</td>-->
+							<td>Object Address</td>
+							<td><input type="number" name="eobjaddCmd" id="eobjaddCmd" min="1" max="16777215"
+									class="slider form-control" required></td>
+						</tr>
+						<tr>
+						<!--<td>1.</td>-->
+									<!-- Common ASDU 0 is not used and 65535 is used for global address from IEC104 client-->
+							<td>Common ASDU</td>
+							<td><input type="number" name="eCommonASDUCmd" value="1" id="eCommonASDUCmd" min="1" max="65534"
+									class="slider form-control" required></td>
+
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Short Pulse</td>
+							<td>
+								<input type="number" name="eshortpulseCmd" id="eshortpulseCmd" value="3000" min="0" class="slider form-control"
+									required>
+							</td>
+						</tr>
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Long Pulse</td>
+							<td>
+								<input type="number" name="elongpulseCmd" id="elongpulseCmd" value="5000" min="0" class="slider form-control"
+									required>
+							</td>
+						</tr>
+						
+						<tr>
+							<!--<td>1.</td>-->
+							<td>Select Before Operate(Execute)</td>
+							<td>
+								<select class="form-control select2" name="eselectexecuteCmd" id="eselectexecuteCmd">
+									<option value="0">False</option>
+									<option value="1">True</option>
+								</select>
+							</td>
+						</tr>
+						
+					
+						
+					</table>
+			</div>
+			<div class="modal-footer">
+				<button class="btn btn-success pull-right" type='Submit' name='msave' value='msave'>Save</button>
 				</form>
 				<button type="button" class="btn btn-danger pull-left" data-dismiss="modal">Cancel</button>
 			</div>

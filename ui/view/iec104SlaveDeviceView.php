@@ -7,6 +7,7 @@ $th2 = "<tr>
 	<th>ASDU Type</th>
 	<th>Address Type</th>
 	<!-- <th>Object Address</th> -->
+	<th>Common ASDU</th>
 	<th>No of Point</th>
 	<th>Value Lower Limit</th>
 	<th>Value Upper Limit</th>
@@ -40,6 +41,7 @@ foreach ($iec104MappedDeviceList as $mapid => $r7) {
 			<td>" . $addressTypeArray[$r7['address_type']] . "</td>
 			<!-- <td>" . $r7['object_address'] . "</td>  -->
 			<td>" . $r7['points'] . "</td>
+			<td>" . $r7['common_asdu'] . "</td>
 			<td>" . $r7['lower_limit'] . "</td>
 			<td>" . $r7['upper_limit'] . "</td>
 			<td>" . $r7['group_id'] . "</td>
