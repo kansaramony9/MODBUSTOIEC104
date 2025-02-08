@@ -1036,7 +1036,7 @@
 						
 						<tr id="doP1Row">
 							<!--<td>1.</td>-->
-							<td>Select Relay for <span style="color: red">ON</span> Status</td>
+							<td>Select Relay for <span style="color: red">ON</span> Command</td>
 							<td>
 								<select class="form-control select2" name="doP1Relay" id="doP1Relay" required>
 									<option value=''> Select </option>
@@ -1048,7 +1048,7 @@
 
 						<tr id="doP2Row">
 							<!--<td>1.</td>-->
-							<td>Select Relay for <span style="color: green">OFF</span> Status</td>
+							<td>Select Relay for <span style="color: green">OFF</span> Command</td>
 							<td>
 								<select class="form-control select2" name="doP2Relay" id="doP2Relay">
 									<option value=''> Select </option>
@@ -1182,7 +1182,7 @@
 						
 						<tr id="doP1Row">
 							<!--<td>1.</td>-->
-							<td>Select Relay for <span style="color: red">ON</span> Status</td>
+							<td>Select Relay for <span style="color: red">ON</span> Command</td>
 							<td>
 								<select class="form-control select2" name="doP1Relay" id="doP1Relay" required>
 									<option value=''> Select </option>
@@ -1194,7 +1194,7 @@
 
 						<tr id="doP2Row">
 							<!--<td>1.</td>-->
-							<td>Select Relay for <span style="color: green">OFF</span> Status</td>
+							<td>Select Relay for <span style="color: green">OFF</span> Command</td>
 							<td>
 								<select class="form-control select2" name="doP2Relay" id="doP2Relay">
 									<option value=''> Select </option>
