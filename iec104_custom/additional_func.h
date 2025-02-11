@@ -4,11 +4,11 @@
 #include "hal_thread.h"
 #include "hal_time.h"
 
-int SHM_IDLIST[100];
+extern int SHM_IDLIST[100];
 
-int NT_FLAG_SHM_IDLIST[100];
+extern int NT_FLAG_SHM_IDLIST[100];
 
-int TOTAL_IEC104_MAPPINGS;
+extern int TOTAL_IEC104_MAPPINGS;
 
 #pragma pack(1)
 
@@ -28,7 +28,7 @@ typedef struct mapping_details
 
 } mapDetailsStruct;
 
-mapDetailsStruct *MAP_DETAILS_LIST_PTR;
+extern mapDetailsStruct *MAP_DETAILS_LIST_PTR;
 
 int getIEC104ConvertionASDUType(int asduType);
 

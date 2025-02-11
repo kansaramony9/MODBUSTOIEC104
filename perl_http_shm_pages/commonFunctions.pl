@@ -7,6 +7,13 @@ eval 'sub IPC_RMID {0}'        unless defined &IPC_RMID;
 eval 'sub SHM_RDONLY {0x100}' unless defined &SHM_RDONLY;
 eval 'sub SHM_RND {0x200}' unless defined &SHM_RND;
 
+# Define syscall numbers for shmem operations
+use constant {
+    SYS_shmget => 0x0040,  # System call number for shmget
+    SYS_shmat  => 0x0041,  # System call number for shmat
+    SYS_shmdt  => 0x0042,  # System call number for shmdt
+};
+
 # Global key in hexadecimal format
 $G_MODBUS_SHM_START_ADDR = 17060000;  # Modbus Data Shared Memory start address
 $G_MODBUS_TIMESTAMP_SHM_START_ADDR = 17080000;  # Modbus Data last update timestamp in seconds Shared Memory Start address
@@ -316,6 +323,15 @@ sub shmdt {
     my ($ptr) = @_;
     # System call to shmdt
     return syscall(131, $ptr);  # shmdt system call number is 131 on many Linux systems
+}
+
+# shmget - Create or get a shared memory segment
+sub shmget {
+    my ($key, $size, $flags) = @_;
+
+    my $shmid = syscall(SYS_shmget, $key, $size, $flags);
+    die "shmget failed: $!" if $shmid == -1;
+    return $shmid;
 }
 
 # Return true to indicate successful module loading

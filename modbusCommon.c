@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <stdbool.h>
 #include <sys/ipc.h>
@@ -8,6 +9,8 @@
 #include "modbusCommon.h"
 
 int RS485_ECHO_ON;
+
+int ModbusConnectionType, ModbusRespDataStart;
 
 void setGlobalModbusRespDataStart()
 {
@@ -260,12 +263,12 @@ int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int 
 
     printf("\na.1\n");
     points = mappingDetail->points;
-    modbusMapStartAddr = (int)mappingDetail->modbus_mapping_addr_ptr;
+    modbusMapStartAddr = (intptr_t)mappingDetail->modbus_mapping_addr_ptr;
     /* If address type is Structured */
     if (mappingDetail->address_type == 1)
     {
         /* Getting current modbus & iec104 mapped start address insequence */
-        iec104CurrentObjectAddress = (int)mappingDetail->object_address;
+        iec104CurrentObjectAddress = (intptr_t)mappingDetail->object_address;
     }
     printf("\na.2\n");
     /* If bit masking is enabled */
@@ -284,7 +287,7 @@ int setMappingData(mapDetailsStruct *mappingDetail, unsigned char *readbuf, int 
         /* Setting modbus data of current mapped bit masked modbus address byte to readbuf */
         readbuf = bitMaskingModbusData.c;
         modbusRowStartAddr = 0;
-        bitMapStartNo = (int)mappingDetail->bit_no;
+        bitMapStartNo = (intptr_t)mappingDetail->bit_no;
         printf("\na.2.3 | %x %x\n", readbuf[0], readbuf[1]);
         dtype = TYPE_BINARY;
     }

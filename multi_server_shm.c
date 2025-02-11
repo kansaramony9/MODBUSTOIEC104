@@ -13,6 +13,7 @@
  *  > make TARGET=LINUX-ARM
  */
 #include <stdlib.h>
+#include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
@@ -66,8 +67,8 @@ uint16_t periodicAlert = 0, periodicData = 0, Activeconnection = 0, BG_THREAD_RU
 static CS101_AppLayerParameters appLayerParameters;
 static CS104_APCIParameters conParameters;
 static CS104_Slave slave;
-int SHM_IDLIST[100];
-int NT_FLAG_SHM_IDLIST[100];
+
+
 
 typedef struct sMasterConnection *MasterConnection;
 
@@ -224,7 +225,7 @@ bool readValueFromSharedMemory(int receivedCOT, int receivedCommonASDU, IMasterC
 			qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
 		}
 
-		objAddrKey = (int)mappingDetail.object_address;
+		objAddrKey = (intptr_t)mappingDetail.object_address;
 		noCommonASDUFound = false;
 		for (int i = 0; i < mappingDetail.points; i++)
 		{
@@ -463,7 +464,7 @@ void readValueFromSharedMemoryBackgroundScan(int receivedCOT, IMasterConnection 
 			qualityDesc = IEC60870_QUALITY_NON_TOPICAL;
 		}
 
-		objAddrKey = (int)mappingDetail.object_address;
+		objAddrKey = (intptr_t)mappingDetail.object_address;
 
 		for (int i = 0; i < mappingDetail.points; i++)
 		{
@@ -1440,7 +1441,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 
 		/* setting value from structure mapping  */
 		pr = (mappingDetailListPtr + mapDetailCtr)->percentage_of_Change;
-		objAddrKey = (int)(mappingDetailListPtr + mapDetailCtr)->object_address;
+		objAddrKey = (intptr_t)(mappingDetailListPtr + mapDetailCtr)->object_address;
 
 		/* If Address type structured then only set points for shared memory since for Unstructured their are individual block for each Object address. */
 		if ((mappingDetailListPtr + mapDetailCtr)->address_type == 1)

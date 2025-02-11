@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include "modbusIEC104Common.h"
 
+char IP_LIST[4][20];
+
 int createIEC104ClientConnStateShareMemAddress(int key)
 {
     char keyName[20] = {0};

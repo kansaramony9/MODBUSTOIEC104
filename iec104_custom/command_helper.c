@@ -1,6 +1,10 @@
 #include "command_helper.h"
 #include "do_operate.h"
 
+cmdMapDetails *MAP_CMD_DETAILS_LIST_PTR;
+int TOTAL_IEC104_COMMAND_MAPPINGS;
+int SELECT_TIMEOUT; // in ms
+
 void setCommandMappingDetails()
 {
     printf("\nIn set Command mapping details\n");

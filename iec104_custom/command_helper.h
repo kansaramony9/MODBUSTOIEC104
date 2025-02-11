@@ -37,9 +37,9 @@ typedef struct select_timeout_thread_details
     struct timespec start_time;
 } selectTimeoutThreadDetails;
 
-cmdMapDetails *MAP_CMD_DETAILS_LIST_PTR;
-int TOTAL_IEC104_COMMAND_MAPPINGS;
-int SELECT_TIMEOUT; // in ms
+extern cmdMapDetails *MAP_CMD_DETAILS_LIST_PTR;
+extern int TOTAL_IEC104_COMMAND_MAPPINGS;
+extern int SELECT_TIMEOUT; // in ms
 void setCommandMappingDetails();
 
 /**

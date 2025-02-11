@@ -13,6 +13,7 @@
  */
 
 #include <stdio.h>
+#include <stdint.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <string.h>
@@ -170,11 +171,11 @@ void *modbusTCP(void *arg)
             if (mappingDetails[iec104StrCtr].bit_masking == 1)
             {
 
-                if ((prevModbusAddress != (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr))
+                if ((prevModbusAddress != (intptr_t)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr))
                 {
                     // printf("\n Inside if()>>>>");
                     /* If bitmasking enable then modbus address used is only 1. Calculating total modbus mapped for all rowids and for individual row id */
-                    prevModbusAddress = (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr;
+                    prevModbusAddress = (intptr_t)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr;
                     totalMappedModbusAddress += 1;
                     rowidTotalMappedModbusAddr += 1;
                 }
@@ -216,7 +217,7 @@ void *modbusTCP(void *arg)
             else
             {
                 /* If structured type, as object address are in sequence creating shared memory block of size points with key same as object address*/
-                createIEC104ShareMemAddress((int)mappingDetails[iec104StrCtr].object_address, mappingDetails[iec104StrCtr].points, mappingDetails[iec104StrCtr].asdu);
+                createIEC104ShareMemAddress((intptr_t)mappingDetails[iec104StrCtr].object_address, mappingDetails[iec104StrCtr].points, mappingDetails[iec104StrCtr].asdu);
             }
 
             // printf("\n =>>> %d\t%d\n", mappingDetails[iec104StrCtr].mapid, iec104StrCtr);
@@ -694,7 +695,7 @@ int main()
         if (retval == PTHREAD_CANCELED)
             printf("The thread was canceled - ");
         else
-            printf("Returned value %d - ", (int)retval);
+            printf("Returned value %d - ", (intptr_t)retval);
         printf("%d:\n", i);
     }
     printf("\nExiting from main function. ");

@@ -36,7 +36,7 @@ eval {
 
 
     # Execute the system command and capture the output
-    my $output = `$date1`;
+    my $output = `$date`;
 
     # If the date command fails, raise an exception
     if ($? != 0) {

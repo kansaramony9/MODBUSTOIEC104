@@ -11,6 +11,14 @@
 #include "string.h"
 #include "stdlib.h"
 
+int SHM_IDLIST[100];
+
+int NT_FLAG_SHM_IDLIST[100];
+
+int TOTAL_IEC104_MAPPINGS;
+
+mapDetailsStruct *MAP_DETAILS_LIST_PTR;
+
 int getIEC104ConvertionASDUType(int asduType)
 {
     int iec104ConvertionASDUType = -1;

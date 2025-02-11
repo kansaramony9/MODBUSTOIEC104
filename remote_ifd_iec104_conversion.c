@@ -13,6 +13,7 @@
  */
 
 #include <stdio.h>
+#include <stdint.h>
 #include <netinet/in.h>
 #include <string.h>
 #include <arpa/inet.h>
@@ -144,11 +145,11 @@ int main()
             if (mappingDetails[iec104StrCtr].bit_masking == 1)
             {
 
-                printf("Bit masking is enabled for rowid : %d , mapping id : %d , previous Modbus AddresS: %d , current modbus address : %d", rowid, map, prevModbusAddress, (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr);
-                if ((prevModbusAddress != (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr))
+                printf("Bit masking is enabled for rowid : %d , mapping id : %d , previous Modbus AddresS: %d , current modbus address : %d", rowid, map, prevModbusAddress, (intptr_t)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr);
+                if ((prevModbusAddress != (intptr_t)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr))
                 {
                     /* If bitmasking enable then modbus address used is only 1. Calculating total modbus mapped for all rowids and for individual row id */
-                    prevModbusAddress = (int)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr;
+                    prevModbusAddress = (intptr_t)mappingDetails[iec104StrCtr].modbus_mapping_addr_ptr;
                     totalMappedModbusAddress += 1;
                     rowidTotalMappedModbusAddr += 1;
                 }
@@ -187,7 +188,7 @@ int main()
             else
             {
                 /* If structured type, as object address are in sequence creating shared memory block of size points with key same as object address*/
-                createIEC104ShareMemAddress((int)mappingDetails[iec104StrCtr].object_address, mappingDetails[iec104StrCtr].points, mappingDetails[iec104StrCtr].asdu);
+                createIEC104ShareMemAddress((intptr_t)mappingDetails[iec104StrCtr].object_address, mappingDetails[iec104StrCtr].points, mappingDetails[iec104StrCtr].asdu);
             }
 
             /* Creating shared memory block for NT flag with mapid as its identifier. */
@@ -530,12 +531,12 @@ int setHTTP_IEC104MappingData(mapDetailsStruct *mappingDetail, unsigned char *re
 
     printf("\na.1\n");
     points = mappingDetail->points;
-    modbusMapStartAddr = (int)mappingDetail->modbus_mapping_addr_ptr;
+    modbusMapStartAddr = (intptr_t)mappingDetail->modbus_mapping_addr_ptr;
     /* If address type is Structured */
     if (mappingDetail->address_type == 1)
     {
         /* Getting current modbus & iec104 mapped start address insequence */
-        iec104CurrentObjectAddress = (int)mappingDetail->object_address;
+        iec104CurrentObjectAddress = (intptr_t)mappingDetail->object_address;
     }
     printf("\na.2\n");
     /* If bit masking is enabled */
@@ -554,7 +555,7 @@ int setHTTP_IEC104MappingData(mapDetailsStruct *mappingDetail, unsigned char *re
         /* Setting modbus data of current mapped bit masked modbus address byte to readbuf */
         readbuf = bitMaskingModbusData.c;
         modbusRowStartAddr = 0;
-        bitMapStartNo = (int)mappingDetail->bit_no;
+        bitMapStartNo = (intptr_t)mappingDetail->bit_no;
         printf("\na.2.3 | %x %x\n", readbuf[0], readbuf[1]);
         dtype = TYPE_BINARY;
     }

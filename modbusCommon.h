@@ -21,7 +21,7 @@ typedef struct mapping_details
     float b_yintercept;
 } mapDetailsStruct;
 
-int ModbusConnectionType, ModbusRespDataStart;
+extern int ModbusConnectionType, ModbusRespDataStart;
 
 // #if (ModbusConnectionType == 1)
 // #define MODBUS_RESP_DATA_START 3

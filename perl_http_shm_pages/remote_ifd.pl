@@ -10,12 +10,14 @@ use warnings;
 # eval 'sub SHM_RDONLY {0x100}' unless defined &SHM_RDONLY;
 # eval 'sub SHM_RND {0x200}' unless defined &SHM_RND;
 
-require "commonFunctions.pl";  # This will load commonFunctions.pl
-
-
-
 # Enable exception handling by wrapping the entire script in eval
 eval {
+
+    require "commonFunctions.pl";  # This will load commonFunctions.pl
+
+
+
+
    
 
     # Check if the request is a GET request

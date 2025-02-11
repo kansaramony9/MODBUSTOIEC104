@@ -3,25 +3,25 @@
 
 IP="$1"
 
-arm-linux-gnueabihf-gcc remote_ifd_iec104_conversion.c modbusCommon.c -o remote_ifd_iec104_conversion -lpthread
+gcc remote_ifd_iec104_conversion.c modbusCommon.c -o remote_ifd_iec104_conversion -lpthread
 
-arm-linux-gnueabihf-gcc modbus_tcp_thread.c modbusCommon.c -o modbus_tcp_thread -lpthread
+gcc modbus_tcp_thread.c modbusCommon.c -o modbus_tcp_thread -lpthread
 
-arm-linux-gnueabihf-gcc modbus_serial.c modbusCommon.c -o modbus_serial
+gcc modbus_serial.c modbusCommon.c -o modbus_serial
 
-arm-linux-gnueabihf-gcc di_card.c modbusCommon.c -o di_card
+gcc di_card.c modbusCommon.c -o di_card
 
-arm-linux-gnueabihf-gcc connectionAndProgramStatus.c modbusIEC104Common.c -o connectionAndProgramStatus
+gcc connectionAndProgramStatus.c modbusIEC104Common.c -o connectionAndProgramStatus
 
-arm-linux-gnueabihf-gcc digital_shm.c modbusIEC104Common.c -o digital_shm
+gcc digital_shm.c modbusIEC104Common.c -o digital_shm
 
-arm-linux-gnueabihf-gcc analog_shm.c modbusCommon.c -o analog_shm -lm
+gcc analog_shm.c modbusCommon.c -o analog_shm -lm
 
-arm-linux-gnueabihf-gcc clearShareMem.c modbusCommon.c -o clearShareMem
+gcc clearShareMem.c modbusCommon.c -o clearShareMem
 
-arm-linux-gnueabihf-gcc trafficMonitor.c modbusIEC104Common.c -o trafficMonitor
+gcc trafficMonitor.c modbusIEC104Common.c -o trafficMonitor
 
-arm-linux-gnueabihf-gcc checking_cron.c -o checking_cron
+gcc checking_cron.c -o checking_cron
 
 make clean
 

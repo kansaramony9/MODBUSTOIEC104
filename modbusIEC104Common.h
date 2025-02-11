@@ -41,7 +41,7 @@ enum modbusDataTypeIndex
     TYPE_FLOAT_INVERSE
 };
 
-char IP_LIST[4][20];
+extern char IP_LIST[4][20];
 
 int createIEC104ClientConnStateShareMemAddress(int key);
 
