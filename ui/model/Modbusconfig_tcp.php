@@ -91,8 +91,10 @@ class Modbusconfig_tcp
 
         $re4 = $this->db->query($q4);
 
+        $res = $re4->fetchArray(SQLITE3_ASSOC);
+
         //for result not present array count is 1
-        if (count($re4->fetchArray()) == 0) {
+        if (($res == false)  || (count($res) == 0)) {
             return false;
         }
 

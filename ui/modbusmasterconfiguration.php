@@ -93,9 +93,9 @@ if (isset($_POST) && !empty($_POST['ajaxCall'])) {
 									<td>
 										<select class="slider form-control" style="cursor: pointer;" name="serial_port" id="serial_port" required>
 											<option value="">Select</option>
-											<option value="ttymxc4">ttymxc4</option>
-											<option value="ttymxc1">ttymxc1</option>
-											<option value="ttymxc2">ttymxc2</option>
+											<option value="ttyLP7">ttyLP7</option>
+											<option value="ttyLP2">ttyLP2</option>
+											<option value="ttyLP0">ttyLP0</option>
 										</select>
 									</td>
 								</tr>

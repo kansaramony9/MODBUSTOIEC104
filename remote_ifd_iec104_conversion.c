@@ -26,6 +26,7 @@
 #include <sys/shm.h>
 #include <stdbool.h>
 #include <termios.h> /* POSIX terminal control definitions */
+#include <errno.h>
 
 // #define MODBUS_CONNECTION_TYPE 1 /* 1 = Modbus Serial, 2 = Modbus TCP.This must be defined before modbusCommon.h */
 
@@ -46,6 +47,8 @@ int setHTTP_IEC104MappingData(mapDetailsStruct *mappingDetail, unsigned char *re
 long getModbusDataTimestampFromSharedMem(int rowid);
 long get_current_timestamp_in_seconds();
 void createModbusBytes(int coil_values[], int num_coils, unsigned char *modbusBytes, int *num_bytes);
+int checkSharedMemExists(int key, int len);
+int createModbusDataTimestampSharedMem(int rowid);
 
 #pragma endregion
 
@@ -58,6 +61,7 @@ int main()
     int modStrCount = getModbusStrCount(), modbusStrCtr = 0, prevModbusAddress = -2, iec104StrCount = getTotalMappings(), iec104StrCtr = 0, unmappedModbusAddressCtr = 0;
     int modbusRowIdStatusSHMIdList[modStrCount], ntSHMIdList[iec104StrCount], rowidWiseMappedModbusCountList[modStrCount];
     char modbusSerialStrArr[modStrCount][SQLITE_RESULT_SIZE], iec104StrArr[iec104StrCount][SQLITE_RESULT_SIZE], iec104Str[SQLITE_RESULT_SIZE], res[SQLITE_RESULT_SIZE] = {0}, mapSqlCommand[400] = {0};
+    datatypeUnion defaultTimestamp;
 
     int rowid = 0, sid = 0, ftype = 0, hadd = 0, ladd = 0, modbusDataPoints = 0, pointsHigherByte = 0, pointsLowerByte = 0, crc1 = 0, crc2, dtype = 0, sadd = 0, map = 0, totalModbusAddress = 0, totalMappedModbusAddress = 0, rowidTotalMappedModbusAddr = 0, serialWriteResp = 0, serialReadResp = 0;
 
@@ -104,18 +108,36 @@ int main()
         /* Calculating total modbus address available for modbus serial connection */
         totalModbusAddress += modbusDataPoints;
 
-        /*initializing shared memory pointers for current modbus serial rowid. For modbus data format of 32 bit points is twice so dividing by 2*/
-        // createModbusShareMemAddress(rowid, modbusDataPoints, dtype);
+        int checkSize = 0, len = modbusDataPoints;
+        if (dtype == 1)
+        {
+            if (len % 8 != 0)
+            {
+                len = len + (8 - (len % 8));
+            }
+            checkSize = len;
+        }
+        else
+        {
+            checkSize = 4 * len;
+        }
 
-        // int key = MODBUS_SHMEM_START_ADDR + rowid;
-        // int shmid, len = modbusDataPoints;
+        /* CHecking if given rowid shared memory block is created or not*/
+        if (checkSharedMemExists(MODBUS_SHMEM_START_ADDR + rowid, checkSize) != 1)
+        {
+            printf("\r\n No shared memory block of modbus data for rowid : %d. So creating one at %p", rowid, MODBUS_SHMEM_START_ADDR + rowid);
 
-        // // key = ftok(keyName, 34);
-        // if (shmid < 0)
-        // {
-        //     perror("\nError getting shmid of modbus data.\n ");
-        //     return -1;
-        // }
+            /*initializing shared memory pointers for current modbus serial rowid. For modbus data format of 32 bit points is twice so dividing by 2*/
+            createModbusShareMemAddress(rowid, modbusDataPoints, dtype);
+        }
+
+        if (checkSharedMemExists(MODBUS_TIMESTAMP_SHMEM_START_ADDR + rowid, sizeof(long)) != 1)
+        {
+            printf("\r\n No shared memory block of modbus data timestamp found for rowid : %d. So creating one at %p", rowid, MODBUS_TIMESTAMP_SHMEM_START_ADDR + rowid);
+            createModbusDataTimestampSharedMem(rowid);
+            memset(defaultTimestamp.c, '\0', sizeof(defaultTimestamp.c));
+            updateValueToShareMemory(MODBUS_TIMESTAMP_SHMEM_START_ADDR + rowid, &defaultTimestamp, 0, TYPE_UNSIGN_INT32, 1);
+        }
 
         /* Creating shared memory block for setting modbus string status for current rowid */
         modbusRowIdStatusSHMIdList[modbusStrCtr] = createModbusStringStatusShareMemAddress(rowid);
@@ -747,4 +769,43 @@ void createModbusBytes(int coil_values[], int num_coils, unsigned char *modbusBy
 
     // Update the number of bytes generated
     *num_bytes = byte_index;
+}
+
+int checkSharedMemExists(int key, int len)
+{
+    // Get the shared memory segment ID
+    int shm_id = shmget(key, len, 0666); // 1024 is the size, 0666 is permissions
+
+    // Check if the shared memory segment exists or not
+    if (shm_id == -1)
+    {
+        if (errno == EEXIST)
+        {
+            return 1;
+        }
+        else
+        {
+            return 0;
+        }
+    }
+    else
+    {
+        return 1;
+        printf("Shared memory created or exists.\n");
+    }
+}
+
+int createModbusDataTimestampSharedMem(int rowid)
+{
+    int key, shmid;
+
+    key = MODBUS_TIMESTAMP_SHMEM_START_ADDR + rowid;
+    shmid = shmget(key, sizeof(long), 0777 | IPC_CREAT);
+    // key = ftok(keyName, 34);
+    if (shmid < 0)
+    {
+        perror("\nError creating shared memory of modbus timestamp .\n ");
+        return -1;
+    }
+    return shmid;
 }

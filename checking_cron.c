@@ -50,7 +50,7 @@ void insertToLog(char *text, int no)
 int main()
 {
 	FILE *fp, *fsql;
-	int response = 0, mid, mapDeviceCount = 0, tcpDeviceCount = 0, diCardCount = 0, serialDeviceCount = 0, analogInMappedCount = 0, digitalInMappedCount = 0;
+	int response = 0, mid, mapDeviceCount = 0, tcpDeviceCount = 0, diCardCount = 0, remoteIfdCount = 0, serialDeviceCount = 0, analogInMappedCount = 0, digitalInMappedCount = 0;
 	char command[100];
 
 	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as map_count from map'", "r");
@@ -170,6 +170,32 @@ int main()
 	else if (diCardCount > 0) // if di_Card is not running and di card are present then run again
 	{
 		system("/home/root/di_card &");
+	}
+	response = 0;
+	////////////////////////////////////////////////
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 'SELECT COUNT(*) as remote_ifd_count from modbus_str where connection_type = 4'", "r");
+	fscanf(fsql, "%d", &remoteIfdCount);
+	printf(" Total Remote IFD Mappings = %d \n", remoteIfdCount);
+	pclose(fsql);
+
+	fp = popen("pidof remote_ifd_iec104_conversion", "r");
+	fscanf(fp, "%d", &response);
+	pclose(fp);
+	printf("pid=%d\n", response);
+	if (response > 2)
+	{
+		if (remoteIfdCount == 0)
+		{
+			system("killall remote_ifd_iec104_conversion");
+		}
+		else
+		{
+			printf("its running..\n");
+		}
+	}
+	else if (remoteIfdCount > 0) // if remote_ifd_iec104_conversion is not running and di card are present then run again
+	{
+		system("/home/root/remote_ifd_iec104_conversion &");
 	}
 	response = 0;
 	//////////////////////////////////////////
