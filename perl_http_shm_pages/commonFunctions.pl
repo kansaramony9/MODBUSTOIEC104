@@ -7,12 +7,6 @@ eval 'sub IPC_RMID {0}'        unless defined &IPC_RMID;
 eval 'sub SHM_RDONLY {0x100}' unless defined &SHM_RDONLY;
 eval 'sub SHM_RND {0x200}' unless defined &SHM_RND;
 
-# Define syscall numbers for shmem operations
-use constant {
-    SYS_shmget => 0x0040,  # System call number for shmget
-    SYS_shmat  => 0x0041,  # System call number for shmat
-    SYS_shmdt  => 0x0042,  # System call number for shmdt
-};
 
 # Global key in hexadecimal format
 $G_MODBUS_SHM_START_ADDR = 17060000;  # Modbus Data Shared Memory start address

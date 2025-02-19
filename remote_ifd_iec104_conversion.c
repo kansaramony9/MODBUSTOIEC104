@@ -423,6 +423,8 @@ int main()
 
                 memset(readbuf, 0, sizeof(readbuf));
                 memset(writebuf, 0, sizeof(writebuf));
+
+                usleep(50);
             }
 
             if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
@@ -800,7 +802,7 @@ int createModbusDataTimestampSharedMem(int rowid)
     int key, shmid;
 
     key = MODBUS_TIMESTAMP_SHMEM_START_ADDR + rowid;
-    shmid = shmget(key, sizeof(long), 0777 | IPC_CREAT);
+    shmid = shmget(key, 8, 0777 | IPC_CREAT);
     // key = ftok(keyName, 34);
     if (shmid < 0)
     {

@@ -44,4 +44,3 @@ sleep 20;
 
 
 shmctl( $id, &IPC_RMID, 0 ) or die "Can't shmctl: $! ";
-cd 
