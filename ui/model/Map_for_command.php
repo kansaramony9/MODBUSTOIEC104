@@ -65,9 +65,11 @@ class Map_for_command
      /**
      * Returns true if object address list is already mapped into db.
      */
-    public function checkObjectAddress($objectAddress,$mapid = -2){
+    public function checkObjectAddress($objectAddressList,$mapid = -2){
       
-        $q3 = "SELECT COUNT(*) AS total FROM map_for_command WHERE mapid != '$mapid' AND object_address = '$objectAddress'";
+        $addrListStr = join(",",$objectAddressList);
+        $addrListStr = rtrim($addrListStr,',');
+        $q3 = "SELECT COUNT(*) AS total FROM map_for_command WHERE mapid != '$mapid' AND object_address IN ($addrListStr)";
         $re3 = $this->db->query($q3);
         $res = $re3->fetchArray(SQLITE3_ASSOC);
 

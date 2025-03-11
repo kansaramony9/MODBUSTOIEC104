@@ -371,6 +371,7 @@ int createDICardShareMemAddress(int rowid, int len, int dtype)
 
     key = DICARD_SHMEM_START_ADDR + rowid;
 
+    printf("\r\n Creating shared memory address : %d", key);
     /*For binary required byte is 1 else for other datatypes using 4 bytes*/
     if (dtype == 1)
     {

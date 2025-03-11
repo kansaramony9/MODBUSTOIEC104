@@ -248,6 +248,10 @@ class profileModel
             return false;
         }
 
+        if($this->map_for_command->checkObjectAddress($objectAddrList)){
+            return false;
+        }
+
         return rtrim($insertValueStr,",");
     }
 
@@ -317,6 +321,10 @@ class profileModel
             return false;
         }
 
+        if($this->map_for_command->checkObjectAddress($objectAddrList)){
+            return false;
+        }
+
         for ($i = 0, $iec104Ctr = 0 ; $i < $modbusTotalPoints; $i++ , $iec104Ctr++) { 
 
             if($bitMasking == 1){
@@ -367,7 +375,7 @@ class profileModel
         $isDoubleCommand = $asduType == 22 || $asduType== 23 ? true : false;
 
         
-        if($this->modbus_iec104_map->checkObjectAddress([$objAddr],-1) || $this->map_for_command->checkObjectAddress($objAddr, $mapid) || $this->map_for_command->checkForRelay($ip, $modbusP1, $modbusP2, $mapid)){
+        if($this->modbus_iec104_map->checkObjectAddress([$objAddr],-1) || $this->map_for_command->checkObjectAddress([$objAddr], $mapid) || $this->map_for_command->checkForRelay($ip, $modbusP1, $modbusP2, $mapid)){
         // if($this->map_for_command->checkModbusAddress($rowid,$modbusAddrList,$mapid) || $this->modbus_iec104_map->checkObjectAddress([$objAddr],-1) || $this->map_for_command->checkObjectAddress($objAddr, $mapid)){
             return false;
         }

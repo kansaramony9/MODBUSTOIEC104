@@ -488,16 +488,12 @@ class profileController
             }
         }
 
-      
-
         $mapDetails = array(
             "mapid" => $mapid, "device" => $device, "description" => $desc, "bit_masking" => $bitMasking, "double_as_single" => $doubleAsSingle, "slave_type" => $asduType, "address_type" => $address_type, "object_address" => $obj,
             "points" => $point,"common_asdu" => $commonASDU, "lower_limit" => $lower, "upper_limit" => $upper, "group_id" => $group, "periodic_level" => $periodic, "percentage" => $percentage, /*"short_time" => $short, "long_time" => $long,*/ "updateon" => $currentTime, "b_yintercept" => $b_yintercept, "slope" => $slope, "event_log" => $event_log
         );
 
         $status = $this->pModel->map->addMappingDetails($mapDetails);
-
-       
 
         if ($status === "success") {
             if (strcmp($deviceSplit[0], "AI") != 0 && strcmp($deviceSplit[0], "DI") != 0) {
@@ -566,6 +562,10 @@ class profileController
                 /* Structured Address type getting mapping insert string */
                 $insertValuesStr = $this->pModel->getStructuredInsertMappingString($point,$device,$bitMasking,$doubleAsSingle,$modbusStartBitNo,$modbusStartAddress,$asduType,$obj,$mapid);
                 
+            }
+
+            if(!$insertValuesStr){
+                return "Address '$obj' already present";
             }
             $this->pModel->modbus_str->updateMap($mapid, $device);
             $mdbusDevice = $this->mdbus_DeviceList[(int)$device];
