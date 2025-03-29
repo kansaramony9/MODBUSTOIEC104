@@ -15,10 +15,7 @@
 typedef struct command_map_details
 {
     unsigned char asdu;
-    char device[20];
-    char ip[20];
-    char operate_p1[10];
-    char operate_p2[10];
+    char device[16];
     unsigned short int common_asdu;
     unsigned short int mapid;
     unsigned int object_address;

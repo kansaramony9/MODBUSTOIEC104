@@ -59,17 +59,29 @@ class Modbus_iec104_map
     {
        
         $lastObjectAddr = [];
-        $q7 = "SELECT object_address FROM modbus_iec104_map WHERE mapid != '$mapid' ORDER BY object_address ";
+        $q7 = "SELECT DISTINCT object_address FROM modbus_iec104_map WHERE mapid != '$mapid' ORDER BY object_address ";
         $re8 = $this->db->query($q7);
         while ($r5 = $re8->fetchArray(SQLITE3_ASSOC)) {
             $lastObjectAddr[] = intval($r5['object_address']);
         }
+
+        $aidiObjectAddrList = $this->getAnalogDigitalMappedObjectList($mapid);
+
         if(count($lastObjectAddr) < 1){
-            
-            return "false";
+            $lastObjectAddr = "false";
         }
+
+        if(is_array($lastObjectAddr) && is_array($aidiObjectAddrList)){
+            return array_merge($lastObjectAddr,$aidiObjectAddrList); 
+        }else if(is_array($lastObjectAddr)){
+            return $lastObjectAddr;
+        }else if(is_array($aidiObjectAddrList)){
+            return $aidiObjectAddrList;
+        }
+
+      
         
-        return $lastObjectAddr;
+        return "false";
     }
 
    
@@ -208,20 +220,40 @@ class Modbus_iec104_map
         $re3 = $this->db->query($q3);
         $res = $re3->fetchArray(SQLITE3_ASSOC);
 
-        $res['total'] += $this->getAnalogDigitalMappedObjectList($objectAddressList);
+        $res['total'] += $this->getAnalogDigitalMappedObjectCount($objectAddressList);
         
         return intval($res['total']) != 0 ? true : false;
     }
 
-    public function getAnalogDigitalMappedObjectList($objectAddressList)
+    public function getAnalogDigitalMappedObjectCount($objectAddressList)
     {
    
         $addrListStr = join(",",$objectAddressList);
         $addrListStr = rtrim($addrListStr,',');
-        $q3 = "SELECT  COUNT(*) AS total FROM card INNER JOIN map ON card.map = map.mapid WHERE object_address IN ($addrListStr)";
+        $q3 = "SELECT  COUNT(*) AS total FROM card INNER JOIN map ON card.map = map.mapid WHERE map.object_address IN ($addrListStr)";
         $re3 = $this->db->query($q3);
         $res = $re3->fetchArray(SQLITE3_ASSOC);
 
         return $res['total'];
+    }
+   
+    public function getAnalogDigitalMappedObjectList($mapid)
+    {
+       
+        $lastObjectAddr = [];
+        // $q7 = "SELECT DISTINCT object_address FROM map WHERE mapid != '$mapid' ORDER BY object_address ";
+        $q7 = "SELECT DISTINCT map.object_address FROM card INNER JOIN map ON card.map = map.mapid WHERE mapid != '$mapid' ORDER BY object_address";
+
+        $re8 = $this->db->query($q7);
+        while ($r5 = $re8->fetchArray(SQLITE3_ASSOC)) {
+            $lastObjectAddr[] = intval($r5['object_address']);
+        }
+
+        if(count($lastObjectAddr) < 1){
+            return "false";
+        }
+        
+        
+        return $lastObjectAddr;
     }
 }

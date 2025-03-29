@@ -65,63 +65,13 @@ class Map_for_command
      /**
      * Returns true if object address list is already mapped into db.
      */
-    public function checkObjectAddress($objectAddressList,$mapid = -2){
+    public function checkObjectAddress($objectAddress,$mapid = -2){
       
-        $addrListStr = join(",",$objectAddressList);
-        $addrListStr = rtrim($addrListStr,',');
-        $q3 = "SELECT COUNT(*) AS total FROM map_for_command WHERE mapid != '$mapid' AND object_address IN ($addrListStr)";
+        $q3 = "SELECT COUNT(*) AS total FROM map_for_command WHERE mapid != '$mapid' AND object_address = '$objectAddress'";
         $re3 = $this->db->query($q3);
         $res = $re3->fetchArray(SQLITE3_ASSOC);
 
         return intval($res['total']) != 0 ? true : false;
-    }
-
-      /**
-     * Returns true if ip is already mapped into db.
-     */
-    public function checkForIP($ip,$mapid = -2){
-      
-        $q3 = "SELECT COUNT(*) AS total FROM map_for_command WHERE mapid != '$mapid' AND ip = '$ip'";
-        $re3 = $this->db->query($q3);
-        $res = $re3->fetchArray(SQLITE3_ASSOC);
-
-        return intval($res['total']) != 0 ? true : false;
-    }
-
-    
-      /**
-     * Returns true if ip is already mapped into db.
-     */
-    public function checkForRelay($ip, $relay1, $relay2, $mapid = -2){
-        $alreadyMappedRelays = [];
-        $q3 = "SELECT operate_p1,operate_p2,ip FROM map_for_command WHERE mapid != '$mapid' AND ip = '$ip'";
-        $re3 = $this->db->query($q3);
-        // $res = $re3->fetchArray(SQLITE3_ASSOC);
-
-        // if(intval($res['total']) == 0)
-        // {
-        //     false;
-        // }
-
-        while ($r5 = $re3->fetchArray(SQLITE3_ASSOC)) {
-            if($r5["operate_p1"] != "null")
-            {
-                $alreadyMappedRelays[] = intval($r5['operate_p1']);
-            }
-
-            if($r5["operate_p2"] != "null")
-            {
-                $alreadyMappedRelays[] = intval($r5['operate_p2']);
-            }
-        }
-
-        if(in_array($relay1, $alreadyMappedRelays) || in_array($relay2, $alreadyMappedRelays) )
-        {
-            return true;
-        }
-        
-
-        return false;
     }
 
     public function getAllMappingListByRowId($rowid)
@@ -193,7 +143,7 @@ class Map_for_command
 
     public function updateMappingDetails($details)
     {
-        $q1 = "Update map_for_command set `device`='" . $details['device'] . "',`ip`='" . $details['ip'] . "',`description`='" . $details['description'] . "', `slave_type`='" . $details['slave_type'] . "', `object_address`='" . $details['object_address'] . "', `points`='" . $details['points'] . "', `common_asdu`='" . $details['common_asdu'] . "',`short_pulse`='" . $details['short_pulse'] . "',`long_pulse`='" . $details['long_pulse'] . "',`select_before_execute`='" . $details['select_before_execute'] . "',`operate_p1`='" . $details['operate_p1'] . "',`operate_p2`='" . $details['operate_p2'] . "',`updateon`='" . $details['updateon'] . "' where mapid='" . $details['mapid'] . "' ";
+        $q1 = "Update map_for_command set `description`='" . $details['description'] . "', `slave_type`='" . $details['slave_type'] . "', `object_address`='" . $details['object_address'] . "', `points`='" . $details['points'] . "', `common_asdu`='" . $details['common_asdu'] . "',`short_pulse`='" . $details['short_pulse'] . "',`long_pulse`='" . $details['long_pulse'] . "',`select_before_execute`='" . $details['select_before_execute'] . "',`operate_p1`='" . $details['operate_p1'] . "',`operate_p2`='" . $details['operate_p2'] . "',`updateon`='" . $details['updateon'] . "' where mapid='" . $details['mapid'] . "' ";
 
         $re1 = $this->db->exec($q1);
         if (!$re1) {
@@ -221,7 +171,7 @@ class Map_for_command
 
     public function add($details)
     {
-        $q1 = "Insert into map_for_command (`mapid`,`device`,`description`,`ip`,`slave_type`,`object_address`,`points`,`common_asdu`,`short_pulse`,`long_pulse`,`select_before_execute`,`operate_p1`,`operate_p2`,`updateon`) values ('" . $details['mapid'] . "','" . $details['device'] . "','" . $details['description'] . "','" . $details['ip'] . "','" . $details['slave_type'] . "','" . $details['object_address'] . "','" . $details['points'] . "','" . $details['common_asdu'] . "','" . $details['short_pulse'] . "','" . $details['long_pulse'] . "','" . $details['select_before_execute'] . "','" . $details['operate_p1'] . "','" . $details['operate_p2'] . "','" . $details['updateon'] . "')";
+        $q1 = "Insert into map_for_command (`mapid`,`device`,`description`,`slave_type`,`object_address`,`points`,`common_asdu`,`short_pulse`,`long_pulse`,`select_before_execute`,`operate_p1`,`operate_p2`,`updateon`) values ('" . $details['mapid'] . "','" . $details['device'] . "','" . $details['description'] . "','" . $details['slave_type'] . "','" . $details['object_address'] . "','" . $details['points'] . "','" . $details['common_asdu'] . "','" . $details['short_pulse'] . "','" . $details['long_pulse'] . "','" . $details['select_before_execute'] . "','" . $details['operate_p1'] . "','" . $details['operate_p2'] . "','" . $details['updateon'] . "')";
 
         $re1 = $this->db->exec($q1);
         if (!$re1) {

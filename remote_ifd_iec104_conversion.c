@@ -330,7 +330,7 @@ int main()
                 printf("\n Print the all byte \n");
                 printResponseByte(readbuf, expectedModbusBytes);
 
-                currentTimestamp = get_current_timestamp_in_seconds();
+                currentTimestamp = get_current_timestamp_in_seconds(); // revert to this
                 modbusDataTimestamp = getModbusDataTimestampFromSharedMem(rowid);
 
                 isDataOld = (currentTimestamp - modbusDataTimestamp) > LIVE_DATA_TIMEOUT_IN_SECONDS ? 1 : 0;
@@ -424,7 +424,7 @@ int main()
                 memset(readbuf, 0, sizeof(readbuf));
                 memset(writebuf, 0, sizeof(writebuf));
 
-                usleep(50);
+                usleep(150000);
             }
 
             if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)
@@ -433,7 +433,7 @@ int main()
 
                 break;
             }
-            sleep(1); // delay after sending all requests
+            sleep(150000); // delay after sending all requests
         }
     }
     close(fd); /* Closing serial port */

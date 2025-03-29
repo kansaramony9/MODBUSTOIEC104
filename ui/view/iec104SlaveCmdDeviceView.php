@@ -13,7 +13,6 @@ $th2 = "<tr>
 	<th>Select Before Operate(Execute)</th>
 	<th>Operate Parameter 1</th>
 	<th>Operate Parameter 2</th>
-	<th>IP</th>
 <th>Action</th>
 </tr>";
 
@@ -31,15 +30,17 @@ foreach ($iec104CmdMappedDeviceList as $mapid => $r7) {
 	$operate2 = $r7['operate_p2'];
 	$deviceSplit = explode("-", $r7['device']);
 
-	$operate1 = "Relay ".$operate1;
-	
-	if($operate2 === 'null'){
-		$operate2 = '-';
-	}else{
-		$operate2 = "Relay ".$operate2;
-
+	if(strcmp($deviceSplit[0], "DO") != 0){
+		/* In UI the modbus address to be shown is to be incremented by 1 */
+		$operate1 = intval($operate1) + 1;
+		if($operate2 !== 'null'){
+			$operate2 = intval($operate2) + 1;
+		}
 	}
 
+	if($operate2 === 'null'){
+		$operate2 = '-';
+	}
 
 	$tr2 .= "<td>" . $r . "</td>
 			<td>" . $r7['device'] . "</td>
@@ -54,7 +55,6 @@ foreach ($iec104CmdMappedDeviceList as $mapid => $r7) {
 			<td>" . $boolArray[intval($r7['select_before_execute'])] . "</td>
 			<td>" . $operate1 . "</td>
 			<td>" .  $operate2. "</td>
-			<td>" .  $r7['ip']. "</td>
 			<td>
 				<a  title='Edit' data-toggle='modal' data-target='#editCmdMapModal' data-keyboard='false'  style='cursor: pointer;' onclick='getCmdMapDetails(\"" . $r7['mapid'] . "\")' >
 					<i class='fa fa-edit'>

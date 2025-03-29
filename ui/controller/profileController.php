@@ -12,9 +12,12 @@ class profileController
     public $mdbus_functionTypeList;
     public $mdbus_dataFormatList;
     public $mdbus_unmappedDeviceList;
+    public $mdbus_iec104_command_unmapped;
 
     public $aidi_unmappedList;
     public $aidi_List;
+    public $do_unmappedList;
+    public $do_List;
 
     public $asdu_typeList;
     public $iec104_mappedList;
@@ -33,10 +36,13 @@ class profileController
 
         $this->aidi_unmappedList = $this->pModel->card->getAIDIUnmappedList();
         $this->aidi_List = $this->pModel->card->getAllAIDIList();
+        $this->do_unmappedList = $this->pModel->card->getDOUnmappedList();
+        $this->do_List = $this->pModel->card->getAllDOList();
 
         $this->asdu_typeList = $this->pModel->getAllASDUTypes();
         $this->iec104_mappedList = $this->pModel->map->getAllMappedList();
         $this->iec104_command_mappedList = $this->pModel->map_for_command->getAllMappedList();
+        
     }
 
     public function getAllUnmappedDeviceList()
@@ -44,6 +50,16 @@ class profileController
         $this->aidi_unmappedList = $this->pModel->card->getAIDIUnmappedList();
         $this->mdbus_unmappedDeviceList = $this->pModel->modbus_str->getModbusUnmappedDeviceList();
         return array_merge($this->aidi_unmappedList, $this->mdbus_unmappedDeviceList);
+    }
+
+    public function getAllCmdUnmappedDeviceList()
+    {
+        // $this->do_unmappedList  = ["DO-1"]; //testing remove it
+        // $this->mdbus_iec104_command_unmapped = $this->pModel->modbus_str->getModbusIEC104Cmd_UnmappedList(); //testing remove it
+        $this->do_unmappedList  = $this->pModel->card->getDOUnmappedList();
+        // $this->mdbus_iec104_command_unmapped = $this->pModel->modbus_str->getModbusIEC104Cmd_UnmappedList();
+        // return array_merge($this->do_unmappedList, $this->mdbus_iec104_command_unmapped);
+        return array_merge($this->do_unmappedList);
     }
     public function render()
     {
@@ -359,6 +375,8 @@ class profileController
             $this->pModel->modbusconfig_tcp->delete($rowid);
             $this->mdbus_DeviceList = $this->pModel->modbus_str->getAllModbusDevice();
             $this->iec104_mappedList = $this->pModel->map->getAllMappedList();
+            $this->iec104_command_mappedList = $this->pModel->map->getAllMappedList();
+
         }
         return $status;
     }
@@ -645,10 +663,10 @@ class profileController
 
         $device = $_POST['objslavedeviceCmd'];
         $desc = $_POST['objslavedescCmd'];
-        $ip = $_POST['objslaveIP'];
         $asduType = intval($_POST['objslavetypeCmd']);
-        $modbusP1 = intval($_POST['doP1Relay']);
-        $modbusP2 = $_POST['doP2Relay'] === "" ? -1 : intval($_POST['doP2Relay']);
+        $secondDIInput = $_POST['objdoubleTypeCmd'];
+        $modbusP1 = intval($_POST['modbusp1Cmd']) - 1;
+        $modbusP2 = $_POST['modbusp2Cmd'] === "" ? -1 : intval($_POST['modbusp2Cmd']) - 1;
         $objAddr = intval($_POST['objaddCmd']);
         $commonASDU = intval($_POST['objCommonASDUCmd']);
         $short = $_POST['objshortpulseCmd'];
@@ -662,26 +680,40 @@ class profileController
         $point = $isDoubleCommand ? 2 : 1;
         $currentTime = date("Y-m-d H:i:s");
 
-        if($modbusP1 == $modbusP2)
-        {
-            return "fail";
-        }
-
         $mapid = end($this->iec104_command_mappedList) ? end($this->iec104_command_mappedList)["mapid"] : 0;
         $mapid = $mapid + 1;
 
-        if(!$this->pModel->checkCmdMapping($mapid,$device,$ip,$asduType,$objAddr,$modbusP1,$modbusP2)){
-            return "fail ! Already Exists";
-        }
+        if (strcmp($deviceSplit[0], "DO") == 0) {
+            /* Digital Output */
+            if ($this->pModel->modbus_iec104_map->checkObjectAddress([$objAddr], -1) || $this->pModel->map_for_command->checkObjectAddress($objAddr, -1)) {
+                return "Address '$objAddr' already present";
+            }
+            /* Updating mapping for 1st DO */
+            $this->pModel->card->updateMap($mapid, $device);
 
-        $operateP1 = $modbusP1;
-        if($isDoubleCommand){
-            $operateP2 = $modbusP2;
+            $operateP1 = $device;
+            if ($isDoubleCommand && !empty($secondDIInput)) {
+                $device = $device . " | " . $secondDIInput;
+
+                /* Updating mapping for 2nd DO */
+                $this->pModel->card->updateMap($mapid, $secondDIInput);
+                $operateP2 = $secondDIInput;
+            }
+        }else{
+            /* Modbus Address */
+
+            if(!$this->pModel->checkCmdMapping($mapid,$device,$asduType,$objAddr,$modbusP1,$modbusP2)){
+                return "fail";
+            }
+
+            $operateP1 = $modbusP1;
+            if($isDoubleCommand){
+                $operateP2 = $modbusP2;
+            }
         }
-        
 
         $mapDetails = array(
-            "mapid" => $mapid, "device" => $device, "description" => $desc, "ip" => $ip, "slave_type" => $asduType,"object_address" => $objAddr,
+            "mapid" => $mapid, "device" => $device, "description" => $desc,  "slave_type" => $asduType,"object_address" => $objAddr,
             "points" => $point,"common_asdu" => $commonASDU, "short_pulse" => $short, "long_pulse" => $long, "select_before_execute" => $selectBeforeExecute, "operate_p1" => $operateP1,"operate_p2" => $operateP2,"updateon" => $currentTime
         );
 
@@ -691,6 +723,8 @@ class profileController
             $this->iec104_command_mappedList = $this->pModel->map_for_command->getAllMappedList();
         }
         return $status;
+
+
     }
 
     public function updateMappingDetailsCmd(){
@@ -699,11 +733,10 @@ class profileController
 
         $device = $_POST['eslavedeviceCmd'];
         $desc = $_POST['eslavedescCmd'];
-        $ip = $_POST['eslaveIP'];
         $asduType = intval($_POST['eslavetypeCmd']);
         // $secondDIInput = $_POST['edoubleTypeCmd'];
-        $modbusP1 = intval($_POST['doP1Relay']);
-        $modbusP2 = $_POST['doP2Relay'] === "" ? -1 : intval($_POST['doP2Relay']);
+        $modbusP1 = intval($_POST['modbusp1Cmd']) - 1;
+        $modbusP2 = $_POST['modbusp2Cmd'] === "" ? -1 : intval($_POST['modbusp2Cmd']) - 1;
         $objAddr = intval($_POST['eobjaddCmd']);
         $commonASDU = intval($_POST['eCommonASDUCmd']);
         $short = $_POST['eshortpulseCmd'];
@@ -717,24 +750,38 @@ class profileController
         $point = $isDoubleCommand ? 2 : 1;
         $currentTime = date("Y-m-d H:i:s");
 
-        if($modbusP1 == $modbusP2)
-        {
-            return "fail";
-        }
+        if (strcmp($deviceSplit[0], "DO") == 0) {
+            /* Digital Output */
+            if ($this->pModel->modbus_iec104_map->checkObjectAddress([$objAddr], -1) || $this->pModel->map_for_command->checkObjectAddress($objAddr,$mapid)) {
+                return "Address '$objAddr' already present";
+            }
+            
+            $operateP1 = $device;
+            if ($isDoubleCommand && !empty($secondDIInput)) {
+                $device = $device . " | " . $secondDIInput;
 
-        if(!$this->pModel->checkCmdMapping($mapid,$device,$ip,$asduType,$objAddr,$modbusP1,$modbusP2)){
-            return "fail";
-        }
+                /* Updating mapping for 2nd DO */
+                $this->pModel->card->updateMap($mapid, $secondDIInput);
+                $operateP2 = $secondDIInput;
+            }
+
+        }else{
+            /* Modbus */
+
+            if(!$this->pModel->checkCmdMapping($mapid,$device,$asduType,$objAddr,$modbusP1,$modbusP2)){
+                return "fail";
+            }
 
 
-        $operateP1 = $modbusP1;
-        if($isDoubleCommand){
-            $operateP2 = $modbusP2;
+            $operateP1 = $modbusP1;
+            if($isDoubleCommand){
+                $operateP2 = $modbusP2;
+            }
         }
         
 
         $mapDetails = array(
-            "mapid" => $mapid, "device" => $device, "ip" => $ip, "description" => $desc,  "slave_type" => $asduType,"object_address" => $objAddr,
+            "mapid" => $mapid, "device" => $device, "description" => $desc,  "slave_type" => $asduType,"object_address" => $objAddr,
             "points" => $point,"common_asdu" => $commonASDU, "short_pulse" => $short, "long_pulse" => $long, "select_before_execute" => $selectBeforeExecute, "operate_p1" => $operateP1,"operate_p2" => $operateP2,"updateon" => $currentTime
         );
 
@@ -753,7 +800,9 @@ class profileController
         $status = $this->pModel->deleteIEC104Command($device, $mapid);
 
         if ($status === "success") {
+            // $this->mdbus_iec104_command_unmapped = $this->pModel->modbus_str->getModbusIEC104Cmd_UnmappedList();
             $this->iec104_command_mappedList = $this->pModel->map_for_command->getAllMappedList();
+            $this->do_unmappedList = $this->pModel->card->getDOUnmappedList();
         }
         return "success"; //test
     }

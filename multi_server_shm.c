@@ -13,7 +13,6 @@
  *  > make TARGET=LINUX-ARM
  */
 #include <stdlib.h>
-#include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
@@ -67,8 +66,6 @@ uint16_t periodicAlert = 0, periodicData = 0, Activeconnection = 0, BG_THREAD_RU
 static CS101_AppLayerParameters appLayerParameters;
 static CS104_APCIParameters conParameters;
 static CS104_Slave slave;
-
-
 
 typedef struct sMasterConnection *MasterConnection;
 

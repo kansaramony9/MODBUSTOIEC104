@@ -269,9 +269,9 @@ function update104SlaveTypesListCmd(
             // deviceName = 'AO'
         }
     } else {
-        // getUnmappedDeviceListCmd(result => {
-        //     updateSecondDODropdown(formId, result, deviceName)
-        // })
+        getUnmappedDeviceListCmd(result => {
+            updateSecondDODropdown(formId, result, deviceName)
+        })
     }
 
     /* For toggling ASDU Slave type between Single/Double and Measured Values*/
@@ -295,24 +295,27 @@ function setCmdEditModalMapData(res) {
 
     showIEC104ObjectTypesCmd(res, formId)
 
-    $('#eslavedeviceCmd').val(res['device'])
     $('#eslavedescCmd').val(res['description'])
-    $('#eslaveIP').val(res['ip'])
     $('#eslavetypeCmd').val(res['slave_type']).trigger('change')
 
-    $(`#${formId} #doP1Relay`).val(+res['operate_p1'])
+    if (!slaveDevice.includes('DO-')) {
+        /* If selected device id modbus */
 
-    if (slaveType === 22 || slaveType === 23) {
-        /* If double command then set second modbus point*/
-        $(`#${formId} #doP2Relay`).val(+res['operate_p2'])
+        $(`#${formId} #modbusp1Cmd`).val(+res['operate_p1'] + 1)
+
+        if (slaveType === 22 || slaveType === 23) {
+            /* If double command then set second modbus point*/
+            $(`#${formId} #modbusp2Cmd`).val(+res['operate_p2'] + 1)
+        }
+    } else {
+        /* If selected device id digital output */
     }
-
     console.log(res['select_before_execute'])
 
     $('#eobjaddCmd').val(res['object_address'])
     $('#eCommonASDUCmd').val(res['common_asdu'])
     $('#eshortpulseCmd').val(res['short_pulse'])
-    $('#elongpulseCmd').val(res['long_pulse'])
+    $('#euelongpulseCmdpper').val(res['long_pulse'])
     $('#eselectexecuteCmd').val(`${res['select_before_execute']}`)
 }
 
@@ -416,66 +419,66 @@ $(function () {
             )
         })
 
-        // getUnmappedDeviceListCmd(result => {
-        //     $('#objslavedeviceCmd').empty() //clearing previous device list
+        getUnmappedDeviceListCmd(result => {
+            $('#objslavedeviceCmd').empty() //clearing previous device list
 
-        //     let selectOption = new Option('Select', '', true, false)
-        //     $('#objslavedeviceCmd').append(selectOption)
+            let selectOption = new Option('Select', '', true, false)
+            $('#objslavedeviceCmd').append(selectOption)
 
-        //     //adding updated unmapped list
-        //     result.forEach(function (value, index, array) {
-        //         const opttxt = value
+            //adding updated unmapped list
+            result.forEach(function (value, index, array) {
+                const opttxt = value
 
-        //         const optVal = value.toLowerCase().includes('do-')
-        //             ? value
-        //             : value.split('-')[0]
+                const optVal = value.toLowerCase().includes('do-')
+                    ? value
+                    : value.split('-')[0]
 
-        //         // const optVal = value.split('-')[0] //original here option value will contain only 'AI' or 'DI' instead of 'AI-1' or 'DI-2'
-        //         newOption = new Option(opttxt, optVal, false, false) //creates new option 1st arg= value for option, 2nd arg v= value to show on dropdown to user
-        //         $('#objslavedeviceCmd').append(newOption)
-        //     })
+                // const optVal = value.split('-')[0] //original here option value will contain only 'AI' or 'DI' instead of 'AI-1' or 'DI-2'
+                newOption = new Option(opttxt, optVal, false, false) //creates new option 1st arg= value for option, 2nd arg v= value to show on dropdown to user
+                $('#objslavedeviceCmd').append(newOption)
+            })
 
-        // updateSecondDODropdown(formId, result)
-        // })
+            updateSecondDODropdown(formId, result)
+        })
     })
 
     //on slave device change of command for add map
-    // $('#objslavedeviceCmd').on('change', function () {
-    //     /* Clearing Previously selected slave type as new device is changed */
-    //     PREV_SELECTED_CMD_ASDU = -1
+    $('#objslavedeviceCmd').on('change', function () {
+        /* Clearing Previously selected slave type as new device is changed */
+        PREV_SELECTED_CMD_ASDU = -1
 
-    //     const add_deviceName = this.value
-    //     const formId = $(this).closest('form').attr('id')
-    //     let modbus_Data = null
-    //     let stype = ''
-    //     if (!add_deviceName.includes('DO-')) {
-    //         /* Modbus */
-    //         getRowIdCmdMappedList(add_deviceName, result => {
-    //             /* Setting selected modbus Device IEC104 Command Mapped list */
-    //             if (Array.isArray(result) && result.length != 0) {
-    //                 MODBUS_CMD_MAPPED_DATA = result
-    //             } else {
-    //                 MODBUS_CMD_MAPPED_DATA = null
-    //             }
+        const add_deviceName = this.value
+        const formId = $(this).closest('form').attr('id')
+        let modbus_Data = null
+        let stype = ''
+        if (!add_deviceName.includes('DO-')) {
+            /* Modbus */
+            getRowIdCmdMappedList(add_deviceName, result => {
+                /* Setting selected modbus Device IEC104 Command Mapped list */
+                if (Array.isArray(result) && result.length != 0) {
+                    MODBUS_CMD_MAPPED_DATA = result
+                } else {
+                    MODBUS_CMD_MAPPED_DATA = null
+                }
 
-    //             modbusData = getModbusPointsByRowId(
-    //                 'example1',
-    //                 0,
-    //                 add_deviceName.split('-')[0]
-    //             )
+                modbusData = getModbusPointsByRowId(
+                    'example1',
+                    0,
+                    add_deviceName.split('-')[0]
+                )
 
-    //             update104SlaveTypesListCmd(
-    //                 stype,
-    //                 add_deviceName,
-    //                 formId,
-    //                 modbusData
-    //             )
-    //         })
-    //     } else {
-    //         /* Digital Output */
-    //         update104SlaveTypesListCmd(stype, add_deviceName, formId)
-    //     }
-    // })
+                update104SlaveTypesListCmd(
+                    stype,
+                    add_deviceName,
+                    formId,
+                    modbusData
+                )
+            })
+        } else {
+            /* Digital Output */
+            update104SlaveTypesListCmd(stype, add_deviceName, formId)
+        }
+    })
 
     /* On Slave Type change i.e. Single command, Double command,etc event handler */
     $('#objslavetypeCmd,#eslavetypeCmd').on('change', function () {
@@ -486,21 +489,28 @@ $(function () {
             ? 'objslavedescCmd'
             : 'eslavedescCmd'
 
-        const modbusP1RowId = 'doP1Row'
+        const doublePointRowId = formId.includes('add')
+            ? 'digitalOutput2SelectRow'
+            : 'edigitalOutput2SelectRow'
 
-        const modbusP1Id = 'doP1Relay'
+        const doublePointSelectId = formId.includes('add')
+            ? 'objdoubleTypeCmd'
+            : 'edoubleTypeCmd'
 
-        const modbusP2RowId = 'doP2Row'
+        const modbusP1RowId = 'modbusp1Row'
 
-        const modbusP2Id = 'doP2Relay'
+        const modbusP1Id = 'modbusp1Cmd'
+
+        const modbusP2RowId = 'modbusp2Row'
+
+        const modbusP2Id = 'modbusp2Cmd'
 
         const selectedDevice = getSelected104SlaveDeviceCmd(formId)
 
         /* If selected device is empty or null then return */
-        // if (selectedDevice === null || !selectedDevice) {
-        //     alert('Please enter device id')
-        //     return
-        // }
+        if (selectedDevice === null || !selectedDevice) {
+            return
+        }
 
         if (selectedDevice.includes('DO-')) {
             pointNo1 = selectedDevice.split('-')[1]
@@ -521,11 +531,17 @@ $(function () {
         }
 
         /* Clearing Modbus P2 value as Slave type is changed */
-        $(`#${modbusP2Id}`).val('').trigger('change')
+        $(`#${modbusP2Id}`).val('')
 
         PREV_SELECTED_CMD_ASDU = +slaveType
 
         /* Disabling all parameters for Double Command despite of selected device is Modbus/Digital Out default*/
+
+        /* Hiding Double Point Dropdown Row  */
+        $(`#${doublePointRowId}`).hide()
+
+        /* Removing  required attribute from Digital Out double point */
+        $(`#${doublePointSelectId}`).attr('required', false)
 
         /* Removing  required attribute from modbus parameter 2 */
         $(`#${formId} #${modbusP2Id}`).attr('required', false)
@@ -536,14 +552,68 @@ $(function () {
         /* Hiding Modbus Parameter 2 input row */
         $(`#${formId} #${modbusP2RowId}`).hide()
 
-        /* If slave type is double command then only show modbus second parameter for double point */
-        if (slaveType == 22 || slaveType == 23) {
-            /* Showing Modbus Parameter 2 input row */
-            $(`#${formId} #${modbusP2RowId}`).show()
+        if (selectedDevice.includes('DO-')) {
+            /* For Digital Output */
 
-            /* Setting  required attribute for modbus parameter 2 */
-            $(`#${formId} #${modbusP2Id}`).attr('required', true)
+            /* For edit Command for Digital Out no changes are allowed for DO pins */
+            if (!formId.includes('edit')) {
+                /* If slave type is Double Command then only show double point selection */
+                if (slaveType == 22 || slaveType == 23) {
+                    /* Showing Double Point Dropdown Row  */
+                    $(`#${doublePointRowId}`).show()
+
+                    /* Setting  required attribute for Digital Out double point */
+                    $(`#${doublePointSelectId}`).attr('required', true)
+                } else {
+                    $(`#${descriptionId}`).val(`Digital Output ${pointNo1}`)
+                }
+            }
+
+            /* Removing  required attribute from modbus parameter 1 */
+            $(`#${formId} #${modbusP1Id}`).attr('required', false)
+
+            /* Hiding Modbus Parameter 1 input row */
+            $(`#${formId} #${modbusP1RowId}`).hide()
+        } else {
+            /* For Modbus */
+
+            /* Showing Modbus Parameter 1 input row */
+            $(`#${formId} #${modbusP1RowId}`).show()
+
+            /* Setting  required attribute for modbus parameter 1 */
+            $(`#${formId} #${modbusP1Id}`).attr('required', true)
+
+            /* If slave type is double command then only show modbus second parameter for double point */
+            if (slaveType == 22 || slaveType == 23) {
+                /* Showing Modbus Parameter 2 input row */
+                $(`#${formId} #${modbusP2RowId}`).show()
+
+                /* Setting  required attribute for modbus parameter 2 */
+                $(`#${formId} #${modbusP2Id}`).attr('required', true)
+            }
         }
+    })
+
+    /**
+     *  Double type on change event
+     * */
+    $('#objdoubleTypeCmd,#edoubleTypeCmd').on('change', function (e) {
+        const do2Point = $(this).val()
+        const formId = $(this).closest('form').prop('id')
+        const do1Point = getSelected104SlaveDeviceCmd(formId)
+        const descriptionId = formId.includes('add')
+            ? 'objslavedescCmd'
+            : 'eslavedescCmd'
+
+        if (!do2Point) {
+            return
+        }
+
+        const pointNo1 = do1Point.split('-')[1]
+        const pointNo2 = do2Point.split('-')[1]
+        $(`#${descriptionId}`).val(
+            ` Digital Output ${pointNo1} | Digital Output ${pointNo2}`
+        )
     })
 
     /**
@@ -574,7 +644,7 @@ $(function () {
         $(ele).focus()
     })
 
-    $('form #doP1Relay,form #doP2Relay').on('change', function (e) {
+    $('form #modbusp1Cmd,form #modbusp2Cmd').on('focusout', function (e) {
         const ele = e.target
 
         const formId = $(ele).closest('form').attr('id')
@@ -594,8 +664,8 @@ $(function () {
         const otherModbusInputId = currentModbusInputId
             .toLowerCase()
             .includes('p1')
-            ? 'doP2Relay'
-            : 'doP1Relay'
+            ? 'modbusp2Cmd'
+            : 'modbusp1Cmd'
         const otherModbusAddr = +$(`#${formId} #${otherModbusInputId}`).val()
         const otherModbusParameterName = otherModbusInputId
             .toLowerCase()
@@ -605,28 +675,60 @@ $(function () {
 
         console.log(formId)
 
-        // const selectedDevice = getSelected104SlaveDeviceCmd(formId)
+        const selectedDevice = getSelected104SlaveDeviceCmd(formId)
         const slaveType = getSelected104SlaveTypeCmd(formId)
+        const rowidData = getModbusPointsByRowId('example1', 0, selectedDevice)
+
+        const isModbusDataFormat32Bit =
+            !rowidData[4].includes('Binary') &&
+            !rowidData[4].includes('Signed Int16') &&
+            !rowidData[4].includes('Unsigned Int16')
+
+        let modbusStartAddress = +rowidData[5] + 1
+
+        const modbusEndAddress = isModbusDataFormat32Bit
+            ? +rowidData[5] + +rowidData[6] * 2 - 1 + 1
+            : +rowidData[5] + +rowidData[6] - 1 + 1
 
         if ($(ele).val() === '') {
             // alert(`${currentModbusParameterName} can't be empty!`)
             return
         }
 
-        if (checkCurrentModbusAddr == otherModbusAddr) {
+        /* Checking current modbus address is not mapped */
+        let [newModbusAddr, remainingPoints] =
+            getModbusLastAddressAndRemainingPointsCmd(
+                formId,
+                checkCurrentModbusAddr - 1
+            )
+
+        newModbusAddr += 1
+
+        /* If new modbus address (from function) and current selected modbus address both are same then it indicates that current one is not mapped and it is corrent */
+        if (newModbusAddr === checkCurrentModbusAddr) {
             /* In case of double command Modbus P1 and Modbus P2 should not be same */
             if (
                 (slaveType == 22 || slaveType == 23) &&
                 checkCurrentModbusAddr === otherModbusAddr
             ) {
                 alert(
-                    `Relay of ${currentModbusParameterName} '${checkCurrentModbusAddr}' and ${otherModbusParameterName} '${otherModbusAddr}' can't be same`
+                    `Modbus Address of ${currentModbusParameterName} '${checkCurrentModbusAddr}' and ${otherModbusParameterName} '${otherModbusAddr}' can't be same`
                 )
-                $(ele).val('').trigger('change')
             } else {
                 return
             }
+        } else {
+            alert(
+                `Wrong modbus address '${checkCurrentModbusAddr}' for '${currentModbusParameterName}' !`
+            )
+            // alert(
+            //     `Wrong modbus address '${
+            //         checkCurrentModbusAddr + 1
+            //     }' for '${currentModbusParameterName}' must be in range ${modbusStartAddress} to ${modbusEndAddress} !`
+            // )
         }
+
+        $(ele).val('')
     })
 
     // disabling page reload onform submit and add IEC104 command details
@@ -649,8 +751,8 @@ $(function () {
             type: 'post',
             data: formValues,
             success: function (data) {
-                if (data.includes('fail')) {
-                    alert(data)
+                if (data === 'fail') {
+                    alert('Could not add Mapping.')
                 } else if (
                     typeof data === 'string' &&
                     data.toLowerCase().includes('already present')
@@ -688,7 +790,7 @@ $(function () {
             type: 'post',
             data: formValues,
             success: function (data) {
-                if (data.includes('fail')) {
+                if (data === 'fail') {
                     alert('Could not add Mapping.')
                 } else if (
                     typeof data === 'string' &&

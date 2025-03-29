@@ -12,7 +12,7 @@ class Card
     {
         $aidi_add = array();
         $di_add = array();
-        $q3 = "select * from card where map='0' ";
+        $q3 = "select * from card where channel NOT LIKE 'DO-%' and map='0' ";
         $re3 = $this->db->query($q3);
         while ($r3 = $re3->fetchArray(SQLITE3_ASSOC)) {
             array_push($aidi_add, $r3['channel']);
@@ -22,6 +22,22 @@ class Card
 
         }
         return $aidi_add;
+
+        // return array($aidi_add, $di_add);
+    }
+    public function getDOUnmappedList()
+    {
+        $do_add = array();
+        $q3 = "select * from card where channel LIKE 'DO-%' and map='0' ";
+        $re3 = $this->db->query($q3);
+        while ($r3 = $re3->fetchArray(SQLITE3_ASSOC)) {
+            array_push($do_add, $r3['channel']);
+            // if (strcmp(explode("-", $r3['channel'])[0], "DI") == 0) {
+            //     array_push($di_add, $r3['channel']);
+            // }
+
+        }
+        return $do_add;
 
         // return array($aidi_add, $di_add);
     }
@@ -89,7 +105,18 @@ class Card
     public function getAllAIDIList()
     {
         $aidiList = array();
-        $qq1 = "select * from card";
+        $qq1 = "select * from card ";
+        $re10 = $this->db->query($qq1);
+        while ($r4 = $re10->fetchArray(SQLITE3_ASSOC)) {
+            $aidiList[$r4['rowid']] = $r4;
+        }
+        return $aidiList;
+    }
+
+    public function getAllDOList()
+    {
+        $aidiList = array();
+        $qq1 = "select * from card WHERE channel LIKE 'DO-%'";
         $re10 = $this->db->query($qq1);
         while ($r4 = $re10->fetchArray(SQLITE3_ASSOC)) {
             $aidiList[$r4['rowid']] = $r4;

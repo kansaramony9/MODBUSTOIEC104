@@ -75,8 +75,9 @@ if (isset($_POST) && !empty($_POST['ajaxModbusCall'])) {
 
             $mdbusView = $profileController->renderModbusDeviceList();
             $iec104SlaveMappingListView = $profileController->renderiec104SlaveMappingList();
+            $iec104CmdMappingListView = $profileController->renderiec104SlaveCmdMappingList();
 
-            echo json_encode(array("Modbus_Table" => $mdbusView, "IEC104_Table" => $iec104SlaveMappingListView));
+            echo json_encode(array("Modbus_Table" => $mdbusView, "IEC104_Table" => $iec104SlaveMappingListView, "IEC104Cmd_Table" => $iec104CmdMappingListView));
 
             exit();
         }
@@ -155,7 +156,8 @@ if (isset($_POST) && !empty($_POST['getObjectAddressList'])) {
     
     $mapid = $_POST['mapid'];
 
-    $list = $profileController->pModel->modbus_iec104_map->getObjectAddressList($mapid); //returns array of unmapped devices(); //returns array of unmapped devices
+    $list = $profileController->pModel->getAllMappedObjectAddress($mapid); //returns array of unmapped devices(); //returns array of unmapped devices
+    // $list = $profileController->pModel->modbu    s_iec104_map->getObjectAddressList($mapid); //returns array of unmapped devices(); //returns array of unmapped devices
     echo json_encode($list);
     $_POST = array();
     exit(); //to avoid sending garbage
@@ -186,8 +188,9 @@ if (isset($_POST) && !empty($_POST['getMappingDetails'])) {
 
     $mapid = $_POST['getMappingDetails'];
     $iec104Str = $profileController->iec104_mappedList[(int) $mapid];
-    $mappedObjAddrList = $profileController->pModel->modbus_iec104_map->getObjectAddressList($mapid); //returns array of unmapped devices(); //returns array of unmapped devices
-    $mappedModbusList = $profileController->pModel->modbus_iec104_map->getModbusMappingByRowId(intval($iec104Str['device'])); //returns array of unmapped devices(); //returns array of unmapped devices
+    $mappedObjAddrList = $profileController->pModel->getAllMappedObjectAddress($mapid,1); //returns array of unmapped devices(); //returns array of mapped devices
+    // $mappedObjAddrList = $profileController->pModel->modbus_iec104_map->getObjectAddressList($mapid); //returns array of unmapped devices(); //returns array of mapped devices
+    $mappedModbusList = $profileController->pModel->modbus_iec104_map->getModbusMappingByRowId(intval($iec104Str['device'])); //returns array of mapped modbus devices(); //returns array of unmapped devices
 
     // echo json_encode( $cars[$days);
     $jsonData = json_encode(["map_str" => $iec104Str , "mapped_iec104_addr_list" => $mappedObjAddrList, "modbus_mapped_list" =>  $mappedModbusList ]);
@@ -240,6 +243,27 @@ if (isset($_POST) && !empty($_POST['ajaxMapCall'])) {
 /* Map  Ajax Calls ends */
 
 /* Command Map Ajax call*/
+
+/* Get Unmapped Device List  */
+if (isset($_POST) && !empty($_POST['getCmdUnmappedList'])) {
+
+    $mapid = $_POST['getCmdUnmappedList'];
+    $unmappedList = $profileController->getAllCmdUnmappedDeviceList(); //returns array of unmapped devices
+    echo json_encode($unmappedList);
+    $_POST = array();
+    exit(); //to avoid sending garbage
+}
+
+/* Get Command Mapping listing by modbus rowid */
+if (isset($_POST) && !empty($_POST['getModbusAddrCmdMapList'])) {
+
+    $rowid = $_POST['getModbusAddrCmdMapList'];
+    $unmappedList = $profileController->pModel->modbus_str->getCmdMappedModbusAddrByRowId($rowid); //returns array of modbus mapped address
+    echo json_encode($unmappedList);
+    $_POST = array();
+    exit(); //to avoid sending garbage
+}
+
 /* Get Command mapping details for by mapid */
 if (isset($_POST) && !empty($_POST['getCmdMappingDetails'])) {
 
@@ -247,7 +271,7 @@ if (isset($_POST) && !empty($_POST['getCmdMappingDetails'])) {
     $iec104Str = $profileController->iec104_command_mappedList[(int) $mapid];
     $mappedObjAddrList = $profileController->pModel->getAllMappedObjectAddress($mapid,2); //returns array of unmapped devices(); //returns array of mapped devices
     // $mappedObjAddrList = $profileController->pModel->modbus_iec104_map->getObjectAddressList($mapid); //returns array of unmapped devices(); //returns array of mapped devices
-    // $mappedModbusList = $profileController->pModel->modbus_str->getCmdMappedModbusAddrByRowId(intval($iec104Str['device']),$mapid); //returns array of mapped modbus address
+    $mappedModbusList = []; //returns array of mapped modbus address
 
     // echo json_encode( $cars[$days);
     $jsonData = json_encode(["map_str" => $iec104Str , "mapped_iec104_addr_list" => $mappedObjAddrList, "modbus_mapped_list" =>  $mappedModbusList ]);
@@ -278,13 +302,14 @@ if (isset($_POST) && !empty($_POST['ajaxMapCmdCall'])) {
         $iec104SlaveMappingListView = $profileController->renderiec104SlaveCmdMappingList();
         echo $iec104SlaveMappingListView;
     } else {                                           
-        echo trim($status);
+        echo $status;
     }
     $_POST = array();
 
-    exit(0); //to avoid sending garbage
+    exit(); //to avoid sending garbage
 
 }
+
 /* Command Map Ajax Calls ends */
 
 ?>
@@ -341,12 +366,12 @@ if (isset($_POST) && !empty($_POST['ajaxMapCmdCall'])) {
             </div>
         </div>
 
-        <!--------------------AI/DI-------------------------->
+        <!--------------------AI/DI/DO-------------------------->
         <div class="row">
             <div class="col-md-12">
                 <div class="box">
                     <div class="box-header with-border">
-                        <h3 class="box-title">Analog/Digital Inputs </h3>
+                        <h3 class="box-title">Device IO Configuration </h3>
                         <div class="box-tools pull-right">
 
                         </div>
@@ -371,7 +396,7 @@ if (isset($_POST) && !empty($_POST['ajaxMapCmdCall'])) {
             <div class="col-md-12">
                 <div class="box">
                     <div class="box-header with-border">
-                        <h3 class="box-title">IEC 104 Mapping</h3>
+                        <h3 class="box-title">IEC 104 Mapping (Slave To Master in Monitoring Direction) </h3>
                         <div class="box-tools pull-right">
                             <button style="padding:3px 12px;" type="button" title="Add" class="btn btn-success pull-right" data-toggle="modal" data-target="#addMapModal" id="addMapButton">
                                 <i class="fa fa-plus">Add Map</i>
@@ -417,6 +442,7 @@ if (isset($_POST) && !empty($_POST['ajaxMapCmdCall'])) {
                     </div>
                 </div>
             </div>
+        </div>
 
     </section>
     <!-- /.content -->

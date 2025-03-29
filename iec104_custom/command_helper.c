@@ -18,23 +18,19 @@ void setCommandMappingDetails()
     // MAP_CMD_DETAILS_LIST_PTR = (cmdMapDetails *)malloc(TOTAL_IEC104_COMMAND_MAPPINGS * sizeof(cmdMapDetails));
     FILE *fsql;
 
-    fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT operate_p2,operate_p1,ip,device,mapid,slave_type,object_address,common_asdu,short_pulse,long_pulse,select_before_execute FROM map_for_command;\';", "r");
-    // fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT mapid,slave_type,object_address,common_asdu,short_pulse,long_pulse,select_before_execute,device,operate_p1,operate_p2,ip FROM map_for_command;\';", "r");
-
+    fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT mapid,slave_type,object_address,common_asdu,short_pulse,long_pulse,select_before_execute,device FROM map_for_command;\';", "r");
     while (fgets(res, sizeof(res), fsql) != NULL)
     {
-        printf("\n res = %s", res);
-        sscanf(res, "%10[^|]|%10[^|]|%20[^|]|%10[^|]|%d|%d|%d|%d|%d|%d|%d", ((MAP_CMD_DETAILS_LIST_PTR + i)->operate_p2), ((MAP_CMD_DETAILS_LIST_PTR + i)->operate_p1), ((MAP_CMD_DETAILS_LIST_PTR + i)->ip), ((MAP_CMD_DETAILS_LIST_PTR + i)->device), &mapid, &((MAP_CMD_DETAILS_LIST_PTR + i)->asdu), &((MAP_CMD_DETAILS_LIST_PTR + i)->object_address), &((MAP_CMD_DETAILS_LIST_PTR + i)->common_asdu), &((MAP_CMD_DETAILS_LIST_PTR + i)->short_pulse), &((MAP_CMD_DETAILS_LIST_PTR + i)->long_pulse), &((MAP_CMD_DETAILS_LIST_PTR + i)->select_before_execute));
+        // printf("\n res = %s", res);
 
-        printf("\r\n  operate p2 : %s, p1 : %s, ip : %s, device : %s, mapid : %d, asdu : %d, object_address = %d, common_asdu = %d, short_pulse = %d, long_pulse = %d, select-before-operate = %d", ((MAP_CMD_DETAILS_LIST_PTR + i)->operate_p2), ((MAP_CMD_DETAILS_LIST_PTR + i)->operate_p1), ((MAP_CMD_DETAILS_LIST_PTR + i)->ip), ((MAP_CMD_DETAILS_LIST_PTR + i)->device), mapid, ((MAP_CMD_DETAILS_LIST_PTR + i)->asdu), (MAP_CMD_DETAILS_LIST_PTR + i)->object_address, (MAP_CMD_DETAILS_LIST_PTR + i)->common_asdu, (MAP_CMD_DETAILS_LIST_PTR + i)->short_pulse, (MAP_CMD_DETAILS_LIST_PTR + i)->long_pulse, (MAP_CMD_DETAILS_LIST_PTR + i)->select_before_execute);
-        // sscanf(res, "%d|%d|%d|%d|%d|%d|%d|%20[^|]|%10[^|]|%10[^|]|%20[^|]", &mapid, &((MAP_CMD_DETAILS_LIST_PTR + i)->asdu), &((MAP_CMD_DETAILS_LIST_PTR + i)->object_address), &((MAP_CMD_DETAILS_LIST_PTR + i)->common_asdu), &((MAP_CMD_DETAILS_LIST_PTR + i)->short_pulse), &((MAP_CMD_DETAILS_LIST_PTR + i)->long_pulse), &((MAP_CMD_DETAILS_LIST_PTR + i)->select_before_execute), ((MAP_CMD_DETAILS_LIST_PTR + i)->device), ((MAP_CMD_DETAILS_LIST_PTR + i)->operate_p1), ((MAP_CMD_DETAILS_LIST_PTR + i)->operate_p2), ((MAP_CMD_DETAILS_LIST_PTR + i)->ip));
+        sscanf(res, "%d|%d|%d|%d|%d|%d|%d|%s", &mapid, &((MAP_CMD_DETAILS_LIST_PTR + i)->asdu), &((MAP_CMD_DETAILS_LIST_PTR + i)->object_address), &((MAP_CMD_DETAILS_LIST_PTR + i)->common_asdu), &((MAP_CMD_DETAILS_LIST_PTR + i)->short_pulse), &((MAP_CMD_DETAILS_LIST_PTR + i)->long_pulse), &((MAP_CMD_DETAILS_LIST_PTR + i)->select_before_execute), ((MAP_CMD_DETAILS_LIST_PTR + i)->device));
 
         (MAP_CMD_DETAILS_LIST_PTR + i)->mapid = mapid;
         (MAP_CMD_DETAILS_LIST_PTR + i)->isSelectReceived = false;
         ((MAP_CMD_DETAILS_LIST_PTR + i)->select_received_time).tv_usec = 0;
         ((MAP_CMD_DETAILS_LIST_PTR + i)->select_received_time).tv_sec = 0;
 
-        // printf("\ni=%d, mapid = %d , slave_type = %d , device = %s, ip = %s, object_address = %d, common_asdu = %d, short_pulse = %d, long_pulse = %d, select-before-operate = %d, operate_p1 = %s, operate_p2 = %s", i, (MAP_CMD_DETAILS_LIST_PTR + i)->mapid, (MAP_CMD_DETAILS_LIST_PTR + i)->asdu, (MAP_CMD_DETAILS_LIST_PTR + i)->device, (MAP_CMD_DETAILS_LIST_PTR + i)->ip, (MAP_CMD_DETAILS_LIST_PTR + i)->object_address, (MAP_CMD_DETAILS_LIST_PTR + i)->common_asdu, (MAP_CMD_DETAILS_LIST_PTR + i)->short_pulse, (MAP_CMD_DETAILS_LIST_PTR + i)->long_pulse, (MAP_CMD_DETAILS_LIST_PTR + i)->select_before_execute, ((MAP_CMD_DETAILS_LIST_PTR + i)->operate_p1), ((MAP_CMD_DETAILS_LIST_PTR + i)->operate_p2));
+        printf("\ni=%d, mapid = %d , slave_type = %d , device = %s, object_address = %d, common_asdu = %d, short_pulse = %d, long_pulse = %d, select-before-operate = %d", i, (MAP_CMD_DETAILS_LIST_PTR + i)->mapid, (MAP_CMD_DETAILS_LIST_PTR + i)->asdu, (MAP_CMD_DETAILS_LIST_PTR + i)->device, (MAP_CMD_DETAILS_LIST_PTR + i)->object_address, (MAP_CMD_DETAILS_LIST_PTR + i)->common_asdu, (MAP_CMD_DETAILS_LIST_PTR + i)->short_pulse, (MAP_CMD_DETAILS_LIST_PTR + i)->long_pulse, (MAP_CMD_DETAILS_LIST_PTR + i)->select_before_execute);
 
         i++;
         mapid = -1;
@@ -175,63 +171,27 @@ void executeObjectAddressSingleCommand(int index, int qu, int value)
 {
     cmdMapDetails mappingDetail = *(MAP_CMD_DETAILS_LIST_PTR + index);
     printf("\n 2.1 : %s , qu = %d , value = %d", mappingDetail.device, qu, value);
-    // // if (strstr(mappingDetail.device, "DO-"))
-    // // {
-    //     /* Digital Output Execute Command*/
-    //     printf("\n In executeObjectAddressCommand DO found!");
-    //     if (qu == 1)
-    //     {
-    //         /* SHORT PULSE */
-    //         printf("\n2.2");
-    //         // toggleSingleDO(mappingDetail.device, qu, mappingDetail.short_pulse, value);
-    //         toggleSingleDO_HTTPCall(atoi(mappingDetail.operate_p1), qu, mappingDetail.short_pulse, value, mappingDetail.ip);
-    //     }
-    //     else if (qu == 2)
-    //     {
-    //         /* LONG PULSE */
-    //         printf("\n2.3");
-    //         // toggleSingleDO(mappingDetail.device, qu, mappingDetail.long_pulse, value);
-    //         toggleSingleDO_HTTPCall(atoi(mappingDetail.operate_p1), qu, mappingDetail.short_pulse, value, mappingDetail.ip);
-    //     }
-    //     else if (qu == 3)
-    //     {
-    //         printf("\n2.4");
-    //         /* PERSISTENT */
-    //         // toggleSingleDO(mappingDetail.device, qu, 0, value);
-    //         toggleSingleDO_HTTPCall(atoi(mappingDetail.operate_p1), qu, mappingDetail.short_pulse, value, mappingDetail.ip);
-    //     }
-    //     else
-    //     {
-    //         printf("\n2.5");
-    //         /* UNSPECIFIED */
-    //         // toggleDO(mappingDetail.device,qu,0,value);
-    //     }
-    // }
-    // else
-    if (isNumber(mappingDetail.operate_p1))
+    if (strstr(mappingDetail.device, "DO-"))
     {
-        /* Modbus Execute Command*/
+        /* Digital Output Execute Command*/
         printf("\n In executeObjectAddressCommand DO found!");
         if (qu == 1)
         {
             /* SHORT PULSE */
             printf("\n2.2");
-            // toggleSingleDO(mappingDetail.device, qu, mappingDetail.short_pulse, value);
-            toggleSingleDO_HTTPCall(atoi(mappingDetail.operate_p1), qu, mappingDetail.short_pulse, value, mappingDetail.ip);
+            toggleSingleDO(mappingDetail.device, qu, mappingDetail.short_pulse, value);
         }
         else if (qu == 2)
         {
             /* LONG PULSE */
             printf("\n2.3");
-            // toggleSingleDO(mappingDetail.device, qu, mappingDetail.long_pulse, value);
-            toggleSingleDO_HTTPCall(atoi(mappingDetail.operate_p1), qu, mappingDetail.short_pulse, value, mappingDetail.ip);
+            toggleSingleDO(mappingDetail.device, qu, mappingDetail.long_pulse, value);
         }
         else if (qu == 3)
         {
             printf("\n2.4");
             /* PERSISTENT */
-            // toggleSingleDO(mappingDetail.device, qu, 0, value);
-            toggleSingleDO_HTTPCall(atoi(mappingDetail.operate_p1), qu, mappingDetail.short_pulse, value, mappingDetail.ip);
+            toggleSingleDO(mappingDetail.device, qu, 0, value);
         }
         else
         {
@@ -240,73 +200,37 @@ void executeObjectAddressSingleCommand(int index, int qu, int value)
             // toggleDO(mappingDetail.device,qu,0,value);
         }
     }
+    else if (isNumber(mappingDetail.device))
+    {
+        /* Modbus Execute Command*/
+    }
 }
 
 void executeObjectAddressDoubleCommand(int index, int qu, int value)
 {
     cmdMapDetails mappingDetail = *(MAP_CMD_DETAILS_LIST_PTR + index);
-    printf("\n 3.1 : %s , qu = %d , value = %d", mappingDetail.device, qu, value);
-    // if (strstr(mappingDetail.device, "DO-"))
-    // {
-    //     /* Digital Output Execute Command*/
-    //     printf("\n In executeObjectAddressCommand DO found!");
-    //     if (qu == 1)
-    //     {
-    //         /* SHORT PULSE */
-    //         printf("\n2.2");
-    //         toggleDoubleDO(mappingDetail.object_address, qu, mappingDetail.short_pulse, value);
-    //     }
-    //     else if (qu == 2)
-    //     {
-    //         /* LONG PULSE */
-    //         printf("\n2.3");
-    //         toggleDoubleDO(mappingDetail.object_address, qu, mappingDetail.long_pulse, value);
-    //     }
-    //     else if (qu == 3)
-    //     {
-    //         printf("\n2.4");
-    //         /* PERSISTENT */
-    //         toggleDoubleDO(mappingDetail.object_address, qu, 0, value);
-    //     }
-    //     else
-    //     {
-    //         printf("\n2.5");
-    //         /* UNSPECIFIED */
-    //         // toggleDO(mappingDetail.device,qu,0,value);
-    //     }
-    // }
-    // else if (isNumber(mappingDetail.device))
-    // {
-    //     /* Modbus Execute Command*/
-    // }
-
-    if (isNumber(mappingDetail.operate_p1))
+    printf("\n 2.1 : %s , qu = %d , value = %d", mappingDetail.device, qu, value);
+    if (strstr(mappingDetail.device, "DO-"))
     {
-        /* Modbus Execute Command*/
+        /* Digital Output Execute Command*/
         printf("\n In executeObjectAddressCommand DO found!");
         if (qu == 1)
         {
             /* SHORT PULSE */
             printf("\n2.2");
-            // toggleSingleDO(mappingDetail.device, qu, mappingDetail.short_pulse, value);
-            /* For ON command operate_p1 is used and OFF command operate_p2 */
-            toggleDoubleDO_HTTPCall(atoi(mappingDetail.operate_p1), atoi(mappingDetail.operate_p2), qu, mappingDetail.short_pulse, value, mappingDetail.ip);
+            toggleDoubleDO(mappingDetail.object_address, qu, mappingDetail.short_pulse, value);
         }
         else if (qu == 2)
         {
             /* LONG PULSE */
             printf("\n2.3");
-            // toggleSingleDO(mappingDetail.device, qu, mappingDetail.long_pulse, value);
-            /* For ON command operate_p1 is used and OFF command operate_p2 */
-            toggleDoubleDO_HTTPCall(atoi(mappingDetail.operate_p1), atoi(mappingDetail.operate_p2), qu, mappingDetail.short_pulse, value, mappingDetail.ip);
+            toggleDoubleDO(mappingDetail.object_address, qu, mappingDetail.long_pulse, value);
         }
         else if (qu == 3)
         {
             printf("\n2.4");
             /* PERSISTENT */
-            // toggleSingleDO(mappingDetail.device, qu, 0, value);
-            /* For ON command operate_p1 is used and OFF command operate_p2 */
-            toggleDoubleDO_HTTPCall(atoi(mappingDetail.operate_p1), atoi(mappingDetail.operate_p2), qu, mappingDetail.short_pulse, value, mappingDetail.ip);
+            toggleDoubleDO(mappingDetail.object_address, qu, 0, value);
         }
         else
         {
@@ -314,6 +238,10 @@ void executeObjectAddressDoubleCommand(int index, int qu, int value)
             /* UNSPECIFIED */
             // toggleDO(mappingDetail.device,qu,0,value);
         }
+    }
+    else if (isNumber(mappingDetail.device))
+    {
+        /* Modbus Execute Command*/
     }
 }
 

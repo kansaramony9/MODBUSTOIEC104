@@ -515,7 +515,10 @@
 									<option value=''>Select</option>
 									<?php
 									foreach ($profileController->asdu_typeList as $id => $asdu_type) {
-
+										/* Skipping All IEC104 Commands like Single Command, Double Command */
+										if($id >= 20){
+											break;
+										}
 										echo "<option value='$id' > $asdu_type </option>";
 									}
 									?>
@@ -655,11 +658,12 @@
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
-							<td>Periodic Intervel</td>
+							<td>Interval</td>
 							<td>
 								<select class="form-control select2" name="objperiodic" id="objperiodic">
-									<option value="0">No periodic</option>
-									<option value="1">Periodic 1</option>
+									<option value="0">None</option>
+									<option value="1">Periodic / Cyclic</option>
+									<option value="2">Background Scan</option>
 								</select>
 							</td>
 						</tr>
@@ -722,7 +726,6 @@
 			</div>
 			<div class="modal-body">
 				<form id="editMapModalForm" method="post">
-					<input type="hidden" name="mapid" value="-1"/>
 					<table class="table table-bordered">
 						<!--<tr>
 							<td>Card Name <span class="required">*</span></td>
@@ -772,7 +775,11 @@
 									// }
 
 									foreach ($profileController->asdu_typeList as $id => $asdu_type) {
-
+										
+										/* Skipping All IEC104 Commands like Single Command, Double Command */
+										if($id >= 20){
+											break;
+										}
 										echo "<option value='$id' > $asdu_type </option>";
 									}
 									?>
@@ -876,7 +883,7 @@
 						<!--<td>1.</td>-->
 									<!-- Common ASDU 0 is not used and 65535 is used for global address from IEC104 client-->
 							<td>Common ASDU</td>
-							<td><input type="number" name="eCommonASDU" value="1" id="eCommonASDU" min="1" max="65534"
+							<td><input type="number" name="eCommonASDU" id="eCommonASDU" min="1" max="65534"
 									class="slider form-control" required></td>
 
 						</tr>
@@ -916,8 +923,9 @@
 							<td>Periodic Intervel</td>
 							<td>
 								<select class="form-control select2" name="eperiodic" id="eperiodic">
-									<option value="0">No periodic</option>
-									<option value="1">Periodic 1</option>
+									<option value="0">None</option>
+									<option value="1">Periodic / Cyclic</option>
+									<option value="2">Background Scan</option>
 
 
 								</select>
@@ -997,9 +1005,30 @@
 							</tr>-->
 						<tr>
 							<!--<td>1.</td>-->
-							<td>Device</td>
-							<td><input type="text" id="objslavedeviceCmd" name="objslavedeviceCmd" class="slider form-control"
-									maxlength="50" required></td>
+							<td>Select Device <span class="required">*</span></td>
+							<td>
+								<!-- <select class="form-control select2" name="objslavedevice" id="objslavedevice"
+									onchange="getslave(this.value);" required> -->
+								<select class="form-control select2" name="objslavedeviceCmd" id="objslavedeviceCmd" required>
+									<option value=''> Select </option>
+
+									<?php
+									// echo "<option value='-1' > Digital Output </option>";
+									
+
+									foreach ($profileController->do_unmappedList as $id => $doname) {
+										if (explode("-", $doname)[0] === "DO") {
+											echo "<option value='$doname' > $doname </option>";
+										}
+									}
+									foreach ($profileController->mdbus_iec104_command_unmapped as $id => $mdbusDeviceName) {
+
+										echo "<option value='$mdbusDeviceName' > $mdbusDeviceName </option>";
+									}
+
+									?>
+								</select>
+							</td>
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
@@ -1007,11 +1036,7 @@
 							<td><input type="text" id="objslavedescCmd" name="objslavedescCmd" class="slider form-control"
 									maxlength="50" required></td>
 						</tr>
-						<tr>
-							<!--<td>1.</td>-->
-							<td>IP</td>
-							<td><input type="text" id="objslaveIP" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" class="form-control" name="objslaveIP" placeholder="IP" required="required"></td>
-						</tr>
+						
 						
 						<tr>
 							<!--<td>1.</td>-->
@@ -1033,29 +1058,43 @@
 								</select>
 							</td>
 						</tr>
-						
-						<tr id="doP1Row">
+						<tr id="digitalOutput2SelectRow">
 							<!--<td>1.</td>-->
-							<td>Select Relay for <span style="color: red">ON</span> Command</td>
+							<td style="color:red;">Select Second Digital Output</td>
 							<td>
-								<select class="form-control select2" name="doP1Relay" id="doP1Relay" required>
+								<select class="form-control select2" name="objdoubleTypeCmd" id="objdoubleTypeCmd">
 									<option value=''> Select </option>
-									<option value='1'> Relay 1 </option>
-									<option value='2'> Relay 2</option>
-								</select>	
+
+									<?php
+									// for ($n = 0; $n < sizeof($di_add); $n++) {
+
+									//     echo "<option value='$di_add[$n]' > $di_add[$n] </option>";
+									// }
+									foreach ($profileController->do_unmappedList as $id => $doname) {
+										if (explode("-", $doname)[0] === "DO") {
+											echo "<option value='$doname' > $doname </option>";
+										}
+									}
+									foreach ($profileController->mdbus_iec104_command_unmapped as $id => $mdbusDeviceName) {
+
+										echo "<option value='$mdbusDeviceName' > $mdbusDeviceName </option>";
+									}
+
+									?>
+								</select>
 							</td>
 						</tr>
-
-						<tr id="doP2Row">
+						<tr id="modbusp1Row">
 							<!--<td>1.</td>-->
-							<td>Select Relay for <span style="color: green">OFF</span> Command</td>
-							<td>
-								<select class="form-control select2" name="doP2Relay" id="doP2Relay">
-									<option value=''> Select </option>
-									<option value='1'> Relay 1 </option>
-									<option value='2'> Relay 2</option>
-								</select>	
-							</td>
+							<td>Modbus Address P1</td>
+							<td><input type="number" name="modbusp1Cmd" id="modbusp1Cmd" min="1" max="65535"
+									class="slider form-control" required></td>
+						</tr>
+						<tr id="modbusp2Row">
+							<!--<td>1.</td>-->
+							<td>Modbus Address P2</td>
+							<td><input type="number" name="modbusp2Cmd" id="modbusp2Cmd" min="1" max="65535"
+									class="slider form-control" required></td>
 						</tr>
 						<tr >
 							<!--<td>1.</td>-->
@@ -1140,12 +1179,14 @@
 							<td>Card type <span class="required">*</span></td>
 							<td><div id="cardtype"></div></td>
 							</tr>-->
-					
 						<tr>
 							<!--<td>1.</td>-->
-							<td>Device</td>
-							<td><input type="text" id="eslavedeviceCmd" name="eslavedeviceCmd" class="slider form-control"
-									maxlength="50" required></td>
+							<td>Select Device <span class="required">*</span></td>
+							<td>
+								<input type="text" name="eslavedeviceCmd" id="eslavedeviceCmd" class="slider form-control"
+									readonly>
+							</td>
+							
 						</tr>
 						<tr>
 							<!--<td>1.</td>-->
@@ -1154,11 +1195,7 @@
 									maxlength="50" required></td>
 						</tr>
 						
-						<tr>
-							<!--<td>1.</td>-->
-							<td>IP</td>
-							<td><input type="text" id="eslaveIP" pattern="\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}" class="form-control" name="eslaveIP" placeholder="IP" required="required"></td>
-						</tr>
+						
 						<tr>
 							<!--<td>1.</td>-->
 							<td>Select Slave type <span class="required">*</span></td>
@@ -1170,7 +1207,7 @@
 									<?php
 									foreach ($profileController->asdu_typeList as $id => $asdu_type) {
 										/* Skipping All IEC104 Commands like Single Command, Double Command */
-										if($id < 20 || $id > 23){
+										if($id < 20){
 											continue;
 										}
 										echo "<option value='$id' > $asdu_type </option>";
@@ -1179,29 +1216,43 @@
 								</select>
 							</td>
 						</tr>
-						
-						<tr id="doP1Row">
+						<tr id="edigitalOutput2SelectRow">
 							<!--<td>1.</td>-->
-							<td>Select Relay for <span style="color: red">ON</span> Command</td>
+							<td style="color:red;">Select Second Digital Output</td>
 							<td>
-								<select class="form-control select2" name="doP1Relay" id="doP1Relay" required>
+								<select class="form-control select2" name="edoubleTypeCmd" id="edoubleTypeCmd">
 									<option value=''> Select </option>
-									<option value='1'> Relay 1 </option>
-									<option value='2'> Relay 2</option>
-								</select>	
+
+									<?php
+									// for ($n = 0; $n < sizeof($di_add); $n++) {
+
+									//     echo "<option value='$di_add[$n]' > $di_add[$n] </option>";
+									// }
+									foreach ($profileController->do_unmappedList as $id => $doname) {
+										if (explode("-", $doname)[0] === "DO") {
+											echo "<option value='$doname' > $doname </option>";
+										}
+									}
+									foreach ($profileController->mdbus_iec104_command_unmapped as $id => $mdbusDeviceName) {
+
+										echo "<option value='$mdbusDeviceName' > $mdbusDeviceName </option>";
+									}
+
+									?>
+								</select>
 							</td>
 						</tr>
-
-						<tr id="doP2Row">
+						<tr id="modbusp1Row">
 							<!--<td>1.</td>-->
-							<td>Select Relay for <span style="color: green">OFF</span> Command</td>
-							<td>
-								<select class="form-control select2" name="doP2Relay" id="doP2Relay">
-									<option value=''> Select </option>
-									<option value='1'> Relay 1 </option>
-									<option value='2'> Relay 2</option>
-								</select>	
-							</td>
+							<td>Modbus Address P1</td>
+							<td><input type="number" name="modbusp1Cmd" id="modbusp1Cmd" min="1" max="65535"
+									class="slider form-control" required></td>
+						</tr>
+						<tr id="modbusp2Row">
+							<!--<td>1.</td>-->
+							<td>Modbus Address P2</td>
+							<td><input type="number" name="modbusp2Cmd" id="modbusp2Cmd" min="1" max="65535"
+									class="slider form-control" required></td>
 						</tr>
 						<tr >
 							<!--<td>1.</td>-->

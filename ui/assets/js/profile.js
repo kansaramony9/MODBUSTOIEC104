@@ -27,31 +27,30 @@ function setDatatableProperty(id) {
 }
 
 //clears form input values on modal hide or form submit for multiple modal selectors
-$('#modbusDeviceAddModal, #addMapModal, #editMapModal').on(
-    'hidden.bs.modal',
-    function (data) {
-        PREV_SELECTED_ASDU = -1
+$(
+    '#modbusDeviceAddModal, #addMapModal, #editMapModal, #addCmdMapModal, #editCmdMapModalForm'
+).on('hidden.bs.modal', function (data) {
+    PREV_SELECTED_ASDU = -1
+    PREV_SELECTED_CMD_ASDU = -1
+    console.log($(this).find('form')[0])
+    $(this).find('form')[0].reset() // finds form element from modal and resets
+    const formId = $(this).find('form').prop('id')
+    console.log(formId)
 
-        console.log($(this).find('form')[0])
-        $(this).find('form')[0].reset() // finds form element from modal and resets
-        const formId = $(this).find('form').prop('id')
-        console.log(formId)
-
-        //deletes all ip ports row from modbus form added after modal close
-        if (
-            formId.toLowerCase().includes('modbus') &&
-            $(`#${formId} #ipPortFieldDivGroup > div`).length > 0
-        ) {
-            // $(`#${formId} #ipPortFieldDivGroup`).empty()
-            // removeAllIPPortElements(formId)
-        }
-        console.log($('#' + formId).find('input:checkbox'))
-        $('#' + formId)
-            .find('input:checkbox')
-            .bootstrapToggle('off')
-        $(`#${formId} #mapid`).val(-1)
+    //deletes all ip ports row from modbus form added after modal close
+    if (
+        formId.toLowerCase().includes('modbus') &&
+        $(`#${formId} #ipPortFieldDivGroup > div`).length > 0
+    ) {
+        // $(`#${formId} #ipPortFieldDivGroup`).empty()
+        // removeAllIPPortElements(formId)
     }
-)
+    console.log($('#' + formId).find('input:checkbox'))
+    $('#' + formId)
+        .find('input:checkbox')
+        .bootstrapToggle('off')
+    $(`#${formId} #mapid`).val(-1)
+})
 
 // on modbus add/edit modal open
 $('#modbusDeviceAddModal').on('show.bs.modal', function (data) {
@@ -454,6 +453,13 @@ function deleteModbusDevice(rowid) {
                     'iec104SlaveMappingTable',
                     'example3',
                     jsonData['IEC104_Table']
+                )
+
+                refreshTable(
+                    '',
+                    'iec104SlaveCmdMappingTable',
+                    'example4',
+                    jsonData['IEC104Cmd_Table']
                 )
             }
         },
@@ -2126,7 +2132,7 @@ $(function () {
         if (newObjectAddr === checkObjAddr) {
             return
         }
-        $(ele).val(newObjectAddr)
+        $(ele).val('')
         $(ele).focus()
 
         // if (addressType == 1) {
