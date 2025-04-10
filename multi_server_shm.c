@@ -39,7 +39,7 @@ static CS104_APCIParameters conParameters;
 static CS104_Slave slave;
 int SHM_IDLIST[100];
 int NT_FLAG_SHM_IDLIST[100];
-int TOTAL_IEC104_MAPPINGS;
+int TOTAL_IEC104_MAPPINGS, ALL_IOA_COMMON_ASDU = 1;
 typedef struct sMasterConnection *MasterConnection;
 
 int getMAXAllowedPoints(int slaveType, int addressType)
@@ -393,7 +393,7 @@ void setUnstructuredMappingDetails(mapDetailsStruct *mappingDetail)
 	printf("\n Attaching size to mapid  %d : %d", mapid, mappingDetail->points * sizeof(int));
 
 	/* Getting unstructured rows of modbus to iec104 object address mapping for given mapid */
-	sprintf(command, "sqlite3 /var/www/html/iec104/db/iec104 \'SELECT object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' GROUP BY object_address ORDER BY object_address;\';", mapid);
+	sprintf(command, "sqlite3 /www/pages/iec104/db/iec104 \'SELECT object_address FROM modbus_iec104_map as mod_iec WHERE mod_iec.mapid = '%d' GROUP BY object_address ORDER BY object_address;\';", mapid);
 	fsql = popen(command, "r");
 
 	/* Iterating to each row for getting mapped modbus address, its bit_no and object address */
@@ -419,7 +419,7 @@ void setSHMIdList()
 	int mapid, masdu, objadd, points, grp, period, rowid, i = 0;
 	int key;
 
-	fp = fopen("/var/www/html/iec104/data_text/iec104string.txt", "r");
+	fp = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
 	if (fp == NULL)
 	{
 		printf("data fetching is not done..\n");
@@ -924,12 +924,12 @@ void readValueFromSharedMemory(int receivedCOT, IMasterConnection connection)
 				if (mappingDetail.address_type == 1)
 				{
 
-					newAsdu = CS101_ASDU_create(appLayerParameters, true, cot, 0, 1, false, false);
+					newAsdu = CS101_ASDU_create(appLayerParameters, true, cot, 0, ALL_IOA_COMMON_ASDU, false, false);
 				}
 				else
 				{
 
-					newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, 1, false, false);
+					newAsdu = CS101_ASDU_create(appLayerParameters, false, cot, 0, ALL_IOA_COMMON_ASDU, false, false);
 				}
 			}
 			if (mappingDetail.address_type == 1)
@@ -1035,7 +1035,7 @@ void sigalarm_handler(int sig)
 	newTime1.encodedValue[2] = newTime.encodedValue[2];
 
 	readValueFromSharedMemory(CS101_COT_PERIODIC, NULL);
-	// fperiodic1 = fopen("/var/www/html/iec104/data_text/iec104string.txt", "r");
+	// fperiodic1 = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
 	// if (fperiodic1 == NULL)
 	// {
 	// 	printf("In periodic, no data available in 'iec104string.txt' or doesn't exists. \n");
@@ -1077,6 +1077,27 @@ void printCP56Time2a(CP56Time2a time)
 
 static bool clockSyncHandler(void *parameter, IMasterConnection connection, CS101_ASDU asdu, CP56Time2a newTime)
 {
+	int receivedCommonASDU = 0;
+
+	/* Getting common asdu */
+	receivedCommonASDU = CS101_ASDU_getCA(asdu);
+
+	printf("In clockSyncHandler,  received common asdu : %d\n", receivedCommonASDU);
+
+	// printf("\n Inside if (qoi>=20 && qoi <=36) \n");
+
+	if ((receivedCommonASDU < 1) || (receivedCommonASDU > 65535) || (receivedCommonASDU != ALL_IOA_COMMON_ASDU))
+	{
+		printf("\n In clockSyncHandler wrong Common ASDU received '%d'\n", receivedCommonASDU);
+
+		/* Sending unknown common asdu error if it is not in range 1-65535*/
+		CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_CA);
+
+		IMasterConnection_sendASDU(connection, asdu);
+
+		return true;
+	}
+
 	char command[120] = {0};
 	printf("Process time sync command with time ");
 	printCP56Time2a(newTime);
@@ -1101,6 +1122,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 	signed short int svalue;
 	unsigned int bitStringVal = 0, bitStringOldVal = 0;
 	mapDetailsStruct mappingDetail;
+	int receivedCommonASDU = -1;
 
 	short unsigned int i = 0, j = 0, k = 0, mapDetailCtr = 0, prevASDU = 0, maxAllowedPoints = 0, unstructuredPointsCtr = 0;
 	int mapid = 0, masdu = 0, objadd = 0, points = 0, grp = 0, dvalue = 0, period, msvalue, msOldValue, rowid = 0;
@@ -1109,10 +1131,25 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 	struct sCP56Time2a newTime;
 	struct sCP24Time2a newTime1;
 
-	printf("In interrogation, received interrogation for group %i\n", qoi);
+	/* Getting common asdu */
+	receivedCommonASDU = CS101_ASDU_getCA(asdu);
+
+	printf("In interrogation, received interrogation for group %i | received common asdu : %d\n", qoi, receivedCommonASDU);
 	if (qoi >= 20 && qoi <= 36)
 	{
 		// printf("\n Inside if (qoi>=20 && qoi <=36) \n");
+
+		if ((receivedCommonASDU < 1) || (receivedCommonASDU > 65535) || (receivedCommonASDU != ALL_IOA_COMMON_ASDU))
+		{
+			printf("\n In interrogation wrong Common ASDU received '%d'\n", receivedCommonASDU);
+
+			/* Sending unknown common asdu error if it is not in range 1-65535*/
+			CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_CA);
+
+			IMasterConnection_sendASDU(connection, asdu);
+
+			return true;
+		}
 
 		// only handle station interrogation
 		CS101_AppLayerParameters alParams = IMasterConnection_getApplicationLayerParameters(connection);
@@ -1139,7 +1176,7 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 		newTime1.encodedValue[1] = newTime.encodedValue[1];
 		newTime1.encodedValue[2] = newTime.encodedValue[2];
 
-		// fintero1 = fopen("/var/www/html/iec104/data_text/iec104string.txt", "r");
+		// fintero1 = fopen("/www/pages/iec104/data_text/iec104string.txt", "r");
 		// if (fintero1 == NULL)
 		// {
 		// 	printf("data fetching is not done..\n");
@@ -1208,6 +1245,27 @@ static bool interrogationHandler(void *parameter, IMasterConnection connection, 
 
 static bool asduHandler(void *parameter, IMasterConnection connection, CS101_ASDU asdu)
 {
+	int receivedCommonASDU = 0;
+
+	/* Getting common asdu */
+	receivedCommonASDU = CS101_ASDU_getCA(asdu);
+
+	printf("In asduHandler,  received common asdu : %d\n", receivedCommonASDU);
+
+	// printf("\n Inside if (qoi>=20 && qoi <=36) \n");
+
+	if ((receivedCommonASDU < 1) || (receivedCommonASDU > 65535) || (receivedCommonASDU != ALL_IOA_COMMON_ASDU))
+	{
+		printf("\n In asduHandler wrong Common ASDU received '%d'\n", receivedCommonASDU);
+
+		/* Sending unknown common asdu error if it is not in range 1-65535*/
+		CS101_ASDU_setCOT(asdu, CS101_COT_UNKNOWN_CA);
+
+		IMasterConnection_sendASDU(connection, asdu);
+
+		return true;
+	}
+
 	if (CS101_ASDU_getTypeID(asdu) == C_SC_NA_1 || CS101_ASDU_getTypeID(asdu) == C_SC_TA_1)
 	{
 		printf("received single command\n");
@@ -1341,7 +1399,7 @@ static bool connectionRequestHandler(void *parameter, const char *ipAddress)
 	char ip1[20], ip2[20], ip3[20], ip4[20], ip5[20] = {0}, ip6[20] = {0}, ip7[20] = {0}, ip8[20] = {0}, p1[5], p2[5], p3[5], p4[5], peanble[5];
 	printf("New connection from %s\n", ipAddress);
 	FILE *fip;
-	fip = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,ip5,ip6,ip7,ip8,p1,p2,p3,p4,penable from iecConfig\'", "r");
+	fip = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,ip5,ip6,ip7,ip8,p1,p2,p3,p4,penable from iecConfig\'", "r");
 	fscanf(fip, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, ip5, ip6, ip7, ip8, p1, p2, p3, p4, peanble);
 	pclose(fip);
 	printf("%s %s %s %s %s %s %s %s %s %s %s %s %s ", ip1, ip2, ip3, ip4, ip5, ip6, ip7, ip8, p1, p2, p3, p4, peanble);
@@ -1467,7 +1525,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 	printf("spontaneous time : %02i %02i %02i %02i %02i %02i %02i \n", newTime.encodedValue[0], newTime.encodedValue[1], newTime.encodedValue[2], newTime.encodedValue[3], newTime.encodedValue[4], newTime.encodedValue[5], newTime.encodedValue[6]);
 	// system("echo \"1\" > /home/root/runnning.txt");
 
-	// fmain = fopen("/var/www/html/iec104/data_text/perofchange.txt", "r");
+	// fmain = fopen("/www/pages/iec104/data_text/perofchange.txt", "r");
 	// if (fmain == NULL)
 	// {
 	// 	printf("In spontaneous, no data available in 'perofchange.txt' \n");
@@ -1535,7 +1593,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 						if ((oldDataPtr + oldDataPtrCtr)->uc != iec104Data.uc)
 						{
 							printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
-							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, ALL_IOA_COMMON_ASDU, false, false);
 							io = (InformationObject)SinglePointWithCP56Time2a_create(NULL, sendObjectAddress, iec104Data.uc, IEC60870_QUALITY_GOOD, &newTime);
 							CS101_ASDU_addInformationObject(newAsdu, io);
 							InformationObject_destroy(io);
@@ -1587,7 +1645,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 						if ((oldDataPtr + oldDataPtrCtr)->uc != iec104Data.uc)
 						{
 							printf("In spontaneous, single point VALUE CHANGED. Old Value = %d , new value = %d\n", (oldDataPtr + oldDataPtrCtr)->uc, iec104Data.uc);
-							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+							newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, ALL_IOA_COMMON_ASDU, false, false);
 							io = (InformationObject)DoublePointWithCP56Time2a_create(NULL, sendObjectAddress, iec104Data.uc, IEC60870_QUALITY_GOOD, &newTime);
 							CS101_ASDU_addInformationObject(newAsdu, io);
 							InformationObject_destroy(io);
@@ -1641,7 +1699,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 								{
 									printf("In spontaneous, measured value scaled VALUE CHANGED where value <= 0.0f. old value = %d, new value = %d ,spam oldvalue low=%d spam oldvalue high= %d\n", soldvalue, svalue, tvalue, tvalue1);
 
-									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, ALL_IOA_COMMON_ASDU, false, false);
 									io = (InformationObject)MeasuredValueScaledWithCP56Time2a_create(NULL, sendObjectAddress, svalue, IEC60870_QUALITY_GOOD, &newTime);
 									CS101_ASDU_addInformationObject(newAsdu, io);
 									InformationObject_destroy(io);
@@ -1659,7 +1717,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 								{
 									printf("In spontaneous, measured value scaled VALUE CHANGED where value <= 0.0f. old value = %d, new value = %d ,spam oldvalue low=%d spam oldvalue high= %d\n", soldvalue, svalue, tvalue, tvalue1);
 
-									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+									newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, ALL_IOA_COMMON_ASDU, false, false);
 									io = (InformationObject)MeasuredValueScaledWithCP56Time2a_create(NULL, sendObjectAddress, svalue, IEC60870_QUALITY_GOOD, &newTime);
 									CS101_ASDU_addInformationObject(newAsdu, io);
 									InformationObject_destroy(io);
@@ -1725,7 +1783,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 							{
 								printf("In... spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 
-								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, ALL_IOA_COMMON_ASDU, false, false);
 								io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, sendObjectAddress, value, IEC60870_QUALITY_GOOD, &newTime);
 								CS101_ASDU_addInformationObject(newAsdu, io);
 								InformationObject_destroy(io);
@@ -1744,7 +1802,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 							{
 								printf("In spontaneous, measured value float VALUE CHANGED where value <= 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 
-								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, ALL_IOA_COMMON_ASDU, false, false);
 								io = (InformationObject)MeasuredValueShortWithCP56Time2a_create(NULL, sendObjectAddress, value, IEC60870_QUALITY_GOOD, &newTime);
 								CS101_ASDU_addInformationObject(newAsdu, io);
 								InformationObject_destroy(io);
@@ -1804,7 +1862,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 							{
 								printf("In spontaneous, measured value float VALUE CHANGED where value > 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 
-								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, ALL_IOA_COMMON_ASDU, false, false);
 								io = (InformationObject)MeasuredValueNormalizedWithCP56Time2a_create(NULL, sendObjectAddress, value, IEC60870_QUALITY_GOOD, &newTime);
 								CS101_ASDU_addInformationObject(newAsdu, io);
 								InformationObject_destroy(io);
@@ -1822,7 +1880,7 @@ int spontaneousData(int ret, datatypeUnion *oldDataPtr, bool isOldDataEmpty, map
 							{
 								printf("In spontaneous, measured value float VALUE CHANGED where value <= 0.0f. old value = %f, new value = %f ,spam oldvalue low=%f spam oldvalue high= %f\n", foldvalue, value, ftvalue, ftvalue1);
 
-								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, 1, false, false);
+								newAsdu = CS101_ASDU_create(appLayerParameters, false, CS101_COT_SPONTANEOUS, 0, ALL_IOA_COMMON_ASDU, false, false);
 								io = (InformationObject)MeasuredValueNormalizedWithCP56Time2a_create(NULL, sendObjectAddress, value, IEC60870_QUALITY_GOOD, &newTime);
 								CS101_ASDU_addInformationObject(newAsdu, io);
 								InformationObject_destroy(io);
@@ -1862,7 +1920,7 @@ int getTotalIEC104Str()
 
 	FILE *fsql;
 	int count = 0;
-	fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select COUNT(*) FROM map\';", "r");
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select COUNT(*) FROM map\';", "r");
 	fscanf(fsql, "%d", &count);
 	fclose(fsql);
 	printf("Total 104 string : %d \n", count);
@@ -1878,7 +1936,7 @@ int getTotal104Tags()
 {
 	FILE *fsql;
 	int count = 0;
-	fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select SUM(points) FROM map\';", "r");
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'select SUM(points) FROM map\';", "r");
 	fscanf(fsql, "%d", &count);
 	fclose(fsql);
 	printf("Total 104 tags : %d \n", count);
@@ -1943,11 +2001,12 @@ int main(int argc, char **argv)
 	/* Updating iec104 client 4 connection status to 0 */
 	updateValueToShareMemory(IEC104_CLIENT8_SHEM_ADDR, &connectionValue, 0, TYPE_BINARY, 1);
 
-	fnew = popen("sqlite3 /var/www/html/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,ip5,ip6,ip7,ip8,port,stime,outtime,ctype,t0,t1,t2,t3,k,w,asdu,ctime,srno from iecConfig\'", "r");
+	fnew = popen("sqlite3 /www/pages/iec104/db/iec104 \'select ip1,ip2,ip3,ip4,ip5,ip6,ip7,ip8,port,stime,outtime,ctype,t0,t1,t2,t3,k,w,asdu,ctime,srno from iecConfig\'", "r");
 	fscanf(fnew, "%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%7[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]|%20[^|]", ip1, ip2, ip3, ip4, ip5, ip6, ip7, ip8, port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout);
 	pclose(fnew);
 	printf("port =%s,surpress_time=%s excute_timeout=%s command_type=%s t0=%s,t1=%s,t2=%s,t3=%s,k=%s,w=%s,asdu1=%s,tout=%s  \n", port1, surpress_time, excute_timeout, command_type, t0, t1, t2, t3, k1, w, asdu1, tout);
 	PORT = atoi(port1);
+	ALL_IOA_COMMON_ASDU = atoi(asdu1);
 
 	/* Enable/Disable iec104 Communication Debugging */
 	Lib60870_enableDebugOutput(false);
@@ -1968,10 +2027,10 @@ int main(int argc, char **argv)
 	i = 0;
 
 	/* Updated with AI/DI rows set to below string if not working properly */
-	fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 \'SELECT map.mapid, CASE WHEN mod_iec.mapid IS NULL THEN map.object_address ELSE mod_iec.object_address END, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map LEFT OUTER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY map.mapid HAVING MIN(mod_iec.object_address) OR MIN(map.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
+	fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid, CASE WHEN mod_iec.mapid IS NULL THEN map.object_address ELSE mod_iec.object_address END, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map LEFT OUTER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY map.mapid HAVING MIN(mod_iec.object_address) OR MIN(map.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
 
 	/* WIthout AI/DI only modbus mappings .*/
-	// fsql = popen("sqlite3 /var/www/html/iec104/db/iec104 \'SELECT map.mapid, mod_iec.object_address, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY mod_iec.mapid HAVING MIN(mod_iec.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
+	// fsql = popen("sqlite3 /www/pages/iec104/db/iec104 \'SELECT map.mapid, mod_iec.object_address, map.bit_masking, map.slave_type, map.address_type, map.points, map.group_id, map.periodic_level, map.event_log, map.percentage FROM map INNER JOIN modbus_iec104_map as mod_iec ON mod_iec.mapid = map.mapid GROUP BY mod_iec.mapid HAVING MIN(mod_iec.object_address) ORDER BY map.address_type DESC,map.slave_type;\';", "r");
 	while (fgets(res, sizeof(res), fsql) != NULL)
 	{
 		printf("\n res = %s", res);
