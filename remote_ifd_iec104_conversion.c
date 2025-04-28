@@ -34,7 +34,7 @@
 
 int fd;
 struct termios options;
-int LIVE_DATA_TIMEOUT_IN_SECONDS = 30;
+int LIVE_DATA_TIMEOUT_IN_SECONDS = 45;
 
 #pragma region function declarations
 
@@ -424,7 +424,7 @@ int main()
                 memset(readbuf, 0, sizeof(readbuf));
                 memset(writebuf, 0, sizeof(writebuf));
 
-                usleep(50);
+                usleep(50000); // 50000
             }
 
             if ((serialReadResp == ModbusRespDataStart && readbuf[ModbusRespDataStart - 1] == 0xb) || serialReadResp <= 0 || serialWriteResp <= 0)

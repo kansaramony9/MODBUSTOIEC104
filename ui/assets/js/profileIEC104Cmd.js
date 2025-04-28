@@ -242,37 +242,37 @@ function update104SlaveTypesListCmd(
     modbusData = null
 ) {
     /* If Modbus or Analog Input */
-    if (!deviceName.includes('DO-')) {
-        /* Modbus Parameter 1 input min & max attribute set */
-        $(`#${formId} #modbusp1Cmd`).attr({
-            min: +modbusData[5] + 1,
-            max:
-                modbusData[4].includes('32') || modbusData[4].includes('Float')
-                    ? +modbusData[5] + 2 * +modbusData[6]
-                    : +modbusData[5] + +modbusData[6],
-        })
+    // if (!deviceName.includes('DO-')) {
+    //     /* Modbus Parameter 1 input min & max attribute set */
+    //     $(`#${formId} #modbusp1Cmd`).attr({
+    //         min: +modbusData[5] + 1,
+    //         max:
+    //             modbusData[4].includes('32') || modbusData[4].includes('Float')
+    //                 ? +modbusData[5] + 2 * +modbusData[6]
+    //                 : +modbusData[5] + +modbusData[6],
+    //     })
 
-        /* Modbus Parameter 2 input min & max attribute set */
-        $(`#${formId} #modbusp2Cmd`).attr({
-            min: +modbusData[5] + 1,
-            max:
-                modbusData[4].includes('32') || modbusData[4].includes('Float')
-                    ? +modbusData[5] + 2 * +modbusData[6]
-                    : +modbusData[5] + +modbusData[6],
-        })
+    //     /* Modbus Parameter 2 input min & max attribute set */
+    //     $(`#${formId} #modbusp2Cmd`).attr({
+    //         min: +modbusData[5] + 1,
+    //         max:
+    //             modbusData[4].includes('32') || modbusData[4].includes('Float')
+    //                 ? +modbusData[5] + 2 * +modbusData[6]
+    //                 : +modbusData[5] + +modbusData[6],
+    //     })
 
-        //if Read Coil / Discrete Input
-        if (!modbusData[2].toLowerCase().includes('register')) {
-            deviceName = 'DO'
-        } else {
-            //if Read Holding / Input Register
-            // deviceName = 'AO'
-        }
-    } else {
-        // getUnmappedDeviceListCmd(result => {
-        //     updateSecondDODropdown(formId, result, deviceName)
-        // })
-    }
+    //     //if Read Coil / Discrete Input
+    //     if (!modbusData[2].toLowerCase().includes('register')) {
+    //         deviceName = 'DO'
+    //     } else {
+    //         //if Read Holding / Input Register
+    //         // deviceName = 'AO'
+    //     }
+    // } else {
+    //     // getUnmappedDeviceListCmd(result => {
+    //     //     updateSecondDODropdown(formId, result, deviceName)
+    //     // })
+    // }
 
     /* For toggling ASDU Slave type between Single/Double and Measured Values*/
     //    showIEC104ObjectTypes(slaveType, deviceName, formId)

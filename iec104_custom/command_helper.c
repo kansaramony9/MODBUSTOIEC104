@@ -70,17 +70,23 @@ bool isCmdCommonASDUAvailable(CS101_ASDU asdu)
         return false;
     }
 
+    printf("\r\n In isCmdCommonASDUAvailable(), ===> \r\n");
     for (mapDetailCtr = 0; mapDetailCtr < TOTAL_IEC104_COMMAND_MAPPINGS; mapDetailCtr++)
     {
         /* Getting mapping details reference */
         mappingDetail = *(MAP_CMD_DETAILS_LIST_PTR + mapDetailCtr);
 
+        printf("\r\n Checking %d :  mapid : %d, device : %s, casdu : %d, ioa : %d, ip : %s", mapDetailCtr, mappingDetail.mapid, mappingDetail.device, mappingDetail.common_asdu, mappingDetail.object_address, mappingDetail.ip);
         /* Searching for matching common asdu with request common asdu. If found then return true*/
         if (mappingDetail.common_asdu == requestedCommonASDU)
         {
+            printf("\r\n Matching CASDU Found ");
             return true;
         }
+
+        sleep(1);
     }
+    printf("\r\n Matching CASDU not Found! ");
     return false;
 }
 

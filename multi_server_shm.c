@@ -68,8 +68,6 @@ static CS101_AppLayerParameters appLayerParameters;
 static CS104_APCIParameters conParameters;
 static CS104_Slave slave;
 
-
-
 typedef struct sMasterConnection *MasterConnection;
 
 pthread_t BACKGROUND_SCAN_THREADID = -1;

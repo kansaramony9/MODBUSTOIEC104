@@ -275,7 +275,7 @@ bool toggleDoubleDO_HTTPCall(int onCmdDO, int offCmdDO, int qu, int pulseTimeout
     else if (toggleValue == 1)
     {
         doNo = offCmdDO;
-        toggleValue = 0; // for OFF status in http requires 0
+        toggleValue = 1; // for OFF status in http requires 0
         printf("\r\n Toggling OFF Command, Relay %d for ip %s, qualifier : %d, toggle value : %d, pulse : %d", doNo, ip, qu, toggleValue, pulseTimeout);
     }
     else
