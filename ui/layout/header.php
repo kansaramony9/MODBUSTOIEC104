@@ -3,7 +3,7 @@ require_once 'controller/deviceSummaryController.php';
 
 $deviceName = getDeviceDetails()->devicename;
 // $pageName = explode(".php", basename($_SERVER['PHP_SELF'])[0]);
-
+header('X-Frame-Options: DENY');
 ?>
 
 <!DOCTYPE html>

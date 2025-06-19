@@ -5,6 +5,8 @@ IP="$1"
 
 arm-linux-gnueabihf-gcc remote_ifd_iec104_conversion.c modbusCommon.c -o remote_ifd_iec104_conversion -lpthread
 
+arm-linux-gnueabihf-gcc remote_ifd_status.c modbusCommon.c -o remote_ifd_status -lpthread
+
 arm-linux-gnueabihf-gcc modbus_tcp_thread.c modbusCommon.c -o modbus_tcp_thread -lpthread
 
 arm-linux-gnueabihf-gcc modbus_serial.c modbusCommon.c -o modbus_serial

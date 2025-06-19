@@ -1,4 +1,14 @@
-<?php require_once 'controller/checkLogin.php';?>
+<?php
+header('X-Frame-Options: DENY');
+
+require_once 'controller/checkLogin.php';
+
+session_start();
+$_SESSION['captcha'] = substr(str_shuffle("ABCDEFGHJKMNPQRSTUVWXYZ23456789"), 0, 5);
+
+
+
+?>
 
 <!DOCTYPE html>
 <html>
@@ -47,8 +57,16 @@
 
         </div>
         <div class="form-group has-feedback" style="margin-bottom: 5px;">
-          <input type="password" class="form-control" placeholder="Password" name="password">
+          <input type="password" class="form-control" placeholder="Password" name="password" minlength="8" >
 
+
+        </div>
+
+        <div class="form-group" style="margin-bottom: 5px;">
+          <!-- <label for="captcha">CAPTCHA</label> -->
+          <canvas id="c" width="160" height="50"></canvas>
+          <input type="hidden" id="captcha-value" value="<?php echo htmlspecialchars($_SESSION['captcha']); ?>">
+          <input type="text" id="i" name="captcha" class="form-control" placeholder="Enter Captcha" name="uname" value="" required>
         </div>
         <div class="row">
           <!-- <div class="col-xs-4">
@@ -83,6 +101,7 @@
   <!-- Bootstrap 3.3.7 -->
   <script src="bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
   <!-- iCheck -->
+<script src="assets/js/captcha.js"></script>
 
 
 </body>

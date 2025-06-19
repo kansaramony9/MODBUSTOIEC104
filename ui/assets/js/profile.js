@@ -172,11 +172,12 @@ function onConnectionTypeChange(connectionType, modalId) {
         : 'editModbusModalForm'
 
     console.log(formId)
-    //hides if selected connection type is modbus serial or external di card or Remote IFD
+    //hides if selected connection type is modbus serial or external di card or Remote IFD or Remote IFD Status
     if (
         +connectionType === 1 ||
         +connectionType === 3 ||
-        +connectionType === 4
+        +connectionType === 4 ||
+        +connectionType === 5
     ) {
         // $(`#${formId} #ipPortFieldDivGroup`).empty() //removes all ip&port fields from modbus add/edit form
         // removeAllIPPortElements(formId)
