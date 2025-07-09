@@ -167,7 +167,7 @@ int mread(char channelName[], int gpio_no)
 
 	printf("\n * MREAD %s* \n", channelName);
 
-	sprintf(command, "cat /sys/class/gpio/gpio%d/value", gpio_no);
+	sprintf(command, " /usr/local/bin/mcu di%d", gpio_no);
 	printf("\ncommand = %s", command);
 
 	fp = popen(command, "r");
